@@ -151,15 +151,14 @@ document.addEventListener("DOMContentLoaded", () => {
       // Calcula a posição para centralizar o card.
       function getPosition(index) {
         const cell = cells[index];
-
         if (!cell) return 0;
 
-        // offsetLeft é medido no sistema de coordenadas do track e não
-        // inclui o translateX aplicado ao próprio track. Assim, o cálculo
-        // não acumula deslocamentos a cada clique ou transição.
-        const cellCenter = cell.offsetLeft + cell.offsetWidth / 2;
+        // A diferença entre os retângulos remove o translateX atual do track.
+        const trackRect = track.getBoundingClientRect();
+        const cellRect = cell.getBoundingClientRect();
+        const cellCenterInTrack = cellRect.left - trackRect.left + cellRect.width / 2;
 
-        return gallery.clientWidth / 2 - cellCenter;
+        return gallery.clientWidth / 2 - cellCenterInTrack;
       }
 
       // Aplica a posição do carrossel.
@@ -308,8 +307,8 @@ document.addEventListener("DOMContentLoaded", () => {
           } else {
             prevSlide();
           }
-        } else {
-          updateGallery(true);
+        } else if (Math.abs(difference) > 3) {
+          updateGallery(true, 350);
         }
       }
 
@@ -438,21 +437,18 @@ document.addEventListener("DOMContentLoaded", () => {
         firstOriginalImage.fetchPriority = "high";
       }
 
-      const galleryImages = Array.from(track.querySelectorAll("img"));
-      const imagesReady = Promise.all(
-        galleryImages.map((image) => {
-          if (image.complete && image.naturalWidth > 0) return Promise.resolve();
-          return new Promise((resolve) => {
-            image.addEventListener("load", resolve, { once: true });
-            image.addEventListener("error", resolve, { once: true });
-          });
-        }),
-      );
+      // Aguarda somente a primeira foto; as demais usam carregamento lazy.
+      const firstImageReady = firstOriginalImage && !firstOriginalImage.complete
+        ? new Promise((resolve) => {
+            firstOriginalImage.addEventListener("load", resolve, { once: true });
+            firstOriginalImage.addEventListener("error", resolve, { once: true });
+          })
+        : Promise.resolve();
 
-      imagesReady.then(() => {
-        // Aguarda o layout definitivo e posiciona Encomendas (primeiro card)
-        // exatamente no centro antes de liberar qualquer movimento.
+      firstImageReady.then(() => {
+        // Centraliza Encomendas Especiais antes de liberar o autoplay.
         requestAnimationFrame(() => {
+          updateGallery(false);
           requestAnimationFrame(() => updateGallery(false));
         });
 
