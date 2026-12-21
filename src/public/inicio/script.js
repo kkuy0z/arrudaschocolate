@@ -74,11 +74,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // Aplica a posição do carrossel.
-      function updateGallery(animate = true, duration = 2200) {
+      function updateGallery(animate = true, duration = 2200, easing = "cubic-bezier(0.22, 0.61, 0.36, 1)") {
         const shouldAnimate = animate && !prefersReducedMotion.matches;
 
         track.style.transition = shouldAnimate
-          ? `transform ${duration}ms cubic-bezier(0.22, 0.61, 0.36, 1)`
+          ? `transform ${duration}ms ${easing}`
           : "none";
 
         track.style.transform = `translateX(${getPosition(currentIndex)}px)`;
@@ -106,13 +106,13 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // Navega até determinado índice.
-      function goToSlide(index, duration = 2200) {
+      function goToSlide(index, duration = 2200, easing) {
         if (isAnimating || isDragging) return;
 
         isAnimating = true;
         currentIndex = index;
 
-        updateGallery(true, duration);
+        updateGallery(true, duration, easing);
 
         // Garante que o bloqueio seja liberado mesmo
         // quando o navegador não dispara transitionend.
@@ -124,10 +124,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // Próximo card.
-      function nextSlide(duration = 2200) {
+      function nextSlide(duration = 2200, easing) {
         if (isAnimating || isDragging) return;
 
-        goToSlide(currentIndex + 1, duration);
+        goToSlide(currentIndex + 1, duration, easing);
       }
 
       // Card anterior.
@@ -282,7 +282,8 @@ document.addEventListener("DOMContentLoaded", () => {
         // Avanço automático a cada segundo, com transição própria mais curta.
         autoplayInterval = setInterval(() => {
           if (!isAnimating && !isDragging) {
-            nextSlide(700);
+            // Movimento leve e contínuo, com desaceleração suave como uma brisa.
+            nextSlide(850, "cubic-bezier(0.22, 1, 0.36, 1)");
           }
         }, 1000);
       }
