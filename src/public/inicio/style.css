@@ -920,6 +920,10 @@ header nav ul li a.active::after {
   line-height: 1.5;
 }
 
+.process-detail.is-changing {
+  animation: processReveal 0.3s ease both;
+}
+
 .process-detail {
   max-width: 760px;
   min-height: 190px;
