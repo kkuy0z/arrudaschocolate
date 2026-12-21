@@ -211,7 +211,9 @@
       </div>
 
       <div class="process-flow" id="process-flow" aria-label="Etapas para fazer uma encomenda">
-        <div class="process-progress" aria-hidden="true"><span id="process-progress-fill"></span></div>
+        <svg class="process-curve" viewBox="0 0 900 620" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M 210 65 C 370 65, 520 145, 690 245 S 520 390, 210 470 S 520 560, 690 575" />
+        </svg>
 
         <button class="process-step is-active" type="button" data-step="0" aria-pressed="true">
           <span class="process-number">01</span>
@@ -236,7 +238,7 @@
 
         <button class="process-step" type="button" data-step="3" aria-pressed="false">
           <span class="process-number">04</span>
-          <span class="process-icon" aria-hidden="true">✧</span>
+          <span class="process-icon process-icon--check" aria-hidden="true">✓</span>
           <span class="process-title">Aproveite</span>
           <span class="process-short">Receba e aproveite</span>
         </button>
