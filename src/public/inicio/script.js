@@ -283,7 +283,7 @@ document.addEventListener("DOMContentLoaded", () => {
         autoplayInterval = setInterval(() => {
           if (!isAnimating && !isDragging) {
             // Movimento sereno e orgânico, com aceleração e desaceleração graduais.
-            nextSlide(1400, "cubic-bezier(0.37, 0, 0.63, 1)");
+            nextSlide(1000, "cubic-bezier(0.37, 0, 0.63, 1)");
           }
         }, 2000);
       }
