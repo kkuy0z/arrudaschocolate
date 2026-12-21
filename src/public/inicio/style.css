@@ -1027,26 +1027,49 @@ header nav ul li a.active::after {
   width: 100%;
   height: 100%;
   object-fit: contain;
-
-  /* iFood mantém o marrom da identidade visual. */
-  filter: brightness(0) saturate(100%) invert(5%) sepia(30%) saturate(2500%)
-    hue-rotate(345deg) brightness(20%);
-}
-
-/* Keeta e 99Food recebem o rosa da paleta. */
-.delivery-logo--keeta img,
-.delivery-logo--99 img {
+  /* Todas as marcas seguem o rosa da identidade visual. */
   filter: brightness(0) saturate(100%) invert(78%) sepia(13%) saturate(680%)
     hue-rotate(310deg) brightness(105%) contrast(92%);
 }
 
-.delivery-logo--keeta img,
-.delivery-logo--99 img {
-  width: 82px;
+.delivery-logo--keeta,
+.delivery-logo--99 {
+  width: 150px;
   height: 82px;
-  border-radius: 12px;
 }
 
+.delivery-wordmark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--rosa);
+  line-height: 1;
+}
+
+.delivery-wordmark--keeta {
+  font-family: var(--fonte-texto);
+  font-size: 43px;
+  font-weight: 700;
+  letter-spacing: -3px;
+}
+
+.delivery-wordmark--99 {
+  gap: 5px;
+  font-family: var(--fonte-texto);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+}
+
+.delivery-wordmark--99 strong {
+  font-size: 43px;
+  font-weight: 700;
+}
+
+.delivery-wordmark--99 span {
+  font-size: 28px;
+  font-weight: 600;
+}
 .delivery-card h3 {
   margin-bottom: 19px;
   color: var(--marrom);
