@@ -421,7 +421,7 @@ header nav ul li a.active::after {
   padding: 100px 0 90px;
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.78)),
-    url("../../assets/destaque.jpg");
+    url("../../assets/pattern.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -1124,9 +1124,16 @@ header nav ul li a.active::after {
 ================================================== */
 
 #contato {
+  position: relative;
+  isolation: isolate;
   padding: 90px 7%;
 
-  background: var(--fundo-claro);
+  background-image:
+    linear-gradient(rgba(248, 245, 241, 0.84), rgba(248, 245, 241, 0.84)),
+    url("../../assets/contato.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   text-align: center;
 }
 
