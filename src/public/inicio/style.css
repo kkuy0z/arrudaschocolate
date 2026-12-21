@@ -1038,9 +1038,7 @@ header nav ul li a.active::after {
     overflow: visible;
   }
 
-  .process-curve path {
-    display: none;
-  }
+  .process-curve path { display: block; }
 
   .process-step,
   .process-step:nth-of-type(1),
@@ -1531,7 +1529,7 @@ header nav ul li a.active::after {
     padding: 0 4px;
   }
 
-  .process-curve { display: none; }
+  .process-curve { display: block; }
 
   .process-step,
   .process-step:nth-of-type(1),
