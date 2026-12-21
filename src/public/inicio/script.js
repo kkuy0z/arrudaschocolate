@@ -234,9 +234,15 @@ document.addEventListener("DOMContentLoaded", () => {
         finishTransition();
       });
 
-      // Botões de navegação.
-      nextButton.addEventListener("click", () => nextSlide(850));
-      prevButton.addEventListener("click", prevSlide);
+      // Botões manuais: pausam o autoplay e reiniciam a espera a cada clique.
+      nextButton.addEventListener("click", () => {
+        pauseForManualNavigation();
+        nextSlide(850);
+      });
+      prevButton.addEventListener("click", () => {
+        pauseForManualNavigation();
+        prevSlide();
+      });
 
       // Evita arrastar imagens individualmente.
       cells.forEach((cell) => {
@@ -344,8 +350,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Reprodução automática: só avança quando a pessoa não está interagindo.
       let autoplayInterval = null;
-      let isPointerOverGallery = false;
-      let isGalleryFocused = false;
+      let manualResumeTimeout = null;
       let isGalleryVisible = false;
 
       function stopAutoplay() {
@@ -361,8 +366,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (
           !isGalleryVisible ||
           document.hidden ||
-          isPointerOverGallery ||
-          isGalleryFocused ||
           isDragging
         ) {
           return;
@@ -377,38 +380,31 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 2000);
       }
 
-      // Inclui os controles: eles ficam fora de .gallery, mas dentro do wrapper.
+      // Após uma ação manual, aguarda 4 segundos sem novos cliques
+      // antes de retomar a rotação automática.
+      function pauseForManualNavigation() {
+        stopAutoplay();
+        clearTimeout(manualResumeTimeout);
+
+        manualResumeTimeout = setTimeout(() => {
+          manualResumeTimeout = null;
+          startAutoplay();
+        }, 4000);
+      }
+
+      // A rotação continua mesmo com o cursor sobre as fotos ou controles.
+      // Somente os cliques nas setas pausam temporariamente o autoplay.
       const galleryInteractionArea = gallery.parentElement || gallery;
 
-      galleryInteractionArea.addEventListener("mouseenter", () => {
-        isPointerOverGallery = true;
-        stopAutoplay();
+      // Mantém a pausa enquanto a aba estiver em segundo plano.
+      gallery.addEventListener("pointerdown", (event) => {
+        if (!event.target.closest("button")) stopAutoplay();
       });
-
-      galleryInteractionArea.addEventListener("mouseleave", () => {
-        isPointerOverGallery = false;
-        startAutoplay();
-      });
-
-      galleryInteractionArea.addEventListener("focusin", () => {
-        isGalleryFocused = true;
-        stopAutoplay();
-      });
-
-      galleryInteractionArea.addEventListener("focusout", (event) => {
-        if (!galleryInteractionArea.contains(event.relatedTarget)) {
-          isGalleryFocused = false;
-          startAutoplay();
-        }
-      });
-
-      // Ao começar a arrastar, interrompe; ao terminar, retoma após a pausa.
-      gallery.addEventListener("pointerdown", stopAutoplay);
       gallery.addEventListener("pointerup", () => {
-        if (!isPointerOverGallery) startAutoplay();
+        if (!manualResumeTimeout && !document.hidden) startAutoplay();
       });
       gallery.addEventListener("pointercancel", () => {
-        if (!isPointerOverGallery) startAutoplay();
+        if (!manualResumeTimeout && !document.hidden) startAutoplay();
       });
 
       document.addEventListener("visibilitychange", () => {
