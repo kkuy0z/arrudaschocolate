@@ -415,9 +415,16 @@ header nav ul li a.active::after {
 ========================================= */
 
 .destaques-section {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   padding: 100px 0 90px;
-  background: var(--branco);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.78)),
+    url("../../assets/destaque.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   overflow: hidden;
 }
 
