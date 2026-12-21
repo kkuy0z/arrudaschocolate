@@ -996,6 +996,122 @@ header nav ul li a.active::after {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* AJUSTES RESPONSIVOS — FLUXO COMO FUNCIONA */
+@media (max-width: 1100px) and (min-width: 651px) {
+  .process-flow {
+    max-width: 900px;
+    column-gap: clamp(35px, 8vw, 100px);
+    padding-inline: 22px;
+  }
+
+  .process-step {
+    width: min(100%, 285px);
+  }
+
+  .process-curve {
+    opacity: 0.85;
+  }
+}
+
+@media (max-width: 650px) {
+  .process-flow {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 34px;
+    min-height: 0;
+    padding: 0 8px;
+  }
+
+  .process-curve {
+    display: block;
+    inset: 0 auto 0 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .process-curve path {
+    display: none;
+  }
+
+  .process-step,
+  .process-step:nth-of-type(1),
+  .process-step:nth-of-type(2),
+  .process-step:nth-of-type(3),
+  .process-step:nth-of-type(4) {
+    width: min(100%, 340px);
+    min-height: 142px;
+    margin: 0;
+    align-self: center;
+    transform: none;
+  }
+
+  .process-step:nth-of-type(even) {
+    align-self: flex-end;
+  }
+
+  .process-step:nth-of-type(odd) {
+    align-self: flex-start;
+  }
+
+  .process-step.is-active {
+    transform: translateY(-2px);
+  }
+
+  .process-detail {
+    width: 100%;
+    min-height: 0;
+    margin-top: 26px;
+  }
+}
+
+@media (max-width: 420px) {
+  .process-heading {
+    margin-bottom: 38px;
+  }
+
+  .process-heading p {
+    font-size: 13px;
+  }
+
+  .process-flow {
+    gap: 24px;
+    padding-inline: 2px;
+  }
+
+  .process-step,
+  .process-step:nth-of-type(1),
+  .process-step:nth-of-type(2),
+  .process-step:nth-of-type(3),
+  .process-step:nth-of-type(4) {
+    width: 88%;
+    min-height: 132px;
+    padding: 30px 18px 20px;
+  }
+
+  .process-title {
+    font-size: 19px;
+  }
+
+  .process-detail {
+    padding: 22px 18px;
+  }
+
+  .process-detail h3 {
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process-step,
+  .process-icon,
+  .process-detail {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 /* ==================================================
    9. CONTATO
 ================================================== */
