@@ -475,21 +475,25 @@ header nav ul li a.active::after {
 .record-mark {
   position: relative;
   z-index: 2;
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
   display: grid;
   place-items: center;
   width: 55px;
   height: 55px;
-  border: 1px solid rgba(34, 11, 0, .22);
+  border: 1px solid rgba(255, 255, 255, .75);
   border-radius: 50%;
-  background: var(--branco);
-  color: var(--record-accent);
+  background: rgba(255, 255, 255, .92);
+  color: var(--marrom);
   font: 500 25px var(--fonte-titulo);
-  transform: translateX(-12%);
+  transform: translate(-50%, -50%);
   transition: transform .5s ease;
 }
 
 .catalog-record:hover .record-mark,
-.catalog-record:focus-visible .record-mark { transform: translateX(-4%) scale(1.08); }
+.catalog-record:focus-visible .record-mark { transform: translate(-50%, -50%) scale(1.08); }
 
 .record-info {
   position: absolute;
