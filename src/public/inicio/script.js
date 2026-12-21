@@ -66,16 +66,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!cell) return 0;
 
-        const galleryWidth = gallery.clientWidth;
-        const trackRect = track.getBoundingClientRect();
+        const galleryRect = gallery.getBoundingClientRect();
         const cellRect = cell.getBoundingClientRect();
 
-        // Mede o card em relação à própria faixa. offsetLeft pode usar
-        // outro elemento como referência e deslocar o primeiro card.
+        // Mede o centro do card diretamente em relação à área visível
+        // da galeria, usando a mesma referência do centro do viewport.
         const cellCenter =
-          cellRect.left - trackRect.left + cellRect.width / 2;
+          cellRect.left - galleryRect.left + cellRect.width / 2;
 
-        return galleryWidth / 2 - cellCenter;
+        return gallery.clientWidth / 2 - cellCenter;
       }
 
       // Aplica a posição do carrossel.
