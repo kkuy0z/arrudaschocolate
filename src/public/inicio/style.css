@@ -396,7 +396,7 @@ header nav ul li a.active::after {
   max-width: 1180px;
   min-height: 390px;
   margin: 0 auto;
-  transition: grid-template-columns 1.9s cubic-bezier(.22, .61, .36, 1);
+  transition: grid-template-columns 1.15s cubic-bezier(.22, .61, .36, 1);
 }
 
 .catalog-record {
@@ -521,7 +521,7 @@ header nav ul li a.active::after {
   gap: 8px;
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity .65s ease .42s, transform .9s cubic-bezier(.22,.61,.36,1) .35s;
+  transition: opacity .45s ease .12s, transform .55s cubic-bezier(.22,.61,.36,1) .1s;
   pointer-events: none;
   color: #ffffff;
   text-shadow: 0 2px 8px rgba(0, 0, 0, .78);
