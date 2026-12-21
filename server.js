@@ -75,6 +75,7 @@ app.use(
 
 app.use(express.json({ limit: "1mb" }));
 app.use("/assets", express.static(path.join(__dirname, "src", "assets")));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use(express.static(path.join(__dirname, "src", "public")));
 
 const loginLimiter = rateLimit({
@@ -295,8 +296,8 @@ app.post("/api/admin/produtos", autenticar, async (req, res, next) => {
       ? Number(req.body.categoria_id)
       : null;
     const [result] = await pool.execute(
-      `INSERT INTO produtos (categoria_id, nome, slug, descricao, preco, imagem, disponivel, destaque, ordem)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO produtos (categoria_id, nome, slug, descricao, preco, imagem, disponivel, destaque, ordem, aceita_encomenda)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         categoriaId,
         nome,
@@ -307,6 +308,7 @@ app.post("/api/admin/produtos", autenticar, async (req, res, next) => {
         req.body.disponivel !== false,
         Boolean(req.body.destaque),
         Number(req.body.ordem || 0),
+        Boolean(req.body.aceita_encomenda),
       ],
     );
     res
@@ -326,7 +328,7 @@ app.put("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
       : null;
     const [result] = await pool.execute(
       `UPDATE produtos SET categoria_id = ?, nome = ?, descricao = ?, preco = ?, imagem = ?,
-       disponivel = ?, destaque = ?, ordem = ? WHERE id = ?`,
+       disponivel = ?, destaque = ?, ordem = ?, aceita_encomenda = ? WHERE id = ?`,
       [
         categoriaId,
         String(req.body.nome).trim(),
@@ -336,6 +338,7 @@ app.put("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
         req.body.disponivel !== false,
         Boolean(req.body.destaque),
         Number(req.body.ordem || 0),
+        Boolean(req.body.aceita_encomenda),
         Number(req.params.id),
       ],
     );
