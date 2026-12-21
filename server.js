@@ -360,7 +360,7 @@ app.delete("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
   }
 });
 
-const uploadDir = path.join(__dirname, "..", "uploads");
+const uploadDir = path.join(__dirname, "uploads");
 fs.mkdirSync(uploadDir, { recursive: true });
 const storage = multer.diskStorage({
   destination: (_req, _file, callback) => callback(null, uploadDir),
@@ -396,6 +396,8 @@ app.post(
     res.status(201).json({ caminho: `/uploads/${req.file.filename}` });
   },
 );
+
+require("./server/modules/management")(app, pool, autenticar);
 
 app.use((error, _req, res, _next) => {
   console.error(error);
