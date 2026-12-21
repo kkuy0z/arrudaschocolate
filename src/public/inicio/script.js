@@ -263,6 +263,7 @@ document.addEventListener("DOMContentLoaded", () => {
       let autoplayInterval = null;
       let isPointerOverGallery = false;
       let isGalleryFocused = false;
+      let isGalleryVisible = false;
 
       function stopAutoplay() {
         if (autoplayInterval !== null) {
@@ -276,6 +277,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (
           prefersReducedMotion.matches ||
+          !isGalleryVisible ||
           document.hidden ||
           isPointerOverGallery ||
           isGalleryFocused ||
@@ -358,10 +360,32 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       imagesReady.then(() => {
+        // Posiciona o primeiro destaque sem animação antes de iniciar o autoplay.
         updateGallery(false);
-        requestAnimationFrame(() => {
-          requestAnimationFrame(startAutoplay);
-        });
+
+        // O autoplay só começa quando a seção realmente entra na tela.
+        if ("IntersectionObserver" in window) {
+          const galleryObserver = new IntersectionObserver(
+            (entries) => {
+              const entry = entries[0];
+              isGalleryVisible = Boolean(entry && entry.isIntersecting);
+
+              if (isGalleryVisible) {
+                startAutoplay();
+              } else {
+                stopAutoplay();
+              }
+            },
+            { threshold: 0.35 },
+          );
+
+          galleryObserver.observe(galleryInteractionArea);
+        } else {
+          isGalleryVisible = true;
+          requestAnimationFrame(() => {
+            requestAnimationFrame(startAutoplay);
+          });
+        }
       });
     }
   }
