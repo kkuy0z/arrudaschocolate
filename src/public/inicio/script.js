@@ -258,6 +258,104 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* =========================================
+     2. FLUXO INTERATIVO — COMO FUNCIONA
+  ========================================= */
+
+  const processFlow = document.querySelector("#process-flow");
+
+  if (processFlow) {
+    const steps = Array.from(processFlow.querySelectorAll(".process-step"));
+    const progressFill = document.querySelector("#process-progress-fill");
+    const detail = document.querySelector(".process-detail");
+    const detailKicker = document.querySelector("#process-detail-kicker");
+    const detailTitle = document.querySelector("#process-detail-title");
+    const detailText = document.querySelector("#process-detail-text");
+    const detailLink = document.querySelector("#process-detail-link");
+
+    const processContent = [
+      {
+        title: "Escolha seus favoritos",
+        text: "Explore nosso cardápio e selecione os doces, bolos ou salgados que deseja encomendar.",
+        link: "Explorar cardápio",
+        href: "cardapio.html",
+      },
+      {
+        title: "Combine a data da entrega",
+        text: "Entre em contato para informar a data desejada e consultar a disponibilidade. Faça sua encomenda com pelo menos 7 dias de antecedência.",
+        link: "Consultar disponibilidade",
+        href: "https://wa.me/5511947802179",
+      },
+      {
+        title: "Confirme sua encomenda",
+        text: "Com os detalhes alinhados, confirme o pedido realizando o sinal de 30% via PIX. Assim, sua encomenda fica reservada.",
+        link: "Falar pelo WhatsApp",
+        href: "https://wa.me/5511947802179",
+      },
+      {
+        title: "Receba e aproveite",
+        text: "Na data combinada, receba sua encomenda por entrega e aproveite seus momentos especiais.",
+        link: "Tirar dúvidas",
+        href: "https://wa.me/5511947802179",
+      },
+    ];
+
+    function activateProcessStep(index) {
+      const content = processContent[index];
+
+      if (!content) return;
+
+      steps.forEach((step, stepIndex) => {
+        const active = stepIndex === index;
+        step.classList.toggle("is-active", active);
+        step.setAttribute("aria-pressed", String(active));
+      });
+
+      if (progressFill) {
+        progressFill.style.width = `${(index / (steps.length - 1)) * 100}%`;
+      }
+
+      if (detail) {
+        detail.classList.remove("is-changing");
+        // Reinicia a animação de entrada ao trocar de etapa.
+        void detail.offsetWidth;
+        detail.classList.add("is-changing");
+      }
+
+      if (detailKicker) {
+        detailKicker.textContent = `ETAPA 0${index + 1} DE 0${steps.length}`;
+      }
+
+      if (detailTitle) detailTitle.textContent = content.title;
+      if (detailText) detailText.textContent = content.text;
+
+      if (detailLink) {
+        detailLink.href = content.href;
+        detailLink.textContent = content.link;
+        detailLink.setAttribute("aria-label", content.link);
+        if (content.href.startsWith("https://")) {
+          detailLink.target = "_blank";
+          detailLink.rel = "noopener noreferrer";
+        } else {
+          detailLink.removeAttribute("target");
+          detailLink.removeAttribute("rel");
+        }
+        const arrow = document.createElement("span");
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = " ↗";
+        detailLink.appendChild(arrow);
+      }
+    }
+
+    steps.forEach((step, index) => {
+      step.addEventListener("mouseenter", () => activateProcessStep(index));
+      step.addEventListener("focus", () => activateProcessStep(index));
+      step.addEventListener("click", () => activateProcessStep(index));
+    });
+
+    activateProcessStep(0);
+  }
+
+  /* =========================================
      2. NAVEGAÇÃO SUAVE
   ========================================= */
 
