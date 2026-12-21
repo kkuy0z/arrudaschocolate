@@ -433,7 +433,8 @@ header nav ul li a.active::after {
   z-index: 3;
   top: 18px;
   left: 17px;
-  color: rgba(34, 11, 0, .58);
+  color: #ffffff;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, .75);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 1.2px;
@@ -530,6 +531,8 @@ header nav ul li a.active::after {
   transform: translateY(12px);
   transition: opacity .25s ease .12s, transform .35s ease .12s;
   pointer-events: none;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .78);
 }
 
 .catalog-record:hover .record-info,
@@ -539,13 +542,14 @@ header nav ul li a.active::after {
 }
 
 .record-info strong {
+  color: #ffffff;
   font: 500 27px var(--fonte-titulo);
   white-space: nowrap;
 }
 
 .record-info small {
   max-width: 210px;
-  color: rgba(34, 11, 0, .72);
+  color: rgba(255, 255, 255, .94);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -556,14 +560,29 @@ header nav ul li a.active::after {
   gap: 14px;
   margin-top: 8px;
   padding-top: 10px;
-  border-top: 1px solid rgba(34, 11, 0, .25);
-  color: var(--marrom);
+  border-top: 1px solid rgba(255, 255, 255, .55);
+  color: #ffffff;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 1.4px;
 }
 
-.record-link b { color: var(--record-accent); font-size: 15px; }
+.record-link b { color: #ffffff; font-size: 15px; }
+
+/* Contraste para os textos sobre as fotografias do catálogo */
+.catalog-record::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, .32) 0%,
+    transparent 35%,
+    rgba(0, 0, 0, .72) 100%
+  );
+}
 
 @media (max-width: 900px) {
   .catalog-records { min-height: 340px; height: 340px; gap: 9px; }
