@@ -74,10 +74,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // Aplica a posição do carrossel.
-      function updateGallery(animate = true) {
+      function updateGallery(animate = true, duration = 2200) {
         const shouldAnimate = animate && !prefersReducedMotion.matches;
 
-        track.style.transition = shouldAnimate ? "transform 2.2s cubic-bezier(0.22, 0.61, 0.36, 1)" : "none";
+        track.style.transition = shouldAnimate
+          ? `transform ${duration}ms cubic-bezier(0.22, 0.61, 0.36, 1)`
+          : "none";
 
         track.style.transform = `translateX(${getPosition(currentIndex)}px)`;
       }
@@ -104,35 +106,35 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // Navega até determinado índice.
-      function goToSlide(index) {
+      function goToSlide(index, duration = 2200) {
         if (isAnimating || isDragging) return;
 
         isAnimating = true;
         currentIndex = index;
 
-        updateGallery(true);
+        updateGallery(true, duration);
 
         // Garante que o bloqueio seja liberado mesmo
         // quando o navegador não dispara transitionend.
         if (prefersReducedMotion.matches) {
           finishTransition();
         } else {
-          animationFallback = setTimeout(finishTransition, 650);
+          animationFallback = setTimeout(finishTransition, duration + 150);
         }
       }
 
       // Próximo card.
-      function nextSlide() {
+      function nextSlide(duration = 2200) {
         if (isAnimating || isDragging) return;
 
-        goToSlide(currentIndex + 1);
+        goToSlide(currentIndex + 1, duration);
       }
 
       // Card anterior.
       function prevSlide() {
         if (isAnimating || isDragging) return;
 
-        goToSlide(currentIndex - 1);
+        goToSlide(currentIndex - 1, 2200);
       }
 
       // Detecta o fim da animação.
@@ -277,12 +279,12 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
-        // Aguarda um intervalo maior entre cada imagem para um ritmo tranquilo.
+        // Avanço automático a cada segundo, com transição própria mais curta.
         autoplayInterval = setInterval(() => {
           if (!isAnimating && !isDragging) {
-            nextSlide();
+            nextSlide(700);
           }
-        }, 6500);
+        }, 1000);
       }
 
       gallery.addEventListener("mouseenter", () => {
