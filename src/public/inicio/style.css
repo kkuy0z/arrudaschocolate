@@ -819,13 +819,13 @@ header nav ul li a.active::after {
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(190px, auto));
+  grid-template-rows: repeat(3, minmax(210px, auto));
   column-gap: clamp(55px, 14vw, 190px);
   row-gap: 26px;
-  max-width: 1040px;
-  min-height: 660px;
+  max-width: 1080px;
+  min-height: 720px;
   margin: 0 auto;
-  padding: 22px 34px;
+  padding: 30px 34px;
   isolation: isolate;
 }
 
@@ -850,8 +850,8 @@ header nav ul li a.active::after {
 .process-step {
   position: relative;
   width: min(100%, 310px);
-  min-height: 180px;
-  padding: 28px 24px 24px;
+  min-height: 200px;
+  padding: 34px 26px 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
