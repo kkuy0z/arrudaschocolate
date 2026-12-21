@@ -5,6 +5,94 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   /* =========================================
+     NAVBAR RETRÁTIL + MENU MOBILE
+  ========================================= */
+
+  const siteHeader = document.querySelector("#site-header");
+  const menuToggle = document.querySelector(".menu-toggle");
+  const mainNavigation = document.querySelector("#main-navigation");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (siteHeader) {
+    let previousScrollY = window.scrollY;
+    let scrollTicking = false;
+
+    const closeMobileMenu = () => {
+      siteHeader.classList.remove("menu-open");
+      menuToggle?.setAttribute("aria-expanded", "false");
+      menuToggle?.setAttribute("aria-label", "Abrir menu");
+    };
+
+    menuToggle?.addEventListener("click", () => {
+      const isOpen = menuToggle.getAttribute("aria-expanded") !== "true";
+      siteHeader.classList.toggle("menu-open", isOpen);
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.setAttribute("aria-label", isOpen ? "Fechar menu" : "Abrir menu");
+      if (isOpen) siteHeader.classList.remove("header-hidden");
+    });
+
+    mainNavigation?.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeMobileMenu);
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!siteHeader.contains(event.target)) closeMobileMenu();
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMobileMenu();
+    });
+
+    window.addEventListener("scroll", () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+
+      window.requestAnimationFrame(() => {
+        const currentScrollY = window.scrollY;
+        const menuIsOpen = siteHeader.classList.contains("menu-open");
+        siteHeader.classList.toggle("header-scrolled", currentScrollY > 18);
+
+        if (!menuIsOpen) {
+          if (currentScrollY < 70 || currentScrollY < previousScrollY - 5) {
+            siteHeader.classList.remove("header-hidden");
+          } else if (currentScrollY > previousScrollY + 7) {
+            siteHeader.classList.add("header-hidden");
+          }
+        }
+
+        previousScrollY = Math.max(0, currentScrollY);
+        scrollTicking = false;
+      });
+    }, { passive: true });
+  }
+
+  /* =========================================
+     ANIMAÇÕES DE ENTRADA AO ROLAR
+  ========================================= */
+
+  const revealTargets = document.querySelectorAll(
+    "#categorias .catalog-heading, .catalog-record, .destaques-header, .gallery-wrapper, .order-copy, .order-notes, .process-heading, .process-step, .process-detail, #contato > h1, #contato > h2, .contact-card, .delivery-header, .delivery-card"
+  );
+
+  if (reduceMotion.matches || !("IntersectionObserver" in window)) {
+    revealTargets.forEach((element) => element.classList.add("is-revealed"));
+  } else {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-revealed");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+
+    revealTargets.forEach((element, index) => {
+      element.classList.add("reveal-on-scroll");
+      element.style.transitionDelay = (Math.min(index % 4, 3) * 75) + "ms";
+      revealObserver.observe(element);
+    });
+  }
+
+  /* =========================================
      1. CARROSSEL INFINITO
   ========================================= */
 
