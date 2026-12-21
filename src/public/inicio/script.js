@@ -359,7 +359,6 @@ document.addEventListener("DOMContentLoaded", () => {
         stopAutoplay();
 
         if (
-          prefersReducedMotion.matches ||
           !isGalleryVisible ||
           document.hidden ||
           isPointerOverGallery ||
@@ -421,12 +420,9 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       prefersReducedMotion.addEventListener?.("change", () => {
-        updateGallery(false);
-        if (prefersReducedMotion.matches) {
-          stopAutoplay();
-        } else {
-          startAutoplay();
-        }
+        // A preferência de movimento reduzido não desativa o autoplay
+        // solicitado para esta galeria; apenas atualiza o estado visual.
+        startAutoplay();
       });
 
       // Aguarda as imagens terem dimensões definitivas antes de posicionar
