@@ -1,0 +1,2 @@
+/* Complementos dos módulos operacionais */
+.module-view{animation:moduleIn .25s ease both}@keyframes moduleIn{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:none}}
