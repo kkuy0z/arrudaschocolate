@@ -4,9 +4,8 @@
   "private": true,
   "description": "Site, API e painel administrativo da Arruda's Chocolates",
   "scripts": {
-    "start": "node server/index.js",
-    "dev": "nodemon server/index.js",
-    "admin:create": "node server/scripts/create-admin.js"
+    "start": "node server.js",
+    "dev": "nodemon server.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

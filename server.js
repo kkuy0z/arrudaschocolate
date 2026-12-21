@@ -16,7 +16,9 @@ const port = Number(process.env.PORT || 3000);
 const jwtSecret = process.env.JWT_SECRET;
 
 if (!jwtSecret || jwtSecret.length < 32) {
-  throw new Error("Defina JWT_SECRET com pelo menos 32 caracteres no arquivo .env.");
+  throw new Error(
+    "Defina JWT_SECRET com pelo menos 32 caracteres no arquivo .env.",
+  );
 }
 
 const pool = mysql.createPool({
@@ -28,39 +30,59 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-  charset: "utf8mb4"
+  charset: "utf8mb4",
 });
 
 const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173")
-  .split(",").map((origin) => origin.trim()).filter(Boolean);
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
-app.use(helmet({
-  crossOriginResourcePolicy: { policy: "cross-origin" },
-  contentSecurityPolicy: { directives: {
-    defaultSrc: ["'self'"],
-    scriptSrc: ["'self'", "'unsafe-inline'"],
-    styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-    fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
-    imgSrc: ["'self'", "data:", "https:"],
-    connectSrc: ["'self'"]
-  } }
-}));
-app.use(cors({
-  origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error("Origem não autorizada pelo CORS."));
-  }
-}));
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+        imgSrc: ["'self'", "data:", "https:"],
+        connectSrc: ["'self'"],
+      },
+    },
+  }),
+);
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Permite requisições sem origem, como ferramentas locais.
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      const allowedOrigins = ["http://localhost:3000", "http://127.0.0.1:3000"];
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Origem não autorizada pelo CORS."));
+    },
+    credentials: true,
+  }),
+);
+
 app.use(express.json({ limit: "1mb" }));
-app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
-app.use(express.static(path.join(__dirname, "..", "src", "public")));
+app.use("/assets", express.static(path.join(__dirname, "src", "assets")));
+app.use(express.static(path.join(__dirname, "src", "public")));
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
   standardHeaders: "draft-7",
   legacyHeaders: false,
-  message: { erro: "Muitas tentativas. Aguarde alguns minutos." }
+  message: { erro: "Muitas tentativas. Aguarde alguns minutos." },
 });
 
 function autenticar(req, res, next) {
@@ -76,21 +98,28 @@ function autenticar(req, res, next) {
 }
 
 function slugify(value) {
-  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 function validarProduto(body) {
   const nome = String(body.nome || "").trim();
   const preco = Number(body.preco);
-  if (!nome || nome.length > 160) return "Informe um nome válido (até 160 caracteres).";
+  if (!nome || nome.length > 160)
+    return "Informe um nome válido (até 160 caracteres).";
   if (!Number.isFinite(preco) || preco < 0) return "Informe um preço válido.";
   return null;
 }
 
 function validarCategoria(body) {
   const nome = String(body.nome || "").trim();
-  if (!nome || nome.length > 100) return "Informe um nome válido (até 100 caracteres).";
+  if (!nome || nome.length > 100)
+    return "Informe um nome válido (até 100 caracteres).";
   return null;
 }
 
@@ -105,31 +134,47 @@ app.get("/api/health", async (_req, res) => {
 
 app.post("/api/admin/login", loginLimiter, async (req, res, next) => {
   try {
-    const email = String(req.body.email || "").trim().toLowerCase();
+    const email = String(req.body.email || "")
+      .trim()
+      .toLowerCase();
     const senha = String(req.body.senha || "");
-    if (!email || !senha) return res.status(400).json({ erro: "Informe e-mail e senha." });
+    if (!email || !senha)
+      return res.status(400).json({ erro: "Informe e-mail e senha." });
     const [rows] = await pool.execute(
-      "SELECT id, nome, email, senha_hash, ativo FROM administradores WHERE email = ? LIMIT 1", [email]
+      "SELECT id, nome, email, senha_hash, ativo FROM administradores WHERE email = ? LIMIT 1",
+      [email],
     );
     const admin = rows[0];
-    if (!admin || !admin.ativo || !(await bcrypt.compare(senha, admin.senha_hash))) {
+    if (
+      !admin ||
+      !admin.ativo ||
+      !(await bcrypt.compare(senha, admin.senha_hash))
+    ) {
       return res.status(401).json({ erro: "E-mail ou senha inválidos." });
     }
     const token = jwt.sign(
       { id: admin.id, nome: admin.nome, email: admin.email, role: "admin" },
-      jwtSecret, { expiresIn: process.env.JWT_EXPIRES_IN || "8h" }
+      jwtSecret,
+      { expiresIn: process.env.JWT_EXPIRES_IN || "8h" },
     );
-    res.json({ token, administrador: { id: admin.id, nome: admin.nome, email: admin.email } });
-  } catch (error) { next(error); }
+    res.json({
+      token,
+      administrador: { id: admin.id, nome: admin.nome, email: admin.email },
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.get("/api/categorias", async (_req, res, next) => {
   try {
     const [rows] = await pool.execute(
-      "SELECT id, nome, slug, descricao, imagem, ordem FROM categorias WHERE ativa = TRUE ORDER BY ordem, nome"
+      "SELECT id, nome, slug, descricao, imagem, ordem FROM categorias WHERE ativa = TRUE ORDER BY ordem, nome",
     );
     res.json(rows);
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.get("/api/produtos", async (req, res, next) => {
@@ -139,7 +184,10 @@ app.get("/api/produtos", async (req, res, next) => {
       p.destaque, p.ordem, c.id AS categoria_id, c.nome AS categoria_nome, c.slug AS categoria_slug
       FROM produtos p LEFT JOIN categorias c ON c.id = p.categoria_id
       WHERE p.disponivel = TRUE AND (c.id IS NULL OR c.ativa = TRUE)`;
-    if (req.query.categoria) { sql += " AND c.slug = ?"; params.push(String(req.query.categoria)); }
+    if (req.query.categoria) {
+      sql += " AND c.slug = ?";
+      params.push(String(req.query.categoria));
+    }
     if (req.query.busca) {
       sql += " AND (p.nome LIKE ? OR p.descricao LIKE ?)";
       const term = `%${String(req.query.busca).slice(0, 100)}%`;
@@ -148,14 +196,20 @@ app.get("/api/produtos", async (req, res, next) => {
     sql += " ORDER BY p.destaque DESC, p.ordem, p.nome";
     const [rows] = await pool.execute(sql, params);
     res.json(rows);
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.get("/api/admin/categorias", autenticar, async (_req, res, next) => {
   try {
-    const [rows] = await pool.execute("SELECT * FROM categorias ORDER BY ordem, nome");
+    const [rows] = await pool.execute(
+      "SELECT * FROM categorias ORDER BY ordem, nome",
+    );
     res.json(rows);
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.post("/api/admin/categorias", autenticar, async (req, res, next) => {
@@ -166,11 +220,21 @@ app.post("/api/admin/categorias", autenticar, async (req, res, next) => {
     const slug = slugify(req.body.slug || nome) + "-" + Date.now().toString(36);
     const [result] = await pool.execute(
       "INSERT INTO categorias (nome, slug, descricao, imagem, ativa, ordem) VALUES (?, ?, ?, ?, ?, ?)",
-      [nome, slug, String(req.body.descricao || "").trim() || null, req.body.imagem || null,
-       req.body.ativa !== false, Number(req.body.ordem || 0)]
+      [
+        nome,
+        slug,
+        String(req.body.descricao || "").trim() || null,
+        req.body.imagem || null,
+        req.body.ativa !== false,
+        Number(req.body.ordem || 0),
+      ],
     );
-    res.status(201).json({ id: result.insertId, mensagem: "Categoria cadastrada." });
-  } catch (error) { next(error); }
+    res
+      .status(201)
+      .json({ id: result.insertId, mensagem: "Categoria cadastrada." });
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.put("/api/admin/categorias/:id", autenticar, async (req, res, next) => {
@@ -179,30 +243,46 @@ app.put("/api/admin/categorias/:id", autenticar, async (req, res, next) => {
     if (invalid) return res.status(400).json({ erro: invalid });
     const [result] = await pool.execute(
       "UPDATE categorias SET nome = ?, descricao = ?, imagem = ?, ativa = ?, ordem = ? WHERE id = ?",
-      [String(req.body.nome).trim(), String(req.body.descricao || "").trim() || null,
-       req.body.imagem || null, req.body.ativa !== false, Number(req.body.ordem || 0), Number(req.params.id)]
+      [
+        String(req.body.nome).trim(),
+        String(req.body.descricao || "").trim() || null,
+        req.body.imagem || null,
+        req.body.ativa !== false,
+        Number(req.body.ordem || 0),
+        Number(req.params.id),
+      ],
     );
-    if (!result.affectedRows) return res.status(404).json({ erro: "Categoria não encontrada." });
+    if (!result.affectedRows)
+      return res.status(404).json({ erro: "Categoria não encontrada." });
     res.json({ mensagem: "Categoria atualizada." });
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.delete("/api/admin/categorias/:id", autenticar, async (req, res, next) => {
   try {
-    const [result] = await pool.execute("DELETE FROM categorias WHERE id = ?", [Number(req.params.id)]);
-    if (!result.affectedRows) return res.status(404).json({ erro: "Categoria não encontrada." });
+    const [result] = await pool.execute("DELETE FROM categorias WHERE id = ?", [
+      Number(req.params.id),
+    ]);
+    if (!result.affectedRows)
+      return res.status(404).json({ erro: "Categoria não encontrada." });
     res.json({ mensagem: "Categoria excluída." });
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.get("/api/admin/produtos", autenticar, async (_req, res, next) => {
   try {
     const [rows] = await pool.execute(
       `SELECT p.*, c.nome AS categoria_nome FROM produtos p
-       LEFT JOIN categorias c ON c.id = p.categoria_id ORDER BY p.criado_em DESC`
+       LEFT JOIN categorias c ON c.id = p.categoria_id ORDER BY p.criado_em DESC`,
     );
     res.json(rows);
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.post("/api/admin/produtos", autenticar, async (req, res, next) => {
@@ -211,41 +291,73 @@ app.post("/api/admin/produtos", autenticar, async (req, res, next) => {
     if (invalid) return res.status(400).json({ erro: invalid });
     const nome = String(req.body.nome).trim();
     const slug = slugify(req.body.slug || nome) + "-" + Date.now().toString(36);
-    const categoriaId = req.body.categoria_id ? Number(req.body.categoria_id) : null;
+    const categoriaId = req.body.categoria_id
+      ? Number(req.body.categoria_id)
+      : null;
     const [result] = await pool.execute(
       `INSERT INTO produtos (categoria_id, nome, slug, descricao, preco, imagem, disponivel, destaque, ordem)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [categoriaId, nome, slug, String(req.body.descricao || "").trim() || null,
-       Number(req.body.preco), req.body.imagem || null, req.body.disponivel !== false,
-       Boolean(req.body.destaque), Number(req.body.ordem || 0)]
+      [
+        categoriaId,
+        nome,
+        slug,
+        String(req.body.descricao || "").trim() || null,
+        Number(req.body.preco),
+        req.body.imagem || null,
+        req.body.disponivel !== false,
+        Boolean(req.body.destaque),
+        Number(req.body.ordem || 0),
+      ],
     );
-    res.status(201).json({ id: result.insertId, mensagem: "Produto cadastrado." });
-  } catch (error) { next(error); }
+    res
+      .status(201)
+      .json({ id: result.insertId, mensagem: "Produto cadastrado." });
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.put("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
   try {
     const invalid = validarProduto(req.body);
     if (invalid) return res.status(400).json({ erro: invalid });
-    const categoriaId = req.body.categoria_id ? Number(req.body.categoria_id) : null;
+    const categoriaId = req.body.categoria_id
+      ? Number(req.body.categoria_id)
+      : null;
     const [result] = await pool.execute(
       `UPDATE produtos SET categoria_id = ?, nome = ?, descricao = ?, preco = ?, imagem = ?,
        disponivel = ?, destaque = ?, ordem = ? WHERE id = ?`,
-      [categoriaId, String(req.body.nome).trim(), String(req.body.descricao || "").trim() || null,
-       Number(req.body.preco), req.body.imagem || null, req.body.disponivel !== false,
-       Boolean(req.body.destaque), Number(req.body.ordem || 0), Number(req.params.id)]
+      [
+        categoriaId,
+        String(req.body.nome).trim(),
+        String(req.body.descricao || "").trim() || null,
+        Number(req.body.preco),
+        req.body.imagem || null,
+        req.body.disponivel !== false,
+        Boolean(req.body.destaque),
+        Number(req.body.ordem || 0),
+        Number(req.params.id),
+      ],
     );
-    if (!result.affectedRows) return res.status(404).json({ erro: "Produto não encontrado." });
+    if (!result.affectedRows)
+      return res.status(404).json({ erro: "Produto não encontrado." });
     res.json({ mensagem: "Produto atualizado." });
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.delete("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
   try {
-    const [result] = await pool.execute("DELETE FROM produtos WHERE id = ?", [Number(req.params.id)]);
-    if (!result.affectedRows) return res.status(404).json({ erro: "Produto não encontrado." });
+    const [result] = await pool.execute("DELETE FROM produtos WHERE id = ?", [
+      Number(req.params.id),
+    ]);
+    if (!result.affectedRows)
+      return res.status(404).json({ erro: "Produto não encontrado." });
     res.json({ mensagem: "Produto excluído." });
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 const uploadDir = path.join(__dirname, "..", "uploads");
@@ -254,33 +366,54 @@ const storage = multer.diskStorage({
   destination: (_req, _file, callback) => callback(null, uploadDir),
   filename: (_req, file, callback) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    callback(null, `produto-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`);
-  }
+    callback(
+      null,
+      `produto-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`,
+    );
+  },
 });
 const upload = multer({
-  storage, limits: { fileSize: 5 * 1024 * 1024 },
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, callback) => {
     const allowed = ["image/jpeg", "image/png", "image/webp"];
-    callback(allowed.includes(file.mimetype) ? null : new Error("Envie uma imagem JPG, PNG ou WEBP."), allowed.includes(file.mimetype));
-  }
+    callback(
+      allowed.includes(file.mimetype)
+        ? null
+        : new Error("Envie uma imagem JPG, PNG ou WEBP."),
+      allowed.includes(file.mimetype),
+    );
+  },
 });
 
-app.post("/api/admin/upload", autenticar, upload.single("imagem"), (req, res) => {
-  if (!req.file) return res.status(400).json({ erro: "Selecione uma imagem." });
-  res.status(201).json({ caminho: `/uploads/${req.file.filename}` });
-});
+app.post(
+  "/api/admin/upload",
+  autenticar,
+  upload.single("imagem"),
+  (req, res) => {
+    if (!req.file)
+      return res.status(400).json({ erro: "Selecione uma imagem." });
+    res.status(201).json({ caminho: `/uploads/${req.file.filename}` });
+  },
+);
 
 app.use((error, _req, res, _next) => {
   console.error(error);
-  if (error.code === "ER_DUP_ENTRY") return res.status(409).json({ erro: "Já existe um registro com esses dados." });
-  if (error instanceof multer.MulterError) return res.status(400).json({ erro: "Não foi possível enviar a imagem." });
+  if (error.code === "ER_DUP_ENTRY")
+    return res
+      .status(409)
+      .json({ erro: "Já existe um registro com esses dados." });
+  if (error instanceof multer.MulterError)
+    return res.status(400).json({ erro: "Não foi possível enviar a imagem." });
   res.status(500).json({ erro: "Erro interno do servidor." });
 });
 
 app.listen(port, async () => {
   try {
     await pool.query("SELECT 1");
-    console.log(`API Arruda's Chocolates em http://localhost:${port} — MySQL conectado.`);
+    console.log(
+      `API Arruda's Chocolates em http://localhost:${port} — MySQL conectado.`,
+    );
   } catch (error) {
     console.error("API iniciou, mas não conectou ao MySQL:", error.message);
   }
