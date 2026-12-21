@@ -339,8 +339,25 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
 
-      updateGallery(false);
-      startAutoplay();
+      // Aguarda as imagens terem dimensões definitivas antes de posicionar
+      // o primeiro card. Isso evita o primeiro deslocamento brusco.
+      const galleryImages = Array.from(track.querySelectorAll("img"));
+      const imagesReady = Promise.all(
+        galleryImages.map((image) => {
+          if (image.complete) return Promise.resolve();
+          return new Promise((resolve) => {
+            image.addEventListener("load", resolve, { once: true });
+            image.addEventListener("error", resolve, { once: true });
+          });
+        }),
+      );
+
+      imagesReady.then(() => {
+        updateGallery(false);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(startAutoplay);
+        });
+      });
     }
   }
 
