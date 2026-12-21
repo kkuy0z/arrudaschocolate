@@ -467,29 +467,9 @@ header nav ul li a.active::after {
   overflow: hidden;
 }
 
-.record-art::before {
-  content: "";
-  position: absolute;
-  width: 205px;
-  height: 205px;
-  border-radius: 50%;
-  background: repeating-radial-gradient(circle, rgba(255,255,255,.22) 0 1px, transparent 2px 7px), var(--record-accent);
-  opacity: .88;
-  transform: translateX(14%);
-  transition: transform .55s cubic-bezier(.2,.75,.2,1), opacity .35s ease;
-}
-
+.record-art::before,
 .record-disc {
-  position: absolute;
-  width: 175px;
-  height: 175px;
-  border-radius: 50%;
-  background:
-    repeating-radial-gradient(circle, transparent 0 5px, rgba(255,255,255,.13) 6px 7px),
-    radial-gradient(circle, #f7eee8 0 9%, #b68d83 10% 12%, #35221d 13% 100%);
-  box-shadow: 0 12px 28px rgba(34, 11, 0, .2);
-  transform: translate(42%, 3%) rotate(-18deg);
-  transition: transform .65s cubic-bezier(.2,.75,.2,1);
+  display: none;
 }
 
 .record-mark {
@@ -507,12 +487,6 @@ header nav ul li a.active::after {
   transform: translateX(-12%);
   transition: transform .5s ease;
 }
-
-.catalog-record:hover .record-art::before,
-.catalog-record:focus-visible .record-art::before { transform: translateX(3%) scale(1.04); }
-
-.catalog-record:hover .record-disc,
-.catalog-record:focus-visible .record-disc { transform: translate(58%, 3%) rotate(0deg); }
 
 .catalog-record:hover .record-mark,
 .catalog-record:focus-visible .record-mark { transform: translateX(-4%) scale(1.08); }
@@ -588,8 +562,6 @@ header nav ul li a.active::after {
   .catalog-records { min-height: 340px; height: 340px; gap: 9px; }
   .catalog-record { height: 340px; padding: 12px; }
   .catalog-record:hover, .catalog-record:focus-visible { flex: 2.2 1 0; }
-  .record-disc { width: 145px; height: 145px; }
-  .record-art::before { width: 170px; height: 170px; }
 }
 
 @media (max-width: 650px) {
@@ -614,7 +586,6 @@ header nav ul li a.active::after {
   .catalog-record:hover,
   .catalog-record:focus-visible { flex-basis: 74%; transform: none; }
   .catalog-record:focus-visible .record-info { opacity: 1; transform: none; }
-  .catalog-record:focus-visible .record-disc { transform: translate(58%, 3%); }
   .catalog-record .record-info { opacity: 1; transform: none; }
   .record-info { left: 17px; bottom: 17px; }
   .record-info strong { font-size: 23px; }
