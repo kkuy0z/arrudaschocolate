@@ -680,8 +680,9 @@ header nav ul li a.active::after {
   align-items: center;
   gap: 18px;
 
-  padding-left: 12%;
-  padding-right: 12%;
+  /* Centraliza o primeiro card de 66% da largura. */
+  padding-left: 17%;
+  padding-right: 17%;
 
   transition: transform 0.5s ease;
   will-change: transform;
@@ -838,8 +839,9 @@ header nav ul li a.active::after {
   }
 
   .gallery-track {
-    padding-left: 8%;
-    padding-right: 8%;
+    /* Centraliza o primeiro card de 80% da largura. */
+    padding-left: 10%;
+    padding-right: 10%;
   }
 
   .gallery-cell {
