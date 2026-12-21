@@ -8,7 +8,20 @@
       name="description"
       content="Arruda's Chocolates: chocolates, bolos, doces e salgados preparados com carinho."
     />
+    <meta name="theme-color" content="#220b00" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Arruda's Chocolates" />
+    <meta property="og:title" content="Arruda's Chocolates | Feito com carinho" />
+    <meta property="og:description" content="Chocolates, bolos, doces e salgados preparados artesanalmente para adoçar seus melhores momentos." />
+    <meta property="og:image" content="https://raw.githubusercontent.com/kkuy0z/arrudaschocolate/main/src/assets/logo.jpg" />
+    <meta property="og:image:alt" content="Logo da Arruda's Chocolates" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Arruda's Chocolates | Feito com carinho" />
+    <meta name="twitter:description" content="Chocolates, bolos, doces e salgados preparados artesanalmente." />
+    <meta name="twitter:image" content="https://raw.githubusercontent.com/kkuy0z/arrudaschocolate/main/src/assets/logo.jpg" />
 
+    <link rel="icon" type="image/jpeg" href="../../assets/logo.jpg" />
+    <link rel="apple-touch-icon" href="../../assets/logo.jpg" />
     <title>Arruda's Chocolates</title>
 
     <link rel="stylesheet" href="./style.css" />
@@ -27,12 +40,16 @@
   <body>
     <!-- HEADER -->
 
-    <header>
-      <div class="logo-container">
+    <header class="site-header" id="site-header">
+      <a class="logo-container" href="#hero" aria-label="Arruda's Chocolates — voltar ao início">
         <img src="../../assets/logo.jpg" alt="Arruda's Chocolates" />
-      </div>
+      </a>
 
-      <nav>
+      <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="main-navigation">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav id="main-navigation" aria-label="Navegação principal">
         <ul>
           <li><a href="#hero" class="active">Início</a></li>
           <li><a href="#categorias">Catálogo</a></li>
