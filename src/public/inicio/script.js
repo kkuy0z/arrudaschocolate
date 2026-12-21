@@ -279,13 +279,13 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
-        // Avanço automático a cada 1,5 segundo, com movimento sereno e gradual.
+        // Avanço automático a cada 2 segundos, com movimento sereno e gradual.
         autoplayInterval = setInterval(() => {
           if (!isAnimating && !isDragging) {
             // Movimento sereno e orgânico, com aceleração e desaceleração graduais.
             nextSlide(1400, "cubic-bezier(0.37, 0, 0.63, 1)");
           }
-        }, 1500);
+        }, 2000);
       }
 
       // Inclui os controles: eles ficam fora de .gallery, mas dentro do wrapper.
