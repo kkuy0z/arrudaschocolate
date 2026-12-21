@@ -204,28 +204,49 @@
 
       <button type="button" id="encomendar">Fazer encomenda</button>
 
-      <h1>Como funciona?</h1>
+      <div class="process-heading">
+        <span class="section-label">SIMPLES E ESPECIAL</span>
+        <h2>Como funciona?</h2>
+        <p>Acompanhe as etapas da sua encomenda. Passe o mouse ou selecione cada etapa para saber mais.</p>
+      </div>
 
-      <div id="container">
-        <div class="card">
-          <h1>01. Escolha</h1>
-          <p>Explore nosso cardápio e selecione seus produtos.</p>
-        </div>
+      <div class="process-flow" id="process-flow" aria-label="Etapas para fazer uma encomenda">
+        <div class="process-progress" aria-hidden="true"><span id="process-progress-fill"></span></div>
 
-        <div class="card">
-          <h1>02. Agende</h1>
-          <p>Informe a data desejada e consulte a disponibilidade.</p>
-        </div>
+        <button class="process-step is-active" type="button" data-step="0" aria-pressed="true">
+          <span class="process-number">01</span>
+          <span class="process-icon" aria-hidden="true">✦</span>
+          <span class="process-title">Escolha</span>
+          <span class="process-short">Encontre seus favoritos</span>
+        </button>
 
-        <div class="card">
-          <h1>03. Pagamento</h1>
-          <p>Confirme sua encomenda com o sinal de 30% via PIX.</p>
-        </div>
+        <button class="process-step" type="button" data-step="1" aria-pressed="false">
+          <span class="process-number">02</span>
+          <span class="process-icon" aria-hidden="true">▦</span>
+          <span class="process-title">Agende</span>
+          <span class="process-short">Combine a data</span>
+        </button>
 
-        <div class="card">
-          <h1>04. Aproveite</h1>
-          <p>Receba sua encomenda na data combinada.</p>
-        </div>
+        <button class="process-step" type="button" data-step="2" aria-pressed="false">
+          <span class="process-number">03</span>
+          <span class="process-icon" aria-hidden="true">♡</span>
+          <span class="process-title">Confirme</span>
+          <span class="process-short">Finalize o pedido</span>
+        </button>
+
+        <button class="process-step" type="button" data-step="3" aria-pressed="false">
+          <span class="process-number">04</span>
+          <span class="process-icon" aria-hidden="true">✧</span>
+          <span class="process-title">Aproveite</span>
+          <span class="process-short">Receba e aproveite</span>
+        </button>
+      </div>
+
+      <div class="process-detail" aria-live="polite" aria-atomic="true">
+        <span class="process-detail-kicker" id="process-detail-kicker">ETAPA 01 DE 04</span>
+        <h3 id="process-detail-title">Escolha seus favoritos</h3>
+        <p id="process-detail-text">Explore nosso cardápio e selecione os doces, bolos ou salgados que deseja encomendar.</p>
+        <a href="cardapio.html" id="process-detail-link">Explorar cardápio <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
