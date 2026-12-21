@@ -252,8 +252,81 @@ document.addEventListener("DOMContentLoaded", () => {
         updateGallery(false);
       });
 
-      // Posição inicial.
+      // Reprodução automática: pausa enquanto a pessoa interage com a galeria.
+      let autoplayInterval = null;
+      let isPointerOverGallery = false;
+      let isGalleryFocused = false;
+
+      function stopAutoplay() {
+        if (autoplayInterval !== null) {
+          clearInterval(autoplayInterval);
+          autoplayInterval = null;
+        }
+      }
+
+      function startAutoplay() {
+        stopAutoplay();
+
+        if (
+          prefersReducedMotion.matches ||
+          document.hidden ||
+          isPointerOverGallery ||
+          isGalleryFocused ||
+          isDragging
+        ) {
+          return;
+        }
+
+        autoplayInterval = setInterval(() => {
+          if (!isAnimating && !isDragging) {
+            nextSlide();
+          }
+        }, 3800);
+      }
+
+      gallery.addEventListener("mouseenter", () => {
+        isPointerOverGallery = true;
+        stopAutoplay();
+      });
+
+      gallery.addEventListener("mouseleave", () => {
+        isPointerOverGallery = false;
+        startAutoplay();
+      });
+
+      gallery.addEventListener("focusin", () => {
+        isGalleryFocused = true;
+        stopAutoplay();
+      });
+
+      gallery.addEventListener("focusout", (event) => {
+        if (!gallery.contains(event.relatedTarget)) {
+          isGalleryFocused = false;
+          startAutoplay();
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stopAutoplay();
+        } else {
+          startAutoplay();
+        }
+      });
+
+      // Atualiza o autoplay se a preferência de movimento do sistema mudar.
+      prefersReducedMotion.addEventListener?.("change", () => {
+        updateGallery(false);
+        if (prefersReducedMotion.matches) {
+          stopAutoplay();
+        } else {
+          startAutoplay();
+        }
+      });
+
+      // Posição inicial e início da reprodução automática.
       updateGallery(false);
+      startAutoplay();
     }
   }
 
