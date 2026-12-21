@@ -411,14 +411,14 @@ header nav ul li a.active::after {
   background: var(--record-bg, #eee3dc);
   border: 1px solid rgba(34, 11, 0, .08);
   border-radius: 3px;
-  transition: flex .55s cubic-bezier(.2,.75,.2,1), box-shadow .35s ease, transform .35s ease;
+  transition: flex 1.05s cubic-bezier(.22,.61,.36,1), box-shadow .8s ease, transform .8s cubic-bezier(.22,.61,.36,1);
 }
 
 .catalog-record:hover,
 .catalog-record:focus-visible {
   flex: 2.65 1 0;
   box-shadow: 0 20px 48px rgba(34, 11, 0, .13);
-  transform: translateY(-5px);
+  transform: translateY(-2px);
   outline: none;
 }
 
@@ -450,12 +450,12 @@ header nav ul li a.active::after {
   object-fit: cover;
   object-position: center;
   filter: saturate(.88);
-  transition: transform .65s cubic-bezier(.2,.75,.2,1), filter .35s ease;
+  transition: transform 1.1s cubic-bezier(.22,.61,.36,1), filter .8s ease;
 }
 
 .catalog-record:hover .record-image,
 .catalog-record:focus-visible .record-image {
-  transform: scale(1.07);
+  transform: scale(1.035);
   filter: saturate(1);
 }
 
@@ -489,7 +489,7 @@ header nav ul li a.active::after {
   color: var(--marrom);
   font: 500 25px var(--fonte-titulo);
   transform: translate(-50%, -50%);
-  transition: transform .5s ease;
+  transition: transform .9s cubic-bezier(.22,.61,.36,1);
 }
 
 .catalog-record:hover .record-mark,
@@ -507,7 +507,7 @@ header nav ul li a.active::after {
   gap: 8px;
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity .25s ease .12s, transform .35s ease .12s;
+  transition: opacity .55s ease .18s, transform .7s cubic-bezier(.22,.61,.36,1) .12s;
   pointer-events: none;
   color: #ffffff;
   text-shadow: 0 2px 8px rgba(0, 0, 0, .78);
