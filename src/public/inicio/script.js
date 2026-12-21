@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
       function updateGallery(animate = true) {
         const shouldAnimate = animate && !prefersReducedMotion.matches;
 
-        track.style.transition = shouldAnimate ? "transform 0.5s ease" : "none";
+        track.style.transition = shouldAnimate ? "transform 1.35s cubic-bezier(0.22, 0.61, 0.36, 1)" : "none";
 
         track.style.transform = `translateX(${getPosition(currentIndex)}px)`;
       }
@@ -252,10 +252,8 @@ document.addEventListener("DOMContentLoaded", () => {
         updateGallery(false);
       });
 
-      // Reprodução automática: pausa enquanto a pessoa interage com a galeria.
+      // Giro automático contínuo e lento, sem pausar ao passar o mouse.
       let autoplayInterval = null;
-      let isPointerOverGallery = false;
-      let isGalleryFocused = false;
 
       function stopAutoplay() {
         if (autoplayInterval !== null) {
@@ -267,45 +265,19 @@ document.addEventListener("DOMContentLoaded", () => {
       function startAutoplay() {
         stopAutoplay();
 
-        if (
-          prefersReducedMotion.matches ||
-          document.hidden ||
-          isPointerOverGallery ||
-          isGalleryFocused ||
-          isDragging
-        ) {
+        if (prefersReducedMotion.matches || document.hidden) {
           return;
         }
 
+        // Avança suavemente para o próximo destaque a cada 5,8 segundos.
         autoplayInterval = setInterval(() => {
           if (!isAnimating && !isDragging) {
             nextSlide();
           }
-        }, 3800);
+        }, 5800);
       }
 
-      gallery.addEventListener("mouseenter", () => {
-        isPointerOverGallery = true;
-        stopAutoplay();
-      });
-
-      gallery.addEventListener("mouseleave", () => {
-        isPointerOverGallery = false;
-        startAutoplay();
-      });
-
-      gallery.addEventListener("focusin", () => {
-        isGalleryFocused = true;
-        stopAutoplay();
-      });
-
-      gallery.addEventListener("focusout", (event) => {
-        if (!gallery.contains(event.relatedTarget)) {
-          isGalleryFocused = false;
-          startAutoplay();
-        }
-      });
-
+      // A aba em segundo plano pausa o movimento; ao voltar, ele continua.
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
           stopAutoplay();
@@ -314,7 +286,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
 
-      // Atualiza o autoplay se a preferência de movimento do sistema mudar.
+      // Respeita a preferência de movimento reduzido do dispositivo.
       prefersReducedMotion.addEventListener?.("change", () => {
         updateGallery(false);
         if (prefersReducedMotion.matches) {
@@ -324,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
 
-      // Posição inicial e início da reprodução automática.
+      // Posição inicial e início do giro automático.
       updateGallery(false);
       startAutoplay();
     }
