@@ -67,8 +67,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!cell) return 0;
 
         const galleryWidth = gallery.clientWidth;
+        const trackRect = track.getBoundingClientRect();
+        const cellRect = cell.getBoundingClientRect();
 
-        const cellCenter = cell.offsetLeft + cell.offsetWidth / 2;
+        // Mede o card em relação à própria faixa. offsetLeft pode usar
+        // outro elemento como referência e deslocar o primeiro card.
+        const cellCenter =
+          cellRect.left - trackRect.left + cellRect.width / 2;
 
         return galleryWidth / 2 - cellCenter;
       }
