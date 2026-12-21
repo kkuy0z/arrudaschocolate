@@ -356,6 +356,78 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* =========================================
+     2. CONEXÕES CURVAS RESPONSIVAS
+  ========================================= */
+
+  const flow = document.querySelector("#process-flow");
+
+  if (flow) {
+    const svg = flow.querySelector(".process-curve");
+    const cards = Array.from(flow.querySelectorAll(".process-step"));
+
+    if (svg && cards.length > 1) {
+      const paths = Array.from(svg.querySelectorAll("path"));
+
+      function updateProcessCurves() {
+        const flowRect = flow.getBoundingClientRect();
+        const width = flow.clientWidth;
+        const height = flow.clientHeight;
+        const mobile = window.matchMedia("(max-width: 650px)").matches;
+
+        if (!width || !height) return;
+
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        svg.setAttribute("preserveAspectRatio", "none");
+        svg.style.display = "block";
+
+        for (let index = 0; index < cards.length - 1; index += 1) {
+          const current = cards[index].getBoundingClientRect();
+          const next = cards[index + 1].getBoundingClientRect();
+
+          let startX;
+          let startY;
+          let endX;
+          let endY;
+          let pathData;
+
+          if (mobile) {
+            startX = current.left - flowRect.left + current.width / 2;
+            startY = current.bottom - flowRect.top;
+            endX = next.left - flowRect.left + next.width / 2;
+            endY = next.top - flowRect.top;
+            const curve = Math.max(28, (endY - startY) * 0.48);
+            pathData = `M ${startX} ${startY} C ${startX} ${startY + curve}, ${endX} ${endY - curve}, ${endX} ${endY}`;
+          } else {
+            const nextIsRight = next.left > current.left;
+            startX = current.left - flowRect.left + current.width * (nextIsRight ? 0.72 : 0.28);
+            startY = current.bottom - flowRect.top;
+            endX = next.left - flowRect.left + (nextIsRight ? 0 : next.width);
+            endY = next.top - flowRect.top + Math.min(76, next.height * 0.38);
+
+            const verticalGap = Math.max(35, endY - startY);
+            const bend = Math.min(150, verticalGap * 0.62);
+            pathData = `M ${startX} ${startY} C ${startX} ${startY + bend}, ${endX} ${endY - bend}, ${endX} ${endY}`;
+          }
+
+          if (paths[index]) paths[index].setAttribute("d", pathData);
+        }
+      }
+
+      updateProcessCurves();
+
+      if ("ResizeObserver" in window) {
+        const flowObserver = new ResizeObserver(updateProcessCurves);
+        flowObserver.observe(flow);
+        cards.forEach((card) => flowObserver.observe(card));
+      }
+
+      window.addEventListener("resize", updateProcessCurves);
+      window.addEventListener("load", updateProcessCurves);
+      document.fonts?.ready?.then(updateProcessCurves);
+    }
+  }
+
+  /* =========================================
      2. NAVEGAÇÃO SUAVE
   ========================================= */
 
