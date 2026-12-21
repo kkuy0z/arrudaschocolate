@@ -1,0 +1,55 @@
+CREATE DATABASE IF NOT EXISTS arrudas_chocolates
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE arrudas_chocolates;
+
+CREATE TABLE IF NOT EXISTS administradores (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nome VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  senha_hash VARCHAR(255) NOT NULL,
+  ativo BOOLEAN NOT NULL DEFAULT TRUE,
+  criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  atualizado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_administradores_email (email)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS categorias (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nome VARCHAR(100) NOT NULL,
+  slug VARCHAR(120) NOT NULL,
+  descricao VARCHAR(500) NULL,
+  imagem VARCHAR(500) NULL,
+  ativa BOOLEAN NOT NULL DEFAULT TRUE,
+  ordem INT NOT NULL DEFAULT 0,
+  criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  atualizado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_categorias_slug (slug),
+  KEY idx_categorias_ativas_ordem (ativa, ordem)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS produtos (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  categoria_id BIGINT UNSIGNED NULL,
+  nome VARCHAR(160) NOT NULL,
+  slug VARCHAR(180) NOT NULL,
+  descricao TEXT NULL,
+  preco DECIMAL(10,2) NOT NULL,
+  imagem VARCHAR(500) NULL,
+  disponivel BOOLEAN NOT NULL DEFAULT TRUE,
+  destaque BOOLEAN NOT NULL DEFAULT FALSE,
+  ordem INT NOT NULL DEFAULT 0,
+  criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  atualizado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_produtos_slug (slug),
+  KEY idx_produtos_categoria (categoria_id),
+  KEY idx_produtos_publicacao (disponivel, ordem),
+  CONSTRAINT fk_produtos_categoria
+    FOREIGN KEY (categoria_id) REFERENCES categorias(id)
+    ON UPDATE CASCADE ON DELETE SET NULL,
+  CONSTRAINT chk_produtos_preco CHECK (preco >= 0)
+) ENGINE=InnoDB;
