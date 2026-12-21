@@ -287,23 +287,26 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 1000);
       }
 
-      gallery.addEventListener("mouseenter", () => {
+      // Inclui os controles: eles ficam fora de .gallery, mas dentro do wrapper.
+      const galleryInteractionArea = gallery.parentElement || gallery;
+
+      galleryInteractionArea.addEventListener("mouseenter", () => {
         isPointerOverGallery = true;
         stopAutoplay();
       });
 
-      gallery.addEventListener("mouseleave", () => {
+      galleryInteractionArea.addEventListener("mouseleave", () => {
         isPointerOverGallery = false;
         startAutoplay();
       });
 
-      gallery.addEventListener("focusin", () => {
+      galleryInteractionArea.addEventListener("focusin", () => {
         isGalleryFocused = true;
         stopAutoplay();
       });
 
-      gallery.addEventListener("focusout", (event) => {
-        if (!gallery.contains(event.relatedTarget)) {
+      galleryInteractionArea.addEventListener("focusout", (event) => {
+        if (!galleryInteractionArea.contains(event.relatedTarget)) {
           isGalleryFocused = false;
           startAutoplay();
         }
