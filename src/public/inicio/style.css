@@ -1943,3 +1943,43 @@ header nav ul li a.active::after {
   .order-notes { padding: 23px 19px; border-radius: 4px 20px 4px 20px; }
   .order-notes li { gap: 12px; }
 }
+
+
+/* BOTÃO FLUTUANTE DO WHATSAPP */
+.whatsapp-float {
+  position: fixed;
+  right: 26px;
+  bottom: 24px;
+  z-index: 1200;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 0 20px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 999px;
+  background: #43845a;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(34, 11, 0, .22);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform .25s ease, background .25s ease, box-shadow .25s ease;
+}
+.whatsapp-float:hover {
+  transform: translateY(-4px);
+  background: #356f4a;
+  box-shadow: 0 12px 28px rgba(34, 11, 0, .27);
+}
+.whatsapp-float:focus-visible {
+  outline: 3px solid var(--rosa);
+  outline-offset: 4px;
+}
+.whatsapp-float svg { width: 25px; height: 25px; flex: 0 0 auto; }
+@media (max-width: 650px) {
+  .whatsapp-float { right: 16px; bottom: 16px; min-height: 54px; padding: 0 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-float { transition: none; }
+}
