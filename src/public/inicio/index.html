@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta
+      name="description"
+      content="Arruda's Chocolates: chocolates, bolos, doces e salgados preparados com carinho."
+    />
+
+    <title>Arruda's Chocolates</title>
+
+    <link rel="stylesheet" href="./style.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="./script.js" defer></script>
+  </head>
+
+  <body>
+    <!-- HEADER -->
+
+    <header>
+      <div class="logo-container">
+        <img src="../../assets/logo.jpg" alt="Arruda's Chocolates" />
+      </div>
+
+      <nav>
+        <ul>
+          <li><a href="#hero" class="active">Início</a></li>
+          <li><a href="#categorias">Catálogo</a></li>
+          <li><a href="#destaque">Destaques</a></li>
+          <li><a href="cardapio.html">Cardápio</a></li>
+          <li><a href="#contato">Contato</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <!-- HERO -->
+
+    <section id="hero">
+      <div class="hero-content">
+        <h1>
+          Feito com carinho.
+          <span><br />Pensado para surpreender.</span>
+        </h1>
+
+        <hr class="linha" />
+
+        <h2>Momentos especiais merecem doces especiais.</h2>
+
+        <p>
+          Descubra nossa variedade de chocolates, bolos, doces e salgados
+          preparados artesanalmente para adoçar seus melhores momentos.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="cardapio.html" class="btn-primary"> Conhecer cardápio → </a>
+
+          <a href="#encomenda" class="btn-secondary"> Fazer encomenda </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORIAS -->
+
+    <section id="categorias">
+      <h1>Explore nosso cardápio</h1>
+
+      <div class="card">
+        <h2>Doces</h2>
+        <p>Brigadeiros, brownies e sobremesas.</p>
+      </div>
+
+      <div class="card">
+        <h2>Bolos</h2>
+        <p>Bolos tradicionais e decorados.</p>
+      </div>
+
+      <div class="card">
+        <h2>Salgados</h2>
+        <p>Coxinhas, empadas e outros.</p>
+      </div>
+
+      <div class="card">
+        <h2>Festa</h2>
+        <p>Kits e combos para comemorações.</p>
+      </div>
+
+      <div class="card">
+        <h2>Encomendas</h2>
+        <p>Pedidos personalizados.</p>
+      </div>
+    </section>
+
+    <!-- DESTAQUES / CARROSSEL INFINITO -->
+
+    <section id="destaque" class="destaques-section">
+      <div class="destaques-header">
+        <span class="section-label">NOSSAS ESCOLHAS</span>
+
+        <h2>Destaques especiais</h2>
+
+        <p>Descubra os sabores que conquistam nossos clientes.</p>
+      </div>
+
+      <div class="gallery-wrapper">
+        <div class="gallery">
+          <article class="gallery-cell">
+            <img
+              src="../../assets/destaque1.jpg"
+              alt="Produto especial da Arruda's Chocolates"
+              draggable="false"
+            />
+
+            <div class="gallery-info">
+              <span>MAIS PEDIDOS</span>
+              <h3>Delícias especiais</h3>
+              <p>Pequenos detalhes que tornam cada momento especial.</p>
+            </div>
+          </article>
+
+          <article class="gallery-cell">
+            <img
+              src="../../assets/destaque2.jpg"
+              alt="Chocolate especial"
+              draggable="false"
+            />
+
+            <div class="gallery-info">
+              <span>FEITO COM CARINHO</span>
+              <h3>Sabores irresistíveis</h3>
+              <p>Uma experiência deliciosa em cada pedaço.</p>
+            </div>
+          </article>
+
+          <article class="gallery-cell">
+            <img
+              src="../../assets/destaque3.jpg"
+              alt="Doce artesanal"
+              draggable="false"
+            />
+
+            <div class="gallery-info">
+              <span>NOSSOS FAVORITOS</span>
+              <h3>Momentos doces</h3>
+              <p>Produtos preparados para surpreender.</p>
+            </div>
+          </article>
+
+          <article class="gallery-cell">
+            <img
+              src="../../assets/destaque4.jpg"
+              alt="Especialidade da confeitaria"
+              draggable="false"
+            />
+
+            <div class="gallery-info">
+              <span>ESPECIAL</span>
+              <h3>Feito para você</h3>
+              <p>Descubra sua próxima combinação favorita.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="gallery-controls">
+          <button type="button" id="prev" aria-label="Produto anterior">
+            &#8592;
+          </button>
+
+          <button type="button" id="next" aria-label="Próximo produto">
+            &#8594;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENCOMENDAS -->
+
+    <section id="encomenda">
+      <h1>Sua comemoração merece algo especial.</h1>
+
+      <h2>
+        Encomende doces e salgados para festas e ocasiões especiais. Escolha
+        seus produtos, informe a quantidade e agende a data.
+      </h2>
+
+      <p>
+        Informações importantes:
+        <br />
+        - Encomendas com pelo menos 7 dias de antecedência.
+        <br />
+        - Produtos personalizados.
+        <br />
+        - Sinal de 30% para confirmação via PIX.
+      </p>
+
+      <button type="button" id="encomendar">Fazer encomenda</button>
+
+      <h1>Como funciona?</h1>
+
+      <div id="container">
+        <div class="card">
+          <h1>01. Escolha</h1>
+          <p>Explore nosso cardápio e selecione seus produtos.</p>
+        </div>
+
+        <div class="card">
+          <h1>02. Agende</h1>
+          <p>Informe a data desejada e consulte a disponibilidade.</p>
+        </div>
+
+        <div class="card">
+          <h1>03. Pagamento</h1>
+          <p>Confirme sua encomenda com o sinal de 30% via PIX.</p>
+        </div>
+
+        <div class="card">
+          <h1>04. Aproveite</h1>
+          <p>Receba sua encomenda na data combinada.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTATO -->
+
+    <section id="contato">
+      <h1>Vamos preparar algo especial para você?</h1>
+
+      <h2>
+        Tem dúvidas sobre nossos produtos ou deseja fazer uma encomenda? Entre
+        em contato com a gente!
+      </h2>
+
+      <div id="container">
+        <div class="card">
+          <h1>WhatsApp</h1>
+          <p>(11) 94780-2179</p>
+
+          <a
+            href="https://wa.me/5511947802179"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Conversar conosco
+          </a>
+        </div>
+
+        <div class="card">
+          <h1>Instagram</h1>
+          <p>@arrudachocolates</p>
+
+          <a
+            href="https://www.instagram.com/arrudachocolates/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Acessar Instagram
+          </a>
+        </div>
+
+        <div class="card">
+          <h1>Escolha onde pedir</h1>
+
+          <div id="container">
+            <a
+              class="button"
+              href="#"
+              aria-label="Link da loja no iFood ainda não configurado"
+            >
+              <p>iFood</p>
+            </a>
+
+            <a
+              class="button"
+              href="#"
+              aria-label="Link da loja na 99 ainda não configurado"
+            >
+              <p>99</p>
+            </a>
+
+            <a
+              class="button"
+              href="#"
+              aria-label="Link da loja na Keeta ainda não configurado"
+            >
+              <p>Keeta</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer>
+      <img src="../../assets/logo.jpg" alt="Arruda's Chocolates Logo" />
+
+      <div class="redirect">
+        <h3>Navegação</h3>
+
+        <a href="#hero">Início</a>
+        <a href="#categorias">Catálogo</a>
+        <a href="#destaque">Destaques</a>
+        <a href="cardapio.html">Cardápio</a>
+        <a href="#contato">Contato</a>
+      </div>
+
+      <div class="redirect">
+        <h3>Contato</h3>
+        <p>(11) 94780-2179</p>
+        <p>@arrudachocolates</p>
+      </div>
+
+      <hr class="linha" />
+
+      <p>
+        © <span id="current-year">2026</span>
+        Arruda's Chocolates. Todos os direitos reservados.
+      </p>
+
+      <a href="#">Política de privacidade</a>
+      <a href="#">Termos de uso</a>
+    </footer>
+  </body>
+</html>

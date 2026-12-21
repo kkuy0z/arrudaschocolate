@@ -1,0 +1,1258 @@
+/* ==================================================
+   ARRUDA'S CHOCOLATES
+   STYLE.CSS — ESTILO COMPLETO
+================================================== */
+
+/* =========================
+   1. FONTES
+========================= */
+
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap");
+
+/* =========================
+   2. VARIÁVEIS
+========================= */
+
+:root {
+  --branco: #ffffff;
+  --bege: #dfc4b0;
+  --verde: #73aa85;
+  --rosa: #f1aea8;
+  --marrom: #220b00;
+
+  --fundo-claro: #f8f5f1;
+  --fundo-rosa: #f8efed;
+
+  --fonte-titulo: "Playfair Display", serif;
+  --fonte-texto: "DM Sans", sans-serif;
+}
+
+/* =========================
+   3. RESET E CONFIGURAÇÕES
+========================= */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 85px;
+}
+
+body {
+  font-family: var(--fonte-texto);
+  color: var(--marrom);
+  background: var(--branco);
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: var(--fonte-texto);
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+/* ==================================================
+   4. HEADER
+================================================== */
+
+header {
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 72px;
+
+  padding: 0 6%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  background: rgba(255, 255, 255, 0.72);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  border-bottom: 1px solid rgba(34, 11, 0, 0.08);
+
+  z-index: 1000;
+}
+
+/* LOGO */
+
+.logo-container {
+  width: 48px;
+  height: 48px;
+
+  border-radius: 50%;
+  overflow: hidden;
+
+  flex-shrink: 0;
+}
+
+.logo-container img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  display: block;
+}
+
+/* NAVEGAÇÃO */
+
+header nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+header nav ul {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+
+  list-style: none;
+}
+
+header nav ul li a {
+  position: relative;
+
+  color: var(--marrom);
+  text-decoration: none;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  transition: color 0.3s ease;
+}
+
+header nav ul li a:hover,
+header nav ul li a.active {
+  color: var(--verde);
+}
+
+header nav ul li a::after {
+  content: "";
+
+  position: absolute;
+  bottom: -9px;
+  left: 0;
+
+  width: 0;
+  height: 2px;
+
+  background: var(--rosa);
+
+  transition: width 0.3s ease;
+}
+
+header nav ul li a:hover::after,
+header nav ul li a.active::after {
+  width: 100%;
+}
+
+/* ==================================================
+   5. HERO
+================================================== */
+
+#hero {
+  position: relative;
+
+  width: 100%;
+  min-height: 650px;
+
+  padding: 130px 8% 70px;
+
+  display: flex;
+  align-items: center;
+
+  overflow: hidden;
+
+  background-image: url("../../assets/hero.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* SOBREPOSIÇÃO DA IMAGEM */
+
+#hero::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.85) 38%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+
+  z-index: 1;
+}
+
+/* CONTEÚDO */
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+
+  max-width: 520px;
+}
+
+/* IDENTIFICAÇÃO DA MARCA */
+
+.hero-label {
+  display: inline-block;
+
+  margin-bottom: 22px;
+  padding: 9px 16px;
+
+  background: rgba(241, 174, 168, 0.35);
+  color: var(--marrom);
+
+  border-radius: 30px;
+
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+/* TÍTULO */
+
+.hero-content h1 {
+  font-family: var(--fonte-titulo);
+
+  color: var(--marrom);
+
+  font-size: clamp(38px, 4.5vw, 66px);
+  font-weight: 500;
+
+  line-height: 1.12;
+  letter-spacing: -1.5px;
+}
+
+.hero-content h1 span {
+  font-family: var(--fonte-titulo);
+  color: var(--verde);
+  font-style: italic;
+}
+
+/* LINHA */
+
+.hero-content .linha {
+  width: 100px;
+  height: 2px;
+
+  margin: 25px 0;
+
+  border: none;
+  background: var(--rosa);
+}
+
+/* SUBTÍTULO */
+
+.hero-content h2 {
+  font-family: var(--fonte-titulo);
+
+  font-size: 21px;
+  font-weight: 500;
+
+  margin-bottom: 12px;
+}
+
+/* DESCRIÇÃO */
+
+.hero-content p {
+  max-width: 430px;
+
+  color: rgba(34, 11, 0, 0.75);
+
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* BOTÕES */
+
+.hero-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.btn-primary,
+.btn-secondary {
+  min-height: 46px;
+  padding: 0 23px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  border-radius: 30px;
+
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+
+  transition: 0.3s ease;
+}
+
+.btn-primary {
+  background: var(--marrom);
+  color: var(--branco);
+}
+
+.btn-primary:hover {
+  background: var(--verde);
+  transform: translateY(-3px);
+}
+
+.btn-secondary {
+  border: 1px solid var(--marrom);
+  color: var(--marrom);
+  background: transparent;
+}
+
+.btn-secondary:hover {
+  background: var(--rosa);
+  border-color: var(--rosa);
+  transform: translateY(-3px);
+}
+
+/* ==================================================
+   6. CATEGORIAS
+================================================== */
+
+#categorias {
+  padding: 90px 7%;
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 22px;
+
+  background: var(--branco);
+}
+
+#categorias > h1 {
+  width: 100%;
+
+  font-family: var(--fonte-titulo);
+  font-size: clamp(32px, 4vw, 46px);
+  font-weight: 500;
+
+  text-align: center;
+
+  margin-bottom: 25px;
+}
+
+#categorias .card {
+  flex: 1 1 190px;
+  max-width: 240px;
+  min-height: 190px;
+
+  padding: 30px 22px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+
+  background: var(--fundo-claro);
+
+  border: 1px solid rgba(34, 11, 0, 0.06);
+  border-radius: 12px;
+
+  transition: 0.3s ease;
+}
+
+#categorias .card:nth-of-type(even) {
+  background: var(--fundo-rosa);
+}
+
+#categorias .card:hover {
+  transform: translateY(-7px);
+
+  box-shadow: 0 12px 30px rgba(34, 11, 0, 0.09);
+}
+
+#categorias .card h2 {
+  font-family: var(--fonte-titulo);
+  font-size: 25px;
+  font-weight: 500;
+
+  margin-bottom: 12px;
+}
+
+#categorias .card p {
+  font-size: 13px;
+  line-height: 1.7;
+
+  color: rgba(34, 11, 0, 0.7);
+}
+
+/* =========================================
+   DESTAQUES — CARROSSEL
+========================================= */
+
+.destaques-section {
+  width: 100%;
+  padding: 100px 0 90px;
+  background: var(--branco);
+  overflow: hidden;
+}
+
+/* Cabeçalho */
+
+.destaques-header {
+  width: 100%;
+  padding: 0 7%;
+  margin-bottom: 48px;
+  text-align: center;
+}
+
+.section-label {
+  display: block;
+  margin-bottom: 14px;
+
+  font-family: "DM Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+
+  color: var(--verde);
+}
+
+.destaques-header h2 {
+  margin-bottom: 12px;
+
+  font-family: "Playfair Display", serif;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 500;
+
+  color: var(--marrom);
+}
+
+.destaques-header p {
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+
+  color: #786b65;
+  line-height: 1.7;
+}
+
+/* Área do carrossel */
+
+.gallery-wrapper {
+  width: 100%;
+  position: relative;
+}
+
+.gallery {
+  width: 100%;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.gallery:active {
+  cursor: grabbing;
+}
+
+.gallery-track {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  padding-left: 12%;
+  padding-right: 12%;
+
+  transition: transform 0.5s ease;
+  will-change: transform;
+}
+
+/* Cards */
+
+.gallery-cell {
+  position: relative;
+
+  flex: 0 0 66%;
+  height: 420px;
+
+  overflow: hidden;
+  border-radius: 5px;
+
+  background: var(--bege);
+  isolation: isolate;
+}
+
+.gallery-cell img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  transition: transform 0.6s ease;
+}
+
+.gallery-cell:hover img {
+  transform: scale(1.04);
+}
+
+/* Sobreposição da imagem */
+
+.gallery-cell::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    to top,
+    rgba(34, 11, 0, 0.82) 0%,
+    rgba(34, 11, 0, 0.25) 45%,
+    transparent 75%
+  );
+
+  z-index: 1;
+}
+
+/* Informações do card */
+
+.gallery-info {
+  position: absolute;
+
+  z-index: 2;
+  bottom: 35px;
+  left: 35px;
+  right: 35px;
+
+  color: var(--branco);
+}
+
+.gallery-info span {
+  display: block;
+  margin-bottom: 10px;
+
+  font-family: "DM Sans", sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+
+  color: var(--rosa);
+}
+
+.gallery-info h3 {
+  margin-bottom: 8px;
+
+  font-family: "Playfair Display", serif;
+  font-size: 30px;
+  font-weight: 500;
+
+  color: var(--branco);
+}
+
+.gallery-info p {
+  max-width: 400px;
+
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+
+  color: #f5eae5;
+}
+
+/* Botões de navegação */
+
+.gallery-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  margin-top: 32px;
+}
+
+.gallery-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 46px;
+  height: 46px;
+
+  border: 1px solid var(--marrom);
+  border-radius: 50%;
+
+  background: transparent;
+  color: var(--marrom);
+
+  font-family: "DM Sans", sans-serif;
+  font-size: 20px;
+
+  cursor: pointer;
+
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.gallery-controls button:hover {
+  background: var(--marrom);
+  color: var(--branco);
+  transform: scale(1.05);
+}
+
+.gallery-controls button:focus-visible {
+  outline: 2px solid var(--verde);
+  outline-offset: 4px;
+}
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+@media (max-width: 900px) {
+  .destaques-section {
+    padding: 80px 0;
+  }
+
+  .gallery-track {
+    padding-left: 8%;
+    padding-right: 8%;
+  }
+
+  .gallery-cell {
+    flex-basis: 80%;
+    height: 380px;
+  }
+}
+
+@media (max-width: 650px) {
+  .destaques-section {
+    padding: 65px 0;
+  }
+
+  .destaques-header {
+    padding: 0 6%;
+    margin-bottom: 35px;
+  }
+
+  .destaques-header h2 {
+    font-size: 34px;
+  }
+
+  .destaques-header p {
+    font-size: 13px;
+  }
+
+  .gallery-track {
+    padding-left: 6%;
+    padding-right: 6%;
+    gap: 12px;
+  }
+
+  .gallery-cell {
+    flex-basis: 88%;
+    height: 350px;
+  }
+
+  .gallery-info {
+    bottom: 25px;
+    left: 22px;
+    right: 22px;
+  }
+
+  .gallery-info h3 {
+    font-size: 25px;
+  }
+
+  .gallery-info p {
+    font-size: 12px;
+  }
+
+  .gallery-controls {
+    margin-top: 25px;
+  }
+}
+
+@media (max-width: 400px) {
+  .gallery-cell {
+    height: 300px;
+  }
+
+  .gallery-info h3 {
+    font-size: 23px;
+  }
+
+  .gallery-controls button {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* ==================================================
+   8. ENCOMENDAS
+================================================== */
+
+#encomenda {
+  padding: 90px 7%;
+
+  background: var(--branco);
+  text-align: center;
+}
+
+#encomenda > h1 {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(32px, 4vw, 46px);
+  font-weight: 500;
+}
+
+#encomenda > h1:first-child {
+  max-width: 750px;
+  margin: 0 auto 20px;
+}
+
+#encomenda > h2 {
+  max-width: 750px;
+
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.8;
+
+  color: rgba(34, 11, 0, 0.7);
+
+  margin: 0 auto 30px;
+}
+
+#encomenda > p {
+  display: inline-block;
+
+  padding: 25px 35px;
+  margin: 10px auto 30px;
+
+  background: var(--fundo-claro);
+
+  border-left: 3px solid var(--verde);
+  border-radius: 8px;
+
+  font-size: 14px;
+  line-height: 2;
+
+  text-align: left;
+}
+
+#pedir-encomenda,
+#encomendar {
+  display: block;
+
+  margin: 0 auto 80px;
+  padding: 15px 30px;
+
+  background: var(--marrom);
+  color: var(--branco);
+
+  border: none;
+  border-radius: 30px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  transition: 0.3s ease;
+}
+
+#pedir-encomenda:hover,
+#encomendar:hover {
+  background: var(--verde);
+  transform: translateY(-3px);
+}
+
+/* COMO FUNCIONA */
+
+#encomenda > h1:nth-of-type(2) {
+  margin-bottom: 40px;
+}
+
+#encomenda #container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+#encomenda #container .card {
+  padding: 28px 20px;
+
+  background: var(--fundo-claro);
+
+  border-radius: 10px;
+  border-bottom: 3px solid var(--bege);
+
+  text-align: left;
+
+  transition: 0.3s ease;
+}
+
+#encomenda #container .card:hover {
+  transform: translateY(-5px);
+  border-bottom-color: var(--rosa);
+}
+
+#encomenda #container .card h1 {
+  font-family: var(--fonte-titulo);
+  font-size: 21px;
+  font-weight: 500;
+
+  margin-bottom: 14px;
+}
+
+#encomenda #container .card p {
+  font-size: 13px;
+  line-height: 1.7;
+
+  color: rgba(34, 11, 0, 0.7);
+}
+
+/* ==================================================
+   9. CONTATO
+================================================== */
+
+#contato {
+  padding: 90px 7%;
+
+  background: var(--fundo-claro);
+  text-align: center;
+}
+
+#contato > h1 {
+  max-width: 750px;
+
+  margin: 0 auto 18px;
+
+  font-family: var(--fonte-titulo);
+  font-size: clamp(32px, 4vw, 46px);
+  font-weight: 500;
+}
+
+#contato > h2 {
+  max-width: 650px;
+
+  margin: 0 auto 45px;
+
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.8;
+
+  color: rgba(34, 11, 0, 0.7);
+}
+
+#contato > #container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+#contato .card {
+  padding: 30px 22px;
+
+  background: var(--branco);
+  border-radius: 12px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.3s ease;
+}
+
+#contato .card:hover {
+  transform: translateY(-5px);
+
+  box-shadow: 0 10px 25px rgba(34, 11, 0, 0.07);
+}
+
+#contato .card > i {
+  font-size: 30px;
+  color: var(--verde);
+
+  margin-bottom: 15px;
+}
+
+#contato .card h1 {
+  font-family: var(--fonte-titulo);
+  font-size: 23px;
+  font-weight: 500;
+
+  margin-bottom: 12px;
+}
+
+#contato .card p {
+  font-size: 14px;
+  color: rgba(34, 11, 0, 0.7);
+}
+
+/* PLATAFORMAS */
+
+#contato .card #container {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  margin-top: 12px;
+}
+
+#contato .card .button {
+  width: 100%;
+  padding: 12px;
+
+  background: var(--fundo-claro);
+
+  border: 1px solid var(--bege);
+  border-radius: 7px;
+
+  cursor: pointer;
+
+  transition: 0.3s ease;
+}
+
+#contato .card .button:hover {
+  background: var(--rosa);
+  border-color: var(--rosa);
+}
+
+#contato .card .button p {
+  color: var(--marrom);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ==================================================
+   10. FOOTER COMPACTO
+================================================== */
+
+footer {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  align-items: start;
+
+  gap: 25px 35px;
+
+  padding: 30px 7% 18px;
+
+  background: var(--marrom);
+  color: var(--branco);
+}
+
+/* LOGO */
+
+footer > img {
+  width: 58px;
+  height: 58px;
+
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* COLUNAS */
+
+footer .redirect {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: 7px;
+}
+
+footer .redirect h3 {
+  font-family: var(--fonte-titulo);
+  font-size: 17px;
+  font-weight: 500;
+
+  color: var(--rosa);
+
+  margin-bottom: 5px;
+}
+
+footer .redirect a,
+footer .redirect p {
+  margin: 0;
+
+  color: rgba(255, 255, 255, 0.8);
+
+  font-size: 12px;
+  text-decoration: none;
+
+  transition: color 0.3s ease;
+}
+
+footer .redirect a:hover {
+  color: var(--verde);
+}
+
+/* LINHA */
+
+footer > .linha {
+  grid-column: 1 / -1;
+
+  width: 100%;
+  height: 1px;
+
+  margin: 0;
+
+  border: none;
+
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* INFORMAÇÕES INFERIORES */
+
+footer > p,
+footer > a {
+  margin: 0;
+
+  color: rgba(255, 255, 255, 0.65);
+
+  font-size: 11px;
+  text-decoration: none;
+}
+
+footer > a:hover {
+  color: var(--rosa);
+}
+
+/* ==================================================
+   11. RESPONSIVIDADE — TABLET
+================================================== */
+
+@media (max-width: 900px) {
+  header {
+    padding: 0 4%;
+  }
+
+  header nav ul {
+    gap: 20px;
+  }
+
+  #hero {
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+
+  #encomenda #container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  #contato > #container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  #contato > #container .card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .carrousel {
+    flex-wrap: wrap;
+  }
+
+  .carrousel .items {
+    flex: 1 1 220px;
+  }
+
+  footer {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ==================================================
+   12. RESPONSIVIDADE — CELULAR
+================================================== */
+
+@media (max-width: 650px) {
+  header {
+    height: 65px;
+    padding: 0 4%;
+  }
+
+  header nav {
+    display: none;
+  }
+
+  #hero {
+    min-height: 600px;
+
+    padding: 110px 6% 50px;
+
+    background-position: 60% center;
+  }
+
+  .hero-content {
+    max-width: 100%;
+  }
+
+  .hero-content h1 {
+    font-size: 42px;
+  }
+
+  .hero-content h2 {
+    font-size: 19px;
+  }
+
+  .hero-buttons {
+    gap: 10px;
+  }
+
+  section {
+    padding: 65px 5%;
+  }
+
+  #categorias .card {
+    flex: 1 1 100%;
+    max-width: none;
+    min-height: 145px;
+  }
+
+  #encomenda #container {
+    grid-template-columns: 1fr;
+  }
+
+  #contato > #container {
+    grid-template-columns: 1fr;
+  }
+
+  #contato > #container .card:last-child {
+    grid-column: auto;
+  }
+
+  .carrousel {
+    gap: 10px;
+  }
+
+  .carrousel .items {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .carrousel .items img {
+    height: 230px;
+  }
+
+  #encomenda > p {
+    width: 100%;
+    padding: 20px;
+  }
+
+  footer {
+    grid-template-columns: 1fr 1fr;
+
+    gap: 25px 20px;
+
+    padding: 25px 6% 18px;
+  }
+
+  footer > img {
+    width: 50px;
+    height: 50px;
+  }
+
+  footer > .linha,
+  footer > p {
+    grid-column: 1 / -1;
+  }
+}
+
+/* =========================================
+   ANIMAÇÕES JAVASCRIPT
+========================================= */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(25px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* MOVIMENTO REDUZIDO */
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal.is-visible {
+    transition: none !important;
+  }
+
+  .gallery-track {
+    transition: none !important;
+  }
+}
+
+.gallery-cell img {
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.gallery {
+  touch-action: pan-y;
+}
+
+/* ==================================================
+   13. RESPONSIVIDADE — CELULARES PEQUENOS
+================================================== */
+
+@media (max-width: 400px) {
+  .hero-content h1 {
+    font-size: 35px;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  footer {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  footer > .linha,
+  footer > p {
+    grid-column: 1;
+  }
+}
