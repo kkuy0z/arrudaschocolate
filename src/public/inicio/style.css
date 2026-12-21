@@ -1028,9 +1028,16 @@ header nav ul li a.active::after {
   height: 100%;
   object-fit: contain;
 
-  /* Harmoniza as marcas com o marrom da identidade visual do site. */
+  /* iFood mantém o marrom da identidade visual. */
   filter: brightness(0) saturate(100%) invert(5%) sepia(30%) saturate(2500%)
     hue-rotate(345deg) brightness(20%);
+}
+
+/* Keeta e 99Food recebem o rosa da paleta. */
+.delivery-logo--keeta img,
+.delivery-logo--99 img {
+  filter: brightness(0) saturate(100%) invert(78%) sepia(13%) saturate(680%)
+    hue-rotate(310deg) brightness(105%) contrast(92%);
 }
 
 .delivery-logo--keeta img,
