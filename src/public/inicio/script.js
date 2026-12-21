@@ -154,13 +154,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!cell) return 0;
 
-        const galleryRect = gallery.getBoundingClientRect();
-        const cellRect = cell.getBoundingClientRect();
-
-        // Mede o centro do card diretamente em relação à área visível
-        // da galeria, usando a mesma referência do centro do viewport.
-        const cellCenter =
-          cellRect.left - galleryRect.left + cellRect.width / 2;
+        // offsetLeft é medido no sistema de coordenadas do track e não
+        // inclui o translateX aplicado ao próprio track. Assim, o cálculo
+        // não acumula deslocamentos a cada clique ou transição.
+        const cellCenter = cell.offsetLeft + cell.offsetWidth / 2;
 
         return gallery.clientWidth / 2 - cellCenter;
       }
@@ -198,7 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // Navega até determinado índice.
-      function goToSlide(index, duration = 2200, easing) {
+      function goToSlide(index, duration = 850, easing = "cubic-bezier(0.22, 0.61, 0.36, 1)") {
         if (isAnimating || isDragging) return;
 
         isAnimating = true;
@@ -216,7 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // Próximo card.
-      function nextSlide(duration = 2200, easing) {
+      function nextSlide(duration = 850, easing = "cubic-bezier(0.22, 0.61, 0.36, 1)") {
         if (isAnimating || isDragging) return;
 
         goToSlide(currentIndex + 1, duration, easing);
@@ -226,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
       function prevSlide() {
         if (isAnimating || isDragging) return;
 
-        goToSlide(currentIndex - 1, 2200);
+        goToSlide(currentIndex - 1, 850);
       }
 
       // Detecta o fim da animação.
@@ -239,7 +236,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       // Botões de navegação.
-      nextButton.addEventListener("click", nextSlide);
+      nextButton.addEventListener("click", () => nextSlide(850));
       prevButton.addEventListener("click", prevSlide);
 
       // Evita arrastar imagens individualmente.
@@ -435,10 +432,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Aguarda as imagens terem dimensões definitivas antes de posicionar
       // o primeiro card. Isso evita o primeiro deslocamento brusco.
+      const firstOriginalImage = originalCells[0]?.querySelector("img");
+      if (firstOriginalImage) {
+        firstOriginalImage.loading = "eager";
+        firstOriginalImage.fetchPriority = "high";
+      }
+
       const galleryImages = Array.from(track.querySelectorAll("img"));
       const imagesReady = Promise.all(
         galleryImages.map((image) => {
-          if (image.complete) return Promise.resolve();
+          if (image.complete && image.naturalWidth > 0) return Promise.resolve();
           return new Promise((resolve) => {
             image.addEventListener("load", resolve, { once: true });
             image.addEventListener("error", resolve, { once: true });
@@ -447,8 +450,11 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       imagesReady.then(() => {
-        // Posiciona o primeiro destaque sem animação antes de iniciar o autoplay.
-        updateGallery(false);
+        // Aguarda o layout definitivo e posiciona Encomendas (primeiro card)
+        // exatamente no centro antes de liberar qualquer movimento.
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => updateGallery(false));
+        });
 
         // O autoplay só começa quando a seção realmente entra na tela.
         if ("IntersectionObserver" in window) {
