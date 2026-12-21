@@ -1,0 +1,236 @@
+require("dotenv").config();
+
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
+const mysql = require("mysql2/promise");
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
+const path = require("path");
+const fs = require("fs");
+const multer = require("multer");
+
+const app = express();
+const port = Number(process.env.PORT || 3000);
+const jwtSecret = process.env.JWT_SECRET;
+
+if (!jwtSecret || jwtSecret.length < 32) {
+  throw new Error("Defina JWT_SECRET com pelo menos 32 caracteres no arquivo .env.");
+}
+
+const pool = mysql.createPool({
+  host: process.env.DB_HOST || "127.0.0.1",
+  port: Number(process.env.DB_PORT || 3306),
+  user: process.env.DB_USER || "root",
+  password: process.env.DB_PASSWORD || "",
+  database: process.env.DB_NAME || "arrudas_chocolates",
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0,
+  charset: "utf8mb4"
+});
+
+const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173")
+  .split(",").map((origin) => origin.trim()).filter(Boolean);
+
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error("Origem não autorizada pelo CORS."));
+  }
+}));
+app.use(express.json({ limit: "1mb" }));
+app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { erro: "Muitas tentativas. Aguarde alguns minutos." }
+});
+
+function autenticar(req, res, next) {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!token) return res.status(401).json({ erro: "Autenticação necessária." });
+
+  try {
+    req.admin = jwt.verify(token, jwtSecret);
+    next();
+  } catch {
+    return res.status(401).json({ erro: "Sessão inválida ou expirada." });
+  }
+}
+
+function slugify(value) {
+  return String(value || "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function validarProduto(body) {
+  const nome = String(body.nome || "").trim();
+  const preco = Number(body.preco);
+  if (!nome || nome.length > 160) return "Informe um nome válido (até 160 caracteres).";
+  if (!Number.isFinite(preco) || preco < 0) return "Informe um preço válido.";
+  return null;
+}
+
+app.get("/api/health", async (_req, res) => {
+  try {
+    await pool.query("SELECT 1");
+    res.json({ status: "ok", banco: "conectado" });
+  } catch {
+    res.status(503).json({ status: "erro", banco: "indisponível" });
+  }
+});
+
+app.post("/api/admin/login", loginLimiter, async (req, res, next) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const senha = String(req.body.senha || "");
+    if (!email || !senha) return res.status(400).json({ erro: "Informe e-mail e senha." });
+
+    const [rows] = await pool.execute(
+      "SELECT id, nome, email, senha_hash, ativo FROM administradores WHERE email = ? LIMIT 1",
+      [email]
+    );
+    const admin = rows[0];
+    if (!admin || !admin.ativo || !(await bcrypt.compare(senha, admin.senha_hash))) {
+      return res.status(401).json({ erro: "E-mail ou senha inválidos." });
+    }
+
+    const token = jwt.sign(
+      { id: admin.id, nome: admin.nome, email: admin.email, role: "admin" },
+      jwtSecret,
+      { expiresIn: process.env.JWT_EXPIRES_IN || "8h" }
+    );
+    res.json({ token, administrador: { id: admin.id, nome: admin.nome, email: admin.email } });
+  } catch (error) { next(error); }
+});
+
+app.get("/api/categorias", async (_req, res, next) => {
+  try {
+    const [rows] = await pool.execute(
+      "SELECT id, nome, slug, descricao, imagem, ordem FROM categorias WHERE ativa = TRUE ORDER BY ordem, nome"
+    );
+    res.json(rows);
+  } catch (error) { next(error); }
+});
+
+app.get("/api/produtos", async (req, res, next) => {
+  try {
+    const params = [];
+    let sql = `SELECT p.id, p.nome, p.slug, p.descricao, p.preco, p.imagem,
+      p.destaque, p.ordem, c.id AS categoria_id, c.nome AS categoria_nome, c.slug AS categoria_slug
+      FROM produtos p LEFT JOIN categorias c ON c.id = p.categoria_id
+      WHERE p.disponivel = TRUE AND (c.id IS NULL OR c.ativa = TRUE)`;
+    if (req.query.categoria) {
+      sql += " AND c.slug = ?";
+      params.push(String(req.query.categoria));
+    }
+    if (req.query.busca) {
+      sql += " AND (p.nome LIKE ? OR p.descricao LIKE ?)";
+      const term = `%${String(req.query.busca).slice(0, 100)}%`;
+      params.push(term, term);
+    }
+    sql += " ORDER BY p.destaque DESC, p.ordem, p.nome";
+    const [rows] = await pool.execute(sql, params);
+    res.json(rows);
+  } catch (error) { next(error); }
+});
+
+app.get("/api/admin/produtos", autenticar, async (_req, res, next) => {
+  try {
+    const [rows] = await pool.execute(
+      `SELECT p.*, c.nome AS categoria_nome FROM produtos p
+       LEFT JOIN categorias c ON c.id = p.categoria_id ORDER BY p.criado_em DESC`
+    );
+    res.json(rows);
+  } catch (error) { next(error); }
+});
+
+app.post("/api/admin/produtos", autenticar, async (req, res, next) => {
+  try {
+    const invalid = validarProduto(req.body);
+    if (invalid) return res.status(400).json({ erro: invalid });
+    const nome = String(req.body.nome).trim();
+    const slug = slugify(req.body.slug || nome) + "-" + Date.now().toString(36);
+    const categoriaId = req.body.categoria_id ? Number(req.body.categoria_id) : null;
+    const [result] = await pool.execute(
+      `INSERT INTO produtos (categoria_id, nome, slug, descricao, preco, imagem, disponivel, destaque, ordem)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [categoriaId, nome, slug, String(req.body.descricao || "").trim() || null,
+       Number(req.body.preco), req.body.imagem || null, req.body.disponivel !== false,
+       Boolean(req.body.destaque), Number(req.body.ordem || 0)]
+    );
+    res.status(201).json({ id: result.insertId, mensagem: "Produto cadastrado." });
+  } catch (error) { next(error); }
+});
+
+app.put("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
+  try {
+    const invalid = validarProduto(req.body);
+    if (invalid) return res.status(400).json({ erro: invalid });
+    const categoriaId = req.body.categoria_id ? Number(req.body.categoria_id) : null;
+    const [result] = await pool.execute(
+      `UPDATE produtos SET categoria_id = ?, nome = ?, descricao = ?, preco = ?, imagem = ?,
+       disponivel = ?, destaque = ?, ordem = ? WHERE id = ?`,
+      [categoriaId, String(req.body.nome).trim(), String(req.body.descricao || "").trim() || null,
+       Number(req.body.preco), req.body.imagem || null, req.body.disponivel !== false,
+       Boolean(req.body.destaque), Number(req.body.ordem || 0), Number(req.params.id)]
+    );
+    if (!result.affectedRows) return res.status(404).json({ erro: "Produto não encontrado." });
+    res.json({ mensagem: "Produto atualizado." });
+  } catch (error) { next(error); }
+});
+
+app.delete("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
+  try {
+    const [result] = await pool.execute("DELETE FROM produtos WHERE id = ?", [Number(req.params.id)]);
+    if (!result.affectedRows) return res.status(404).json({ erro: "Produto não encontrado." });
+    res.json({ mensagem: "Produto excluído." });
+  } catch (error) { next(error); }
+});
+
+const uploadDir = path.join(__dirname, "..", "uploads");
+fs.mkdirSync(uploadDir, { recursive: true });
+const storage = multer.diskStorage({
+  destination: (_req, _file, callback) => callback(null, uploadDir),
+  filename: (_req, file, callback) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    callback(null, `produto-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`);
+  }
+});
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, callback) => {
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    callback(allowed.includes(file.mimetype) ? null : new Error("Envie uma imagem JPG, PNG ou WEBP."), allowed.includes(file.mimetype));
+  }
+});
+
+app.post("/api/admin/upload", autenticar, upload.single("imagem"), (req, res) => {
+  if (!req.file) return res.status(400).json({ erro: "Selecione uma imagem." });
+  res.status(201).json({ caminho: `/uploads/${req.file.filename}` });
+});
+
+app.use((error, _req, res, _next) => {
+  console.error(error);
+  if (error.code === "ER_DUP_ENTRY") return res.status(409).json({ erro: "Já existe um registro com esses dados." });
+  if (error instanceof multer.MulterError) return res.status(400).json({ erro: "Não foi possível enviar a imagem." });
+  res.status(500).json({ erro: "Erro interno do servidor." });
+});
+
+app.listen(port, async () => {
+  try {
+    await pool.query("SELECT 1");
+    console.log(`API Arruda's Chocolates em http://localhost:${port} — MySQL conectado.`);
+  } catch (error) {
+    console.error("API iniciou, mas não conectou ao MySQL:", error.message);
+  }
+});
