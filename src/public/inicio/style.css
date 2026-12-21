@@ -2147,3 +2147,25 @@ button, .btn-primary, .btn-secondary, .delivery-card a, .contact-card > a, .proc
     transition: none !important;
   }
 }
+
+
+/* CARROSSEL — CENTRALIZAÇÃO ESTÁVEL E NAVEGAÇÃO PRECISA */
+.gallery-track {
+  position: relative;
+}
+
+.gallery-controls button {
+  transition:
+    background .28s ease,
+    color .28s ease,
+    transform .28s cubic-bezier(.2,.75,.2,1),
+    box-shadow .28s ease;
+}
+
+.gallery-controls button:active {
+  transform: scale(.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-controls button { transition: none; }
+}
