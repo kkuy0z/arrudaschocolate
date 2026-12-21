@@ -389,19 +389,20 @@ header nav ul li a.active::after {
 .catalog-hint span { color: #b77d78; font-size: 15px; }
 
 .catalog-records {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: stretch;
   gap: 12px;
   max-width: 1180px;
   min-height: 390px;
   margin: 0 auto;
+  transition: grid-template-columns 1.9s cubic-bezier(.22, .61, .36, 1);
 }
 
 .catalog-record {
   position: relative;
   isolation: isolate;
   display: flex;
-  flex: 1 1 0;
   min-width: 0;
   height: 390px;
   overflow: hidden;
@@ -411,15 +412,28 @@ header nav ul li a.active::after {
   background: var(--record-bg, #eee3dc);
   border: 1px solid rgba(34, 11, 0, .08);
   border-radius: 3px;
-  transition: flex 1.7s cubic-bezier(.16, 1, .3, 1), box-shadow 1.1s ease, transform 1.2s cubic-bezier(.16, 1, .3, 1);
+  transition: box-shadow 1.1s ease, transform 1.2s cubic-bezier(.22, .61, .36, 1);
 }
 
 .catalog-record:hover,
 .catalog-record:focus-visible {
-  flex: 2.65 1 0;
   box-shadow: 0 20px 48px rgba(34, 11, 0, .13);
   transform: translateY(-2px);
   outline: none;
+}
+
+/* Expansão proporcional: o espaço é redistribuído suavemente pelo grid. */
+.catalog-records:has(> .catalog-record:nth-child(1):is(:hover, :focus-visible)) {
+  grid-template-columns: 1.45fr .85fr .85fr .85fr;
+}
+.catalog-records:has(> .catalog-record:nth-child(2):is(:hover, :focus-visible)) {
+  grid-template-columns: .85fr 1.45fr .85fr .85fr;
+}
+.catalog-records:has(> .catalog-record:nth-child(3):is(:hover, :focus-visible)) {
+  grid-template-columns: .85fr .85fr 1.45fr .85fr;
+}
+.catalog-records:has(> .catalog-record:nth-child(4):is(:hover, :focus-visible)) {
+  grid-template-columns: .85fr .85fr .85fr 1.45fr;
 }
 
 .catalog-record--sweet { --record-bg: #f2d9d5; --record-accent: #b97878; }
@@ -507,7 +521,7 @@ header nav ul li a.active::after {
   gap: 8px;
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity .55s ease .18s, transform .7s cubic-bezier(.22,.61,.36,1) .12s;
+  transition: opacity .65s ease .42s, transform .9s cubic-bezier(.22,.61,.36,1) .35s;
   pointer-events: none;
   color: #ffffff;
   text-shadow: 0 2px 8px rgba(0, 0, 0, .78);
@@ -565,7 +579,6 @@ header nav ul li a.active::after {
 @media (max-width: 900px) {
   .catalog-records { min-height: 340px; height: 340px; gap: 9px; }
   .catalog-record { height: 340px; padding: 12px; }
-  .catalog-record:hover, .catalog-record:focus-visible { flex: 2.2 1 0; }
 }
 
 @media (max-width: 650px) {
@@ -573,6 +586,7 @@ header nav ul li a.active::after {
   .catalog-heading { display: block; margin-bottom: 28px; }
   .catalog-hint { display: inline-block; margin-top: 15px; }
   .catalog-records {
+    display: flex;
     min-height: 310px;
     height: 310px;
     overflow-x: auto;
@@ -588,7 +602,7 @@ header nav ul li a.active::after {
     scroll-snap-align: center;
   }
   .catalog-record:hover,
-  .catalog-record:focus-visible { flex-basis: 74%; transform: none; }
+  .catalog-record:focus-visible { transform: none; }
   .catalog-record:focus-visible .record-info { opacity: 1; transform: none; }
   .catalog-record .record-info { opacity: 1; transform: none; }
   .record-info { left: 17px; bottom: 17px; }
@@ -596,7 +610,7 @@ header nav ul li a.active::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .catalog-record, .record-art::before, .record-disc, .record-mark, .record-info { transition: none !important; }
+  .catalog-records, .catalog-record, .record-art::before, .record-disc, .record-mark, .record-info { transition: none !important; }
 }
 
 /* =========================================
