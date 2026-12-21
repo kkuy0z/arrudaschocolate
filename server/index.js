@@ -43,6 +43,7 @@ app.use(cors({
 }));
 app.use(express.json({ limit: "1mb" }));
 app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
+app.use(express.static(path.join(__dirname, "..", "src", "public")));
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -56,7 +57,6 @@ function autenticar(req, res, next) {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   if (!token) return res.status(401).json({ erro: "Autenticação necessária." });
-
   try {
     req.admin = jwt.verify(token, jwtSecret);
     next();
@@ -66,8 +66,7 @@ function autenticar(req, res, next) {
 }
 
 function slugify(value) {
-  return String(value || "")
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
@@ -76,6 +75,12 @@ function validarProduto(body) {
   const preco = Number(body.preco);
   if (!nome || nome.length > 160) return "Informe um nome válido (até 160 caracteres).";
   if (!Number.isFinite(preco) || preco < 0) return "Informe um preço válido.";
+  return null;
+}
+
+function validarCategoria(body) {
+  const nome = String(body.nome || "").trim();
+  if (!nome || nome.length > 100) return "Informe um nome válido (até 100 caracteres).";
   return null;
 }
 
@@ -93,20 +98,16 @@ app.post("/api/admin/login", loginLimiter, async (req, res, next) => {
     const email = String(req.body.email || "").trim().toLowerCase();
     const senha = String(req.body.senha || "");
     if (!email || !senha) return res.status(400).json({ erro: "Informe e-mail e senha." });
-
     const [rows] = await pool.execute(
-      "SELECT id, nome, email, senha_hash, ativo FROM administradores WHERE email = ? LIMIT 1",
-      [email]
+      "SELECT id, nome, email, senha_hash, ativo FROM administradores WHERE email = ? LIMIT 1", [email]
     );
     const admin = rows[0];
     if (!admin || !admin.ativo || !(await bcrypt.compare(senha, admin.senha_hash))) {
       return res.status(401).json({ erro: "E-mail ou senha inválidos." });
     }
-
     const token = jwt.sign(
       { id: admin.id, nome: admin.nome, email: admin.email, role: "admin" },
-      jwtSecret,
-      { expiresIn: process.env.JWT_EXPIRES_IN || "8h" }
+      jwtSecret, { expiresIn: process.env.JWT_EXPIRES_IN || "8h" }
     );
     res.json({ token, administrador: { id: admin.id, nome: admin.nome, email: admin.email } });
   } catch (error) { next(error); }
@@ -128,10 +129,7 @@ app.get("/api/produtos", async (req, res, next) => {
       p.destaque, p.ordem, c.id AS categoria_id, c.nome AS categoria_nome, c.slug AS categoria_slug
       FROM produtos p LEFT JOIN categorias c ON c.id = p.categoria_id
       WHERE p.disponivel = TRUE AND (c.id IS NULL OR c.ativa = TRUE)`;
-    if (req.query.categoria) {
-      sql += " AND c.slug = ?";
-      params.push(String(req.query.categoria));
-    }
+    if (req.query.categoria) { sql += " AND c.slug = ?"; params.push(String(req.query.categoria)); }
     if (req.query.busca) {
       sql += " AND (p.nome LIKE ? OR p.descricao LIKE ?)";
       const term = `%${String(req.query.busca).slice(0, 100)}%`;
@@ -140,6 +138,50 @@ app.get("/api/produtos", async (req, res, next) => {
     sql += " ORDER BY p.destaque DESC, p.ordem, p.nome";
     const [rows] = await pool.execute(sql, params);
     res.json(rows);
+  } catch (error) { next(error); }
+});
+
+app.get("/api/admin/categorias", autenticar, async (_req, res, next) => {
+  try {
+    const [rows] = await pool.execute("SELECT * FROM categorias ORDER BY ordem, nome");
+    res.json(rows);
+  } catch (error) { next(error); }
+});
+
+app.post("/api/admin/categorias", autenticar, async (req, res, next) => {
+  try {
+    const invalid = validarCategoria(req.body);
+    if (invalid) return res.status(400).json({ erro: invalid });
+    const nome = String(req.body.nome).trim();
+    const slug = slugify(req.body.slug || nome) + "-" + Date.now().toString(36);
+    const [result] = await pool.execute(
+      "INSERT INTO categorias (nome, slug, descricao, imagem, ativa, ordem) VALUES (?, ?, ?, ?, ?, ?)",
+      [nome, slug, String(req.body.descricao || "").trim() || null, req.body.imagem || null,
+       req.body.ativa !== false, Number(req.body.ordem || 0)]
+    );
+    res.status(201).json({ id: result.insertId, mensagem: "Categoria cadastrada." });
+  } catch (error) { next(error); }
+});
+
+app.put("/api/admin/categorias/:id", autenticar, async (req, res, next) => {
+  try {
+    const invalid = validarCategoria(req.body);
+    if (invalid) return res.status(400).json({ erro: invalid });
+    const [result] = await pool.execute(
+      "UPDATE categorias SET nome = ?, descricao = ?, imagem = ?, ativa = ?, ordem = ? WHERE id = ?",
+      [String(req.body.nome).trim(), String(req.body.descricao || "").trim() || null,
+       req.body.imagem || null, req.body.ativa !== false, Number(req.body.ordem || 0), Number(req.params.id)]
+    );
+    if (!result.affectedRows) return res.status(404).json({ erro: "Categoria não encontrada." });
+    res.json({ mensagem: "Categoria atualizada." });
+  } catch (error) { next(error); }
+});
+
+app.delete("/api/admin/categorias/:id", autenticar, async (req, res, next) => {
+  try {
+    const [result] = await pool.execute("DELETE FROM categorias WHERE id = ?", [Number(req.params.id)]);
+    if (!result.affectedRows) return res.status(404).json({ erro: "Categoria não encontrada." });
+    res.json({ mensagem: "Categoria excluída." });
   } catch (error) { next(error); }
 });
 
@@ -206,8 +248,7 @@ const storage = multer.diskStorage({
   }
 });
 const upload = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
+  storage, limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, callback) => {
     const allowed = ["image/jpeg", "image/png", "image/webp"];
     callback(allowed.includes(file.mimetype) ? null : new Error("Envie uma imagem JPG, PNG ou WEBP."), allowed.includes(file.mimetype));
