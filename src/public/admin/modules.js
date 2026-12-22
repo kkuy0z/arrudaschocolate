@@ -46,9 +46,11 @@ const uniqueSettings=new Map();for(const item of settingRows)uniqueSettings.set(
 const preview=report.map(x=>x.name+': '+x.count+' linhas · '+x.type+(x.recognized!==undefined?' · '+x.recognized+' reconhecidos':'')).join('\n');
 const summary='Abas encontradas: '+all.length+'\nInsumos válidos: '+uniqueIns.size+'\nParâmetros do Quadro de Dados: '+uniqueSettings.size+'\n\n'+preview+'\n\nSomente dados reconhecidos serão importados. As abas não mapeadas serão preservadas no arquivo original e não serão descartadas do sistema silenciosamente.';
 if(!await window.adminConfirm(summary+'\n\nContinuar?'))return;
-let importedIns=0,importedSettings=0;
-if(uniqueIns.size){const batch=[...uniqueIns.values()];for(let i=0;i<batch.length;i+=100){await api('/api/admin/importar/insumos',{method:'POST',body:JSON.stringify({registros:batch.slice(i,i+100)})});importedIns+=Math.min(100,batch.length-i)}}
-if(uniqueSettings.size){const batch=[...uniqueSettings.values()];for(let i=0;i<batch.length;i+=100){await api('/api/admin/quadro-dados',{method:'POST',body:JSON.stringify({registros:batch.slice(i,i+100)})});importedSettings+=Math.min(100,batch.length-i)}}
+let importedIns=0,importedSettings=0,skippedExisting=0;
+const existingStock=await api('/api/admin/insumos'),existingNames=new Set(existingStock.map(x=>normalizeImportHeader(x.nome)));
+const newStock=[...uniqueIns.values()].filter(x=>{const key=normalizeImportHeader(x.nome);if(existingNames.has(key)){skippedExisting++;return false}existingNames.add(key);return true});
+if(newStock.length){for(let i=0;i<newStock.length;i+=100){const part=newStock.slice(i,i+100);await api('/api/admin/importar/insumos',{method:'POST',body:JSON.stringify({registros:part})});importedIns+=part.length}}
+if(uniqueSettings.size){const batch=[...uniqueSettings.values()];for(let i=0;i<batch.length;i+=100){const part=batch.slice(i,i+100);await api('/api/admin/quadro-dados',{method:'POST',body:JSON.stringify({registros:part})});importedSettings+=part.length}}
 await loadSettings();await loadStock();
 const ignored=report.filter(x=>x.type==='não mapeada').map(x=>x.name);
 window.adminAlert('Importação concluída.\nInsumos: '+importedIns+'\nParâmetros: '+importedSettings+'\nAbas para mapeamento específico: '+(ignored.join(', ')||'nenhuma')+'\n\nMassas, recheios, composições e fórmulas não reconhecidas não foram importadas automaticamente.');}
