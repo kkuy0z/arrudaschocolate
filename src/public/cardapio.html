@@ -289,7 +289,8 @@
         if(popup)popup.location.href=result.url;else location.href=result.url;
       }catch(error){if(popup)popup.close();showToast(error.message||"Falha ao abrir o aplicativo.");}
     }
-\n    function checkout(){
+
+    function checkout(){
       if(!cart.length) return;
       const total = cart.reduce((sum,item)=>sum+item.price*item.quantity,0);
       const lines = cart.map(item=>'• '+item.quantity+'x '+item.name+' — '+money(item.price*item.quantity)).join("\n");
