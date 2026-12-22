@@ -5,7 +5,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
  const units = {g:1,kg:1000,ml:1,L:1000,un:1,min:1};
  const baseUnit = u => ['kg','g'].includes(u)?'g':['L','ml'].includes(u)?'ml':'un';
  const qtyBase = (q,u) => n(q)*(units[u]||1);
- const costItem = (q,unitCost,loss=0) => { if(loss<0||loss>=100) throw Object.assign(new Error('Perda deve ser entre 0 e 99,99%.'),{status:400}); return round(n(q)*n(unitCost)/(1-n(loss)/100)); };
+ const costItem = (q,unitCost,loss=0) => { if(loss<0||loss>=100) throw Object.assign(new Error('Perda deve ser entre 0 e 99,99%.'),{status:400}); return round(n(q)*n(unitCost)*(1+n(loss)/100)); };
  const operationalCost = async (key, conn=pool) => {
   const electric={batedeira_planetaria:'potencia_batedeira',forno_eletrico:'potencia_forno_eletrico',liquidificador:'potencia_liquidificador',microondas:'potencia_microondas',fritadeira_eletrica:'potencia_fritadeira_eletrica',panela_brigadeiro:'potencia_panela_brigadeiro',geladeira:'potencia_geladeira',equipamento_extra:'potencia_equipamento_extra'};
   const gas={fogao_gas:'vazao_boca_fogao',forno_gas:'vazao_forno_gas',fritadeira_gas:'vazao_fritadeira_gas'};
