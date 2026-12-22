@@ -421,13 +421,21 @@ app.use((error, _req, res, _next) => {
   res.status(500).json({ erro: "Erro interno do servidor." });
 });
 
-app.listen(port, async () => {
-  try {
-    await pool.query("SELECT 1");
-    console.log(
-      `API Arruda's Chocolates em http://localhost:${port} — MySQL conectado.`,
-    );
-  } catch (error) {
-    console.error("API iniciou, mas não conectou ao MySQL:", error.message);
-  }
-});
+function startHttpListener(listenerPort) {
+  const server = app.listen(listenerPort, async () => {
+    try {
+      await pool.query("SELECT 1");
+      console.log(
+        `API Arruda's Chocolates em http://localhost:${listenerPort} — MySQL conectado.`,
+      );
+    } catch (error) {
+      console.error("API iniciou, mas não conectou ao MySQL:", error.message);
+    }
+  });
+  server.on("error", (error) => {
+    console.error(`Falha ao iniciar listener na porta ${listenerPort}:`, error.message);
+  });
+}
+startHttpListener(port);
+const gatewayPort = Number(process.env.GATEWAY_PORT || 0);
+if (gatewayPort > 0 && gatewayPort !== port) startHttpListener(gatewayPort);
