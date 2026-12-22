@@ -151,11 +151,11 @@ async function loadProducts(){
  const c=$('productsContent');
  if(!c)throw Error('Área de produtos não encontrada.');
  const categories=[...new Set(prods.filter(p=>p&&typeof p==='object').map(p=>String(p.categoria_nome??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
- c.innerHTML='<div class="panel products-catalog-panel"><div class="panel-head products-catalog-head"><div><h2>Produtos cadastrados</h2><p class="muted">Edite os dados comerciais ou abra a composição e os custos de produção.</p></div><span class="pill products-count" id="productsCount">'+prods.length+' produtos</span></div><div class="products-filterbar"><label class="products-search-wrap"><span>Buscar produto</span><input id="productsSearch" type="search" placeholder="Digite o nome do produto..." autocomplete="off"></label><label class="products-category-wrap"><span>Categoria</span><select id="productsCategoryFilter"><option value="">Todas as categorias</option>'+categories.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('')+'</select></label><label class="products-cost-wrap"><span>Custos</span><select id="productsCostFilter"><option value="">Todos os custos</option><option value="zero">R$ 0,00 / Sem composição</option></select></label></div><div id="productsTable" class="products-table-host"></div></div><div class="panel hidden" id="productEditPanel"><h2>Editar produto</h2><form id="productEditForm" class="form-grid"><input id="peId" type="hidden">'+field('Nome *','peName')+field('Descrição','peDescription')+field('Preço de venda (R$) *','pePrice','number','step="0.01" min="0" required')+field('URL da imagem','peImage')+'<div class="field"><label>Categoria (ID)</label><input id="peCategory" type="number" min="1" step="1"></div><label><input id="peAvailable" type="checkbox"> Disponível</label><label><input id="peFeatured" type="checkbox"> Destaque</label><label><input id="peAccept" type="checkbox"> Aceita encomenda</label><div class="span2"><button class="btn">Salvar todas as alterações</button> <button type="button" class="btn soft" id="peCancel">Cancelar</button></div></form></div>';
+ c.innerHTML='<div class="panel products-catalog-panel"><div class="panel-head products-catalog-head"><div><h2>Produtos cadastrados</h2><p class="muted">Edite os dados comerciais ou abra a composição e os custos de produção.</p></div><span class="pill products-count" id="productsCount">'+prods.length+' produtos</span></div><div class="products-filterbar"><label class="products-search-wrap"><span>Buscar produto</span><input id="productsSearch" type="search" placeholder="Digite o nome do produto..." autocomplete="off"></label><label class="products-category-wrap"><span>Categoria</span><select id="productsCategoryFilter"><option value="">Todas as categorias</option>'+categories.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('')+'</select></label><label class="products-cost-wrap"><span>Custos</span><select id="productsCostFilter"><option value="">Todos os custos</option><option value="zero">R$ 0,00 / Sem composição</option></select></label></div><div id="productionProductsTable" class="products-table-host"></div></div><div class="panel hidden" id="productEditPanel"><h2>Editar produto</h2><form id="productEditForm" class="form-grid"><input id="peId" type="hidden">'+field('Nome *','peName')+field('Descrição','peDescription')+field('Preço de venda (R$) *','pePrice','number','step="0.01" min="0" required')+field('URL da imagem','peImage')+'<div class="field"><label>Categoria (ID)</label><input id="peCategory" type="number" min="1" step="1"></div><label><input id="peAvailable" type="checkbox"> Disponível</label><label><input id="peFeatured" type="checkbox"> Destaque</label><label><input id="peAccept" type="checkbox"> Aceita encomenda</label><div class="span2"><button class="btn">Salvar todas as alterações</button> <button type="button" class="btn soft" id="peCancel">Cancelar</button></div></form></div>';
  const normalizeSearch=value=>String(value??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
  const money=value=>{const n=Number(value);return brl(Number.isFinite(n)?n:0)};
  const renderProductsTable=()=>{
-  const search=$('productsSearch'),categorySelect=$('productsCategoryFilter'),costSelect=$('productsCostFilter'),count=$('productsCount'),host=$('productsTable');
+  const search=$('productsSearch'),categorySelect=$('productsCategoryFilter'),costSelect=$('productsCostFilter'),count=$('productsCount'),host=$('productionProductsTable');
   if(!host||!count)return;
   const q=normalizeSearch(search?.value),category=categorySelect?.value||'',costFilter=costSelect?.value||'';
   const filtered=prods.filter(p=>{
@@ -164,17 +164,24 @@ async function loadProducts(){
    const cost=Number(p.custo_producao??0);
    return searchable.includes(q)&&(!category||String(p.categoria_nome??'')===category)&&(!costFilter||(Number.isFinite(cost)?cost:0)<=0);
   });
-  const rows=filtered.map(p=>{
-   const costValue=Number(p.custo_producao??0),cost=Number.isFinite(costValue)?costValue:0,noCost=cost<=0;
-   const available=Boolean(p.disponivel),name=esc(p.nome??'Produto sem nome'),categoryName=esc(p.categoria_nome??'—'),id=esc(p.id??'');
-   return '<tr><td data-label="Produto"><strong>'+name+'</strong></td><td data-label="Categoria">'+categoryName+'</td><td class="products-number" data-label="Preço atual">'+money(p.preco)+'</td><td class="products-number" data-label="Custo de produção">'+(noCost?'<span class="products-no-cost">'+money(cost)+' <small>Sem custo</small></span>':money(cost))+'</td><td class="products-status" data-label="Status"><span class="pill '+(available?'products-available':'products-unavailable')+'">'+(available?'Disponível':'Indisponível')+'</span></td><td data-label="Ações"><div class="actions products-actions"><button data-action="product-open-pricing" data-id="'+id+'">Composição e custos</button><button data-action="product-edit" data-id="'+id+'">Editar</button></div></td></tr>';
+  const rows=filtered.map((item,index)=>{
+   try{
+    const p=item&&typeof item==='object'?item:{};
+    const costValue=Number(p.custo_producao??0),cost=Number.isFinite(costValue)?costValue:0,noCost=cost<=0;
+    const rawStatus=p.disponivel;
+    const available=rawStatus===true||rawStatus===1||rawStatus==='1'||rawStatus==='true';
+    const name=esc(p.nome??'Produto sem nome'),categoryName=esc(p.categoria_nome??'—'),id=esc(p.id??'');
+    return '<tr><td data-label="Produto"><strong>'+name+'</strong></td><td data-label="Categoria">'+categoryName+'</td><td class="products-number" data-label="Preço atual">'+money(p.preco)+'</td><td class="products-number" data-label="Custo de produção">'+(noCost?'<span class="products-no-cost">'+money(cost)+' <small>Sem custo</small></span>':money(cost))+'</td><td class="products-status" data-label="Status"><span class="pill '+(available?'products-available':'products-unavailable')+'">'+(available?'Disponível':'Indisponível')+'</span></td><td data-label="Ações"><div class="actions products-actions"><button data-action="product-open-pricing" data-id="'+id+'">Composição e custos</button><button data-action="product-edit" data-id="'+id+'">Editar</button></div></td></tr>';
+   }catch(rowError){
+    console.error('Falha ao renderizar produto na posição '+index,rowError,item);
+    return '<tr><td colspan="6" class="empty">Não foi possível exibir este produto. Os demais continuam disponíveis.</td></tr>';
+   }
   }).join('');
-  count.textContent=filtered.length+' de '+prods.length+' produtos';
   host.innerHTML='<div class="products-table-wrap"><table class="products-table"><thead><tr><th>Produto</th><th>Categoria</th><th>Preço atual</th><th>Custo de produção</th><th>Status</th><th>Ações</th></tr></thead><tbody>'+(filtered.length?rows:'<tr><td colspan="6" class="empty">Nenhum produto encontrado para os filtros selecionados.</td></tr>')+'</tbody></table></div>';
-  host.hidden=false;host.style.display='block';host.style.visibility='visible';host.style.overflow='visible';
-  const catalog=host.closest('.products-catalog-panel');if(catalog){catalog.hidden=false;catalog.style.display='block';catalog.style.visibility='visible';catalog.style.overflow='visible'}
-  const pane=$('production-products');if(pane){pane.hidden=false;pane.style.visibility='visible'}
-  const wrap=host.querySelector('.products-table-wrap');if(wrap){wrap.hidden=false;wrap.style.display='block';wrap.style.visibility='visible'}
+  count.textContent=filtered.length+' de '+prods.length+' produtos';
+  host.hidden=false;host.classList.remove('hidden');host.style.removeProperty('display');host.style.removeProperty('visibility');host.style.removeProperty('overflow');
+  const catalog=host.closest('.products-catalog-panel');if(catalog){catalog.hidden=false;catalog.classList.remove('hidden');catalog.style.removeProperty('display');catalog.style.removeProperty('visibility');catalog.style.removeProperty('overflow')}
+  const wrap=host.querySelector('.products-table-wrap');if(wrap){wrap.hidden=false;wrap.classList.remove('hidden');wrap.style.removeProperty('display');wrap.style.removeProperty('visibility')}
  };
  $('productsSearch').oninput=renderProductsTable;
  $('productsCategoryFilter').onchange=renderProductsTable;
