@@ -1,0 +1,101 @@
+/* Arruda's Chocolates — base responsiva compartilhada */
+:root{
+  --ds-ink:#231710;
+  --ds-ink-2:#2c1d14;
+  --ds-paper:#f8f5f1;
+  --ds-line:#eadfd8;
+  --ds-safe-top:env(safe-area-inset-top,0px);
+  --ds-safe-right:env(safe-area-inset-right,0px);
+  --ds-safe-bottom:env(safe-area-inset-bottom,0px);
+  --ds-safe-left:env(safe-area-inset-left,0px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%;min-width:320px;overflow-x:clip}
+body{min-height:100vh;min-height:100svh}
+:where(main,section,article,aside,header,footer,nav,div,form,fieldset,figure){min-width:0}
+:where(img,video,canvas,svg,iframe){max-width:100%}
+:where(img,video){height:auto}
+:where(pre,code,kbd,samp,.order-code,.product-code,[data-code]){max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+:where(h1,h2,h3,h4,p,a,button,label,td,th){overflow-wrap:break-word}
+:where(input,select,textarea){max-width:100%;min-width:0}
+:where(button,a,[role="button"]){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:where(button,input,select,textarea){scroll-margin-block:16px}
+:where(button,.btn,.filter-open,.bag-button,.menu-button,.checkout-button,.add-button){min-height:44px}
+:where(.btn,.checkout-button,.bag-button,.menu-button,.filter-open){max-width:100%}
+:where(.table-wrap,.table-responsive){max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+:where(.grid,.form-grid,.dashboard-grid,.stats,.catalog-layout,.catalog-main,.panel,.panel-head,.field){min-width:0}
+:where(.card img,.product-image,.product-photo img,.order-image){width:100%;aspect-ratio:4/4.6;object-fit:cover}
+:focus-visible{scroll-margin:16px}
+@media (min-width:768px) and (max-width:1023px){
+  .page-wrap{padding-inline:clamp(20px,3vw,36px)}
+  .catalog-layout{grid-template-columns:minmax(180px,220px) minmax(0,1fr);gap:20px}
+  .catalog-layout .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .sidebar{left:10px;top:10px;bottom:10px;width:64px}
+  .app .nav button,.app .logout{width:54px}
+  .app .main{width:auto;max-width:none;min-width:0;margin-left:86px;padding:clamp(22px,3vw,34px)}
+  .app .dashboard-grid{grid-template-columns:minmax(0,1fr)}
+  .app .draft-bar{left:92px;right:16px}
+}
+@media (max-width:767px){
+  html{scroll-padding-top:calc(14px + var(--ds-safe-top))}
+  body{padding-left:var(--ds-safe-left);padding-right:var(--ds-safe-right)}
+  .site-header{padding-left:max(16px,var(--ds-safe-left));padding-right:max(16px,var(--ds-safe-right))}
+  .page-wrap{padding:clamp(28px,7vw,42px) 16px calc(48px + var(--ds-safe-bottom))}
+  .section-intro{align-items:flex-start;flex-direction:column}
+  .catalog-layout{display:block}
+  .catalog-main,.catalog-layout>*{min-width:0}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(9px,2.5vw,14px)}
+  .card,.card-body{min-width:0}
+  .card h3{overflow-wrap:anywhere}
+  .benefits{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .sidebar{
+    position:fixed;z-index:40;inset:auto 10px calc(10px + var(--ds-safe-bottom)) 10px;
+    width:auto;height:auto;min-height:66px;margin:0;padding:8px 10px;
+    display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+    gap:8px;border-radius:16px;background:rgba(255,255,255,.97);
+    box-shadow:0 8px 28px rgba(35,23,16,.16);
+  }
+  .app .sidebar-brand{flex:0 0 auto;width:auto;margin:0}
+  .app .sidebar .brand-logo{width:36px;height:36px}
+  .app .nav{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:4px;margin:0;overflow-x:auto;overscroll-behavior-x:contain}
+  .app .nav button{flex:0 0 auto;width:auto;min-width:48px;min-height:48px;padding:6px 8px;white-space:normal}
+  .app .logout{flex:0 0 auto;width:auto;min-width:48px;min-height:48px;margin:0;padding:6px}
+  .app .main{width:100%;max-width:none;min-width:0;margin:0;padding:clamp(18px,5vw,28px) 14px calc(112px + var(--ds-safe-bottom))}
+  .app .top{align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+  .app .top h1{font-size:clamp(25px,7vw,34px);line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+  .app .panel{padding:clamp(14px,4vw,20px)}
+  .app .panel-head{align-items:flex-start;flex-wrap:wrap}
+  .app .panel h2{font-size:clamp(19px,5vw,23px);white-space:normal;overflow-wrap:anywhere}
+  .app .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .app .stat{min-width:0;padding:15px}
+  .app .stat strong{font-size:clamp(22px,6vw,30px);overflow-wrap:anywhere}
+  .app .dashboard-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .app .chart-wrap{height:clamp(220px,65vw,280px);max-width:100%}
+  .app #adminRevenueChart{max-width:100%}
+  .app .form-grid{grid-template-columns:minmax(0,1fr);gap:0}
+  .app .span2{grid-column:auto}
+  .app .table-wrap{max-width:100%;overflow-x:auto}
+  .app table{width:max-content;min-width:100%;max-width:none}
+  .app .draft-bar{left:10px;right:10px;bottom:calc(86px + var(--ds-safe-bottom));flex-wrap:wrap;gap:8px}
+  .app .draft-bar>*{min-width:0}
+  .app .toast{right:12px;left:12px;bottom:calc(86px + var(--ds-safe-bottom));max-width:none}
+  .wrap{width:min(100% - 32px,1040px)}
+  .site-header,.header-links{flex-wrap:wrap}
+  .header-links{gap:10px}
+  .hero{margin-top:24px}
+}
+@media (max-width:420px){
+  .benefits{grid-template-columns:minmax(0,1fr)}
+  .app .stats{grid-template-columns:minmax(0,1fr)}
+  .app .stat:last-child{grid-column:auto}
+  .app .sidebar{inset-inline:6px;padding-inline:6px;gap:4px}
+  .app .sidebar .brand-logo{width:32px;height:32px}
+  .app .nav{gap:2px}
+  .app .nav button{min-width:42px;padding-inline:5px;font-size:9px}
+  .app .logout{min-width:42px}
+  .app .draft-bar{left:6px;right:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  :where(*,*::before,*::after){scroll-behavior:auto;transition-duration:0.01ms;animation-duration:0.01ms;animation-iteration-count:1}
+}
