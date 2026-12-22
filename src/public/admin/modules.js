@@ -416,6 +416,7 @@ manualOrderPolishStyle.textContent=`
 #ordersContent .history-order-card .unified-order-identification{min-width:0;text-align:left}
 #ordersContent .history-order-card .unified-order-title{justify-content:flex-start}
 #ordersContent .history-order-card .channel-order-meta,#ordersContent .history-order-card .unified-order-code{overflow-wrap:anywhere}
+#ordersContent .unified-order-card .unified-order-item span{min-width:0;overflow-wrap:anywhere;word-break:normal}
 #ordersContent .history-order-card .unified-order-summary{align-items:flex-end}
 #ordersContent .orders-history-toolbar :is(select,input):focus-visible{outline:3px solid rgba(75,48,32,.22);outline-offset:2px;border-color:#6d4937}
 @media(max-width:700px){#ordersContent .orders-history-toolbar{grid-template-columns:minmax(0,1fr);gap:9px}#ordersContent .history-order-card .unified-order-header{flex-direction:column;align-items:stretch;gap:10px}#ordersContent .history-order-card .unified-order-summary{flex-direction:row;align-items:center;justify-content:space-between}#ordersContent .history-order-card .unified-order-header,#ordersContent .history-order-card .unified-order-body{padding-inline:14px}}
