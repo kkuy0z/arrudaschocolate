@@ -171,7 +171,9 @@ async function loadProducts(){
   }).join('');
   count.textContent=filtered.length+' de '+prods.length+' produtos';
   host.innerHTML='<div class="products-table-wrap"><table class="products-table"><thead><tr><th>Produto</th><th>Categoria</th><th>Preço atual</th><th>Custo de produção</th><th>Status</th><th>Ações</th></tr></thead><tbody>'+(filtered.length?rows:'<tr><td colspan="6" class="empty">Nenhum produto encontrado para os filtros selecionados.</td></tr>')+'</tbody></table></div>';
-  host.hidden=false;host.style.display='block';host.style.visibility='visible';
+  host.hidden=false;host.style.display='block';host.style.visibility='visible';host.style.overflow='visible';
+  const catalog=host.closest('.products-catalog-panel');if(catalog){catalog.hidden=false;catalog.style.display='block';catalog.style.visibility='visible';catalog.style.overflow='visible'}
+  const pane=$('production-products');if(pane){pane.hidden=false;pane.style.visibility='visible'}
   const wrap=host.querySelector('.products-table-wrap');if(wrap){wrap.hidden=false;wrap.style.display='block';wrap.style.visibility='visible'}
  };
  $('productsSearch').oninput=renderProductsTable;
