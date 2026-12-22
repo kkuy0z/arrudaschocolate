@@ -31,7 +31,7 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
   return {created:result.affectedRows===1,order:row};
  };
  const webhookAuth=(req,channel)=>{
-  const expected=process.env[channel.toUpperCase().replace('99FOOD','FOOD99')+'_WEBHOOK_SECRET'];
+  const expected=process.env[{ifood:'IFOOD_WEBHOOK_SECRET','99food':'FOOD99_WEBHOOK_SECRET',keeta:'KEETA_WEBHOOK_SECRET'}[channel]];
   if(!expected)return process.env.NODE_ENV!=='production';
   const supplied=String(req.headers['x-webhook-token']||req.headers['x-webhook-secret']||'').trim();
   return supplied.length===expected.length&&crypto.timingSafeEqual(Buffer.from(supplied),Buffer.from(expected));
