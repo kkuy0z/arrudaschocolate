@@ -67,6 +67,7 @@ async function importPrecoFacilWorkbook(){
    const key=normalizeImportHeader(title);if(seen.has(key))continue;seen.add(key);
    let homogeneous=true,family=null,yieldValue=0,yieldUnit='un';
    for(const item of componentes){
+    if(['min','h','mês'].includes(item.unidade))continue;
     const f=['g','kg'].includes(item.unidade)?'mass':['ml','L'].includes(item.unidade)?'volume':item.unidade==='un'?'count':null;
     if(!f||family&&family!==f){homogeneous=false;break}family=f;
     yieldValue+=item.quantidade*({kg:1000,L:1000,g:1,ml:1,un:1}[item.unidade]||1);
