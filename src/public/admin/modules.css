@@ -2,3 +2,5 @@
 .module-view{animation:moduleIn .25s ease both}@keyframes moduleIn{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:none}}
 /* Navegação unificada de produção */
 .production-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px;padding:7px;background:#f8f5f1;border:1px solid #eadfd8;border-radius:12px}.production-tabs button{border:0;background:transparent;color:#5f514a;padding:11px 16px;border-radius:8px;font:500 12px inherit;cursor:pointer;transition:background .2s,color .2s}.production-tabs button.active{background:#73aa85;color:#fff}.production-pane.hidden{display:none}
+
+.settings-group{padding:18px 0;border-bottom:1px solid #eadfd8}.settings-group:last-of-type{border-bottom:0}.settings-group h3{font:500 18px Georgia;margin:0 0 12px;color:#604b40}.settings-group .field small{font-size:10px;color:#917c70;text-transform:none;letter-spacing:0}.settings-group .field input{font-variant-numeric:tabular-nums}
