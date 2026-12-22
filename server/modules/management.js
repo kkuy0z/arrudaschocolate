@@ -53,13 +53,12 @@ module.exports = function registerManagement(app, pool, autenticar) {
    direct+=costItem(quantity,unit,n(item.perda_percentual));
   }
   direct=round(direct);
-  const [[settings]]=await conn.execute("SELECT chave,valor FROM quadro_dados WHERE chave IN ('aliquota_cif','taxa_maquineta_credito','aliquota_imposto','taxa_ifood')");
   const [settingRows]=await conn.execute("SELECT chave,valor FROM quadro_dados WHERE chave IN ('aliquota_cif','taxa_maquineta_credito','aliquota_imposto','taxa_ifood')");
   const cfg=Object.fromEntries(settingRows.map(x=>[x.chave,n(x.valor)]));
   const cif=round(direct*cfg.aliquota_cif);
   const total=round(direct+cif);
   const margin=n(entity.fator_margem_lucro);
-  const yieldCount=Math.max(n(isRecipe?entity.rendimento:entity.rendimento_precificacao)||1,0.0001);
+  const yieldCount=Math.max(n(entity.rendimento_precificacao)||1,0.0001);
   const weight=n(entity.peso_bruto_gramas);
   const priceWithoutFees=round(total*(1+margin)/yieldCount);
   const priceWithFees=round(priceWithoutFees*(1+cfg.taxa_maquineta_credito+cfg.aliquota_imposto));
@@ -124,9 +123,9 @@ module.exports = function registerManagement(app, pool, autenticar) {
     }else if((m=url.match(/^\/api\/admin\/insumos\/(\d+)$/))&&method==='DELETE'){
      const [r]=await c.execute('UPDATE insumos SET ativo=0 WHERE id=?',[Number(m[1])]);if(!r.affectedRows)throw Object.assign(new Error('Insumo não encontrado.'),{status:404});
     }else if(url==='/api/admin/insumos'&&method==='POST'){
-     const q=n(b.quantidade_compra),price=n(b.preco_compra),u=b.unidade_compra;if(!String(b.nome||'').trim()||q<=0||price<0||!units[u])throw Object.assign(new Error('Dados de insumo inválidos.'),{status:400});await c.execute('INSERT INTO insumos(nome,categoria,quantidade_compra,unidade_compra,preco_compra,unidade_base,custo_unitario,densidade,estoque_atual,estoque_minimo) VALUES(?,?,?,?,?,?,?,?,?,?)',[b.nome.trim(),b.categoria||null,q,u,price,baseUnit(u),price/(q*units[u]),b.densidade||null,n(b.estoque_atual),n(b.estoque_minimo)]);
+     const q=n(b.quantidade_compra),price=n(b.preco_compra),u=b.unidade_compra,loss=n(b.fator_perda);if(!String(b.nome||'').trim()||q<=0||price<0||!units[u]||loss<0||loss>=100)throw Object.assign(new Error('Dados de insumo inválidos.'),{status:400});await c.execute('INSERT INTO insumos(nome,categoria,quantidade_compra,unidade_compra,preco_compra,unidade_base,custo_unitario,fator_perda,densidade,estoque_atual,estoque_minimo) VALUES(?,?,?,?,?,?,?,?,?,?,?)',[b.nome.trim(),b.categoria||null,q,u,price,baseUnit(u),price/(q*units[u])*(1+loss/100),loss,b.densidade||null,n(b.estoque_atual),n(b.estoque_minimo)]);
     }else if((m=url.match(/^\/api\/admin\/insumos\/(\d+)$/))&&method==='PUT'){
-     const q=n(b.quantidade_compra),price=n(b.preco_compra),u=b.unidade_compra;if(!String(b.nome||'').trim()||q<=0||price<0||!units[u])throw Object.assign(new Error('Dados de insumo inválidos.'),{status:400});const [r]=await c.execute('UPDATE insumos SET nome=?,categoria=?,quantidade_compra=?,unidade_compra=?,preco_compra=?,unidade_base=?,custo_unitario=?,densidade=?,fornecedor_id=?,estoque_minimo=?,ativo=? WHERE id=?',[b.nome.trim(),b.categoria||null,q,u,price,baseUnit(u),price/(q*units[u]),b.densidade||null,b.fornecedor_id||null,n(b.estoque_minimo),b.ativo!==false,Number(m[1])]);if(!r.affectedRows)throw Object.assign(new Error('Insumo não encontrado.'),{status:404});
+     const q=n(b.quantidade_compra),price=n(b.preco_compra),u=b.unidade_compra,loss=n(b.fator_perda);if(!String(b.nome||'').trim()||q<=0||price<0||!units[u]||loss<0||loss>=100)throw Object.assign(new Error('Dados de insumo inválidos.'),{status:400});const [r]=await c.execute('UPDATE insumos SET nome=?,categoria=?,quantidade_compra=?,unidade_compra=?,preco_compra=?,unidade_base=?,custo_unitario=?,fator_perda=?,densidade=?,fornecedor_id=?,estoque_minimo=?,ativo=? WHERE id=?',[b.nome.trim(),b.categoria||null,q,u,price,baseUnit(u),price/(q*units[u])*(1+loss/100),loss,b.densidade||null,b.fornecedor_id||null,n(b.estoque_minimo),b.ativo!==false,Number(m[1])]);if(!r.affectedRows)throw Object.assign(new Error('Insumo não encontrado.'),{status:404});
     }else if((m=url.match(/^\/api\/admin\/insumos\/(\d+)\/movimentacoes$/))&&method==='POST'){
      const q=n(b.quantidade);if(q<=0||!['entrada','saida','ajuste','perda'].includes(b.tipo))throw Object.assign(new Error('Movimentação inválida.'),{status:400});const [[s]]=await c.execute('SELECT estoque_atual FROM insumos WHERE id=? FOR UPDATE',[Number(m[1])]);if(!s)throw Object.assign(new Error('Insumo não encontrado.'),{status:404});const next=b.tipo==='ajuste'?q:n(s.estoque_atual)+(b.tipo==='entrada'?q:-q);if(next<0)throw Object.assign(new Error('Estoque insuficiente.'),{status:400});await c.execute('UPDATE insumos SET estoque_atual=? WHERE id=?',[next,Number(m[1])]);await c.execute('INSERT INTO movimentacoes_estoque(insumo_id,tipo,quantidade,custo_unitario,motivo) VALUES(?,?,?,?,?)',[Number(m[1]),b.tipo,q,b.custo_unitario||null,b.motivo||null]);
     }else if(url==='/api/admin/receitas'&&method==='POST'){
@@ -141,6 +140,10 @@ module.exports = function registerManagement(app, pool, autenticar) {
      const valid=['pendente','confirmado','em_producao','pronto','saiu_entrega','concluido','cancelado'];if(!valid.includes(b.status))throw Object.assign(new Error('Status inválido.'),{status:400});await c.execute('UPDATE pedidos SET status=? WHERE id=?',[b.status,Number(m[1])]);
     }else if((m=url.match(/^\/api\/admin\/pedidos\/(\d+)\/pagamentos$/))&&method==='POST'){
      if(n(b.valor)<=0)throw Object.assign(new Error('Valor do pagamento inválido.'),{status:400});await c.execute('INSERT INTO pagamentos(pedido_id,valor,metodo,referencia) VALUES(?,?,?,?)',[Number(m[1]),n(b.valor),b.metodo||'pix',b.referencia||null]);
+    }else if((m=url.match(/^\/api\/admin\/produtos\/(\d+)\/precificacao$/))&&method==='PUT'){
+     if(n(b.fator_margem_lucro)<0||n(b.fator_margem_lucro)>10||n(b.peso_bruto_gramas)<0||n(b.rendimento)<=0)throw Object.assign(new Error('Parâmetros de precificação inválidos.'),{status:400});await c.execute('UPDATE produtos SET fator_margem_lucro=?,peso_bruto_gramas=?,rendimento_precificacao=? WHERE id=?',[n(b.fator_margem_lucro),n(b.peso_bruto_gramas),n(b.rendimento),Number(m[1])]);
+    }else if((m=url.match(/^\/api\/admin\/receitas\/(\d+)\/precificacao$/))&&method==='PUT'){
+     if(n(b.fator_margem_lucro)<0||n(b.fator_margem_lucro)>10||n(b.peso_bruto_gramas)<0||n(b.rendimento)<=0)throw Object.assign(new Error('Parâmetros de precificação inválidos.'),{status:400});await c.execute('UPDATE receitas SET fator_margem_lucro=?,peso_bruto_gramas=?,rendimento_precificacao=? WHERE id=?',[n(b.fator_margem_lucro),n(b.peso_bruto_gramas),n(b.rendimento),Number(m[1])]);
     }else if((m=url.match(/^\/api\/admin\/produtos\/(\d+)\/custo$/))&&method==='PUT'){
      if(n(b.custo_producao)<0||n(b.preco_sugerido)<0)throw Object.assign(new Error('Valores de custo inválidos.'),{status:400});await c.execute('UPDATE produtos SET custo_producao=?,preco_sugerido=? WHERE id=?',[n(b.custo_producao),n(b.preco_sugerido),Number(m[1])]);
     }else if(url==='/api/admin/empresa'&&method==='PUT'){
