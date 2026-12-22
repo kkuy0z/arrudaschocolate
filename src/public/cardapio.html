@@ -31,6 +31,7 @@
     @media(max-width:380px){.grid{gap:10px}.card-body{padding:10px}.card h3{font-size:15px}.price{font-size:12px}.add-button{width:30px;height:30px;flex-basis:30px}.section-intro h2{font-size:27px}.benefit small{font-size:8px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
   
+    .marketplace-checkouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.marketplace-checkouts button{min-width:0;min-height:42px;padding:8px 5px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink-2);font-size:10px;font-weight:700;cursor:pointer}.marketplace-checkouts button:disabled{opacity:.38;cursor:not-allowed}.marketplace-checkouts button:hover:not(:disabled){border-color:var(--verde);background:rgba(115,170,133,.10)}.marketplace-label{margin:14px 0 0;color:#89796d;font-size:9px;text-align:center}@media(max-width:380px){.marketplace-checkouts{gap:5px}.marketplace-checkouts button{font-size:9px}}
     /* Auditoria visual: tokens, foco, viewport e contenção */
     :root{--shadow:0 18px 48px rgba(44,29,20,.10)}
     html,body{max-width:100%;overflow-x:hidden}
@@ -132,7 +133,7 @@
   <aside class="cart-drawer" id="cartDrawer" aria-label="Sua sacola" aria-hidden="true">
     <div class="drawer-head"><h2>Sua sacola</h2><button class="drawer-close" id="cartClose" type="button" aria-label="Fechar sacola">×</button></div>
     <div class="cart-items" id="cartItems"><div class="cart-empty"><strong>Sua sacola está vazia</strong>Adicione seus favoritos para montar seu pedido.</div></div>
-    <div class="cart-summary"><div class="cart-total"><span>Total parcial</span><strong id="cartTotal">R$ 0,00</strong></div><button class="checkout-button" id="checkoutButton" type="button" disabled>Enviar pedido pelo WhatsApp ↗</button><p class="cart-note">A disponibilidade, entrega e confirmação do pedido serão alinhadas pelo WhatsApp.</p></div>
+    <div class="cart-summary"><div class="cart-total"><span>Total parcial</span><strong id="cartTotal">R$ 0,00</strong></div><button class="checkout-button" id="checkoutButton" type="button" disabled>Enviar pedido pelo WhatsApp ↗</button><p class="cart-note">A disponibilidade, entrega e confirmação do pedido serão alinhadas pelo WhatsApp.</p><p class="marketplace-label">Peça também pelos aplicativos</p><div class="marketplace-checkouts" id="marketplaceCheckouts"><button type="button" data-marketplace="ifood" disabled>iFood</button><button type="button" data-marketplace="99food" disabled>99Food</button><button type="button" data-marketplace="keeta" disabled>Keeta</button></div></div>
   </aside>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -144,7 +145,7 @@
     let allProducts = [];
     let categoriesData = [];
     let cart = readCart();
-    let toastTimer;
+    let toastTimer;\n    let marketplaceLinks = {};\n    const sourceParams = Object.fromEntries(new URLSearchParams(location.search));
 
     const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
     const money = value => Number(value || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
@@ -264,7 +265,31 @@
         '<article class="cart-item"><img src="'+(item.image?esc(item.image):'/assets/logo.jpg')+'" alt=""><div><h4>'+esc(item.name)+'</h4><div class="cart-item-price">'+money(item.price)+(item.unitario?' / unidade':'')+'</div><div class="quantity"><button type="button" data-quantity="'+Number(item.id)+'" data-delta="-1" aria-label="Diminuir quantidade">−</button><span>'+item.quantity+'</span><button type="button" data-quantity="'+Number(item.id)+'" data-delta="1" aria-label="Aumentar quantidade">+</button></div></div><button class="remove-item" type="button" data-remove="'+Number(item.id)+'">Remover</button></article>'
       ).join("") : '<div class="cart-empty"><strong>Sua sacola está vazia</strong>Adicione seus favoritos para montar seu pedido.</div>';
     }
-    function checkout(){
+
+    async function loadMarketplaceLinks(){
+      try{
+        const response=await fetch("/api/channels/public");
+        if(!response.ok)return;
+        marketplaceLinks=await response.json();
+        document.querySelectorAll("[data-marketplace]").forEach(button=>{
+          button.disabled=!marketplaceLinks[button.dataset.marketplace];
+          button.title=button.disabled?"Link ainda não configurado pela loja":"Abrir "+button.textContent;
+        });
+      }catch(error){console.warn("[Cardápio] Links de marketplace indisponíveis:",error)}
+    }
+    async function openMarketplace(channel){
+      const target=marketplaceLinks[channel];
+      if(!target){showToast("Link deste aplicativo ainda não configurado.");return}
+      if(!cart.length){showToast("Adicione produtos à sacola antes de continuar.");return}
+      const popup=window.open("about:blank","_blank");
+      try{
+        const response=await fetch("/api/tracking/redirect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channel,sourceParams,cart:cart.map(({id,name,quantity,price})=>({id,name,quantity,price}))})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok||!result.url)throw new Error(result.erro||"Não foi possível registrar o redirecionamento.");
+        if(popup)popup.location.href=result.url;else location.href=result.url;
+      }catch(error){if(popup)popup.close();showToast(error.message||"Falha ao abrir o aplicativo.");}
+    }
+\n    function checkout(){
       if(!cart.length) return;
       const total = cart.reduce((sum,item)=>sum+item.price*item.quantity,0);
       const lines = cart.map(item=>'• '+item.quantity+'x '+item.name+' — '+money(item.price*item.quantity)).join("\n");
@@ -332,14 +357,14 @@
     $("cartOpen").addEventListener("click",openCart);
     $("cartClose").addEventListener("click",closeCart);
     $("cartBackdrop").addEventListener("click",closeCart);
-    $("checkoutButton").addEventListener("click",checkout);
+    $("checkoutButton").addEventListener("click",checkout);\n    $("marketplaceCheckouts").addEventListener("click",event=>{const button=event.target.closest("[data-marketplace]");if(button&&!button.disabled)openMarketplace(button.dataset.marketplace)});
     $("filterOpen").addEventListener("click",openFilters);
     $("mobileFilterOpen").addEventListener("click",openFilters);
     $("filterClose").addEventListener("click",closeFilters);
     $("filterBackdrop").addEventListener("click",closeFilters);
     document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeCart();closeFilters()}});
     $("currentYear").textContent = new Date().getFullYear();
-    loadCatalog();
+    loadMarketplaceLinks();\n    loadCatalog();
   </script>
 </body>
 </html>
