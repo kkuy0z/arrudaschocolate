@@ -39,7 +39,7 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
   const expected=process.env[{ifood:'IFOOD_WEBHOOK_SECRET','99food':'FOOD99_WEBHOOK_SECRET',keeta:'KEETA_WEBHOOK_SECRET'}[channel]];
   if(!expected)return process.env.NODE_ENV!=='production';
   const supplied=String(req.headers['x-webhook-token']||req.headers['x-webhook-secret']||'').trim();
-  return supplied.length===expected.length&&crypto.timingSafeEqual(Buffer.from(supplied),Buffer.from(expected));
+  const suppliedBuffer=Buffer.from(supplied),expectedBuffer=Buffer.from(expected);return suppliedBuffer.length===expectedBuffer.length&&crypto.timingSafeEqual(suppliedBuffer,expectedBuffer);
  };
  channels.forEach(channel=>app.post('/api/webhooks/'+channel,asyncRoute(async(req,res)=>{
   await ensure();if(!webhookAuth(req,channel))return res.status(401).json({erro:'Webhook não autorizado.'});
@@ -54,7 +54,7 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
  }));
  app.post('/api/tracking/redirect',asyncRoute(async(req,res)=>{
   await ensure();const channel=String(req.body.channel||'');if(!channels.includes(channel))return res.status(400).json({erro:'Canal inválido.'});
-  const params=req.body.sourceParams&&typeof req.body.sourceParams==='object'?req.body.sourceParams:{};
+  const incoming=req.body.sourceParams&&typeof req.body.sourceParams==='object'?req.body.sourceParams:{};const params=Object.fromEntries(Object.entries(incoming).slice(0,20).filter(([key,value])=>/^[a-zA-Z0-9_]{1,50}$/.test(key)&&['string','number','boolean'].includes(typeof value)).map(([key,value])=>[key,String(value).slice(0,200)]));
   const [[settings]]=await pool.execute('SELECT ifood_url,food99_url,keeta_url FROM channel_settings WHERE id=1');
   const url=settings?.[{ifood:'ifood_url','99food':'food99_url',keeta:'keeta_url'}[channel]]||'';
   if(!url)return res.status(404).json({erro:'Link desta loja ainda não foi configurado.'});
