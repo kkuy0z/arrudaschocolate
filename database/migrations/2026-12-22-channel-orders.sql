@@ -25,3 +25,12 @@ CREATE TABLE IF NOT EXISTS channel_settings (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT IGNORE INTO channel_settings(id) VALUES (1);
+
+CREATE TABLE IF NOT EXISTS channel_redirect_events (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  channel ENUM('ifood','99food','keeta') NOT NULL,
+  source_params JSON NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_redirect_channel (channel, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
