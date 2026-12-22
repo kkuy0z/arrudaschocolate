@@ -228,6 +228,32 @@
 #settingsContent .settings-import-info strong{color:#49372c;font-size:12px}
 #settingsContent .settings-import-info p{margin:6px 0 0;color:#79685c;font-size:13px;line-height:1.65}
 @media(max-width:700px){#settingsContent .settings-main-panel{padding:16px}#settingsContent .settings-heading{align-items:flex-start;flex-direction:column}#settingsContent .settings-toggle-all{width:100%}#settingsContent .settings-toolbar{display:grid;grid-template-columns:1fr;gap:9px}#settingsContent .settings-toolbar .btn{width:100%;white-space:nowrap}#settingsContent .settings-toolbar .settings-primary-action{margin-left:0}#settingsContent .settings-group-summary{padding:14px;gap:10px}#settingsContent .settings-group-copy small{max-width:230px}#settingsContent .settings-group-meta{gap:7px}#settingsContent .settings-fields{grid-template-columns:minmax(0,1fr);padding:3px 14px 16px;gap:14px}#settingsContent .settings-savebar{bottom:8px;align-items:stretch;flex-direction:column;gap:9px;padding:10px}#settingsContent .settings-savebar .btn{width:100%}#settingsContent .settings-import-panel{padding:17px}}
+
+/* Dados da empresa */
+#companyContent .company-panel{padding:25px 26px 28px;margin-bottom:28px;border:1px solid #eadfd7;border-radius:15px;background:#fff}
+#companyContent .company-card-heading{margin-bottom:22px}
+#companyContent .company-card-heading h2{margin:0 0 6px;color:#2c1d14}
+#companyContent .company-card-heading p{margin:0;color:#806f63;font-size:13px;line-height:1.55}
+#companyContent .company-subsection{padding:21px 0 23px;border-top:1px solid #f0e8e2}
+#companyContent .company-subsection-heading{display:flex;align-items:center;gap:12px;margin-bottom:17px}
+#companyContent .company-section-number{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#f4eee9;color:#604332;font-size:11px;font-weight:800;letter-spacing:.04em}
+#companyContent .company-subsection-heading h3{margin:0 0 3px;color:#35251b;font-size:15px;font-weight:750}
+#companyContent .company-subsection-heading p{margin:0;color:#8a796e;font-size:12px;line-height:1.45}
+#companyContent .company-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 20px}
+#companyContent .company-field{min-width:0;margin:0}
+#companyContent .company-field label{display:block;margin:0 0 7px;color:#49372c;font-size:12px;font-weight:750;line-height:1.4}
+#companyContent .company-field input{display:block;width:100%;min-width:0;min-height:47px;height:47px;box-sizing:border-box;padding:11px 13px;border:1px solid #e2d7cf;border-radius:9px;background:#fff;color:#2c1d14;font:inherit;font-size:13px;transition:border-color .16s ease,box-shadow .16s ease}
+#companyContent .company-field input::placeholder{color:#b2a49a;opacity:1}
+#companyContent .company-field input:focus-visible{outline:3px solid rgba(116,83,62,.16);outline-offset:1px;border-color:#8c6d58;box-shadow:0 0 0 1px rgba(140,109,88,.12)}
+#companyContent .company-field-endereco,#companyContent .company-field-dados_retirada,#companyContent .company-field-regioes_entrega{grid-column:span 2}
+#companyContent .company-savebar{position:sticky;bottom:12px;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:7px;padding:14px 15px;border:1px solid #e7dbd2;border-radius:12px;background:rgba(255,255,255,.97);box-shadow:0 7px 22px rgba(35,23,16,.10);backdrop-filter:blur(9px)}
+#companyContent .company-save-status{color:#806f63;font-size:12px;line-height:1.45}
+#companyContent .company-save-button{min-height:45px;padding:11px 18px;border-radius:9px;background:#2c1d14;color:#fff;font-weight:750;white-space:nowrap}
+#companyContent .company-save-button:hover{background:#493225}
+#companyContent .company-save-button:disabled{opacity:.72;cursor:wait}
+#companyContent .company-save-button:focus-visible{outline:3px solid rgba(116,83,62,.25);outline-offset:3px}
+#companyContent .company-form.is-saving .company-save-status{color:#604332}
+@media(max-width:700px){#companyContent .company-panel{padding:17px 15px 20px;margin-bottom:24px}#companyContent .company-subsection{padding:17px 0 19px}#companyContent .company-fields{grid-template-columns:minmax(0,1fr);gap:14px}#companyContent .company-field-endereco,#companyContent .company-field-dados_retirada,#companyContent .company-field-regioes_entrega{grid-column:auto}#companyContent .company-savebar{bottom:8px;align-items:stretch;flex-direction:column;gap:10px;padding:12px}#companyContent .company-save-button{width:100%}}
 </style><link rel="stylesheet" href="/admin/modules.css"><style id="recipe-management-refinement">
 #production-recipes{padding-bottom:112px}
 #production-recipes .recipe-create-panel,#production-recipes .recipe-list-panel{min-width:0;border:1px solid #eadfd8;border-radius:14px;background:#fff}
