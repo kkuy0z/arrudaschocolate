@@ -145,7 +145,8 @@
     let allProducts = [];
     let categoriesData = [];
     let cart = readCart();
-    let toastTimer;\n    let marketplaceLinks = {};\n    const sourceParams = Object.fromEntries(new URLSearchParams(location.search));
+    let toastTimer;
+    let marketplaceLinks = {};\n    const sourceParams = Object.fromEntries(new URLSearchParams(location.search));
 
     const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
     const money = value => Number(value || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
