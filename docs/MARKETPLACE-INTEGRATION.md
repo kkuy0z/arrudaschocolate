@@ -5,7 +5,7 @@
 - Modelo unificado em `channel_orders`, separado da tabela legada `pedidos`.
 - Deduplicação por `(channel, external_order_id)`.
 - Eventos de clique em `channel_redirect_events`, com parâmetros UTM/origem.
-- Links públicos configuráveis em `channel_settings`, sem alterar o módulo isolado **Dados da empresa**.
+- Links públicos lidos diretamente de `empresa_config` (`link_ifood`, `link_99`, `link_keeta`), usando os campos já existentes em **Dados da empresa → 03 Canais e redes sociais**.
 - Endpoints de webhook, simulação, consulta administrativa e avanço de status.
 - Adapters isolados em `src/services/channels/`.
 
@@ -45,7 +45,7 @@ Os adapters atuais normalizam os formatos comuns de payload e enviam a atualiza�
 
 ## Links públicos das lojas
 
-No painel, abra **Pedidos → Central de produção · Marketplaces**, preencha os links públicos das lojas e salve. Os links ficam na tabela `channel_settings`; o módulo **Dados da empresa** permanece intocado. O cardápio lê esses links por `GET /api/channels/public`.
+Cadastre os links em **Dados da empresa → 03 Canais e redes sociais**. Esse é o único local de configuração e a única fonte de verdade: tanto o cardápio quanto o redirecionamento consultam diretamente `empresa_config` pelos campos `link_ifood`, `link_99` e `link_keeta`. Os endpoints públicos existentes (`GET /api/channels/public` e `POST /api/tracking/redirect`) foram preservados; `GET/PUT /api/admin/channel-settings` também permanece compatível, mas grava nos mesmos campos de `empresa_config`.
 
 Ao clicar no app no drawer, o navegador abre uma janela provisória, registra o canal e os parâmetros da URL em `channel_redirect_events` e só então navega para o link da loja. Parâmetros como `utm_source`, `utm_medium` e `utm_campaign` são preservados no JSON de origem. O carrinho não é enviado à plataforma automaticamente: a conclusão do pedido ocorre no aplicativo do marketplace.
 
@@ -59,6 +59,6 @@ O backend usa `PORT` (padrão 3000). Para disponibilizar a mesma aplicação tam
 2. Clique em **Simular pedido (Teste)** e informe `ifood`, `99food` ou `keeta`.
 3. O pedido fictício deve aparecer na central, com código TEST e status `new`.
 4. Avance pelas etapas e confira a atualização. Pedidos TEST não disparam chamadas externas.
-5. Configure os links das lojas e teste os botões no drawer do cardápio com parâmetros UTM na URL.
+5. Configure os links em **Dados da empresa → 03 Canais e redes sociais** e teste os botões no drawer do cardápio com parâmetros UTM na URL.
 
 A simulação valida o fluxo interno, não a conectividade nem a conformidade das APIs oficiais.
