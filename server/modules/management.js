@@ -46,7 +46,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
  app.post('/api/admin/alteracoes',autenticar,asyncRoute(async(req,res)=>{
   const ops=req.body?.operacoes;
   if(!Array.isArray(ops)||!ops.length||ops.length>200)return res.status(400).json({erro:'Lista de alterações inválida.'});
-  const c=await pool.getConnection();const results=[];
+  const c=await pool.getConnection();const results=[];const batchSlug=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   try{
    await c.beginTransaction();
    for(const op of ops){
@@ -54,7 +54,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
     if((m=url.match(/^\/api\/admin\/produtos(?:\/(\d+))?$/))&&['POST','PUT','DELETE'].includes(method)){
      if(method==='DELETE'){const [r]=await c.execute('DELETE FROM produtos WHERE id=?',[Number(m[1])]);if(!r.affectedRows)throw Object.assign(new Error('Produto não encontrado.'),{status:404});}
      else{const invalid=validarProduto(b);if(invalid)throw Object.assign(new Error(invalid),{status:400});const cat=b.categoria_id?Number(b.categoria_id):null;
-      if(method==='POST'){const slug=slugify(b.nome)+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await c.execute('INSERT INTO produtos(categoria_id,nome,slug,descricao,preco,imagem,disponivel,destaque,ordem,aceita_encomenda) VALUES(?,?,?,?,?,?,?,?,?,?)',[cat,b.nome.trim(),slug,b.descricao||null,n(b.preco),b.imagem||null,b.disponivel!==false,!!b.destaque,0,!!b.aceita_encomenda]);}
+      if(method==='POST'){const slug=batchSlug(b.nome)+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await c.execute('INSERT INTO produtos(categoria_id,nome,slug,descricao,preco,imagem,disponivel,destaque,ordem,aceita_encomenda) VALUES(?,?,?,?,?,?,?,?,?,?)',[cat,b.nome.trim(),slug,b.descricao||null,n(b.preco),b.imagem||null,b.disponivel!==false,!!b.destaque,0,!!b.aceita_encomenda]);}
       else{const [r]=await c.execute('UPDATE produtos SET categoria_id=?,nome=?,descricao=?,preco=?,imagem=?,disponivel=?,destaque=?,aceita_encomenda=? WHERE id=?',[cat,b.nome.trim(),b.descricao||null,n(b.preco),b.imagem||null,b.disponivel!==false,!!b.destaque,!!b.aceita_encomenda,Number(m[1])]);if(!r.affectedRows)throw Object.assign(new Error('Produto não encontrado.'),{status:404});}}
     }else if((m=url.match(/^\/api\/admin\/categorias(?:\/(\d+))?$/))&&['POST','PUT','DELETE'].includes(method)){
      if(method==='DELETE'){const [r]=await c.execute('DELETE FROM categorias WHERE id=?',[Number(m[1])]);if(!r.affectedRows)throw Object.assign(new Error('Categoria não encontrada.'),{status:404});}
@@ -72,9 +72,9 @@ module.exports = function registerManagement(app, pool, autenticar) {
     }else if((m=url.match(/^\/api\/admin\/receitas\/(\d+)$/))&&method==='PUT'){
      await c.execute('UPDATE receitas SET nome=?,categoria=?,rendimento=?,unidade_rendimento=?,observacoes=?,ativo=? WHERE id=?',[b.nome.trim(),b.categoria||null,n(b.rendimento),b.unidade_rendimento||'g',b.observacoes||null,b.ativo!==false,Number(m[1])]);
     }else if((m=url.match(/^\/api\/admin\/receitas\/(\d+)\/itens$/))&&method==='POST'){
-     if(!['insumo','receita'].includes(b.tipo_item)||n(b.quantidade)<=0||n(b.perda_percentual)<0||n(b.perda_percentual)>=100)throw Object.assign(new Error('Composição inválida.'),{status:400});await c.execute('INSERT INTO receita_itens(receita_id,tipo_item,insumo_id,receita_componente_id,quantidade,unidade,perda_percentual) VALUES(?,?,?,?,?,?,?)',[Number(m[1]),b.tipo_item,b.insumo_id||null,b.receita_componente_id||null,n(b.quantidade),b.unidade,n(b.perda_percentual)]);
+     if(!['insumo','receita'].includes(b.tipo_item)||n(b.quantidade)<=0||n(b.perda_percentual)<0||n(b.perda_percentual)>=100)throw Object.assign(new Error('Composição inválida.'),{status:400});await c.execute('INSERT INTO receita_itens(receita_id,tipo_item,insumo_id,receita_componente_id,quantidade,unidade,perda_percentual) VALUES(?,?,?,?,?,?,?)',[Number(m[1]),b.tipo_item,b.insumo_id||null,b.receita_componente_id||null,n(b.quantidade),b.unidade,n(b.perda_percentual)]);await refreshRecipe(Number(m[1]),c);
     }else if((m=url.match(/^\/api\/admin\/receitas\/itens\/(\d+)$/))&&method==='DELETE'){
-     await c.execute('DELETE FROM receita_itens WHERE id=?',[Number(m[1])]);
+     const [[item]]=await c.execute('SELECT receita_id FROM receita_itens WHERE id=?',[Number(m[1])]);if(item){await c.execute('DELETE FROM receita_itens WHERE id=?',[Number(m[1])]);await refreshRecipe(Number(item.receita_id),c);}
     }else if((m=url.match(/^\/api\/admin\/pedidos\/(\d+)\/status$/))&&method==='PATCH'){
      const valid=['pendente','confirmado','em_producao','pronto','saiu_entrega','concluido','cancelado'];if(!valid.includes(b.status))throw Object.assign(new Error('Status inválido.'),{status:400});await c.execute('UPDATE pedidos SET status=? WHERE id=?',[b.status,Number(m[1])]);
     }else if((m=url.match(/^\/api\/admin\/pedidos\/(\d+)\/pagamentos$/))&&method==='POST'){
