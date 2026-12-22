@@ -51,7 +51,7 @@ Ao clicar no app no drawer, o navegador abre uma janela provisória, registra o 
 
 ## Portas 3000 e 3001
 
-O backend usa `PORT` (padrão 3000). Para executar uma segunda instância do mesmo backend na porta 3001, configure `PORT=3001` em um processo separado, com acesso ao mesmo banco. Não foi encontrado no repositório um gateway/reverse-proxy independente escutando em 3001; se existir na infraestrutura, configure-o para encaminhar as rotas `/api/webhooks/*`, `/api/tracking/*` e `/api/admin/channel-*` ao backend. Não exponha o serviço administrativo sem TLS e autenticação.
+O backend usa `PORT` (padrão 3000). Para disponibilizar a mesma aplicação também na porta 3001 no ambiente local, configure `GATEWAY_PORT=3001`; o processo abre dois listeners Express com as mesmas rotas e o mesmo pool MySQL. Em produção, mantenha `GATEWAY_PORT` vazio se a plataforma aceitar somente uma porta pública. Se houver um reverse-proxy/gateway externo, encaminhe `/api/webhooks/*`, `/api/tracking/*` e `/api/admin/channel-*` ao backend. Não exponha o serviço administrativo sem TLS e autenticação.
 
 ## Teste visual
 
