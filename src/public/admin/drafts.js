@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 window.adminDrafts=[];
 window.currentAdminView='overview';const style=document.createElement('style');style.textContent='.drag-handle{cursor:grab;color:#9a867a;font-size:18px}.dragging{opacity:.35}#categoriesTable tr[draggable=true]{cursor:grab}';document.head.append(style);
 let destination=null;
-function refresh(){const bar=$('draftBar'),count=window.adminDrafts.length;if(bar){bar.classList.toggle('hidden',!count);$('draftSummary').textContent=count+' alteração(ões) aguardando salvamento';}}
+function refresh(){const bar=$('draftBar'),count=window.adminDrafts.length;if(bar){bar.classList.toggle('hidden',!count);if($('draftSummary'))$('draftSummary').textContent=count+' alteração(ões) aguardando salvamento';}}
 window.stageAdminMutation=(url,method,body)=>{let data=body;if(typeof body==='string'){try{data=JSON.parse(body)}catch{data={}}}window.adminDrafts.push({url,method,body:data||{}});refresh();return Promise.resolve({pending:true});};
 function showDialog(target){destination=target;$('leaveDialog')?.classList.remove('hidden');}window.askBeforeLeaving=showDialog;
 function navigate(target){$('leaveDialog')?.classList.add('hidden');const t=destination;destination=null;if(!t)return;if(['overview','products','categories'].includes(t)){window.currentAdminView=t;document.querySelectorAll('[id$="View"]').forEach(x=>x.classList.toggle('hidden',x.id!==t+'View'));document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===t));const title={overview:'Visão geral',products:'Produtos',categories:'Categorias'}[t];if($('pageTitle'))$('pageTitle').textContent=title;}else{window.openAdminModule?.(t,true);} }
