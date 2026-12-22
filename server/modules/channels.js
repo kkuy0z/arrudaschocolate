@@ -22,6 +22,11 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
   await pool.execute('INSERT IGNORE INTO channel_settings(id) VALUES(1)');
+  await pool.execute(`CREATE TABLE IF NOT EXISTS channel_redirect_events(
+   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, channel ENUM('ifood','99food','keeta') NOT NULL,
+   source_params JSON NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+   PRIMARY KEY(id), KEY idx_redirect_channel(channel,created_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
  })());
  const safeUrl=value=>{const s=String(value||'').trim();if(!s)return null;const u=new URL(s);if(!['https:','http:'].includes(u.protocol))throw Object.assign(new Error('URL de loja inválida.'),{status:400});return u.toString()};
  const insert=async(order,sourceParams=null)=>{
@@ -53,7 +58,7 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
   const [[settings]]=await pool.execute('SELECT ifood_url,food99_url,keeta_url FROM channel_settings WHERE id=1');
   const url=settings?.[{ifood:'ifood_url','99food':'food99_url',keeta:'keeta_url'}[channel]]||'';
   if(!url)return res.status(404).json({erro:'Link desta loja ainda não foi configurado.'});
-  await pool.execute('INSERT INTO channel_orders(channel,external_order_id,customer_name,items,delivery_type,total,notes,status,raw_payload,source_params) VALUES(?,NULL,?,?,?,?,?,?,?,?)',[channel,'Visita redirecionada',JSON.stringify([]),'redirect',0,'Clique no link do marketplace','completed',JSON.stringify({event:'redirect'}),JSON.stringify(params)]);
+  await pool.execute('INSERT INTO channel_redirect_events(channel,source_params) VALUES(?,?)',[channel,JSON.stringify(params)]);
   res.json({url});
  }));
  app.get('/api/channels/public',asyncRoute(async(req,res)=>{await ensure();const [[s]]=await pool.execute('SELECT ifood_url,food99_url,keeta_url FROM channel_settings WHERE id=1');res.json({ifood:s?.ifood_url||'', '99food':s?.food99_url||'',keeta:s?.keeta_url||''})}));
