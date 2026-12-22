@@ -47,6 +47,27 @@
     @media(max-width:650px){.editorial-hero{min-height:100svh;min-height:max(350px,58svh)}.sidebar{height:100vh;height:100svh}}
     @media(prefers-reduced-motion:reduce){.card,.card:hover,.photo img,.card:hover .photo img,.drawer-backdrop,.cart-drawer,.sidebar,.mobile-filter-backdrop,.toast{transition:none!important;transform:none!important}}
 
+  
+    /* Performance e responsividade complementar */
+    .catalog-layout,.catalog-main,.grid,.card,.card-body{min-width:0}
+    .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .photo{aspect-ratio:4/4.6}
+    .photo img{width:100%;height:100%;object-fit:cover}
+    .cart-drawer,.sidebar{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+    .toast{bottom:calc(20px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px)}
+    @media(max-width:360px){
+      .site-header{gap:8px;padding-inline:12px}
+      .brand{gap:7px;font-size:16px}
+      .header-actions{gap:6px}
+      .bag-button,.menu-button{height:38px;padding-inline:9px;font-size:11px}
+      .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .card-body{padding:12px}
+      .add-button{flex:0 0 36px}
+      .catalog-toolbar{align-items:flex-start;flex-direction:column}
+      .sort-select{max-width:100%}
+    }
+    @media(min-width:1440px){.page-wrap{max-width:1600px}.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}}
+
   </style>
 </head>
 <body>
@@ -174,18 +195,19 @@
     function renderCategories(){
       const counts = categoryCounts();
       const total = allProducts.length;
-      $("categories").innerHTML =
+      const markup =
         '<button class="category '+(!selected?'active':'')+'" data-category="">Todos os produtos <span class="category-count">'+total+'</span></button>'+
         categoriesData.map(category=>{
           const active = selected === category.slug;
           const count = counts.get(category.slug)||0;
           return '<button class="category '+(active?'active':'')+'" data-category="'+esc(category.slug)+'">'+esc(category.nome)+' <span class="category-count">'+count+'</span></button>';
         }).join("");
+      $("categories").replaceChildren(document.createRange().createContextualFragment(markup));
     }
     function productCard(product){
       const badge = product.destaque ? '<span class="product-badge">Destaque da casa</span>' : "";
       const photo = product.imagem
-        ? '<img src="'+esc(product.imagem)+'" alt="'+esc(product.nome)+'" loading="lazy">'
+        ? '<img src="'+esc(product.imagem)+'" alt="'+esc(product.nome)+'" loading="lazy" decoding="async" fetchpriority="low">'
         : '<span class="no-photo">Arruda\'s Chocolates</span>';
       return '<article class="card"><div class="photo">'+photo+badge+'</div><div class="card-body"><div class="product-category">'+esc(product.categoria_nome||"Especialidade")+'</div><h3>'+esc(product.nome)+'</h3><p class="description">'+esc(product.descricao||"Preparado artesanalmente para você.")+'</p><div class="product-bottom"><div class="price">'+money(product.preco)+(product.unitario?'<small>por unidade</small>':'')+'</div><button class="add-button" type="button" data-add="'+Number(product.id)+'" aria-label="Adicionar '+esc(product.nome)+' à sacola" title="Adicionar à sacola">+</button></div></div></article>';
     }
@@ -209,7 +231,8 @@
     function renderProducts(){
       const products = getFilteredProducts();
       $("resultCount").innerHTML = '<strong>'+products.length+'</strong> '+(products.length===1?'produto encontrado':'produtos encontrados');
-      $("products").innerHTML = products.length ? products.map(productCard).join("") : '<div class="empty"><strong>Nenhum produto encontrado</strong>Experimente alterar a categoria, a busca ou a faixa de preço.</div>';
+      const markup = products.length ? products.map(productCard).join("") : '<div class="empty"><strong>Nenhum produto encontrado</strong>Experimente alterar a categoria, a busca ou a faixa de preço.</div>';
+      $("products").replaceChildren(document.createRange().createContextualFragment(markup));
       renderCategories();
     }
     function addToCart(id){
@@ -289,15 +312,20 @@
         renderCart();
       }
     });
+    let filterRenderTimer = 0;
+    const scheduleFilterRender = () => {
+      window.clearTimeout(filterRenderTimer);
+      filterRenderTimer = window.setTimeout(renderProducts, 120);
+    };
     $("search").addEventListener("input",()=>{
       $("searchMobile").value = $("search").value;
-      renderProducts();
+      scheduleFilterRender();
     });
     $("searchMobile").addEventListener("input",()=>{
       $("search").value = $("searchMobile").value;
-      renderProducts();
+      scheduleFilterRender();
     });
-    ["priceMin","priceMax"].forEach(id=>$(id).addEventListener("input",renderProducts));
+    ["priceMin","priceMax"].forEach(id=>$(id).addEventListener("input",scheduleFilterRender));
     $("clearPrice").addEventListener("click",()=>{$("priceMin").value="";$("priceMax").value="";renderProducts()});
     $("sortOrder").addEventListener("change",renderProducts);
     $("cartOpen").addEventListener("click",openCart);
