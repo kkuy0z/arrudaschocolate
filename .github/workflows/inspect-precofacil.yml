@@ -1,0 +1,68 @@
+name: Inspect PreçoFácil workbook
+
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-precofacil.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install workbook parser
+        run: pip install openpyxl
+      - name: Extract workbook structure and formulas
+        run: |
+          python - <<'PY'
+          import json
+          from openpyxl import load_workbook
+          path = "PrecoFacil.xlsx"
+          wb_values = load_workbook(path, data_only=False, read_only=True)
+          wb_cached = load_workbook(path, data_only=True, read_only=True)
+          output = {"file": path, "sheets": []}
+          for ws in wb_values.worksheets:
+              cached = wb_cached[ws.title]
+              rows = []
+              for row in ws.iter_rows():
+                  cells = []
+                  for cell in row:
+                      value = cell.value
+                      if value is None:
+                          continue
+                      cached_value = cached[cell.coordinate].value
+                      cells.append({
+                          "cell": cell.coordinate,
+                          "value": value.isoformat() if hasattr(value, "isoformat") else value,
+                          "data_type": cell.data_type,
+                          "cached_value": cached_value.isoformat() if hasattr(cached_value, "isoformat") else cached_value
+                      })
+                  if cells:
+                      rows.append(cells)
+              output["sheets"].append({
+                  "name": ws.title,
+                  "max_row": ws.max_row,
+                  "max_column": ws.max_column,
+                  "rows": rows
+              })
+          with open("precofacil-workbook-map.json", "w", encoding="utf-8") as f:
+              json.dump(output, f, ensure_ascii=False, indent=2, default=str)
+          print(json.dumps({
+              "sheets": [{"name": s["name"], "max_row": s["max_row"], "max_column": s["max_column"]} for s in output["sheets"]]
+          }, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload workbook map
+        uses: actions/upload-artifact@v4
+        with:
+          name: precofacil-workbook-map
+          path: precofacil-workbook-map.json
+          retention-days: 7
