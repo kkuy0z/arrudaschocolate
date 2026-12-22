@@ -30,7 +30,7 @@ const style=document.createElement('style');style.textContent='.production-tabs{
 #ordersContent .unified-order-card{margin:0;border-color:#eadfd8;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(35,23,16,.025)}
 #ordersContent .unified-order-value{text-align:right;white-space:nowrap}
 #ordersContent .unified-order-payment{margin-top:8px}
-#ordersContent .unified-orders-empty{min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:linear-gradient(135deg,#fcfaf7,#f5eee8);border:1px dashed #d9c9be;border-radius:12px;padding:28px}
+#ordersContent .unified-orders-empty{min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(248,245,241,.78)),url('/assets/pattern.jpg') center/cover no-repeat;border:1px dashed #d9c9be;border-radius:12px;padding:28px}
 #ordersContent .orders-form-submit{box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:18px 0 2px;border-top:1px solid #eadfd8}
 #ordersContent .orders-create-button{flex:0 0 auto;min-height:44px;padding:0 22px;white-space:nowrap;background:#2c1d14;border-color:#2c1d14;color:#fff}
 #ordersContent .orders-create-button:hover{background:#493326;border-color:#493326}
