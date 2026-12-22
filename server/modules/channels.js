@@ -28,6 +28,10 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
   const total=Number(order.total);
   if(!Number.isFinite(total)||total<0||total>10000000)throw Object.assign(new Error('Total do pedido inválido.'),{status:400});
   if(!Array.isArray(order.items)||order.items.length>100)throw Object.assign(new Error('Itens do pedido inválidos.'),{status:400});
+  for(const item of order.items){
+   const quantity=Number(item?.quantity),unitPrice=Number(item?.unitPrice);
+   if(!String(item?.name||'').trim()||String(item.name).length>190||!Number.isInteger(quantity)||quantity<1||quantity>1000||!Number.isFinite(unitPrice)||unitPrice<0||unitPrice>10000000)throw Object.assign(new Error('Item ou quantidade inválida no pedido.'),{status:400});
+  }
   const [result]=await pool.execute('INSERT IGNORE INTO channel_orders(channel,external_order_id,customer_name,items,delivery_type,total,notes,status,raw_payload,source_params) VALUES(?,?,?,?,?,?,?,?,?,?)',[order.channel,order.externalOrderId,String(order.customerName||'Cliente').slice(0,190),JSON.stringify(order.items),String(order.deliveryType||'delivery').slice(0,40),total,String(order.notes||'').slice(0,2000)||null,'new',JSON.stringify(order.rawPayload||{}),sourceParams?JSON.stringify(sourceParams):null]);
   const [[row]]=await pool.execute('SELECT * FROM channel_orders WHERE channel=? AND external_order_id=?',[order.channel,order.externalOrderId]);
   return {created:result.affectedRows===1,order:row};
