@@ -2,7 +2,16 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#220b00"><title>Painel administrativo | Arruda's Chocolates</title>
+<meta name="theme-color" content="#231710">
+<meta name="description" content="Painel administrativo da Arruda's Chocolates para gerenciar produtos, categorias, pedidos e operação da loja.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Arruda's Chocolates">
+<meta property="og:title" content="Painel administrativo | Arruda's Chocolates">
+<meta property="og:description" content="Área administrativa da Arruda's Chocolates.">
+<meta property="og:image" content="https://raw.githubusercontent.com/kkuy0z/arrudaschocolate/main/src/assets/logo.jpg">
+<meta property="og:image:alt" content="Logo da Arruda's Chocolates">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Painel administrativo | Arruda's Chocolates">
+<meta name="twitter:description" content="Área administrativa da Arruda's Chocolates.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/kkuy0z/arrudaschocolate/main/src/assets/logo.jpg"><title>Painel administrativo | Arruda's Chocolates</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -658,6 +667,21 @@
 #categoryProductChoices .category-product-option:has(input:checked){border-color:var(--verde);background:#edf6ef;box-shadow:inset 0 0 0 1px var(--verde)}
 #categoryProductChoices .category-product-option:has(input:checked)::after{content:"Selecionado";flex:0 0 auto;align-self:center;padding:4px 7px;border-radius:999px;background:#dceee1;color:#356b45;font-size:9px;font-weight:700}
 @media(max-width:560px){#categoryProductChoices .category-product-grid{grid-template-columns:minmax(0,1fr)}#categoryProductChoices .category-product-option:has(input:checked)::after{font-size:8px;padding:3px 5px}}
+
+
+/* Auditoria de acessibilidade e contenção — sem alterar módulos ou integrações */
+html,body{max-width:100%;overflow-x:hidden}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+body,.app{min-height:100vh;min-height:100svh}
+.login-wrap{min-height:100vh;min-height:100svh}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #8b6a52;outline-offset:3px;box-shadow:0 0 0 3px rgba(139,106,82,.16)}
+:where(button,.btn,.nav button,.logout,.quick-action,.orders-create-button){white-space:nowrap}
+:where(.btn,.nav button,.logout,.quick-action,.orders-create-button){max-width:100%;text-overflow:ellipsis}
+:where(code,pre,.technical-code,[data-code]){font-variant-numeric:slashed-zero tabular-nums}
+:where(input[type=number],.price,.money,.count,.kpi-value,.category-selected-count){font-variant-numeric:tabular-nums}
+:where(blockquote,.editorial-quote,.testimonial){hanging-punctuation:first allow-end}
+:where(.panel,.card,.pricing-accordion,.leave-card){box-shadow:0 8px 26px rgba(44,29,20,.055)}
+@media(max-width:650px){.main{min-width:0;max-width:100%;overflow-x:clip}.draft-bar{max-width:calc(100vw - 24px)}.draft-bar .btn{white-space:nowrap;max-width:48%;overflow:hidden;text-overflow:ellipsis}}
 
 </style></head>
 <body>
