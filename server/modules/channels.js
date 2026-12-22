@@ -24,16 +24,29 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
  })());
  const safeUrl=value=>{const s=String(value||'').trim();if(!s)return null;const u=new URL(s);if(!['https:','http:'].includes(u.protocol))throw Object.assign(new Error('URL de loja inválida.'),{status:400});return u.toString()};
  const insert=async(order,sourceParams=null)=>{
-  if(!order.externalOrderId)throw Object.assign(new Error('Webhook sem identificador externo do pedido.'),{status:400});
-  const [result]=await pool.execute('INSERT IGNORE INTO channel_orders(channel,external_order_id,customer_name,items,delivery_type,total,notes,status,raw_payload,source_params) VALUES(?,?,?,?,?,?,?,?,?,?)',[order.channel,order.externalOrderId,String(order.customerName||'Cliente').slice(0,190),JSON.stringify(Array.isArray(order.items)?order.items:[]),order.deliveryType||'delivery',Number(order.total)||0,order.notes||null,'new',JSON.stringify(order.rawPayload||{}),sourceParams?JSON.stringify(sourceParams):null]);
+  if(!order.externalOrderId||String(order.externalOrderId).length>190)throw Object.assign(new Error('Webhook sem identificador externo válido.'),{status:400});
+  const total=Number(order.total);
+  if(!Number.isFinite(total)||total<0||total>10000000)throw Object.assign(new Error('Total do pedido inválido.'),{status:400});
+  if(!Array.isArray(order.items)||order.items.length>100)throw Object.assign(new Error('Itens do pedido inválidos.'),{status:400});
+  const [result]=await pool.execute('INSERT IGNORE INTO channel_orders(channel,external_order_id,customer_name,items,delivery_type,total,notes,status,raw_payload,source_params) VALUES(?,?,?,?,?,?,?,?,?,?)',[order.channel,order.externalOrderId,String(order.customerName||'Cliente').slice(0,190),JSON.stringify(order.items),String(order.deliveryType||'delivery').slice(0,40),total,String(order.notes||'').slice(0,2000)||null,'new',JSON.stringify(order.rawPayload||{}),sourceParams?JSON.stringify(sourceParams):null]);
   const [[row]]=await pool.execute('SELECT * FROM channel_orders WHERE channel=? AND external_order_id=?',[order.channel,order.externalOrderId]);
   return {created:result.affectedRows===1,order:row};
  };
  const webhookAuth=(req,channel)=>{
   const expected=process.env[{ifood:'IFOOD_WEBHOOK_SECRET','99food':'FOOD99_WEBHOOK_SECRET',keeta:'KEETA_WEBHOOK_SECRET'}[channel]];
-  if(!expected)return process.env.NODE_ENV!=='production';
+  if(!expected)return false;
+  if(process.env.NODE_ENV==='production'){
+   const timestamp=String(req.headers['x-webhook-timestamp']||'');
+   const signature=String(req.headers['x-webhook-signature']||'').replace(/^sha256=/i,'').toLowerCase();
+   const seconds=Number(timestamp);
+   if(!/^\d{10}$/.test(timestamp)||!Number.isFinite(seconds)||Math.abs(Math.floor(Date.now()/1000)-seconds)>300||!/^[a-f0-9]{64}$/.test(signature)||!req.rawBody)return false;
+   const digest=crypto.createHmac('sha256',expected).update(timestamp+'.').update(req.rawBody).digest('hex');
+   const a=Buffer.from(signature,'hex'),b=Buffer.from(digest,'hex');
+   return a.length===b.length&&crypto.timingSafeEqual(a,b);
+  }
   const supplied=String(req.headers['x-webhook-token']||req.headers['x-webhook-secret']||'').trim();
-  const suppliedBuffer=Buffer.from(supplied),expectedBuffer=Buffer.from(expected);return suppliedBuffer.length===expectedBuffer.length&&crypto.timingSafeEqual(suppliedBuffer,expectedBuffer);
+  const suppliedBuffer=Buffer.from(supplied),expectedBuffer=Buffer.from(expected);
+  return suppliedBuffer.length===expectedBuffer.length&&crypto.timingSafeEqual(suppliedBuffer,expectedBuffer);
  };
  channels.forEach(channel=>app.post('/api/webhooks/'+channel,asyncRoute(async(req,res)=>{
   await ensure();if(!webhookAuth(req,channel))return res.status(401).json({erro:'Webhook não autorizado.'});
@@ -56,7 +69,7 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
   res.json({url});
  }));
  app.get('/api/channels/public',asyncRoute(async(req,res)=>{await ensure();const [[s]]=await pool.execute('SELECT link_ifood,link_99,link_keeta FROM empresa_config WHERE id=1');res.json({ifood:s?.link_ifood||'', '99food':s?.link_99||'',keeta:s?.link_keeta||''})}));
- app.post('/api/admin/channel-orders/manual',autenticar,asyncRoute(async(req,res)=>{await ensure();const b=req.body||{};if(!b.sourceOrderId||!String(b.customerName||'').trim()||!Array.isArray(b.items)||!b.items.length)return res.status(400).json({erro:'Pedido manual incompleto.'});const order={channel:'manual',externalOrderId:'MANUAL-'+String(b.sourceOrderId),customerName:String(b.customerName),items:b.items,deliveryType:b.deliveryType||'delivery',total:Number(b.total)||0,notes:b.notes||'Pedido interno/manual.',rawPayload:{legacyOrderId:b.sourceOrderId}};const result=await insert(order);res.status(result.created?201:200).json({created:result.created,id:result.order.id});}));
+ app.post('/api/admin/channel-orders/manual',autenticar,asyncRoute(async(req,res)=>{await ensure();const b=req.body||{};if(!b.sourceOrderId||!String(b.customerName||'').trim()||String(b.customerName).length>190||!Array.isArray(b.items)||!b.items.length||b.items.length>50)return res.status(400).json({erro:'Pedido manual incompleto ou inválido.'});let total=0;const items=[];for(const it of b.items){const productId=Number(it.productId),quantity=Number(it.quantity);if(!Number.isSafeInteger(productId)||productId<1||!Number.isInteger(quantity)||quantity<1||quantity>99)return res.status(400).json({erro:'Produto ou quantidade inválida.'});const [[product]]=await pool.execute('SELECT id,nome,preco,disponivel FROM produtos WHERE id=?',[productId]);if(!product||!product.disponivel)return res.status(400).json({erro:'Produto indisponível no catálogo.'});const lineTotal=Number((quantity*Number(product.preco)).toFixed(2));total=Number((total+lineTotal).toFixed(2));items.push({productId:product.id,name:product.nome,quantity,unitPrice:Number(product.preco),total:lineTotal});}const order={channel:'manual',externalOrderId:'MANUAL-'+String(b.sourceOrderId),customerName:String(b.customerName).trim(),items,deliveryType:['delivery','entrega','pickup','retirada'].includes(b.deliveryType)?b.deliveryType:'delivery',total,notes:String(b.notes||'Pedido interno/manual.').slice(0,2000),rawPayload:{legacyOrderId:b.sourceOrderId}};const result=await insert(order);res.status(result.created?201:200).json({created:result.created,id:result.order.id,total});}));
  app.get('/api/admin/channel-orders',autenticar,asyncRoute(async(req,res)=>{await ensure();const [rows]=await pool.execute("SELECT * FROM channel_orders WHERE channel<>'direct' ORDER BY created_at DESC LIMIT 500");res.json(rows.map(r=>({...r,items:typeof r.items==='string'?JSON.parse(r.items):r.items,raw_payload:undefined,source_params:undefined})));}));
  app.get('/api/admin/channel-settings',autenticar,asyncRoute(async(req,res)=>{await ensure();const [[s]]=await pool.execute('SELECT link_ifood,link_99,link_keeta FROM empresa_config WHERE id=1');res.json({ifood:s?.link_ifood||'','99food':s?.link_99||'',keeta:s?.link_keeta||'',development:process.env.NODE_ENV!=='production'})}));
  app.put('/api/admin/channel-settings',autenticar,asyncRoute(async(req,res)=>{await ensure();const b=req.body||{};const ifood=safeUrl(b.ifood),food99=safeUrl(b['99food']),keeta=safeUrl(b.keeta);await pool.execute('INSERT INTO empresa_config(id,link_ifood,link_99,link_keeta) VALUES(1,?,?,?) ON DUPLICATE KEY UPDATE link_ifood=VALUES(link_ifood),link_99=VALUES(link_99),link_keeta=VALUES(link_keeta)',[ifood,food99,keeta]);res.json({mensagem:'Links dos marketplaces atualizados.'})}));
