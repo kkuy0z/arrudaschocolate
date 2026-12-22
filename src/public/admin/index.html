@@ -42,6 +42,35 @@
 #overviewView .dashboard-actions .quick-action:hover{transform:translateY(-2px);background:#fffdfa;border-color:#dfc4b0;box-shadow:0 7px 18px rgba(34,11,0,.08)}
 #overviewView .dashboard-actions .quick-action .quick-icon{width:38px;height:38px;min-width:38px;display:grid;place-items:center;border-radius:9px;background:#f3f8f4;color:#477657;font-size:19px;line-height:1}
 @media(max-width:700px){#overviewView .dashboard-actions{grid-template-columns:1fr}}
+
+/* Accordions da precificação */
+.main{padding-bottom:120px!important}
+.pricing-accordions{display:grid;gap:14px;margin:18px 0 24px;width:100%;min-width:0}
+.pricing-accordion{box-sizing:border-box;width:100%;min-width:0;background:#fff;border:1px solid #eadfd8;border-radius:12px;padding:0 18px;box-shadow:0 3px 12px rgba(35,23,16,.035);transition:border-color .2s ease,box-shadow .2s ease}
+.pricing-accordion:hover{border-color:#d8c4b7;box-shadow:0 5px 16px rgba(35,23,16,.065)}
+.pricing-accordion>summary{box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:66px;padding:14px 2px;list-style:none;cursor:pointer;color:#2c1d14}
+.pricing-accordion>summary::-webkit-details-marker{display:none}
+.pricing-accordion>summary:focus-visible{outline:2px solid #8c6a56;outline-offset:3px;border-radius:6px}
+.accordion-title{font-size:13px;font-weight:700;line-height:1.4}
+.accordion-chevron{margin-left:auto;flex:0 0 auto;color:#6d5140;font-size:22px;line-height:1;transform:rotate(0);transition:transform .22s ease}
+.pricing-accordion[open]>summary .accordion-chevron{transform:rotate(180deg)}
+.accordion-body{padding:4px 2px 18px;border-top:1px solid #f0e8e2;min-width:0}
+.accordion-body>.muted{margin:12px 0 16px}
+.accordion-body .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px;align-items:end;width:100%;min-width:0}
+.accordion-body .form-grid>*{min-width:0;max-width:100%}
+.accordion-body .field{margin:0;min-width:0}
+.accordion-body .field input,.accordion-body .field select{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+.step-badge{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:9px;background:#f4ece6;color:#2c1d14;font-size:11px;font-weight:800;letter-spacing:.04em}
+.accordion-copy{display:grid;gap:4px;min-width:0}
+.accordion-copy strong{font-size:13px;line-height:1.35}
+.accordion-copy small{font-size:11px;font-weight:400;line-height:1.4;color:#88766c}
+.step-status{margin-left:auto;flex:0 0 auto;padding:5px 9px;border-radius:999px;background:#f4eee9;color:#806b60;font-size:10px;font-weight:700}
+.pricing-accordion[open] .step-status{background:#edf5ef;color:#477657}
+.loss-accordion{margin:14px 0 0;background:#fcfaf8}
+.loss-accordion .accordion-body .field{margin-top:14px}
+@media(max-width:650px){.pricing-accordion{padding:0 13px}.pricing-accordion>summary{gap:9px;min-height:62px}.accordion-body .form-grid{grid-template-columns:minmax(0,1fr);gap:15px}.step-status{font-size:9px;padding:4px 7px}.accordion-copy small{font-size:10px}.main{padding-bottom:140px!important}}
+@media(prefers-reduced-motion:reduce){.pricing-accordion,.accordion-chevron{transition:none}}
+
 </style><link rel="stylesheet" href="/admin/modules.css"></head>
 <body>
 <section class="login-wrap" id="loginView"><form class="login-card" id="loginForm"><div class="brand-lockup"><img class="brand-logo" src="../../assets/logo.jpg" alt="Logo Arruda's Chocolates"><div><div class="brand">Arruda's Chocolates</div><div class="eyebrow">Painel administrativo</div></div></div><h1>Bem-vinda de volta.</h1><p class="login-intro">Acesse a área de gestão para organizar os produtos e categorias do seu cardápio.</p><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><p class="error" id="loginError"></p><button class="btn full" type="submit">Entrar no painel</button></form></section>
