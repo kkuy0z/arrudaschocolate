@@ -12,6 +12,7 @@ permissions:
 jobs:
   inspect:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,8 +28,8 @@ jobs:
           import json
           from openpyxl import load_workbook
           path = "PrecoFacil.xlsx"
-          wb_values = load_workbook(path, data_only=False, read_only=True)
-          wb_cached = load_workbook(path, data_only=True, read_only=True)
+          wb_values = load_workbook(path, data_only=False, read_only=False)
+          wb_cached = load_workbook(path, data_only=True, read_only=False)
           output = {"file": path, "sheets": []}
           for ws in wb_values.worksheets:
               cached = wb_cached[ws.title]
