@@ -603,7 +603,7 @@ function clearProduct(){$("productForm").reset();$("productId").value="";$("prod
 $("clearProduct").addEventListener("click",clearProduct);
 $("productsTable").addEventListener("click",async e=>{const edit=e.target.dataset.editProduct,del=e.target.dataset.deleteProduct;if(edit){const p=products.find(x=>String(x.id)===edit);$("productId").value=p.id;$("productName").value=p.nome;$("productPrice").value=p.preco;$("productCategory").value=p.categoria_id||"";$("productDescription").value=p.descricao||"";$("productAvailable").checked=!!p.disponivel;$("productFeatured").checked=!!p.destaque;$("productOrderable").checked=!!p.aceita_encomenda;$("productUnitario").checked=!!p.unitario;$("productImage").dataset.current=p.imagem||"";$("productFormTitle").textContent="Editar produto";go("products");window.scrollTo({top:0,behavior:"smooth"})}if(del&&await window.adminConfirm("Excluir este produto permanentemente?","Excluir produto")){try{await request("/api/admin/produtos/"+del,{method:"DELETE"});await loadAll();notify("Exclusão adicionada às pendências.")}catch(err){notify(err.message)}}});
 let activeCategoryPickerId="";
-function normalizeCategoryName(value){return String(value??"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLocaleLowerCase("pt-BR").replace(/\\s+/g," ")}
+function normalizeCategoryName(value){return String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase("pt-BR").replace(/\s+/g," ")}
 function normalizeCategorySlug(value){return normalizeCategoryName(value).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 function categoryReferenceKeys(value,kind="generic"){
  const keys=new Set();
@@ -637,16 +637,6 @@ function renderCategoryProductChoices(categoryId=activeCategoryPickerId){
   host.innerHTML='<div class="category-empty"><span class="category-empty-icon">＋</span><strong>Nenhum produto cadastrado ainda</strong><p>Cadastre seus produtos para montar esta categoria.</p><button class="btn soft" type="button" data-go="products">Cadastrar primeiro produto</button></div>';
   updateCategorySelectedCount();
   return;
- }
- const selectedKeys=category?categoryKeys(category):new Set();
- const assigned=products.filter(product=>category&&productBelongsToCategory(product,category)).length;
- host.innerHTML='<div class="category-picker-tools"><input class="category-picker-search" id="categoryProductSearch" type="search" placeholder="Buscar produto pelo nome..." aria-label="Buscar produtos"></div><div class="category-product-grid">'+products.map(p=>{
-  const checked=!!category&&productBelongsToCategory(p,category);
-  return '<label class="category-product-option"><input type="checkbox" value="'+esc(p.id)+'" '+(checked?"checked":"")+'><span class="category-product-copy"><strong>'+esc(p.nome)+'</strong><small>'+money(p.preco)+' · '+esc(p.categoria_nome||p.category?.name||p.category?.nome||p.category||"Sem categoria")+'</small></span></label>';
- }).join("")+'</div>';
- if(category&&assigned===0){
-  const categoryNames=categories.map(item=>({id:item.id,slug:item.slug,name:item.nome??item.name,keys:[...categoryKeys(item)]}));
-  console.warn("[Admin/Categorias] Categoria sem correspondências.",{category:{id:category.id,slug:category.slug,name:category.nome??category.name,keys:[...selectedKeys]},totalProdutos:products.length,chavesDeCategoria:categoryNames,chavesDosProdutos:products.map(p=>({id:p.id,nome:p.nome,keys:[...productCategoryKeys(p)]}))});
  }
  const search=$("categoryProductSearch");search?.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase("pt-BR");let visible=0;host.querySelectorAll(".category-product-option").forEach(card=>{const match=card.textContent.toLocaleLowerCase("pt-BR").includes(q);card.hidden=!match;if(match)visible++});let empty=host.querySelector(".category-no-results");if(!visible&&!empty){empty=document.createElement("div");empty.className="category-no-results";empty.innerHTML="<strong>Nenhum produto encontrado</strong><p>Tente buscar por outro nome.</p>";host.querySelector(".category-product-grid")?.append(empty)}else if(visible&&empty)empty.remove()});
  host.querySelectorAll('input[type="checkbox"]').forEach(input=>input.addEventListener("change",updateCategorySelectedCount));updateCategorySelectedCount();
