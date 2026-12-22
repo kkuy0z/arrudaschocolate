@@ -396,7 +396,10 @@ manualOrderPolishStyle.textContent=`
 #ordersContent .orders-form-section:not(.orders-items-section) .orders-form-grid :is(input,select):focus-visible{outline:3px solid rgba(75,48,32,.28);outline-offset:2px;border-color:#6d4937;box-shadow:0 0 0 3px rgba(75,48,32,.12)}
 #ordersContent .orders-items-section .orders-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 #ordersContent .orders-items-section .orders-form-grid>.orders-category-filter-field{grid-column:1}
-#ordersContent .orders-items-section .orders-form-grid>.field:has(#ordProduct){grid-column:2}
+#ordersContent .orders-items-section .orders-form-grid>.orders-category-filter-field{grid-column:1/2;grid-row:1}
+#ordersContent .orders-items-section .orders-form-grid>.field:has(#ordProduct){grid-column:2/3;grid-row:1}
+#ordersContent .orders-items-section .orders-form-grid>.field:has(#ordQty){grid-column:1/2;grid-row:2}
+#ordersContent .orders-items-section .orders-form-grid>.field:has(#ordFee){grid-column:2/3;grid-row:2}
 #ordersContent .orders-items-section .orders-form-grid :is(input,select){min-width:0}
 @media(max-width:768px){
  #ordersContent .orders-manual-form{grid-template-columns:minmax(0,1fr)}
@@ -404,7 +407,10 @@ manualOrderPolishStyle.textContent=`
  #ordersContent .orders-form-section:not(.orders-items-section) .orders-form-grid{grid-template-columns:minmax(0,1fr)}
  #ordersContent .orders-items-section .orders-form-grid{grid-template-columns:minmax(0,1fr)}
  #ordersContent .orders-items-section .orders-form-grid>.orders-category-filter-field,
- #ordersContent .orders-items-section .orders-form-grid>.field:has(#ordProduct){grid-column:1/-1}
+ #ordersContent .orders-items-section .orders-form-grid>.orders-category-filter-field,
+ #ordersContent .orders-items-section .orders-form-grid>.field:has(#ordProduct),
+ #ordersContent .orders-items-section .orders-form-grid>.field:has(#ordQty),
+ #ordersContent .orders-items-section .orders-form-grid>.field:has(#ordFee){grid-column:1/-1;grid-row:auto}
  #ordersContent .orders-form-submit{align-items:stretch;flex-direction:column;gap:14px;padding-top:15px}
  #ordersContent .orders-create-button{align-self:stretch;width:100%;min-width:0}
  #ordersContent .orders-estimate{width:100%;max-width:100%;justify-content:flex-start;gap:10px 14px}
