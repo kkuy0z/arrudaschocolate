@@ -100,7 +100,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
   if(req.query.de){where+=' AND DATE(p.criado_em)>=?';args.push(req.query.de)}
   if(req.query.ate){where+=' AND DATE(p.criado_em)<=?';args.push(req.query.ate)}
   const [[count]]=await pool.execute('SELECT COUNT(*) total FROM pedidos p WHERE '+where,args);
-  const [rows]=await pool.execute('SELECT p.*,COALESCE((SELECT SUM(pg.valor) FROM pagamentos pg WHERE pg.pedido_id=p.id AND pg.status="recebido"),0) recebido FROM pedidos p WHERE '+where+' ORDER BY p.criado_em DESC LIMIT ? OFFSET ?',[...args,limit,offset]);
+  const [rows]=await pool.execute('SELECT p.*,COALESCE((SELECT SUM(pg.valor) FROM pagamentos pg WHERE pg.pedido_id=p.id AND pg.status="recebido"),0) recebido,COALESCE((SELECT JSON_ARRAYAGG(JSON_OBJECT("produto_nome",pi.produto_nome,"quantidade",pi.quantidade,"preco_unitario",pi.preco_unitario,"total",pi.total)) FROM pedido_itens pi WHERE pi.pedido_id=p.id),JSON_ARRAY()) itens_snapshot FROM pedidos p WHERE '+where+' ORDER BY p.criado_em DESC LIMIT ? OFFSET ?',[...args,limit,offset]);
   res.set('X-Total-Count',String(count.total));res.set('X-Limit',String(limit));res.set('X-Offset',String(offset));
   res.json(rows);
  }));
