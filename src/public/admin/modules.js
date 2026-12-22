@@ -324,23 +324,27 @@ async function openRecipe(id){
   el.querySelector('.panel-head strong').textContent=brl(r.custo_total);draw();$('riQty').value='';msg('Componente adicionado e custo da receita atualizado.');
  }catch(x){msg(x.message)}};
 }
-let channelOrders=[],historyOrders=[],historyChannelOrders=[],activeChannelFilter='all';
+let channelOrders=[],historyOrders=[],historyChannelOrders=[],activeOrdersTotal=0,historyOrdersTotal=0,activeChannelFilter='all';
 const legacyToChannel={direto:'manual',manual:'manual',ifood:'ifood','99':'99food','99food':'99food',keeta:'keeta'};
 const legacyToStatus={pendente:'new',confirmado:'confirmed',em_producao:'preparing',pronto:'ready',saiu_entrega:'dispatched',concluido:'completed',cancelado:'cancelled'};
 const channelLabels={ifood:'iFood','99food':'99Food',keeta:'Keeta',manual:'Manual',direct:'Direto'};
 const channelNext={new:['confirmed','Aceitar pedido'],confirmed:['preparing','Iniciar preparo'],preparing:['ready','Marcar pronto'],ready:['dispatched','Despachar'],dispatched:['completed','Concluir']};
 async function loadChannelSettings(){const settings=await channelApi('/api/admin/channel-settings');const simulate=document.querySelector('[data-action="channel-simulate"]');if(simulate)simulate.hidden=!settings.development}
+async function fetchOrderBucket(url){
+ const response=await fetch(url,{headers:{Authorization:'Bearer '+(localStorage.getItem('arruda_admin_token')||'')}});
+ const data=await response.json().catch(()=>[]);
+ if(!response.ok)throw Error(data.erro||'Falha ao carregar pedidos.');
+ return {items:Array.isArray(data)?data:[],total:Number(response.headers.get('X-Total-Count'))||data.length};
+}
 async function loadOrderBuckets(){
  const requests=await Promise.all([
-  api('/api/admin/pedidos?bucket=active&limit=500'),
-  api('/api/admin/pedidos?bucket=history&limit=500'),
-  channelApi('/api/admin/channel-orders?bucket=active&limit=500').catch(error=>{console.warn('Fila multicanal ativa indisponível:',error.message);return []}),
-  channelApi('/api/admin/channel-orders?bucket=history&limit=500').catch(error=>{console.warn('Histórico multicanal indisponível:',error.message);return []})
+  fetchOrderBucket('/api/admin/pedidos?bucket=active&limit=500'),
+  fetchOrderBucket('/api/admin/pedidos?bucket=history&limit=500'),
+  fetchOrderBucket('/api/admin/channel-orders?bucket=active&limit=500').catch(error=>{console.warn('Fila multicanal ativa indisponível:',error.message);return {items:[],total:0}}),
+  fetchOrderBucket('/api/admin/channel-orders?bucket=history&limit=500').catch(error=>{console.warn('Histórico multicanal indisponível:',error.message);return {items:[],total:0}})
  ]);
- orders=Array.isArray(requests[0])?requests[0]:[];
- historyOrders=Array.isArray(requests[1])?requests[1]:[];
- channelOrders=Array.isArray(requests[2])?requests[2]:[];
- historyChannelOrders=Array.isArray(requests[3])?requests[3]:[];
+ orders=requests[0].items;historyOrders=requests[1].items;channelOrders=requests[2].items;historyChannelOrders=requests[3].items;
+ activeOrdersTotal=requests[0].total+requests[2].total;historyOrdersTotal=requests[1].total+requests[3].total;
  renderOrders();renderHistoryOrders();
 }
 async function loadUnifiedOrders(){await loadOrderBuckets()}
@@ -353,7 +357,7 @@ function renderOrders(){
  const channelRows=channelOrders.filter(o=>!(o.channel==='manual'&&mirroredIds.has(String(o.external_order_id||'').slice(7)))).map(o=>({kind:'channel',id:o.id,code:o.external_order_id||('#'+o.id),customer:o.customer_name,channel:o.channel,status:o.status,total:o.total,created:o.created_at,delivery:o.delivery_type,items:Array.isArray(o.items)?o.items:[],notes:o.notes,source:o}));
  const all=[...legacyRows,...channelRows].sort((a,b)=>new Date(b.created||0)-new Date(a.created||0));
  const filtered=all.filter(o=>(activeChannelFilter==='all'||o.channel===activeChannelFilter)&&(!status||o.status===status)&&(!query||(String(o.customer||'')+' '+String(o.code||'')).toLocaleLowerCase('pt-BR').includes(query)));
- const count=$('ordersTotalCount');if(count)count.textContent=filtered.length===all.length?(all.length+' '+(all.length===1?'pedido':'pedidos')):(filtered.length+' de '+all.length+' pedidos');
+ const count=$('ordersTotalCount');if(count)count.textContent=filtered.length===all.length?(activeOrdersTotal+' '+(activeOrdersTotal===1?'pedido':'pedidos')):(filtered.length+' de '+activeOrdersTotal+' pedidos');
  const fresh=all.filter(o=>o.status==='new').length,newCount=$('channelNewCount');if(newCount)newCount.textContent=fresh+' '+(fresh===1?'novo':'novos');
  const statusLabels={new:'Novo',confirmed:'Confirmado',preparing:'Em preparo',ready:'Pronto',dispatched:'Despachado',completed:'Concluído',cancelled:'Cancelado',pendente:'Pendente',confirmado:'Confirmado',em_producao:'Em preparo',pronto:'Pronto',saiu_entrega:'Saiu para entrega',concluido:'Concluído',cancelado:'Cancelado'};
  const deliveryLabels={delivery:'Entrega',entrega:'Entrega',pickup:'Retirada',retirada:'Retirada',takeaway:'Retirada',dine_in:'Consumo no local',local:'Consumo no local'};
@@ -392,7 +396,7 @@ function renderHistoryOrders(){
  const external=historyChannelOrders.filter(o=>!(o.channel==='manual'&&mirroredIds.has(String(o.external_order_id||'').slice(7)))).map(o=>({code:o.external_order_id||('#'+o.id),customer:o.customer_name,channel:o.channel,status:o.status,total:o.total,created:o.created_at,items:Array.isArray(o.items)?o.items:[],notes:o.notes,kind:'channel'}));
  const all=[...legacy,...external].sort((a,b)=>new Date(b.created||0)-new Date(a.created||0));
  const filtered=all.filter(o=>(channel==='all'||o.channel===channel)&&(situation==='all'||o.status===situation)&&(!query||(String(o.customer||'')+' '+String(o.code||'')).toLocaleLowerCase('pt-BR').includes(query)));
- const count=$('historyTotalCount');if(count)count.textContent=filtered.length===all.length?all.length+' '+(all.length===1?'pedido':'pedidos'):filtered.length+' de '+all.length+' pedidos';
+ const count=$('historyTotalCount');if(count)count.textContent=filtered.length===all.length?historyOrdersTotal+' '+(historyOrdersTotal===1?'pedido':'pedidos'):filtered.length+' de '+historyOrdersTotal+' pedidos';
  const labels={completed:'Finalizado',cancelled:'Cancelado',concluido:'Finalizado',cancelado:'Cancelado'};
  const channels={ifood:'iFood','99food':'99Food',keeta:'Keeta',manual:'Manual',direct:'Direto'};
  host.innerHTML=filtered.map(o=>{
