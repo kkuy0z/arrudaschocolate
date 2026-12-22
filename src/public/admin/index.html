@@ -71,6 +71,55 @@
 @media(max-width:650px){.pricing-accordion{padding:0 13px}.pricing-accordion>summary{gap:9px;min-height:62px}.accordion-body .form-grid{grid-template-columns:minmax(0,1fr);gap:15px}.step-status{font-size:9px;padding:4px 7px}.accordion-copy small{font-size:10px}.main{padding-bottom:140px!important}}
 @media(prefers-reduced-motion:reduce){.pricing-accordion,.accordion-chevron{transition:none}}
 
+
+/* Produção e custos — composição do produto */
+#productPricingEditor{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
+#productPricingEditor .panel,
+#productPricingEditor .pricing-section,
+#productPricingEditor .pricing-accordions,
+#productComponentForm{max-width:100%;min-width:0;box-sizing:border-box}
+#productPricingEditor table{width:100%;min-width:0;table-layout:fixed}
+#productPricingEditor table th,
+#productPricingEditor table td{padding:11px 12px;vertical-align:middle}
+#productPricingEditor table th:nth-child(1),
+#productPricingEditor table td:nth-child(1){width:43%}
+#productPricingEditor table th:nth-child(2),
+#productPricingEditor table td:nth-child(2){width:32%}
+#productPricingEditor table th:nth-child(3),
+#productPricingEditor table td:nth-child(3){width:17%;text-align:right}
+#productPricingEditor table th:nth-child(4),
+#productPricingEditor table td:nth-child(4){width:8%}
+#productPricingEditor table th{letter-spacing:.08em;white-space:nowrap}
+#productPricingEditor table td.empty{padding:18px 14px;text-align:left;white-space:normal;line-height:1.5;background:#fcfaf8;border:1px dashed #e5d8cf;border-radius:8px;color:#806d61}
+#productComponentForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;align-items:end;margin-top:18px;padding:0}
+#productComponentForm .field{min-width:0;width:100%;margin:0}
+#productComponentForm .field label{display:block;min-height:2.6em;line-height:1.35}
+#productComponentForm .field input,
+#productComponentForm .field select{box-sizing:border-box;width:100%;height:48px;min-height:48px;max-width:100%;padding:0 13px;border:1px solid #dfd2c9;border-radius:8px;background:#fff;color:#2c1d14;font:inherit;line-height:normal}
+#productComponentForm .field input:focus-visible,
+#productComponentForm .field select:focus-visible{outline:2px solid #8c6a56;outline-offset:2px;border-color:#8c6a56;box-shadow:0 0 0 3px rgba(140,106,86,.12)}
+#productComponentForm>.span2{margin-top:-5px}
+#productComponentForm>.span2>.btn{min-height:42px;border-radius:8px;padding:10px 18px;cursor:pointer}
+#productComponentForm>.span2>.btn:hover{background:#4a3328;border-color:#4a3328}
+#productComponentForm>.span2>.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+#productComponentForm .loss-accordion{margin:0;max-width:100%;overflow:hidden;border:1px solid #eee4dd;border-radius:10px;padding:0 14px}
+#productComponentForm .loss-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;min-height:58px;padding:12px 2px;line-height:1.4}
+#productComponentForm .loss-accordion .accordion-title{min-width:0;line-height:1.4}
+#productComponentForm .loss-accordion .accordion-chevron{margin-left:auto;align-self:center}
+#productComponentForm .loss-accordion .accordion-body{overflow:hidden;max-width:100%;padding:8px 2px 16px}
+#productPricingEditor .pricing-accordions{margin-top:14px;gap:14px}
+@media(max-width:650px){
+ #productComponentForm{grid-template-columns:minmax(0,1fr);gap:14px}
+ #productComponentForm>.span2{grid-column:1}
+ #productPricingEditor table th,#productPricingEditor table td{padding:9px 7px;font-size:11px}
+ #productPricingEditor table th:nth-child(1),#productPricingEditor table td:nth-child(1){width:40%}
+ #productPricingEditor table th:nth-child(2),#productPricingEditor table td:nth-child(2){width:34%}
+ #productPricingEditor table th:nth-child(3),#productPricingEditor table td:nth-child(3){width:18%}
+ #productPricingEditor table th:nth-child(4),#productPricingEditor table td:nth-child(4){width:8%}
+ #productPricingEditor table th{font-size:8px;letter-spacing:.03em}
+ #productComponentForm .field label{min-height:0}
+}
+
 </style><link rel="stylesheet" href="/admin/modules.css"></head>
 <body>
 <section class="login-wrap" id="loginView"><form class="login-card" id="loginForm"><div class="brand-lockup"><img class="brand-logo" src="../../assets/logo.jpg" alt="Logo Arruda's Chocolates"><div><div class="brand">Arruda's Chocolates</div><div class="eyebrow">Painel administrativo</div></div></div><h1>Bem-vinda de volta.</h1><p class="login-intro">Acesse a área de gestão para organizar os produtos e categorias do seu cardápio.</p><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><p class="error" id="loginError"></p><button class="btn full" type="submit">Entrar no painel</button></form></section>
