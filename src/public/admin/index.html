@@ -444,6 +444,20 @@
   background-repeat:no-repeat;
 }
 
+
+/* Polimento do formulário de pedido manual */
+#ordersContent .orders-items-section .orders-form-grid>.field:first-child{grid-column:1/-1}
+#ordersContent .orders-manual-form .orders-form-grid .field input,
+#ordersContent .orders-manual-form .orders-form-grid .field select{height:46px;min-height:46px;border-radius:8px}
+#ordersContent .orders-manual-form .orders-form-grid .field input:focus-visible,
+#ordersContent .orders-manual-form .orders-form-grid .field select:focus-visible{border-color:#8b6652;box-shadow:0 0 0 3px rgba(139,102,82,.2);outline:2px solid transparent;outline-offset:2px}
+#ordersContent .orders-manual-form #ordDate{font-variant-numeric:tabular-nums}
+#ordersContent .orders-manual-form #ordQty,
+#ordersContent .orders-manual-form #ordFee{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+#ordersContent .orders-create-button:disabled{opacity:.68;cursor:wait;transform:none;box-shadow:none}
+#ordersContent .orders-create-button[aria-busy="true"]{position:relative}
+@media(max-width:520px){#ordersContent .orders-items-section .orders-form-grid>.field:first-child{grid-column:1/-1}}
+
 </style><link rel="stylesheet" href="/admin/modules.css"><style id="recipe-management-refinement">
 #production-recipes{padding-bottom:112px}
 #production-recipes .recipe-create-panel,#production-recipes .recipe-list-panel{min-width:0;border:1px solid #eadfd8;border-radius:14px;background:#fff}
