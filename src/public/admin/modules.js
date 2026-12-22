@@ -40,7 +40,49 @@ const style=document.createElement('style');style.textContent='.production-tabs{
 #ordersContent .tabular-nums{font-variant-numeric:tabular-nums lining-nums}
 @media(max-width:760px){#ordersContent .unified-orders-controls{grid-template-columns:1fr 1fr}#ordersContent .unified-orders-controls input{grid-column:1/-1}#ordersContent .orders-simulate-button{width:100%}}
 @media(max-width:520px){#ordersContent .orders-panel-heading{align-items:flex-start;flex-direction:column}#ordersContent .orders-heading-counters{justify-content:flex-start}#ordersContent .unified-orders-controls{grid-template-columns:1fr}#ordersContent .unified-orders-controls input{grid-column:auto}#ordersContent .orders-form-submit{align-items:stretch}#ordersContent .orders-estimate{justify-content:space-between;width:100%}}
-`;document.head.append(ordersRefactorStyle);ordersRefactorStyle.textContent+=`#ordersContent .unified-orders-toolbar{min-width:0}
+`;document.head.append(ordersRefactorStyle);ordersRefactorStyle.textContent+=`/* Ações da central: hierarquia clara entre aceitar e cancelar */
+#ordersContent .unified-order-footer{gap:10px}
+#ordersContent .unified-order-footer button.unified-order-accept,
+#ordersContent .unified-order-footer button.unified-order-primary,
+#ordersContent .unified-order-footer button.unified-order-cancel{
+  min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:0 17px;border-radius:10px;font:700 12px/1 inherit;letter-spacing:.01em;
+  white-space:nowrap;cursor:pointer;transition:background .18s ease,border-color .18s ease,
+  color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+#ordersContent .unified-order-footer button.unified-order-accept{
+  color:#fff;background:#477b58;border:1px solid #477b58;box-shadow:0 3px 9px rgba(71,123,88,.16);
+}
+#ordersContent .unified-order-footer button.unified-order-accept:hover{
+  color:#fff;background:#356746;border-color:#356746;box-shadow:0 5px 13px rgba(71,123,88,.22);transform:translateY(-1px);
+}
+#ordersContent .unified-order-footer button.unified-order-primary{
+  color:#fff;background:#2c1d14;border:1px solid #2c1d14;box-shadow:0 3px 9px rgba(44,29,20,.12);
+}
+#ordersContent .unified-order-footer button.unified-order-primary:hover{
+  color:#fff;background:#493326;border-color:#493326;transform:translateY(-1px);
+}
+#ordersContent .unified-order-footer button.unified-order-cancel{
+  color:#9a5148;background:#fff;border:1px solid #e6c9c4;
+}
+#ordersContent .unified-order-footer button.unified-order-cancel:hover{
+  color:#873c34;background:#fff4f2;border-color:#d9aaa3;box-shadow:0 3px 9px rgba(154,81,72,.09);transform:translateY(-1px);
+}
+#ordersContent .unified-order-button-icon{
+  width:20px;height:20px;display:inline-grid;place-items:center;flex:0 0 20px;
+  border-radius:50%;font-size:14px;font-weight:800;line-height:1;
+}
+#ordersContent .unified-order-accept .unified-order-button-icon{color:#e9f5eb;background:rgba(255,255,255,.17)}
+#ordersContent .unified-order-primary .unified-order-button-icon{color:#f1dfd0;background:rgba(255,255,255,.12)}
+#ordersContent .unified-order-cancel .unified-order-button-icon{color:#a14f46;background:#fae9e6}
+#ordersContent .unified-order-footer button:active{transform:translateY(0)}
+#ordersContent .unified-order-footer button:focus-visible{outline:3px solid rgba(115,170,133,.38);outline-offset:3px}
+@media(max-width:600px){
+ #ordersContent .unified-order-footer button.unified-order-accept,
+ #ordersContent .unified-order-footer button.unified-order-primary,
+ #ordersContent .unified-order-footer button.unified-order-cancel{flex:1 1 140px;min-height:44px}
+}
+`;ordersRefactorStyle.textContent+=`#ordersContent .unified-orders-toolbar{min-width:0}
 #ordersContent .unified-orders-controls{display:flex;flex-wrap:wrap;align-items:center;gap:9px;min-width:0}
 #ordersContent .unified-orders-controls input{flex:1 1 220px;min-width:150px}
 #ordersContent .unified-orders-controls select{flex:0 1 170px;min-width:135px}
@@ -292,11 +334,12 @@ function renderOrders(){
    return '<article class="channel-order-card unified-order-card"><header class="unified-order-header">'+leftHead+rightHead+'</header><div class="unified-order-body"><div class="channel-order-meta unified-order-payment">Valor recebido: <b class="tabular-nums">'+brl(o.received)+'</b></div></div><footer class="channel-order-actions unified-order-footer"><button type="button" data-action="order-status" data-id="'+o.id+'">Alterar status</button><button type="button" data-action="order-pay" data-id="'+o.id+'">Registrar pagamento</button><button type="button" data-action="order-detail" data-id="'+o.id+'">Detalhes</button></footer></article>';
   }
   const action=channelNext[o.status];
+  const actionClass=action&&action[0]==='confirmed'?'unified-order-accept':'unified-order-primary';
   const items=o.items.map(i=>'<div class="unified-order-item"><strong class="unified-order-quantity">'+esc(i.quantity||1)+'×</strong><span>'+esc(i.name||i.productName||'Item')+'</span>'+(i.notes?'<small>'+esc(i.notes)+'</small>':'')+'</div>').join('');
   const isSimulation=/^TEST-/i.test(String(o.code||''))||/^TEST-/i.test(String(o.source?.external_order_id||''));
   const notes=o.notes?'<p class="unified-order-notes"><b>Observação:</b> '+esc(o.notes)+'</p>':'';
   const simulationNote=isSimulation?'<p class="unified-order-simulation-note"><span aria-hidden="true">ⓘ</span> Pedido de simulação — registro de teste, sem envio ao marketplace.</p>':'';
-  return '<article class="channel-order-card unified-order-card"><header class="unified-order-header">'+leftHead+rightHead+'</header><div class="unified-order-body"><div class="unified-order-items">'+(items||'<span class="channel-order-meta">Itens não informados</span>')+'</div>'+notes+simulationNote+'</div><footer class="channel-order-actions unified-order-footer">'+(action?'<button type="button" data-action="channel-order-status" data-id="'+o.id+'" data-status="'+action[0]+'">'+action[1]+'</button>':'')+(o.status!=='cancelled'&&o.status!=='completed'?'<button type="button" class="unified-order-cancel" data-action="channel-order-status" data-id="'+o.id+'" data-status="cancelled">Cancelar</button>':'')+'</footer></article>';
+  return '<article class="channel-order-card unified-order-card"><header class="unified-order-header">'+leftHead+rightHead+'</header><div class="unified-order-body"><div class="unified-order-items">'+(items||'<span class="channel-order-meta">Itens não informados</span>')+'</div>'+notes+simulationNote+'</div><footer class="channel-order-actions unified-order-footer">'+(action?'<button type="button" class="'+actionClass+'" data-action="channel-order-status" data-id="'+o.id+'" data-status="'+action[0]+'"><span class="unified-order-button-icon" aria-hidden="true">'+(action[0]==='confirmed'?'✓':'→')+'</span><span>'+action[1]+'</span></button>':'')+(o.status!=='cancelled'&&o.status!=='completed'?'<button type="button" class="unified-order-cancel" data-action="channel-order-status" data-id="'+o.id+'" data-status="cancelled"><span class="unified-order-button-icon" aria-hidden="true">×</span><span>Cancelar</span></button>':'')+'</footer></article>';
  }).join('')||'<div class="orders-empty-state unified-orders-empty"><span class="orders-empty-icon" aria-hidden="true">⌕</span><strong>Nenhum pedido encontrado.</strong><p>Não há pedidos que correspondam aos filtros atuais.</p><button type="button" class="btn soft" id="ordersClearFilters">Limpar filtros</button></div>';
  const clear=$('ordersClearFilters');if(clear)clear.onclick=()=>{$('orderSearch').value='';$('channelStatusFilter').value='';activeChannelFilter='all';document.querySelectorAll('[data-channel-filter]').forEach(x=>x.classList.toggle('active',x.dataset.channelFilter==='all'));renderOrders()};
 }
