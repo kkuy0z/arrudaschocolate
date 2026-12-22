@@ -16,7 +16,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate backend syntax
+      - name: Validate server syntax
+        run: node --check server.js
+      - name: Validate management syntax
         run: node --check server/modules/management.js
       - name: Validate admin frontend syntax
         run: node --check src/public/admin/modules.js
