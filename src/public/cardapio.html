@@ -426,7 +426,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       $("cartTotal").textContent = money(total);
       $("checkoutButton").disabled = count===0;
       $("cartItems").innerHTML = cart.length ? cart.map(item=>
-        '<article class="cart-item"><img src="'+(item.image?esc(item.image):'/assets/logo.jpg')+'" alt=""><div><h4>'+esc(item.name)+'</h4><div class="cart-item-price">'+money(item.price)+(item.unitario?' / unidade':'')+'</div><div class="quantity"><button type="button" data-quantity="'+Number(item.id)+'" data-delta="-1" aria-label="Diminuir quantidade">−</button><span>'+item.quantity+'</span><button type="button" data-quantity="'+Number(item.id)+'" data-delta="1" aria-label="Aumentar quantidade">+</button></div></div><button class="remove-item" type="button" data-remove="'+Number(item.id)+'">Remover</button></article>'
+        '<article class="cart-item"><img src="'+(item.image?esc(item.image):'/assets/logo.jpg')+'" alt="" loading="lazy" decoding="async"><div><h4>'+esc(item.name)+'</h4><div class="cart-item-price">'+money(item.price)+(item.unitario?' / unidade':'')+'</div><div class="quantity"><button type="button" data-quantity="'+Number(item.id)+'" data-delta="-1" aria-label="Diminuir quantidade">−</button><span>'+item.quantity+'</span><button type="button" data-quantity="'+Number(item.id)+'" data-delta="1" aria-label="Aumentar quantidade">+</button></div></div><button class="remove-item" type="button" data-remove="'+Number(item.id)+'">Remover</button></article>'
       ).join("") : '<div class="cart-empty"><strong>Sua sacola está vazia</strong>Adicione seus favoritos para montar seu pedido.</div>';
     }
 
