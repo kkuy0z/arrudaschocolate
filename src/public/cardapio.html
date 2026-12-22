@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#231710">
   <meta name="description" content="Explore o cardápio da Arruda's Chocolates e escolha seus sabores favoritos.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arruda's Chocolates">
+  <meta property="og:title" content="Cardápio | Arruda's Chocolates">
+  <meta property="og:description" content="Explore os sabores artesanais da Arruda's Chocolates e monte sua sacola.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/kkuy0z/arrudaschocolate/main/src/assets/destaques/destaque-1.jpg">
+  <meta property="og:image:alt" content="Seleção artesanal da Arruda's Chocolates">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cardápio | Arruda's Chocolates">
+  <meta name="twitter:description" content="Explore os sabores artesanais da Arruda's Chocolates e monte sua sacola.">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/kkuy0z/arrudaschocolate/main/src/assets/destaques/destaque-1.jpg">
+
   <title>Cardápio | Arruda's Chocolates</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,6 +29,24 @@
     @media(max-width:650px){.site-header{height:68px;padding:0 17px}.brand{font-size:19px}.brand-mark{width:34px;height:34px}.header-nav{display:none}.menu-button{display:flex}.bag-button{padding:0 12px}.editorial-hero{min-height:350px;padding:55px 24px;background-position:58% center}.editorial-hero h1{font-size:clamp(42px,12vw,58px)}.hero-note{right:20px;bottom:17px;font-size:8px}.page-wrap{padding:40px 16px 54px}.section-intro{margin-bottom:22px}.catalog-layout{display:block}.sidebar{position:fixed;z-index:71;top:0;left:0;bottom:0;width:min(310px,86vw);border-radius:0 18px 18px 0;overflow:auto;transform:translateX(-105%);transition:transform .28s;background:#fffdf9}.sidebar.open{transform:translateX(0)}.sidebar-close{display:block}.mobile-filter-backdrop{display:block;position:fixed;inset:0;z-index:70;background:rgba(27,18,12,.4);opacity:0;pointer-events:none;transition:opacity .25s}.mobile-filter-backdrop.open{opacity:1;pointer-events:auto}.mobile-search{display:flex;gap:8px;margin-bottom:13px}.search-mobile{width:100%;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:30px;background:#fffdf9;outline:none;font-size:11px}.catalog-toolbar{margin-bottom:15px}.catalog-toolbar-left{display:flex;align-items:center;gap:10px}.filter-open{height:40px;padding:0 13px;border:1px solid var(--line);border-radius:9px;background:#fffdf9;font-size:10px;cursor:pointer}.sort-select{max-width:150px}.card-body{padding:12px}.card h3{font-size:16px}.photo{aspect-ratio:1/1.12}.benefits{padding:22px 18px;gap:18px}.benefit{gap:9px}.benefit-icon{width:34px;height:34px;flex:0 0 34px}.footer-links{flex-wrap:wrap;gap:13px}}
     @media(max-width:380px){.grid{gap:10px}.card-body{padding:10px}.card h3{font-size:15px}.price{font-size:12px}.add-button{width:30px;height:30px;flex-basis:30px}.section-intro h2{font-size:27px}.benefit small{font-size:8px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  
+    /* Auditoria visual: tokens, foco, viewport e contenção */
+    :root{--shadow:0 18px 48px rgba(44,29,20,.10)}
+    html,body{max-width:100%;overflow-x:hidden}
+    @supports (overflow:clip){html,body{overflow-x:clip}}
+    body{min-height:100vh;min-height:100svh}
+    .editorial-hero{min-height:370px;min-height:max(370px,48svh)}
+    .cart-drawer{height:100vh;height:100svh}
+    .sidebar{max-height:100vh;max-height:100svh}
+    :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #8b6a52;outline-offset:3px;box-shadow:0 0 0 3px rgba(139,106,82,.16)}
+    :where(button,.filter-open,.bag-button,.menu-button,.checkout-button,.add-button,.drawer-close,.sidebar-close){white-space:nowrap}
+    :where(.price,.bag-count,.category-count,.quantity span,.cart-total strong){font-variant-numeric:tabular-nums}
+    :where(code,pre,[data-code]){font-variant-numeric:slashed-zero tabular-nums}
+    :where(blockquote,.editorial-quote,.testimonial){hanging-punctuation:first allow-end}
+    .card,.sidebar,.cart-drawer,.toast{box-shadow:0 12px 34px rgba(44,29,20,.09)}
+    @media(max-width:650px){.editorial-hero{min-height:100svh;min-height:max(350px,58svh)}.sidebar{height:100vh;height:100svh}}
+    @media(prefers-reduced-motion:reduce){.card,.card:hover,.photo img,.card:hover .photo img,.drawer-backdrop,.cart-drawer,.sidebar,.mobile-filter-backdrop,.toast{transition:none!important;transform:none!important}}
+
   </style>
 </head>
 <body>
