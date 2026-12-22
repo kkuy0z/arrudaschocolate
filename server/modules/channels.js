@@ -74,14 +74,42 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
  }));
  app.get('/api/channels/public',asyncRoute(async(req,res)=>{await ensure();const [[s]]=await pool.execute('SELECT link_ifood,link_99,link_keeta FROM empresa_config WHERE id=1');res.json({ifood:s?.link_ifood||'', '99food':s?.link_99||'',keeta:s?.link_keeta||''})}));
  app.post('/api/admin/channel-orders/manual',autenticar,asyncRoute(async(req,res)=>{await ensure();const sourceId=Number(req.body?.sourceOrderId);if(!Number.isSafeInteger(sourceId)||sourceId<1)return res.status(400).json({erro:'Pedido de origem inválido.'});const [[source]]=await pool.execute('SELECT id,codigo,cliente_nome,tipo_entrega,total,observacoes FROM pedidos WHERE id=?',[sourceId]);if(!source)return res.status(404).json({erro:'Pedido de origem não encontrado.'});const [rows]=await pool.execute('SELECT produto_id,produto_nome,quantidade,preco_unitario,total FROM pedido_itens WHERE pedido_id=? ORDER BY id',[sourceId]);if(!rows.length)return res.status(400).json({erro:'O pedido de origem não possui itens.'});const items=rows.map(it=>({productId:Number(it.produto_id),name:it.produto_nome,quantity:Number(it.quantidade),unitPrice:Number(it.preco_unitario),total:Number(it.total)}));const order={channel:'manual',externalOrderId:'MANUAL-'+source.id,customerName:source.cliente_nome,items,deliveryType:source.tipo_entrega||'delivery',total:Number(source.total),notes:String(source.observacoes||'Pedido interno/manual.').slice(0,2000),rawPayload:{legacyOrderId:source.id}};const result=await insert(order);res.status(result.created?201:200).json({created:result.created,id:result.order.id,total:order.total});}));
- app.get('/api/admin/channel-orders',autenticar,asyncRoute(async(req,res)=>{await ensure();const [rows]=await pool.execute("SELECT * FROM channel_orders WHERE channel<>'direct' ORDER BY created_at DESC LIMIT 500");res.json(rows.map(r=>({...r,items:typeof r.items==='string'?JSON.parse(r.items):r.items,raw_payload:undefined,source_params:undefined})));}));
+ app.get('/api/admin/channel-orders',autenticar,asyncRoute(async(req,res)=>{
+  await ensure();
+  const bucket=String(req.query.bucket||'all').toLowerCase();
+  if(!['all','active','history'].includes(bucket))return res.status(400).json({erro:'Filtro de fila inválido.'});
+  const limit=Math.min(500,Math.max(1,Number.parseInt(req.query.limit,10)||100));
+  const offset=Math.max(0,Number.parseInt(req.query.offset,10)||0);
+  const where=["channel<>'direct'"],args=[];
+  if(bucket==='active')where.push("status NOT IN ('completed','cancelled')");
+  if(bucket==='history')where.push("status IN ('completed','cancelled')");
+  const clause=where.join(' AND ');
+  const [[count]]=await pool.execute('SELECT COUNT(*) total FROM channel_orders WHERE '+clause,args);
+  const [rows]=await pool.execute('SELECT * FROM channel_orders WHERE '+clause+' ORDER BY created_at DESC LIMIT ? OFFSET ?',[...args,limit,offset]);
+  res.set('X-Total-Count',String(count.total));
+  res.set('X-Limit',String(limit));res.set('X-Offset',String(offset));
+  res.json(rows.map(r=>({...r,items:typeof r.items==='string'?JSON.parse(r.items):r.items,raw_payload:undefined,source_params:undefined})));
+ }));
  app.get('/api/admin/channel-settings',autenticar,asyncRoute(async(req,res)=>{await ensure();const [[s]]=await pool.execute('SELECT link_ifood,link_99,link_keeta FROM empresa_config WHERE id=1');res.json({ifood:s?.link_ifood||'','99food':s?.link_99||'',keeta:s?.link_keeta||'',development:process.env.NODE_ENV!=='production'})}));
  app.put('/api/admin/channel-settings',autenticar,asyncRoute(async(req,res)=>{await ensure();const b=req.body||{};const ifood=safeUrl(b.ifood),food99=safeUrl(b['99food']),keeta=safeUrl(b.keeta);await pool.execute('INSERT INTO empresa_config(id,link_ifood,link_99,link_keeta) VALUES(1,?,?,?) ON DUPLICATE KEY UPDATE link_ifood=VALUES(link_ifood),link_99=VALUES(link_99),link_keeta=VALUES(link_keeta)',[ifood,food99,keeta]);res.json({mensagem:'Links dos marketplaces atualizados.'})}));
  app.patch('/api/admin/channel-orders/:id/status',autenticar,asyncRoute(async(req,res)=>{
   await ensure();const status=String(req.body.status||'');if(!statuses.includes(status))return res.status(400).json({erro:'Status inválido.'});
-  const [[order]]=await pool.execute('SELECT * FROM channel_orders WHERE id=?',[req.params.id]);if(!order)return res.status(404).json({erro:'Pedido não encontrado.'});
-  await pool.execute('UPDATE channel_orders SET status=? WHERE id=?',[status,req.params.id]);
-  let sync={skipped:true};if(adapters[order.channel]&&order.external_order_id&&!String(order.external_order_id).startsWith('TEST-')){try{sync=await adapters[order.channel].syncStatus(order,status)}catch(error){sync={configured:true,error:error.message};}}
-  res.json({mensagem:'Status atualizado.',sync});
+  const connection=await pool.getConnection();let order,changed=false;
+  try{
+   await connection.beginTransaction();
+   const [[current]]=await connection.execute('SELECT * FROM channel_orders WHERE id=? FOR UPDATE',[req.params.id]);
+   if(!current){await connection.rollback();return res.status(404).json({erro:'Pedido não encontrado.'})}
+   const terminal=['completed','cancelled'];
+   if(current.status===status){order=current}
+   else if(terminal.includes(current.status)){await connection.rollback();return res.status(409).json({erro:'Pedido encerrado; o status não pode ser reaberto.'})}
+   else{
+    await connection.execute('UPDATE channel_orders SET status=? WHERE id=?',[status,req.params.id]);
+    order={...current,status};changed=true;
+   }
+   await connection.commit();
+  }catch(error){await connection.rollback();throw error}finally{connection.release()}
+  let sync={skipped:true};
+  if(changed&&adapters[order.channel]&&order.external_order_id&&!String(order.external_order_id).startsWith('TEST-')){try{sync=await adapters[order.channel].syncStatus(order,status)}catch(error){sync={configured:true,error:error.message};}}
+  res.json({mensagem:changed?'Status atualizado.':'Pedido já estava neste status.',unchanged:!changed,sync});
  }));
 };
