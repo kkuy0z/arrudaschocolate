@@ -250,7 +250,59 @@ const boot=()=>{
   overviewCharts.forEach((chart,index)=>{try{if(chart&&typeof chart.destroy==='function')chart.destroy()}catch(error){console.warn('Não foi possível destruir a instância anterior do gráfico '+index+':',error)}});
   overviewCharts=[];
   v.innerHTML='<div id="operationalStats" class="stats"><div class="stat"><strong>'+products.length+'</strong><span>Produtos cadastrados</span></div><div class="stat"><strong>'+categories.length+'</strong><span>Categorias cadastradas</span></div><div class="stat"><strong>'+products.filter(p=>!!p.disponivel).length+'</strong><span>Produtos disponíveis</span></div></div><div class="stats financial-stats"><div class="stat"><strong>'+brl(d.faturamento||0)+'</strong><span>Faturamento registrado</span></div><div class="stat"><strong>'+brl(d.custo_estimado||0)+'</strong><span>Custo estimado dos pedidos</span></div><div class="stat"><strong>'+brl(d.lucro_estimado||0)+'</strong><span>Resultado estimado</span></div></div><section id="revenueChartPanel" class="panel chart-panel revenue-chart-panel" style="display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;width:100%!important;min-height:390px!important;height:auto!important;overflow:visible!important"><div class="panel-head"><div><h2>Faturamento</h2><p class="dashboard-subtitle">Evolução diária dos últimos 30 dias</p></div></div><div id="revenueChartWrap" class="chart-wrap" style="display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;width:100%!important;height:320px!important;min-height:320px!important"><canvas id="adminRevenueChart" aria-label="Gráfico de faturamento dos últimos 30 dias" role="img" style="display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:320px!important;min-height:320px!important"></canvas><p id="revenueChartFallback" style="display:none;margin:12px 0;color:#806e63;font-size:12px">O gráfico não pôde ser desenhado. Verifique se a biblioteca Chart.js foi carregada.</p></div></section><div class="dashboard-grid"><div class="panel chart-panel"><div class="panel-head"><div><h2>Produtos por categoria</h2><p class="dashboard-subtitle">Distribuição do catálogo</p></div></div><div class="chart-wrap"><canvas id="adminCategoryChart"></canvas></div><p class="chart-note">Cada barra representa a quantidade de produtos em uma categoria.</p></div><div class="panel chart-panel"><div class="panel-head"><div><h2>Disponibilidade</h2><p class="dashboard-subtitle">Status dos produtos</p></div></div><div class="chart-wrap"><canvas id="adminAvailabilityChart"></canvas></div><p class="chart-note">A legenda identifica produtos disponíveis e ocultos.</p></div></div><div class=\"panel overview-quick-actions\" id=\"dashboardShortcuts\"><div class=\"panel-head quick-actions-head overview-quick-actions-header\"><div><h2>Atalhos rápidos</h2><p class=\"dashboard-subtitle\">Acesse as tarefas mais usadas</p></div></div><p class=\"muted overview-quick-actions-description\">Mantenha seu cardápio atualizado: cadastre produtos, organize categorias e confira como a loja aparece para os clientes.</p><div class=\"dashboard-actions overview-quick-actions-list\"><button class=\"quick-action\" data-go=\"products\" type=\"button\"><span class=\"quick-icon\">＋</span><span>Adicionar produto</span></button><button class=\"quick-action\" data-go=\"categories\" type=\"button\"><span class=\"quick-icon\">▦</span><span>Organizar categorias</span></button><a class=\"quick-action\" href=\"/cardapio.html\" target=\"_blank\" rel=\"noopener\"><span class=\"quick-icon\">↗</span><span>Visualizar cardápio</span></a></div></div>+(dr.status==='rejected'?'<p class="notice dashboard-load-error">Não foi possível carregar os dados financeiros: '+esc(dr.reason?.message||'verifique a API e o banco de dados')+'</p>':'');
-  const revenuePanel=$('revenueChartPanel'),revenueWrap=$('revenueChartWrap'),revenueCanvasElement=$('adminRevenueChart');if(revenuePanel){revenuePanel.hidden=false;revenuePanel.classList.remove('hidden');revenuePanel.style.setProperty('display','block','important');revenuePanel.style.setProperty('visibility','visible','important');revenuePanel.style.setProperty('min-height','390px','important')}if(revenueWrap){revenueWrap.hidden=false;revenueWrap.classList.remove('hidden');revenueWrap.style.setProperty('display','block','important');revenueWrap.style.setProperty('height','320px','important')}const palette=['#73aa85','#f1aea8','#dfc4b0','#8d6b5a','#b9c9b5','#d7a18f'],counts=new Map();
+  // Confirma e repara a estrutura do gráfico depois de inserir o HTML da Visão geral.
+  let revenuePanel=v.querySelector('#revenueChartPanel');
+  if(!revenuePanel){
+   console.error('Painel de faturamento ausente após renderizar #overviewView. Recriando #revenueChartPanel.');
+   revenuePanel=document.createElement('section');
+   revenuePanel.id='revenueChartPanel';
+   revenuePanel.className='panel chart-panel revenue-chart-panel';
+   v.appendChild(revenuePanel);
+  }
+  let revenueWrap=revenuePanel.querySelector('#revenueChartWrap');
+  if(!revenueWrap){
+   console.error('Container #revenueChartWrap ausente em #revenueChartPanel. Recriando o container.');
+   revenueWrap=document.createElement('div');
+   revenueWrap.id='revenueChartWrap';
+   revenueWrap.className='chart-wrap';
+   revenuePanel.appendChild(revenueWrap);
+  }
+  let revenueCanvasElement=revenueWrap.querySelector('#adminRevenueChart');
+  if(!revenueCanvasElement){
+   console.error('Canvas #adminRevenueChart ausente. Recriando o canvas dentro de #revenueChartWrap.');
+   revenueCanvasElement=document.createElement('canvas');
+   revenueCanvasElement.id='adminRevenueChart';
+   revenueCanvasElement.setAttribute('aria-label','Gráfico de faturamento dos últimos 30 dias');
+   revenueCanvasElement.setAttribute('role','img');
+   revenueWrap.appendChild(revenueCanvasElement);
+  }
+  const revenueFallback=revenueWrap.querySelector('#revenueChartFallback')||document.createElement('p');
+  if(!revenueFallback.id){
+   revenueFallback.id='revenueChartFallback';
+   revenueFallback.textContent='O gráfico não pôde ser desenhado. Verifique o console para obter detalhes.';
+   revenueFallback.style.cssText='display:none;margin:12px 0;color:#806e63;font-size:12px';
+   revenueWrap.appendChild(revenueFallback);
+  }
+  revenuePanel.hidden=false;
+  revenuePanel.classList.remove('hidden');
+  revenuePanel.style.setProperty('display','block','important');
+  revenuePanel.style.setProperty('visibility','visible','important');
+  revenuePanel.style.setProperty('min-height','390px','important');
+  revenueWrap.hidden=false;
+  revenueWrap.classList.remove('hidden');
+  revenueWrap.style.setProperty('display','block','important');
+  revenueWrap.style.setProperty('height','320px','important');
+  revenueCanvasElement.hidden=false;
+  revenueCanvasElement.removeAttribute('hidden');
+  revenueCanvasElement.style.setProperty('display','block','important');
+  revenueCanvasElement.style.setProperty('visibility','visible','important');
+  revenueCanvasElement.style.setProperty('width','100%','important');
+  revenueCanvasElement.style.setProperty('height','320px','important');
+  console.info('Estrutura do gráfico de faturamento:',{panel:'#revenueChartPanel',container:'#revenueChartWrap',canvas:'#adminRevenueChart',panelConnected:revenuePanel.isConnected,containerConnected:revenueWrap.isConnected,canvasConnected:revenueCanvasElement.isConnected});
+  if(!revenueCanvasElement||!revenueCanvasElement.isConnected){
+   console.error('Não foi possível montar #adminRevenueChart no DOM.',{panelSelector:'#revenueChartPanel',containerSelector:'#revenueChartWrap',overviewHTML:v?v.innerHTML:'<overviewView não encontrado>'});
+  }
+  const palette=['#73aa85','#f1aea8','#dfc4b0','#8d6b5a','#b9c9b5','#d7a18f'],counts=new Map();
   products.forEach(p=>{const name=p.categoria_nome||categories.find(c=>String(c.id)===String(p.categoria_id))?.nome||'Sem categoria';counts.set(name,(counts.get(name)||0)+1)});
   if(window.Chart){
    const revenueCanvas=$('adminRevenueChart');
