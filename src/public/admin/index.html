@@ -392,12 +392,86 @@
   #overviewView #dashboardShortcuts .dashboard-actions>.quick-action{transition:none!important}
   #overviewView #dashboardShortcuts .dashboard-actions>.quick-action:hover{transform:none!important}
 }
+
+/* Atalhos rápidos — layout final específico (substitui regras antigas retangulares) */
+#overviewView .overview-quick-actions{overflow:visible!important}
+#overviewView .overview-quick-actions .overview-quick-actions-header{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;text-align:center!important;
+  width:100%!important;max-width:680px!important;margin:0 auto 12px!important;
+}
+#overviewView .overview-quick-actions .overview-quick-actions-header>div{
+  width:100%!important;max-width:680px!important;margin-inline:auto!important;
+  text-align:center!important;
+}
+#overviewView .overview-quick-actions .overview-quick-actions-header h2,
+#overviewView .overview-quick-actions .overview-quick-actions-header p,
+#overviewView .overview-quick-actions .overview-quick-actions-description{
+  display:block!important;width:100%!important;max-width:680px!important;
+  margin-inline:auto!important;text-align:center!important;
+}
+#overviewView .overview-quick-actions .overview-quick-actions-description{
+  margin-top:0!important;margin-bottom:24px!important;color:#604b40!important;
+  line-height:1.6!important;
+}
+#overviewView .overview-quick-actions .overview-quick-actions-list{
+  display:flex!important;flex-wrap:wrap!important;justify-content:center!important;
+  align-items:center!important;gap:24px!important;width:100%!important;
+  max-width:100%!important;margin:0 auto!important;
+}
+#overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action{
+  box-sizing:border-box!important;flex:0 0 132px!important;
+  width:132px!important;min-width:132px!important;max-width:132px!important;
+  height:132px!important;min-height:132px!important;max-height:132px!important;
+  aspect-ratio:1 / 1!important;border-radius:50%!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:8px!important;padding:14px!important;
+  text-align:center!important;white-space:normal!important;overflow:hidden!important;
+  color:#2c1d14!important;font-size:.8rem!important;line-height:1.2!important;
+  font-weight:650!important;text-decoration:none!important;
+  background:rgba(255,255,255,.58)!important;
+  backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
+  border:1px solid rgba(255,255,255,.88)!important;
+  box-shadow:0 10px 28px rgba(44,29,20,.08)!important;
+  transition:transform .22s ease,background .22s ease,box-shadow .22s ease!important;
+}
+#overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action:hover,
+#overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action:focus-visible{
+  transform:translateY(-3px)!important;background:rgba(255,255,255,.8)!important;
+}
+#overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action:focus-visible{
+  outline:3px solid #477657!important;outline-offset:4px!important;
+}
+#overviewView .overview-quick-actions .overview-quick-actions-list .quick-icon{
+  width:32px!important;height:32px!important;min-width:32px!important;flex:0 0 32px!important;
+  display:grid!important;place-items:center!important;border-radius:50%!important;
+  background:rgba(115,170,133,.19)!important;color:#3f704e!important;
+  font-size:20px!important;line-height:1!important;
+}
+#overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action>span:last-child{
+  display:block!important;width:100%!important;min-width:0!important;max-width:100px!important;
+  overflow-wrap:anywhere!important;word-break:normal!important;
+  color:#2c1d14!important;font-size:.8rem!important;line-height:1.2!important;
+  text-align:center!important;
+}
+@media(max-width:520px){
+  #overviewView .overview-quick-actions .overview-quick-actions-list{gap:16px!important}
+  #overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action{
+    flex-basis:116px!important;width:116px!important;min-width:116px!important;
+    max-width:116px!important;height:116px!important;min-height:116px!important;max-height:116px!important;
+    padding:10px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action{transition:none!important}
+}
+
 </style></head>
 <body>
 <section class="login-wrap" id="loginView"><form class="login-card" id="loginForm"><div class="brand-lockup"><img class="brand-logo" src="../../assets/logo.jpg" alt="Logo Arruda's Chocolates"><div><div class="brand">Arruda's Chocolates</div><div class="eyebrow">Painel administrativo</div></div></div><h1>Bem-vinda de volta.</h1><p class="login-intro">Acesse a área de gestão para organizar os produtos e categorias do seu cardápio.</p><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><p class="error" id="loginError"></p><button class="btn full" type="submit">Entrar no painel</button></form></section>
 <div class="app" id="app"><aside class="sidebar" aria-label="Navegação administrativa"><div class="sidebar-brand"><img class="brand-logo" src="../../assets/logo.jpg" alt="Arruda's Chocolates"></div><nav class="nav" aria-label="Menu principal"><button class="active" data-view="overview" title="Visão geral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Início</span></button><button data-view="products" title="Produtos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span>Produtos</span></button><button data-view="categories" title="Categorias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg><span>Categorias</span></button></nav><button class="logout" id="logout" title="Sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sair</span></button></aside>
 <main class="main"><header class="top"><div><h1 id="pageTitle">Visão geral</h1><p class="muted">Gerencie o cardápio da sua loja.</p></div><a class="btn soft" href="/cardapio.html" target="_blank">Ver cardápio ↗</a></header>
-<section id="overviewView"><div class="stats"><div class="stat"><div class="stat-icon">▣</div><strong id="totalProducts">0</strong><span>Produtos cadastrados</span></div><div class="stat"><div class="stat-icon">▦</div><strong id="totalCategories">0</strong><span>Categorias cadastradas</span></div><div class="stat"><div class="stat-icon">✓</div><strong id="availableProducts">0</strong><span>Produtos disponíveis</span></div></div><div class="dashboard-grid"><div class="panel chart-panel"><div class="panel-head"><div><h2>Produtos por categoria</h2><p class="dashboard-subtitle">Distribuição do seu catálogo</p></div></div><div class="chart-wrap"><canvas id="categoryChart" aria-label="Gráfico de produtos por categoria" role="img"></canvas></div><p class="chart-note">Dados atualizados automaticamente após alterações no catálogo.</p></div><div class="panel chart-panel"><div class="panel-head"><div><h2>Disponibilidade</h2><p class="dashboard-subtitle">Status dos produtos cadastrados</p></div></div><div class="chart-wrap"><canvas id="availabilityChart" aria-label="Gráfico de disponibilidade dos produtos" role="img"></canvas></div><p class="chart-note">Acompanhe quantos produtos estão visíveis ou ocultos no cardápio.</p></div></div><div class="panel"><div class="panel-head quick-actions-head"><div><h2>Atalhos rápidos</h2><p class="dashboard-subtitle">Acesse as tarefas mais usadas</p></div></div><p class="muted">Mantenha seu cardápio atualizado: cadastre produtos, organize categorias e confira como a loja aparece para os clientes.</p><div class="dashboard-actions"><button class="quick-action" data-go="products" type="button"><span class="quick-icon">＋</span><span>Adicionar produto</span></button><button class="quick-action" data-go="categories" type="button"><span class="quick-icon">▦</span><span>Organizar categorias</span></button><a class="quick-action" href="/cardapio.html" target="_blank" rel="noopener"><span class="quick-icon">↗</span><span>Visualizar cardápio</span></a></div></div></section>
+<section id="overviewView"><div class="stats"><div class="stat"><div class="stat-icon">▣</div><strong id="totalProducts">0</strong><span>Produtos cadastrados</span></div><div class="stat"><div class="stat-icon">▦</div><strong id="totalCategories">0</strong><span>Categorias cadastradas</span></div><div class="stat"><div class="stat-icon">✓</div><strong id="availableProducts">0</strong><span>Produtos disponíveis</span></div></div><div class="dashboard-grid"><div class="panel chart-panel"><div class="panel-head"><div><h2>Produtos por categoria</h2><p class="dashboard-subtitle">Distribuição do seu catálogo</p></div></div><div class="chart-wrap"><canvas id="categoryChart" aria-label="Gráfico de produtos por categoria" role="img"></canvas></div><p class="chart-note">Dados atualizados automaticamente após alterações no catálogo.</p></div><div class="panel chart-panel"><div class="panel-head"><div><h2>Disponibilidade</h2><p class="dashboard-subtitle">Status dos produtos cadastrados</p></div></div><div class="chart-wrap"><canvas id="availabilityChart" aria-label="Gráfico de disponibilidade dos produtos" role="img"></canvas></div><p class="chart-note">Acompanhe quantos produtos estão visíveis ou ocultos no cardápio.</p></div></div><div class="panel overview-quick-actions"><div class="panel-head quick-actions-head overview-quick-actions-header"><div><h2>Atalhos rápidos</h2><p class="dashboard-subtitle">Acesse as tarefas mais usadas</p></div></div><p class="muted overview-quick-actions-description">Mantenha seu cardápio atualizado: cadastre produtos, organize categorias e confira como a loja aparece para os clientes.</p><div class="dashboard-actions overview-quick-actions-list"><button class="quick-action" data-go="products" type="button"><span class="quick-icon">＋</span><span>Adicionar produto</span></button><button class="quick-action" data-go="categories" type="button"><span class="quick-icon">▦</span><span>Organizar categorias</span></button><a class="quick-action" href="/cardapio.html" target="_blank" rel="noopener"><span class="quick-icon">↗</span><span>Visualizar cardápio</span></a></div></div></section>
 <section id="productsView" class="hidden"><div class="panel"><div class="panel-head"><h2 id="productFormTitle">Novo produto</h2><button class="btn soft" id="clearProduct">Limpar formulário</button></div><form id="productForm"><input type="hidden" id="productId"><div class="form-grid"><div class="field"><label>Nome *</label><input id="productName" maxlength="160" required></div><div class="field"><label>Preço (R$) *</label><input id="productPrice" type="number" min="0" step="0.01" required></div><div class="field"><label>Categoria</label><select id="productCategory"><option value="">Sem categoria</option></select></div><div class="field"><label>Imagem do produto</label><input id="productImage" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="field span2"><label>Descrição</label><textarea id="productDescription" rows="3"></textarea></div><label class="check"><input id="productAvailable" type="checkbox" checked> Disponível no cardápio</label><label class="check"><input id="productFeatured" type="checkbox"> Destacar produto</label><label class="check"><input id="productOrderable" type="checkbox"> Aceita encomendas</label><label class="check"><input id="productUnitario" type="checkbox"> Vendido por unidade</label></div><button class="btn" type="submit">Adicionar às alterações</button></form></div><div class="panel"><div class="panel-head"><h2>Produtos cadastrados</h2><span class="muted" id="productCount"></span></div><div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Status</th><th>Ações</th></tr></thead><tbody id="productsTable"></tbody></table></div></div></section>
 <section id="categoriesView" class="hidden"><div class="panel"><div class="panel-head"><h2 id="categoryFormTitle">Nova categoria</h2><button class="btn soft" id="clearCategory">Limpar</button></div><form id="categoryForm"><input type="hidden" id="categoryId"><div class="form-grid"><div class="field"><label>Nome *</label><input id="categoryName" maxlength="100" required></div><div class="field span2"><div class="category-picker-heading"><div><label>Produtos da categoria</label><p class="muted">Selecione os itens que devem aparecer juntos no cardápio.</p></div><span class="category-selected-count" id="categorySelectedCount">0 selecionados</span></div><div id="categoryProductChoices" class="category-product-choices"><div class="category-empty"><span class="category-empty-icon">＋</span><strong>Nenhum produto cadastrado ainda</strong><p>Cadastre seus produtos para montar esta categoria.</p><button class="btn soft" type="button" data-go="products">Cadastrar primeiro produto</button></div></div></div><div class="field span2"><label>Descrição</label><textarea id="categoryDescription" rows="2"></textarea></div><label class="check"><input id="categoryActive" type="checkbox" checked> Categoria ativa</label></div><button class="btn" type="submit">Adicionar às alterações</button></form></div><div class="panel"><h2>Categorias cadastradas</h2><div class="table-wrap"><table><thead><tr><th>Categoria</th><th>Status</th><th>Ações</th></tr></thead><tbody id="categoriesTable"></tbody></table></div></div></section>
 </main></div><div id="draftBar" class="draft-bar hidden"><span id="draftSummary">Alterações pendentes</span><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><button id="discardDrafts" class="btn soft" type="button">Descartar edições</button><button id="saveDrafts" class="btn" type="button">Salvar alterações</button></div></div><div id="leaveDialog" class="leave-dialog hidden" role="dialog" aria-modal="true"><div class="leave-card"><h2>Existem alterações não salvas</h2><p>Como deseja continuar?</p><button id="saveAndContinue" class="btn">Salvar e continuar</button><button id="discardAndContinue" class="btn soft">Descartar e continuar</button><button id="keepEditing" class="btn soft">Continuar editando</button></div></div><div id="toast" class="toast hidden"></div>
