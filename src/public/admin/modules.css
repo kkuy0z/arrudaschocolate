@@ -41,3 +41,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
  .draft-bar .btn{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){:where(button,a,[role="button"]):active{transform:none;opacity:.9}}
+
+.order-date{display:inline;white-space:nowrap;font-variant-numeric:tabular-nums}
+.order-date-mobile{display:none}
+@media(max-width:650px){.order-date-full{display:none}.order-date-mobile{display:inline}.unified-order-identification,.unified-order-title,.channel-order-meta{min-width:0}.unified-order-code{overflow-wrap:anywhere;word-break:normal}.unified-order-title{gap:10px;flex-wrap:wrap}.unified-order-card{border-radius:12px}}
