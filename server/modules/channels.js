@@ -16,12 +16,6 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
    PRIMARY KEY(id), UNIQUE KEY uq_channel_external(channel,external_order_id), KEY idx_channel_status(status,created_at)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
-  await pool.execute(`CREATE TABLE IF NOT EXISTS channel_settings(
-   id TINYINT UNSIGNED NOT NULL PRIMARY KEY DEFAULT 1, ifood_url VARCHAR(1000) NULL,
-   food99_url VARCHAR(1000) NULL, keeta_url VARCHAR(1000) NULL,
-   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
-  await pool.execute('INSERT IGNORE INTO channel_settings(id) VALUES(1)');
   await pool.execute(`CREATE TABLE IF NOT EXISTS channel_redirect_events(
    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, channel ENUM('ifood','99food','keeta') NOT NULL,
    source_params JSON NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -55,17 +49,17 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
  app.post('/api/tracking/redirect',asyncRoute(async(req,res)=>{
   await ensure();const channel=String(req.body.channel||'');if(!channels.includes(channel))return res.status(400).json({erro:'Canal inválido.'});
   const incoming=req.body.sourceParams&&typeof req.body.sourceParams==='object'?req.body.sourceParams:{};const params=Object.fromEntries(Object.entries(incoming).slice(0,20).filter(([key,value])=>/^[a-zA-Z0-9_]{1,50}$/.test(key)&&['string','number','boolean'].includes(typeof value)).map(([key,value])=>[key,String(value).slice(0,200)]));
-  const [[settings]]=await pool.execute('SELECT ifood_url,food99_url,keeta_url FROM channel_settings WHERE id=1');
-  const url=settings?.[{ifood:'ifood_url','99food':'food99_url',keeta:'keeta_url'}[channel]]||'';
+  const [[settings]]=await pool.execute('SELECT link_ifood,link_99,link_keeta FROM empresa_config WHERE id=1');
+  const url=settings?.[{ifood:'link_ifood','99food':'link_99',keeta:'link_keeta'}[channel]]||'';
   if(!url)return res.status(404).json({erro:'Link desta loja ainda não foi configurado.'});
   await pool.execute('INSERT INTO channel_redirect_events(channel,source_params) VALUES(?,?)',[channel,JSON.stringify(params)]);
   res.json({url});
  }));
- app.get('/api/channels/public',asyncRoute(async(req,res)=>{await ensure();const [[s]]=await pool.execute('SELECT ifood_url,food99_url,keeta_url FROM channel_settings WHERE id=1');res.json({ifood:s?.ifood_url||'', '99food':s?.food99_url||'',keeta:s?.keeta_url||''})}));
+ app.get('/api/channels/public',asyncRoute(async(req,res)=>{await ensure();const [[s]]=await pool.execute('SELECT link_ifood,link_99,link_keeta FROM empresa_config WHERE id=1');res.json({ifood:s?.link_ifood||'', '99food':s?.link_99||'',keeta:s?.link_keeta||''})}));
  app.post('/api/admin/channel-orders/manual',autenticar,asyncRoute(async(req,res)=>{await ensure();const b=req.body||{};if(!b.sourceOrderId||!String(b.customerName||'').trim()||!Array.isArray(b.items)||!b.items.length)return res.status(400).json({erro:'Pedido manual incompleto.'});const order={channel:'manual',externalOrderId:'MANUAL-'+String(b.sourceOrderId),customerName:String(b.customerName),items:b.items,deliveryType:b.deliveryType||'delivery',total:Number(b.total)||0,notes:b.notes||'Pedido interno/manual.',rawPayload:{legacyOrderId:b.sourceOrderId}};const result=await insert(order);res.status(result.created?201:200).json({created:result.created,id:result.order.id});}));
  app.get('/api/admin/channel-orders',autenticar,asyncRoute(async(req,res)=>{await ensure();const [rows]=await pool.execute("SELECT * FROM channel_orders WHERE channel<>'direct' ORDER BY created_at DESC LIMIT 500");res.json(rows.map(r=>({...r,items:typeof r.items==='string'?JSON.parse(r.items):r.items,raw_payload:undefined,source_params:undefined})));}));
- app.get('/api/admin/channel-settings',autenticar,asyncRoute(async(req,res)=>{await ensure();const [[s]]=await pool.execute('SELECT ifood_url,food99_url,keeta_url FROM channel_settings WHERE id=1');res.json({ifood:s?.ifood_url||'','99food':s?.food99_url||'',keeta:s?.keeta_url||'',development:process.env.NODE_ENV!=='production'})}));
- app.put('/api/admin/channel-settings',autenticar,asyncRoute(async(req,res)=>{await ensure();const b=req.body||{};const ifood=safeUrl(b.ifood),food99=safeUrl(b['99food']),keeta=safeUrl(b.keeta);await pool.execute('UPDATE channel_settings SET ifood_url=?,food99_url=?,keeta_url=? WHERE id=1',[ifood,food99,keeta]);res.json({mensagem:'Links dos marketplaces atualizados.'})}));
+ app.get('/api/admin/channel-settings',autenticar,asyncRoute(async(req,res)=>{await ensure();const [[s]]=await pool.execute('SELECT link_ifood,link_99,link_keeta FROM empresa_config WHERE id=1');res.json({ifood:s?.link_ifood||'','99food':s?.link_99||'',keeta:s?.link_keeta||'',development:process.env.NODE_ENV!=='production'})}));
+ app.put('/api/admin/channel-settings',autenticar,asyncRoute(async(req,res)=>{await ensure();const b=req.body||{};const ifood=safeUrl(b.ifood),food99=safeUrl(b['99food']),keeta=safeUrl(b.keeta);await pool.execute('INSERT INTO empresa_config(id,link_ifood,link_99,link_keeta) VALUES(1,?,?,?) ON DUPLICATE KEY UPDATE link_ifood=VALUES(link_ifood),link_99=VALUES(link_99),link_keeta=VALUES(link_keeta)',[ifood,food99,keeta]);res.json({mensagem:'Links dos marketplaces atualizados.'})}));
  app.patch('/api/admin/channel-orders/:id/status',autenticar,asyncRoute(async(req,res)=>{
   await ensure();const status=String(req.body.status||'');if(!statuses.includes(status))return res.status(400).json({erro:'Status inválido.'});
   const [[order]]=await pool.execute('SELECT * FROM channel_orders WHERE id=?',[req.params.id]);if(!order)return res.status(404).json({erro:'Pedido não encontrado.'});
