@@ -120,6 +120,72 @@
  #productComponentForm .field label{min-height:0}
 }
 
+
+/* Cadastro e estoque de insumos */
+#stockContent{min-width:0;max-width:100%;padding-bottom:150px}
+#stockContent .panel{min-width:0;max-width:100%;overflow:hidden}
+#stockContent .stock-section-heading{margin-bottom:20px}
+#stockContent .stock-eyebrow{display:block;margin-bottom:6px;color:#8a7162;font-size:10px;font-weight:800;letter-spacing:.13em}
+#stockContent .stock-section-heading h2,#stockContent .panel-head h2{margin:0;color:#231710}
+#stockContent .stock-section-heading p{margin:6px 0 0}
+#stockContent .stock-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;align-items:start}
+#stockContent .stock-form-section-title{grid-column:1/-1;margin:2px 0 -5px;padding-bottom:10px;border-bottom:1px solid #eee6e0;color:#60483b;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+#stockContent .stock-form-grid .field,#stockContent .stock-form-grid .form-field{min-width:0;margin:0}
+#stockContent .stock-form-grid label{display:block;margin-bottom:7px;color:#604b40;font-size:12px;font-weight:700}
+#stockContent .stock-form-grid input:not([type=hidden]),#stockContent .stock-form-grid select{box-sizing:border-box;width:100%;height:46px;min-height:46px;padding:0 13px;border:1px solid #e4d9d1;border-radius:9px;background:#fff;color:#2c1d14;font:inherit;font-size:14px;line-height:1.2;box-shadow:none;transition:border-color .16s ease,box-shadow .16s ease}
+#stockContent .stock-form-grid input:focus-visible,#stockContent .stock-form-grid select:focus-visible,#stockContent .stock-toolbar input:focus-visible,#stockContent .stock-toolbar select:focus-visible{outline:3px solid rgba(75,48,32,.16);outline-offset:1px;border-color:#6c4a37}
+#stockContent .stock-advanced{grid-column:1/-1;min-width:0;max-width:100%;overflow:hidden;border:1px solid #eadfd7;border-radius:11px;background:#fcfaf8}
+#stockContent .stock-advanced>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:62px;padding:12px 16px;cursor:pointer;list-style:none;color:#2c1d14}
+#stockContent .stock-advanced>summary::-webkit-details-marker{display:none}
+#stockContent .stock-advanced>summary strong,#stockContent .stock-advanced>summary small{display:block}
+#stockContent .stock-advanced>summary strong{font-size:13px}
+#stockContent .stock-advanced>summary small{margin-top:3px;color:#89776c;font-size:11px}
+#stockContent .stock-advanced-chevron{flex:0 0 auto;color:#6b4a37;font-size:20px;line-height:1;transition:transform .18s ease}
+#stockContent .stock-advanced[open] .stock-advanced-chevron{transform:rotate(180deg)}
+#stockContent .stock-advanced-grid{padding:4px 16px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+#stockContent .stock-form-actions{display:flex;align-items:center;gap:10px;margin-top:0}
+#stockContent .stock-form-actions .btn{min-height:44px;padding:0 20px;background:#231710;color:#fff;border:1px solid #231710;border-radius:9px;font-weight:700;transition:background .16s ease,transform .16s ease,opacity .16s ease}
+#stockContent .stock-form-actions .btn:hover{background:#493123;transform:translateY(-1px)}
+#stockContent .stock-form-actions .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+#stockContent .stock-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+#stockContent .stock-toolbar>input:not([type=file]),#stockContent .stock-toolbar>select{box-sizing:border-box;min-width:170px;height:42px;padding:0 12px;border:1px solid #e4d9d1;border-radius:9px;background:#fff;color:#2c1d14}
+#stockContent .stock-toolbar>input#stockSearch{flex:1 1 220px}
+#stockContent .stock-low-filter{display:flex;align-items:center;gap:7px;min-height:40px;color:#604b40;font-size:12px;white-space:nowrap}
+#stockContent .stock-low-filter input{accent-color:#392519}
+#stockContent .stock-table-wrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid #eee6e0;border-radius:10px}
+#stockContent .stock-table{width:100%;min-width:720px;border-collapse:collapse;table-layout:fixed}
+#stockContent .stock-table th,#stockContent .stock-table td{padding:13px 14px;text-align:left;vertical-align:middle;border-bottom:1px solid #f0e9e4}
+#stockContent .stock-table th{background:#fbf8f5;color:#796558;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+#stockContent .stock-table td{color:#38291f;font-size:12px}
+#stockContent .stock-table tbody tr:last-child td{border-bottom:0}
+#stockContent .stock-table th:nth-child(1){width:23%}
+#stockContent .stock-table th:nth-child(2){width:22%}
+#stockContent .stock-table th:nth-child(3){width:17%}
+#stockContent .stock-table th:nth-child(4){width:8%}
+#stockContent .stock-table th:nth-child(5){width:12%}
+#stockContent .stock-table th:nth-child(6){width:18%}
+#stockContent .stock-item-category,#stockContent .stock-cell-sub{display:block;margin-top:4px;color:#8b7a70;font-size:10px;font-weight:400}
+#stockContent .stock-alert{font-size:10px;white-space:nowrap}
+#stockContent .stock-status-ok{color:#b2a69e}
+#stockContent .stock-row-actions{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#stockContent .stock-move-primary{min-height:33px;padding:0 10px;border:1px solid #e5d9d0;border-radius:7px;color:#392519;font-size:11px}
+#stockContent .stock-action-menu{position:relative}
+#stockContent .stock-action-menu>summary{display:grid;place-items:center;width:32px;height:32px;border:1px solid #e8ded7;border-radius:7px;color:#493326;font-size:19px;font-weight:700;line-height:1;cursor:pointer;list-style:none}
+#stockContent .stock-action-menu>summary::-webkit-details-marker{display:none}
+#stockContent .stock-action-menu-items{position:absolute;z-index:20;right:0;top:calc(100% + 5px);display:grid;min-width:112px;padding:5px;border:1px solid #e8ded7;border-radius:9px;background:#fff;box-shadow:0 8px 24px rgba(35,23,16,.12)}
+#stockContent .stock-action-menu-items button{padding:8px 10px;border:0;border-radius:6px;background:transparent;text-align:left;color:#392519;font-size:12px;cursor:pointer}
+#stockContent .stock-action-menu-items button:hover{background:#f7f1ec}
+#stockContent .stock-action-menu-items button.danger{color:#a33d32}
+#stockContent .stock-empty{padding:25px!important;color:#8a796e;text-align:center!important;background:#fcfaf8}
+@media(max-width:700px){
+ #stockContent{padding-bottom:170px}
+ #stockContent .stock-form-grid,#stockContent .stock-advanced-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+ #stockContent .stock-form-section-title,#stockContent .stock-advanced,#stockContent .stock-form-actions{grid-column:1}
+ #stockContent .stock-toolbar>*{flex:1 1 100%;min-width:0!important}
+ #stockContent .stock-toolbar .btn{min-height:42px}
+ #stockContent .stock-table{min-width:680px}
+}
+@media(prefers-reduced-motion:reduce){#stockContent *{transition:none!important}}
 </style><link rel="stylesheet" href="/admin/modules.css"></head>
 <body>
 <section class="login-wrap" id="loginView"><form class="login-card" id="loginForm"><div class="brand-lockup"><img class="brand-logo" src="../../assets/logo.jpg" alt="Logo Arruda's Chocolates"><div><div class="brand">Arruda's Chocolates</div><div class="eyebrow">Painel administrativo</div></div></div><h1>Bem-vinda de volta.</h1><p class="login-intro">Acesse a área de gestão para organizar os produtos e categorias do seu cardápio.</p><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><p class="error" id="loginError"></p><button class="btn full" type="submit">Entrar no painel</button></form></section>
