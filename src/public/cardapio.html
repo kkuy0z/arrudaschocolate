@@ -258,8 +258,10 @@
       const product = allProducts.find(item=>Number(item.id)===id);
       if(!product) return;
       const existing = cart.find(item=>Number(item.id)===id);
-      if(existing) existing.quantity += 1;
-      else cart.push({id:Number(product.id),name:product.nome,price:Number(product.preco),image:product.imagem||"",unitario:Boolean(product.unitario),quantity:1});
+      if(existing) {
+        if(existing.quantity >= 99) { showToast("Limite de 99 unidades por produto."); return; }
+        existing.quantity += 1;
+      } else cart.push({id:Number(product.id),name:product.nome,price:Number(product.preco),image:product.imagem||"",unitario:Boolean(product.unitario),quantity:1});
       persistCart();
       renderCart();
       showToast(product.nome+" adicionado à sacola");
@@ -267,7 +269,9 @@
     function updateQuantity(id,delta){
       const item = cart.find(entry=>Number(entry.id)===id);
       if(!item) return;
-      item.quantity += delta;
+      const nextQuantity = item.quantity + delta;
+      if(nextQuantity > 99) { showToast("Limite de 99 unidades por produto."); return; }
+      item.quantity = nextQuantity;
       if(item.quantity<=0) cart = cart.filter(entry=>Number(entry.id)!==id);
       persistCart();
       renderCart();
