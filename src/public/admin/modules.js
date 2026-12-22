@@ -390,7 +390,7 @@ manualOrderPolishStyle.textContent=`
 #ordersContent .orders-manual-form{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
 #ordersContent .orders-form-section{box-sizing:border-box;min-width:0;width:100%}
 #ordersContent .orders-form-section:not(.orders-items-section){height:100%;min-width:0;display:flex;flex-direction:column;gap:14px;padding:16px}
-#ordersContent .orders-form-section:not(.orders-items-section) .orders-form-grid{width:100%;gap:14px;margin-block:auto}
+#ordersContent .orders-form-section:not(.orders-items-section) .orders-form-grid{width:100%;gap:14px;margin-block:0;align-content:start}
 #ordersContent .orders-form-section:not(.orders-items-section) .orders-form-grid :is(input,select){height:46px;min-height:46px;padding-inline:11px}
 #ordersContent .orders-form-section:not(.orders-items-section) .orders-form-grid input[type="datetime-local"]{min-width:0;padding-inline:8px;font-size:12px}
 #ordersContent .orders-form-section:not(.orders-items-section) .orders-form-grid input[type="datetime-local"]::-webkit-calendar-picker-indicator{flex:0 0 auto;width:16px;height:16px;margin:0;padding:0}
