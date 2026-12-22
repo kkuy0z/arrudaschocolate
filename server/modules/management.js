@@ -173,5 +173,83 @@ module.exports = function registerManagement(app, pool, autenticar) {
   }catch(error){await c.rollback();throw error}finally{c.release()}
  }));
 
+
+ app.post('/api/admin/importar/precofacil',autenticar,asyncRoute(async(req,res)=>{
+  const payload=req.body||{},stock=Array.isArray(payload.insumos)?payload.insumos:[],settings=Array.isArray(payload.quadro)?payload.quadro:[],recipeGroups=Array.isArray(payload.receitas)?payload.receitas:[],productGroups=Array.isArray(payload.produtos)?payload.produtos:[];
+  if(stock.length>1000||settings.length>100||recipeGroups.length>300||productGroups.length>300) return res.status(400).json({erro:'A planilha excede os limites de importação.'});
+  const clean=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const operational=new Map([
+   ['batedeira planetaria','batedeira_planetaria'],['fogao a gas','fogao_gas'],['forno a gas','forno_gas'],['forno gas','forno_gas'],['forno eletrico','forno_eletrico'],['fritadeira a gas','fritadeira_gas'],['fritadeira gas','fritadeira_gas'],['liquidificador','liquidificador'],['microondas','microondas'],['micro ondas','microondas'],['fritadeira eletrica','fritadeira_eletrica'],['panela brigadeiro','panela_brigadeiro'],['panela de brigadeiro','panela_brigadeiro'],['geladeira','geladeira'],['equipamento extra','equipamento_extra'],['pro labore','pro_labore'],['mao de obra confeiteira','salario_confeiteira'],['mao de obra forneira','salario_forneira'],['mao de obra masseira','salario_masseira'],['mao de obra salgadeira','salario_salgadeira']
+  ]);
+  const c=await pool.getConnection();let createdStock=0,createdRecipes=0,createdProducts=0,createdComponents=0,skipped=0;const warnings=[];
+  try{
+   await c.beginTransaction();
+   const [existingStock]=await c.execute('SELECT id,nome FROM insumos WHERE ativo=1');
+   const stockMap=new Map(existingStock.map(x=>[clean(x.nome),Number(x.id)]));
+   for(const x of stock){
+    const name=String(x.nome||'').trim(),key=clean(name),q=n(x.quantidade_compra),price=n(x.preco_compra),u=x.unidade_compra,loss=n(x.fator_perda);
+    if(!name||!key||stockMap.has(key)){skipped++;continue}
+    if(q<=0||price<0||!units[u]||!['g','kg','ml','L','un'].includes(u)||loss<0||loss>=100){warnings.push('Insumo ignorado por dados inválidos: '+name);continue}
+    const [r]=await c.execute('INSERT INTO insumos(nome,categoria,quantidade_compra,unidade_compra,preco_compra,unidade_base,custo_unitario,fator_perda,densidade,estoque_atual,estoque_minimo) VALUES(?,?,?,?,?,?,?,?,?,?,?)',[name,x.categoria||'c. Matéria-prima',q,u,price,baseUnit(u),price/(q*units[u]),loss,x.densidade||null,n(x.estoque_atual),n(x.estoque_minimo)]);
+    stockMap.set(key,Number(r.insertId));createdStock++;
+   }
+   for(const x of settings){
+    if(!/^[a-z0-9_]+$/.test(String(x.chave||''))||!Number.isFinite(Number(x.valor))){warnings.push('Parâmetro ignorado: '+String(x.chave||''));continue}
+    await c.execute('INSERT INTO quadro_dados(chave,valor) VALUES(?,?) ON DUPLICATE KEY UPDATE valor=VALUES(valor)',[x.chave,Number(x.valor)]);
+   }
+   const [existingRecipes]=await c.execute('SELECT id,nome,tipo FROM receitas');
+   const recipeMap=new Map(existingRecipes.map(x=>[x.tipo+':'+clean(x.nome),Number(x.id)]));
+   const newRecipes=[];
+   for(const x of recipeGroups){
+    const name=String(x.nome||'').trim(),type=x.tipo==='recheio'?'recheio':'massa',key=type+':'+clean(name);
+    if(!name||!clean(name)||recipeMap.has(key)){skipped++;continue}
+    const yieldValue=Math.max(n(x.rendimento)||1,0.0001),yieldUnit=['g','ml','un'].includes(x.unidade_rendimento)?x.unidade_rendimento:'un';
+    const [r]=await c.execute('INSERT INTO receitas(nome,tipo,categoria,rendimento,unidade_rendimento,observacoes,fator_margem_lucro,peso_bruto_gramas,rendimento_precificacao) VALUES(?,?,?,?,?,?,?,?,?)',[name,type,x.categoria||null,yieldValue,yieldUnit,x.observacoes||null,0,0,1]);
+    const id=Number(r.insertId);recipeMap.set(key,id);newRecipes.push({id,...x,tipo:type});createdRecipes++;
+   }
+   const resolveComponent=async item=>{
+    const name=String(item.nome||'').trim(),key=clean(name),unit=item.unidade;
+    if(!name||!key||!Number.isFinite(Number(item.quantidade))||n(item.quantidade)<=0) return null;
+    const loss=Math.max(0,Math.min(99.99,n(item.perda_percentual)));
+    const op=operational.get(key);
+    if(op)return {tipo_item:'operacional',insumo_id:null,receita_id:null,quadro_chave:op,quantidade:n(item.quantidade),unidade:['h','min','mês'].includes(unit)?unit:'min',perda_percentual:loss};
+    const rid=recipeMap.get('massa:'+key)||recipeMap.get('recheio:'+key);
+    if(rid)return {tipo_item:'receita',insumo_id:null,receita_id:rid,quadro_chave:null,quantidade:n(item.quantidade),unidade:['g','kg','ml','L','un'].includes(unit)?unit:'g',perda_percentual:loss};
+    const iid=stockMap.get(key);
+    if(iid)return {tipo_item:'insumo',insumo_id:iid,receita_id:null,quadro_chave:null,quantidade:n(item.quantidade),unidade:['g','kg','ml','L','un'].includes(unit)?unit:'g',perda_percentual:loss};
+    warnings.push('Componente não encontrado e não importado: '+name);return null;
+   };
+   for(const recipe of newRecipes){
+    for(const item of (Array.isArray(recipe.componentes)?recipe.componentes:[])){
+     const v=await resolveComponent(item);if(!v)continue;
+     await c.execute('INSERT INTO receita_itens(receita_id,tipo_item,insumo_id,receita_componente_id,quadro_chave,quantidade,unidade,perda_percentual) VALUES(?,?,?,?,?,?,?,?)',[recipe.id,v.tipo_item,v.insumo_id,v.receita_id,v.quadro_chave,v.quantidade,v.unidade,v.perda_percentual]);createdComponents++;
+    }
+   }
+   const [existingProducts]=await c.execute('SELECT id,nome FROM produtos');
+   const productMap=new Map(existingProducts.map(x=>[clean(x.nome),Number(x.id)]));
+   const newProducts=[];
+   for(const x of productGroups){
+    const name=String(x.nome||'').trim(),key=clean(name);
+    if(!name||!key||productMap.has(key)){skipped++;continue}
+    const slug=key.replace(/\\s+/g,'-')+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const [r]=await c.execute('INSERT INTO produtos(categoria_id,nome,slug,descricao,preco,imagem,disponivel,destaque,ordem,aceita_encomenda,custo_producao,preco_sugerido,fator_margem_lucro,peso_bruto_gramas,rendimento_precificacao) VALUES(NULL,?,?,NULL,0,NULL,0,0,0,0,0,NULL,?,?,?)',[name,slug,n(x.fator_margem_lucro),n(x.peso_bruto_gramas),Math.max(n(x.rendimento)||1,0.0001)]);
+    const id=Number(r.insertId);productMap.set(key,id);newProducts.push({id,...x});createdProducts++;
+   }
+   for(const product of newProducts){
+    for(const item of (Array.isArray(product.componentes)?product.componentes:[])){
+     const v=await resolveComponent(item);if(!v)continue;
+     await c.execute('INSERT INTO produto_composicoes(produto_id,tipo_item,insumo_id,receita_id,quadro_chave,quantidade,unidade,perda_percentual,custo_total) VALUES(?,?,?,?,?,?,?,?,0)',[product.id,v.tipo_item,v.insumo_id,v.receita_id,v.quadro_chave,v.quantidade,v.unidade,v.perda_percentual]);createdComponents++;
+    }
+   }
+   for(const recipe of newRecipes)await refreshRecipe(recipe.id,c);
+   for(const product of newProducts){
+    const pricing=await calculatePricing('produto',product.id,c);
+    await c.execute('UPDATE produtos SET custo_producao=?,preco_sugerido=?,preco=? WHERE id=?',[round(pricing.custo_total/Math.max(pricing.rendimento,0.0001)),pricing.preco_com_maquineta_imposto,pricing.preco_com_maquineta_imposto,product.id]);
+   }
+   await c.commit();
+   res.status(200).json({mensagem:'Integração PreçoFácil concluída.',importados:{insumos:createdStock,receitas:createdRecipes,produtos:createdProducts,componentes:createdComponents,parametros:settings.length},ignorados:skipped,avisos:warnings});
+  }catch(error){await c.rollback();throw error}finally{c.release()}
+ }));
+
  app.use((err,req,res,next)=>{if(err.status)return res.status(err.status).json({erro:err.message});next(err)});
 };
