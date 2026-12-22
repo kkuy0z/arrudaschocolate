@@ -73,7 +73,7 @@ app.use(
   }),
 );
 
-app.use(express.json({ limit: "10mb" }));
+app.use(express.json({ limit: "10mb", verify: (req, _res, buffer) => { req.rawBody = Buffer.from(buffer); } }));
 const staticOptions = {
   etag: true,
   lastModified: true,
@@ -83,7 +83,14 @@ const staticOptions = {
   },
 };
 app.use("/assets", express.static(path.join(__dirname, "src", "assets"), staticOptions));
-app.use("/uploads", express.static(path.join(__dirname, "uploads"), staticOptions));
+app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
+  ...staticOptions,
+  setHeaders(res) {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Disposition", "inline");
+    res.setHeader("Cache-Control", "public, max-age=86400");
+  },
+}));
 app.use(express.static(path.join(__dirname, "src", "public"), staticOptions));
 
 const loginLimiter = rateLimit({
@@ -94,12 +101,21 @@ const loginLimiter = rateLimit({
   message: { erro: "Muitas tentativas. Aguarde alguns minutos." },
 });
 
-function autenticar(req, res, next) {
+async function autenticar(req, res, next) {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   if (!token) return res.status(401).json({ erro: "Autenticação necessária." });
   try {
-    req.admin = jwt.verify(token, jwtSecret);
+    const payload = jwt.verify(token, jwtSecret);
+    if (payload.role !== "admin" || !Number.isSafeInteger(Number(payload.id))) {
+      return res.status(403).json({ erro: "Permissão insuficiente." });
+    }
+    const [rows] = await pool.execute(
+      "SELECT id, nome, email FROM administradores WHERE id = ? AND ativo = TRUE LIMIT 1",
+      [Number(payload.id)],
+    );
+    if (!rows.length) return res.status(401).json({ erro: "Sessão inválida ou expirada." });
+    req.admin = { ...payload, id: Number(payload.id) };
     next();
   } catch {
     return res.status(401).json({ erro: "Sessão inválida ou expirada." });
@@ -372,38 +388,37 @@ app.delete("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
 
 const uploadDir = path.join(__dirname, "uploads");
 fs.mkdirSync(uploadDir, { recursive: true });
-const storage = multer.diskStorage({
-  destination: (_req, _file, callback) => callback(null, uploadDir),
-  filename: (_req, file, callback) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    callback(
-      null,
-      `produto-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`,
-    );
-  },
-});
 const upload = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
   fileFilter: (_req, file, callback) => {
-    const allowed = ["image/jpeg", "image/png", "image/webp"];
-    callback(
-      allowed.includes(file.mimetype)
-        ? null
-        : new Error("Envie uma imagem JPG, PNG ou WEBP."),
-      allowed.includes(file.mimetype),
-    );
+    const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
+    callback(allowed.has(file.mimetype) ? null : new Error("Envie uma imagem JPG, PNG ou WEBP."), allowed.has(file.mimetype));
   },
 });
+function detectarImagem(buffer) {
+  if (!Buffer.isBuffer(buffer)) return null;
+  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return { ext: ".jpg", mime: "image/jpeg" };
+  if (buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))) return { ext: ".png", mime: "image/png" };
+  if (buffer.length >= 12 && buffer.toString("ascii",0,4) === "RIFF" && buffer.toString("ascii",8,12) === "WEBP") return { ext: ".webp", mime: "image/webp" };
+  return null;
+}
 
 app.post(
   "/api/admin/upload",
   autenticar,
   upload.single("imagem"),
-  (req, res) => {
-    if (!req.file)
-      return res.status(400).json({ erro: "Selecione uma imagem." });
-    res.status(201).json({ caminho: `/uploads/${req.file.filename}` });
+  async (req, res, next) => {
+    try {
+      if (!req.file) return res.status(400).json({ erro: "Selecione uma imagem." });
+      const image = detectarImagem(req.file.buffer);
+      if (!image || image.mime !== req.file.mimetype) {
+        return res.status(400).json({ erro: "O conteúdo enviado não corresponde a uma imagem JPG, PNG ou WEBP válida." });
+      }
+      const filename = `produto-${require("crypto").randomUUID()}${image.ext}`;
+      await fs.promises.writeFile(path.join(uploadDir, filename), req.file.buffer, { flag: "wx", mode: 0o640 });
+      res.status(201).json({ caminho: `/uploads/${filename}` });
+    } catch (error) { next(error); }
   },
 );
 
@@ -418,6 +433,8 @@ app.use((error, _req, res, _next) => {
       .json({ erro: "Já existe um registro com esses dados." });
   if (error instanceof multer.MulterError)
     return res.status(400).json({ erro: "Não foi possível enviar a imagem." });
+  if (Number.isInteger(error.status) && error.status >= 400 && error.status < 500)
+    return res.status(error.status).json({ erro: error.message || "Requisição inválida." });
   res.status(500).json({ erro: "Erro interno do servidor." });
 });
 
