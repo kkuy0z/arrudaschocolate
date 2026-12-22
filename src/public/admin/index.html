@@ -563,6 +563,28 @@
 #productsView .product-table-wrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid #eee6e0;border-radius:10px}#productsView .product-table{width:100%;min-width:650px;border-collapse:collapse;table-layout:auto}#productsView .product-table th{background:#fbf8f5;color:#806c60;font-size:9px;font-weight:800;letter-spacing:.09em;white-space:nowrap}#productsView .product-table td{color:#38291f;vertical-align:middle}#productsView .product-table tbody tr:hover{background:#fdfbf9}#productsView .product-price{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";white-space:nowrap;font-weight:650;color:#2c1d14}
 #productsView .product-status{display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border:1px solid transparent;border-radius:999px;font-size:10px;font-weight:750;white-space:nowrap}#productsView .product-status.is-available{background:#edf5ee;border-color:#d9e9db;color:#477657}#productsView .product-status.is-hidden{background:#f4eee9;border-color:#e9ded6;color:#806b5f}#productsView .product-row-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}#productsView .product-row-actions button{min-height:33px;padding:7px 10px;border:1px solid #d9c9bd;border-radius:7px;background:#f7f2ee;color:#39291f;font-size:11px;font-weight:750;white-space:nowrap}#productsView .product-row-actions button:hover{background:#eee4dc;border-color:#bca595}#productsView .product-row-actions .product-delete-button{border-color:#ead2ce;background:#fff8f7;color:#963f36}#productsView .product-row-actions .product-delete-button:hover{border-color:#d9aaa3;background:#fbedeb;color:#812f28}
 @media(max-width:760px){#productsView .product-list-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}#productsView .product-search-field{grid-column:1/-1}}@media(max-width:560px){.main>.top{gap:13px}.main>.top>a.btn.soft{width:100%;justify-content:center;padding:13px 20px}#productsView .panel-head{align-items:stretch;flex-direction:column}#productsView .product-clear-button{width:100%}#productsView .product-options-grid{grid-template-columns:minmax(0,1fr);padding:10px}#productsView .product-list-toolbar{grid-template-columns:minmax(0,1fr)}#productsView .product-search-field{grid-column:auto}#productsView .product-form-actions .btn{width:100%}#productsView .product-table{min-width:620px}}@media(prefers-reduced-motion:reduce){#productsView *{transition:none!important}}
+
+/* Correção do seletor de produtos por categoria */
+#categoriesView,
+#categoriesView .panel,
+#categoryForm,
+#categoryForm .form-grid,
+#categoryForm .field,
+#categoryProductChoices{box-sizing:border-box;min-width:0;max-width:100%}
+#categoriesView{padding-bottom:28px}
+#categoryForm{padding-bottom:18px}
+#categoryForm>button[type="submit"]{margin-bottom:8px}
+#categoryProductChoices.category-product-choices{display:block;width:100%;max-height:380px;overflow-y:auto;overflow-x:hidden;padding:4px;margin-top:8px}
+#categoryProductChoices .category-product-grid{display:grid;width:100%;min-width:0;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;align-items:stretch}
+#categoryProductChoices .category-product-option{box-sizing:border-box;display:flex;width:100%;min-width:0;max-width:100%;align-items:flex-start;gap:11px;padding:14px;overflow:hidden;white-space:normal}
+#categoryProductChoices .category-product-option input{display:block;flex:0 0 17px;width:17px;height:17px;margin:2px 0 0;align-self:flex-start}
+#categoryProductChoices .category-product-copy{display:block;flex:1 1 auto;width:100%;min-width:0;max-width:100%;overflow-wrap:anywhere}
+#categoryProductChoices .category-product-option strong{display:block;max-width:100%;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+#categoryProductChoices .category-product-option small{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+#categoryProductChoices .category-product-option:has(input:checked){border-color:var(--verde);background:#edf6ef;box-shadow:inset 0 0 0 1px var(--verde)}
+#categoryProductChoices .category-product-option:has(input:checked)::after{content:"Selecionado";flex:0 0 auto;align-self:center;padding:4px 7px;border-radius:999px;background:#dceee1;color:#356b45;font-size:9px;font-weight:700}
+@media(max-width:560px){#categoryProductChoices .category-product-grid{grid-template-columns:minmax(0,1fr)}#categoryProductChoices .category-product-option:has(input:checked)::after{font-size:8px;padding:3px 5px}}
+
 </style></head>
 <body>
 <section class="login-wrap" id="loginView"><form class="login-card" id="loginForm"><div class="brand-lockup"><img class="brand-logo" src="../../assets/logo.jpg" alt="Logo Arruda's Chocolates"><div><div class="brand">Arruda's Chocolates</div><div class="eyebrow">Painel administrativo</div></div></div><h1>Bem-vinda de volta.</h1><p class="login-intro">Acesse a área de gestão para organizar os produtos e categorias do seu cardápio.</p><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><p class="error" id="loginError"></p><button class="btn full" type="submit">Entrar no painel</button></form></section>
