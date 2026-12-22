@@ -394,7 +394,11 @@
 }
 
 /* Atalhos rápidos — layout final específico (substitui regras antigas retangulares) */
-#overviewView .overview-quick-actions{overflow:visible!important}
+#overviewView .overview-quick-actions{
+  overflow:visible!important;background:transparent!important;
+  border-color:transparent!important;box-shadow:none!important;
+}
+
 #overviewView .overview-quick-actions .overview-quick-actions-header{
   display:flex!important;flex-direction:column!important;align-items:center!important;
   justify-content:center!important;text-align:center!important;
@@ -429,15 +433,15 @@
   text-align:center!important;white-space:normal!important;overflow:hidden!important;
   color:#2c1d14!important;font-size:.8rem!important;line-height:1.2!important;
   font-weight:650!important;text-decoration:none!important;
-  background:transparent!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-  border:1px solid transparent!important;
-  box-shadow:none!important;
+  background:rgba(255,255,255,.58)!important;
+  backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
+  border:1px solid rgba(255,255,255,.88)!important;
+  box-shadow:0 8px 24px rgba(44,29,20,.08)!important;
   transition:transform .22s ease,background .22s ease,box-shadow .22s ease!important;
 }
 #overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action:hover,
 #overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action:focus-visible{
-  transform:translateY(-3px)!important;background:transparent!important;box-shadow:none!important;
+  transform:translateY(-3px)!important;background:rgba(255,255,255,.8)!important;box-shadow:0 12px 28px rgba(44,29,20,.12)!important;
 }
 #overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action:focus-visible{
   outline:3px solid #477657!important;outline-offset:4px!important;
