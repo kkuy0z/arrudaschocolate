@@ -503,7 +503,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
  .draft-bar .btn{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){:where(button,a,[role="button"]):active{transform:none;opacity:.9}}
-</style><link rel="stylesheet" href="/admin/modules.css"><style id="recipe-management-refinement">
+</style><link rel="stylesheet" href="/admin/modules.css?v=20261222-items-grid-2"><style id="recipe-management-refinement">
 #production-recipes{padding-bottom:112px}
 #production-recipes .recipe-create-panel,#production-recipes .recipe-list-panel{min-width:0;border:1px solid #eadfd8;border-radius:14px;background:#fff}
 #production-recipes .recipe-support-copy{display:flex;align-items:center;flex-wrap:wrap;gap:9px 14px;margin:7px 0 20px;color:#76665c;line-height:1.55}
@@ -872,4 +872,4 @@ function clearCategory(){$("categoryForm").reset();$("categoryId").value="";$("c
 $("clearCategory").addEventListener("click",clearCategory);renderCategoryProductChoices("");
 $("categoriesTable").addEventListener("click",async e=>{const edit=e.target.dataset.editCategory,del=e.target.dataset.deleteCategory;if(edit){const c=categories.find(x=>String(x.id)===edit);$("categoryId").value=c.id;$("categoryName").value=c.nome;$("categoryDescription").value=c.descricao||"";$("categoryActive").checked=!!c.ativa;$("categoryFormTitle").textContent="Editar categoria";renderCategoryProductChoices(c.id);go("categories");window.scrollTo({top:0,behavior:"smooth"})}if(del&&await window.adminConfirm("Excluir esta categoria? Os produtos vinculados ficarão sem categoria.","Excluir categoria")){try{await request("/api/admin/categorias/"+del,{method:"DELETE"});categories=categories.filter(c=>String(c.id)!==String(del));products=products.map(p=>String(p.categoria_id||"")===String(del)?{...p,categoria_id:null,categoria_nome:null}:p);render();clearCategory();notify("Categoria removida da lista e adicionada às pendências.")}catch(err){notify(err.message)}}});
 if(token)showApp();
-</script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="/admin/drafts.js"></script><script src="/admin/modules.js"></script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="/admin/drafts.js"></script><script src="/admin/modules.js?v=20261222-items-grid-2"></script></body></html>
