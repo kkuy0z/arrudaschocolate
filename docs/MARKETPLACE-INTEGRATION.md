@@ -1,0 +1,64 @@
+# Centralização de pedidos — iFood, 99Food e Keeta
+
+## O que foi adicionado
+
+- Modelo unificado em `channel_orders`, separado da tabela legada `pedidos`.
+- Deduplicação por `(channel, external_order_id)`.
+- Eventos de clique em `channel_redirect_events`, com parâmetros UTM/origem.
+- Links públicos configuráveis em `channel_settings`, sem alterar o módulo isolado **Dados da empresa**.
+- Endpoints de webhook, simulação, consulta administrativa e avanço de status.
+- Adapters isolados em `src/services/channels/`.
+
+## Banco de dados
+
+A aplicação cria as tabelas necessárias na primeira chamada ao módulo. Para provisionar antes do deploy, execute no banco da aplicação:
+
+```sql
+SOURCE database/migrations/2026-12-22-channel-orders.sql;
+```
+
+## Rotas
+
+- `POST /api/webhooks/ifood`
+- `POST /api/webhooks/99food`
+- `POST /api/webhooks/keeta`
+- `POST /api/webhooks/simulate` — requer JWT de administrador.
+- `POST /api/tracking/redirect`
+- `GET /api/channels/public`
+- `GET /api/admin/channel-orders` — autenticado.
+- `PATCH /api/admin/channel-orders/:id/status` — autenticado.
+- `GET/PUT /api/admin/channel-settings` — autenticado.
+
+## Variáveis de ambiente
+
+Copie os nomes de `.env.example` para o ambiente seguro do servidor (Render/Railway/etc.). Nunca publique tokens no frontend nem no Git.
+
+| Canal | Segredo do webhook | Token de saída | URL de saída |
+|---|---|---|---|
+| iFood | `IFOOD_WEBHOOK_SECRET` | `IFOOD_ACCESS_TOKEN` | `IFOOD_STATUS_API_URL` |
+| 99Food | `FOOD99_WEBHOOK_SECRET` | `FOOD99_ACCESS_TOKEN` | `FOOD99_STATUS_API_URL` |
+| Keeta | `KEETA_WEBHOOK_SECRET` | `KEETA_ACCESS_TOKEN` | `KEETA_STATUS_API_URL` |
+
+O webhook compara o segredo recebido no header `x-webhook-token` (ou `x-webhook-secret`) com o segredo configurado. Em produção, configure um segredo forte para cada canal; sem ele, o endpoint rejeita chamadas.
+
+Os adapters atuais normalizam os formatos comuns de payload e enviam a atualização de status para a URL de saída configurada usando `PATCH {URL}/{externalOrderId}/status`, com `Authorization: Bearer {TOKEN}` e JSON `{ status, channel, externalOrderId }`. **Esse endereço é um contrato de integração configurável, não uma URL oficial presumida das plataformas.** Após a aprovação, adapte o arquivo específico ao endpoint, autenticação, assinatura, enumeração de status e formato oficial fornecidos por cada marketplace. Não habilite sincronização de produção antes de validar esses contratos e a assinatura/autenticidade dos webhooks.
+
+## Links públicos das lojas
+
+No painel, abra **Pedidos → Central de produção · Marketplaces**, preencha os links públicos das lojas e salve. Os links ficam na tabela `channel_settings`; o módulo **Dados da empresa** permanece intocado. O cardápio lê esses links por `GET /api/channels/public`.
+
+Ao clicar no app no drawer, o navegador abre uma janela provisória, registra o canal e os parâmetros da URL em `channel_redirect_events` e só então navega para o link da loja. Parâmetros como `utm_source`, `utm_medium` e `utm_campaign` são preservados no JSON de origem. O carrinho não é enviado à plataforma automaticamente: a conclusão do pedido ocorre no aplicativo do marketplace.
+
+## Portas 3000 e 3001
+
+O backend usa `PORT` (padrão 3000). Para executar uma segunda instância do mesmo backend na porta 3001, configure `PORT=3001` em um processo separado, com acesso ao mesmo banco. Não foi encontrado no repositório um gateway/reverse-proxy independente escutando em 3001; se existir na infraestrutura, configure-o para encaminhar as rotas `/api/webhooks/*`, `/api/tracking/*` e `/api/admin/channel-*` ao backend. Não exponha o serviço administrativo sem TLS e autenticação.
+
+## Teste visual
+
+1. Entre no painel e abra **Pedidos**.
+2. Clique em **Simular pedido (Teste)** e informe `ifood`, `99food` ou `keeta`.
+3. O pedido fictício deve aparecer na central, com código TEST e status `new`.
+4. Avance pelas etapas e confira a atualização. Pedidos TEST não disparam chamadas externas.
+5. Configure os links das lojas e teste os botões no drawer do cardápio com parâmetros UTM na URL.
+
+A simulação valida o fluxo interno, não a conectividade nem a conformidade das APIs oficiais.
