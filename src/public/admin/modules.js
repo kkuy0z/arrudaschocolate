@@ -344,7 +344,7 @@ async function loadOrderBuckets(){
   fetchOrderBucket('/api/admin/channel-orders?bucket=history&limit=500').catch(error=>{console.warn('Histórico multicanal indisponível:',error.message);return {items:[],total:0}})
  ]);
  orders=requests[0].items;historyOrders=requests[1].items;channelOrders=requests[2].items;historyChannelOrders=requests[3].items;
- activeOrdersTotal=requests[0].total+requests[2].total;historyOrdersTotal=requests[1].total+requests[3].total;
+ activeOrdersTotal=requests[0].total+requests[2].total-channelOrders.filter(o=>o.channel==='manual'&&String(o.external_order_id||'').startsWith('MANUAL-')).length;historyOrdersTotal=requests[1].total+requests[3].total-historyChannelOrders.filter(o=>o.channel==='manual'&&String(o.external_order_id||'').startsWith('MANUAL-')).length;
  renderOrders();renderHistoryOrders();
 }
 async function loadUnifiedOrders(){await loadOrderBuckets()}
