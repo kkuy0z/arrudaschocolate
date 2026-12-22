@@ -599,3 +599,5 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
 .admin-footer a:hover{color:#9a6245;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:650px){.admin-footer{margin-top:24px;align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.sidebar-brand,.admin-footer a{transition:none!important}}
+
+.login-brand-link{color:inherit;text-decoration:none;transition:opacity .22s ease,transform .22s ease}.login-brand-link:hover{opacity:.86;transform:translateY(-1px)}.login-brand-link .eyebrow{display:block}@media(prefers-reduced-motion:reduce){.login-brand-link{transition:none!important}}
