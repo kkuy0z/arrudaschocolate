@@ -105,7 +105,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
  app.post('/api/admin/alteracoes',autenticar,asyncRoute(async(req,res)=>{
   const ops=req.body?.operacoes;
   if(!Array.isArray(ops)||!ops.length||ops.length>200)return res.status(400).json({erro:'Lista de alterações inválida.'});
-  const c=await pool.getConnection();const results=[];const validarProdutoBatch=b=>{const nome=String(b.nome||'').trim(),preco=Number(b.preco);return !nome||nome.length>160?'Informe um nome válido (até 160 caracteres).':!Number.isFinite(preco)||preco<0?'Informe um preço válido.':null};const validarCategoriaBatch=b=>{const nome=String(b.nome||'').trim();return !nome||nome.length>100?'Informe um nome válido (até 100 caracteres).':null};const batchSlug=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const c=await pool.getConnection();const results=[];const validarProdutoBatch=b=>{const nome=String(b.nome||'').trim(),preco=Number(b.preco);return !nome||nome.length>160?'Informe um nome válido (até 160 caracteres).':!Number.isFinite(preco)||preco<0?'Informe um preço válido.':null};const validarCategoriaBatch=b=>{const nome=String(b.nome||'').trim();return !nome||nome.length>100?'Informe um nome válido (até 100 caracteres).':null};const batchSlug=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   try{
    await c.beginTransaction();
    for(const op of ops){
@@ -177,7 +177,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
  app.post('/api/admin/importar/precofacil',autenticar,asyncRoute(async(req,res)=>{
   const payload=req.body||{},stock=Array.isArray(payload.insumos)?payload.insumos:[],settings=Array.isArray(payload.quadro)?payload.quadro:[],recipeGroups=Array.isArray(payload.receitas)?payload.receitas:[],productGroups=Array.isArray(payload.produtos)?payload.produtos:[];
   if(stock.length>1000||settings.length>100||recipeGroups.length>300||productGroups.length>300) return res.status(400).json({erro:'A planilha excede os limites de importação.'});
-  const clean=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const clean=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const operational=new Map([
    ['batedeira planetaria','batedeira_planetaria'],['fogao a gas','fogao_gas'],['forno a gas','forno_gas'],['forno gas','forno_gas'],['forno eletrico','forno_eletrico'],['fritadeira a gas','fritadeira_gas'],['fritadeira gas','fritadeira_gas'],['liquidificador','liquidificador'],['microondas','microondas'],['micro ondas','microondas'],['fritadeira eletrica','fritadeira_eletrica'],['panela brigadeiro','panela_brigadeiro'],['panela de brigadeiro','panela_brigadeiro'],['geladeira','geladeira'],['equipamento extra','equipamento_extra'],['pro labore','pro_labore'],['mao de obra confeiteira','salario_confeiteira'],['mao de obra forneira','salario_forneira'],['mao de obra masseira','salario_masseira'],['mao de obra salgadeira','salario_salgadeira']
   ]);
