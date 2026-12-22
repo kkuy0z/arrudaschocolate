@@ -366,7 +366,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (
           !isGalleryVisible ||
           document.hidden ||
-          isDragging
+          isDragging ||
+          reduceMotion.matches
         ) {
           return;
         }
@@ -416,8 +417,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       prefersReducedMotion.addEventListener?.("change", () => {
-        // A preferência de movimento reduzido não desativa o autoplay
-        // solicitado para esta galeria; apenas atualiza o estado visual.
+        // Respeita a preferência de movimento reduzido e só retoma quando permitido.
         startAutoplay();
       });
 
