@@ -283,6 +283,39 @@
 #production-recipes .recipe-actions{display:flex;align-items:center;justify-content:flex-start;gap:9px;flex-wrap:nowrap;white-space:nowrap}
 #production-recipes .recipe-actions button{flex:0 0 auto;min-height:36px;padding:0 13px;border-radius:8px;white-space:nowrap}
 @media(max-width:700px){#production-recipes{padding-bottom:128px}#production-recipes #recipeForm.recipe-form{grid-template-columns:minmax(0,1fr);gap:15px}#production-recipes #recipeForm .recipe-submit-row{grid-column:1}#production-recipes .recipe-support-copy{align-items:flex-start}}
+
+/* Visão geral: isolamento de módulos e refinamento visual */
+#adminModules{display:block;min-width:0}
+.module-view[hidden],#overviewView[hidden],#productsView[hidden],#categoriesView[hidden]{display:none!important}
+#app .top>a.btn{flex:0 0 auto;white-space:nowrap;background:#2c1d14;border-color:#2c1d14;color:#fff;box-shadow:0 4px 12px rgba(35,23,16,.12)}
+#app .top>a.btn:hover{background:#493326;border-color:#493326;color:#fff}
+#overviewView .stats{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:16px}
+#overviewView .stat{height:100%;min-height:132px;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:22px 23px;border-radius:10px;border-top:3px solid #8d6b5a}
+#overviewView .stat:before{display:none}
+#overviewView .stat strong{font-variant-numeric:tabular-nums lining-nums;white-space:nowrap;line-height:1.15;margin:0;font-size:clamp(25px,2.2vw,34px)}
+#overviewView .stat span{line-height:1.45}
+#overviewView .financial-stats .stat:nth-child(1){border-top-color:#73aa85}
+#overviewView .financial-stats .stat:nth-child(2){border-top-color:#dfc4b0}
+#overviewView .financial-stats .stat:nth-child(3){border-top-color:#f1aea8}
+#overviewView .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+#overviewView .dashboard-grid>.panel{min-width:0;margin:0}
+#overviewView .chart-panel{border-radius:10px}
+#overviewView .chart-wrap{min-width:0}
+#overviewView .chart-empty{min-height:285px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:28px;text-align:center;border:1px dashed #dfcfc5;border-radius:10px;background:#fcfaf8;color:#2c1d14}
+#overviewView .chart-empty-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#f8efed;color:#765344;font-size:22px}
+#overviewView .chart-empty strong{font:600 16px var(--fonte-texto)}
+#overviewView .chart-empty p{max-width:390px;margin:0;color:#806e63;font-size:12px;line-height:1.65}
+#overviewView .overview-shortcuts{padding:24px!important}
+#overviewView #dashboardShortcuts>div:first-child{text-align:left!important;margin:0 0 18px!important}
+#overviewView #dashboardShortcuts .dashboard-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;justify-content:stretch!important;gap:12px!important;width:100%!important;margin:0!important}
+#overviewView #dashboardShortcuts .dashboard-actions>.quick-action{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:76px!important;max-height:none!important;padding:14px 16px!important;border-radius:10px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;text-align:left!important;white-space:normal!important;color:#2c1d14!important;background:#fff!important;border:1px solid #dfcfc5!important;box-shadow:0 4px 13px rgba(35,23,16,.055)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;font-size:12px!important;font-weight:700!important;line-height:1.35!important;letter-spacing:0!important;text-decoration:none!important}
+#overviewView #dashboardShortcuts .dashboard-actions>.quick-action:hover{transform:translateY(-2px)!important;background:#fcfaf8!important;border-color:#b99a87!important;box-shadow:0 8px 18px rgba(35,23,16,.09)!important}
+#overviewView #dashboardShortcuts .quick-icon{width:38px!important;height:38px!important;min-width:38px!important;flex:0 0 38px!important;display:grid!important;place-items:center!important;border-radius:9px!important;background:#f5eee9!important;color:#60402f!important}
+#overviewView #dashboardShortcuts .quick-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#overviewView #dashboardShortcuts .quick-action>span:last-child{min-width:0}
+@media(max-width:850px){#overviewView .stats{gap:12px}#overviewView .stat{padding:18px}#overviewView #dashboardShortcuts .dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:700px){#overviewView .dashboard-grid{grid-template-columns:minmax(0,1fr)}#overviewView .chart-empty{min-height:230px}}
+@media(max-width:520px){#overviewView .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#overviewView .stat{min-height:112px;padding:15px}#overviewView .stat strong{font-size:clamp(21px,6vw,28px)}#overviewView #dashboardShortcuts .dashboard-actions{grid-template-columns:minmax(0,1fr)!important}#overviewView #dashboardShortcuts .dashboard-actions>.quick-action{min-height:66px!important}}
 </style></head>
 <body>
 <section class="login-wrap" id="loginView"><form class="login-card" id="loginForm"><div class="brand-lockup"><img class="brand-logo" src="../../assets/logo.jpg" alt="Logo Arruda's Chocolates"><div><div class="brand">Arruda's Chocolates</div><div class="eyebrow">Painel administrativo</div></div></div><h1>Bem-vinda de volta.</h1><p class="login-intro">Acesse a área de gestão para organizar os produtos e categorias do seu cardápio.</p><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><p class="error" id="loginError"></p><button class="btn full" type="submit">Entrar no painel</button></form></section>
