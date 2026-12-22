@@ -1,0 +1,59 @@
+name: Inspect PrecoFacil workbook
+on:
+  push:
+    paths:
+      - 'PrecoFacil.xlsx'
+      - '.github/workflows/inspect-precofacil.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install openpyxl
+      - name: Extract workbook structure and formulas
+        run: |
+          python - <<'PY'
+          import json
+          from openpyxl import load_workbook
+          path='PrecoFacil.xlsx'
+          wbv=load_workbook(path,data_only=True)
+          wbf=load_workbook(path,data_only=False)
+          output={'file':path,'sheets':[],'defined_names':[]}
+          for name in wbf.sheetnames:
+              ws=wbf[name]; wsv=wbv[name]
+              rows=[]
+              for row in ws.iter_rows():
+                  cells=[]
+                  for cell in row:
+                      if cell.value is not None:
+                          value=cell.value
+                          cached=wsv[cell.coordinate].value
+                          cells.append({'cell':cell.coordinate,'value':value,'cached':cached,'type':cell.data_type})
+                  if cells: rows.append(cells)
+              output['sheets'].append({'name':name,'max_row':ws.max_row,'max_column':ws.max_column,'rows':rows})
+          for key,item in wbf.defined_names.items():
+              output['defined_names'].append({'name':key,'attr_text':item.attr_text})
+          with open('precofacil-workbook-map.json','w',encoding='utf-8') as f:
+              json.dump(output,f,ensure_ascii=False,indent=2,default=str)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: precofacil-workbook-map
+          path: precofacil-workbook-map.json
+      - name: Commit extracted workbook map for implementation
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p docs
+          cp precofacil-workbook-map.json docs/precofacil-workbook-map.json
+          git add docs/precofacil-workbook-map.json
+          git commit -m "chore: add extracted PrecoFacil workbook map" || exit 0
+          git push
