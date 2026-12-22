@@ -264,6 +264,122 @@
 #overviewView .revenue-chart-panel{display:block!important;visibility:visible!important;opacity:1!important;min-width:0!important}
 #overviewView .revenue-chart-panel .chart-wrap{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;width:100%!important;height:300px!important;min-height:260px!important;overflow:visible!important}
 #overviewView .revenue-chart-panel canvas{display:block!important;visibility:visible!important;opacity:1!important;max-width:100%!important}
+
+/* Atalhos rápidos — círculos glassmorphism (override final) */
+#overviewView .quick-actions-head{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:100% !important;
+  text-align:center !important;
+  gap:6px !important;
+  margin:0 0 24px !important;
+}
+#overviewView .quick-actions-head h2,
+#overviewView .quick-actions-head p{
+  width:100%;
+  margin-left:0;
+  margin-right:0;
+  text-align:center !important;
+}
+#overviewView .dashboard-actions{
+  display:flex !important;
+  flex-wrap:wrap !important;
+  justify-content:center !important;
+  align-items:center !important;
+  gap:24px !important;
+  width:100% !important;
+  max-width:none !important;
+  margin:20px auto 0 !important;
+}
+#overviewView .dashboard-actions .quick-action{
+  box-sizing:border-box !important;
+  width:136px !important;
+  min-width:136px !important;
+  max-width:136px !important;
+  height:136px !important;
+  min-height:136px !important;
+  max-height:136px !important;
+  aspect-ratio:1 / 1 !important;
+  border-radius:50% !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:8px !important;
+  padding:14px !important;
+  text-align:center !important;
+  text-decoration:none !important;
+  color:#2c1d14 !important;
+  font-size:.78rem !important;
+  font-weight:600 !important;
+  line-height:1.2 !important;
+  letter-spacing:0 !important;
+  background:rgba(255,255,255,.58) !important;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.88) !important;
+  box-shadow:0 10px 28px rgba(44,29,20,.08) !important;
+  transition:transform .22s ease,background .22s ease,box-shadow .22s ease !important;
+}
+#overviewView .dashboard-actions .quick-action>span:last-child{
+  display:block !important;
+  width:100% !important;
+  max-width:104px !important;
+  margin:0 auto !important;
+  color:#2c1d14 !important;
+  font-size:.78rem !important;
+  line-height:1.2 !important;
+  text-align:center !important;
+}
+#overviewView .dashboard-actions .quick-action .quick-icon{
+  box-sizing:border-box !important;
+  display:grid !important;
+  place-items:center !important;
+  flex:0 0 32px !important;
+  width:32px !important;
+  min-width:32px !important;
+  height:32px !important;
+  min-height:32px !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:50% !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:#477657 !important;
+  font-size:19px !important;
+  line-height:1 !important;
+}
+#overviewView .dashboard-actions .quick-action .quick-icon svg{
+  display:block;
+  width:21px;
+  height:21px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#overviewView .dashboard-actions .quick-action:hover{
+  transform:translateY(-3px) !important;
+  background:rgba(255,255,255,.8) !important;
+  box-shadow:0 13px 30px rgba(44,29,20,.12) !important;
+}
+@media(max-width:520px){
+  #overviewView .dashboard-actions{
+    gap:18px !important;
+  }
+  #overviewView .dashboard-actions .quick-action{
+    width:136px !important;
+    min-width:136px !important;
+    max-width:136px !important;
+    height:136px !important;
+    min-height:136px !important;
+    max-height:136px !important;
+  }
+}
+
 </style><link rel="stylesheet" href="/admin/modules.css"><style id="recipe-management-refinement">
 #production-recipes{padding-bottom:112px}
 #production-recipes .recipe-create-panel,#production-recipes .recipe-list-panel{min-width:0;border:1px solid #eadfd8;border-radius:14px;background:#fff}
