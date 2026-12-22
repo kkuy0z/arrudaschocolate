@@ -553,10 +553,6 @@ document.addEventListener("DOMContentLoaded", () => {
           detailLink.removeAttribute("target");
           detailLink.removeAttribute("rel");
         }
-        const arrow = document.createElement("span");
-        arrow.setAttribute("aria-hidden", "true");
-        arrow.textContent = " ↗";
-        detailLink.appendChild(arrow);
       }
     }
 
