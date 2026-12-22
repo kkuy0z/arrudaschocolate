@@ -2,6 +2,10 @@
 :root{
   --ds-ink:#231710;
   --ds-ink-2:#2c1d14;
+  --marrom:#231710;
+  --marrom-2:#2c1d14;
+  --ink:#231710;
+  --ink-2:#2c1d14;
   --ds-paper:#f8f5f1;
   --ds-line:#eadfd8;
   --ds-safe-top:env(safe-area-inset-top,0px);
@@ -15,12 +19,14 @@ body{min-height:100vh;min-height:100svh}
 :where(main,section,article,aside,header,footer,nav,div,form,fieldset,figure){min-width:0}
 :where(img,video,canvas,svg,iframe){max-width:100%}
 :where(img,video){height:auto}
-:where(pre,code,kbd,samp,.order-code,.product-code,[data-code]){max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+:where(pre,code,kbd,samp,.order-code,.product-code,.product-name,.customer-name,.unified-order-code,[data-code]){max-width:100%;overflow-wrap:anywhere;word-break:break-word}
 :where(h1,h2,h3,h4,p,a,button,label,td,th){overflow-wrap:break-word}
 :where(input,select,textarea){max-width:100%;min-width:0}
 :where(button,a,[role="button"]){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :where(button,input,select,textarea){scroll-margin-block:16px}
-:where(button,.btn,.filter-open,.bag-button,.menu-button,.checkout-button,.add-button){min-height:44px}
+:where(button,.btn,.filter-open,.bag-button,.menu-button,.checkout-button){min-height:44px}
+.add-button{width:44px;height:44px;min-height:44px;flex-basis:44px}
+:where(input:not([type=checkbox]):not([type=radio]),select,textarea){min-height:44px}
 :where(.btn,.checkout-button,.bag-button,.menu-button,.filter-open){max-width:100%}
 :where(.table-wrap,.table-responsive){max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 :where(.grid,.form-grid,.dashboard-grid,.stats,.catalog-layout,.catalog-main,.panel,.panel-head,.field){min-width:0}
