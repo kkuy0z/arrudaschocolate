@@ -142,8 +142,6 @@ module.exports = function registerManagement(app, pool, autenticar) {
      if(n(b.valor)<=0)throw Object.assign(new Error('Valor do pagamento inválido.'),{status:400});await c.execute('INSERT INTO pagamentos(pedido_id,valor,metodo,referencia) VALUES(?,?,?,?)',[Number(m[1]),n(b.valor),b.metodo||'pix',b.referencia||null]);
     }else if((m=url.match(/^\/api\/admin\/produtos\/(\d+)\/precificacao$/))&&method==='PUT'){
      if(n(b.fator_margem_lucro)<0||n(b.fator_margem_lucro)>10||n(b.peso_bruto_gramas)<0||n(b.rendimento)<=0)throw Object.assign(new Error('Parâmetros de precificação inválidos.'),{status:400});await c.execute('UPDATE produtos SET fator_margem_lucro=?,peso_bruto_gramas=?,rendimento_precificacao=? WHERE id=?',[n(b.fator_margem_lucro),n(b.peso_bruto_gramas),n(b.rendimento),Number(m[1])]);
-    }else if((m=url.match(/^\/api\/admin\/receitas\/(\d+)\/precificacao$/))&&method==='PUT'){
-     if(n(b.fator_margem_lucro)<0||n(b.fator_margem_lucro)>10||n(b.peso_bruto_gramas)<0||n(b.rendimento)<=0)throw Object.assign(new Error('Parâmetros de precificação inválidos.'),{status:400});await c.execute('UPDATE receitas SET fator_margem_lucro=?,peso_bruto_gramas=?,rendimento_precificacao=? WHERE id=?',[n(b.fator_margem_lucro),n(b.peso_bruto_gramas),n(b.rendimento),Number(m[1])]);
     }else if((m=url.match(/^\/api\/admin\/produtos\/(\d+)\/custo$/))&&method==='PUT'){
      if(n(b.custo_producao)<0||n(b.preco_sugerido)<0)throw Object.assign(new Error('Valores de custo inválidos.'),{status:400});await c.execute('UPDATE produtos SET custo_producao=?,preco_sugerido=? WHERE id=?',[n(b.custo_producao),n(b.preco_sugerido),Number(m[1])]);
     }else if(url==='/api/admin/empresa'&&method==='PUT'){
@@ -202,7 +200,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
     const name=String(x.nome||'').trim(),type=x.tipo==='recheio'?'recheio':'massa',key=type+':'+clean(name);
     if(!name||!clean(name)||recipeMap.has(key)){skipped++;continue}
     const yieldValue=Math.max(n(x.rendimento)||1,0.0001),yieldUnit=['g','ml','un'].includes(x.unidade_rendimento)?x.unidade_rendimento:'un';
-    const [r]=await c.execute('INSERT INTO receitas(nome,tipo,categoria,rendimento,unidade_rendimento,observacoes,fator_margem_lucro,peso_bruto_gramas,rendimento_precificacao) VALUES(?,?,?,?,?,?,?,?,?)',[name,type,x.categoria||null,yieldValue,yieldUnit,x.observacoes||null,0,0,1]);
+    const [r]=await c.execute('INSERT INTO receitas(nome,tipo,categoria,rendimento,unidade_rendimento,observacoes) VALUES(?,?,?,?,?,?)',[name,type,x.categoria||null,yieldValue,yieldUnit,x.observacoes||null]);
     const id=Number(r.insertId);recipeMap.set(key,id);newRecipes.push({id,...x,tipo:type});createdRecipes++;
    }
    const resolveComponent=async item=>{
