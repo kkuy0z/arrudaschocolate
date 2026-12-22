@@ -1,0 +1,27 @@
+name: Validate PreçoFácil integration
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "server/modules/management.js"
+      - "src/public/admin/modules.js"
+      - "database/migrations/**"
+      - ".github/workflows/validate-precofacil.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate backend syntax
+        run: node --check server/modules/management.js
+      - name: Validate admin frontend syntax
+        run: node --check src/public/admin/modules.js
