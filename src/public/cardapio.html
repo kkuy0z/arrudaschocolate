@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#231710">
+  <meta name="theme-color" content="#fffdfa"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="/assets/logo.jpg">
   <link rel="preload" as="image" href="/assets/hero.png" fetchpriority="high">
   <meta name="description" content="Explore o cardápio da Arruda's Chocolates e escolha seus sabores favoritos.">
   <meta property="og:type" content="website">
@@ -70,7 +70,38 @@
     }
     @media(min-width:1440px){.page-wrap{max-width:1600px}.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}}
 
-  </style>
+  
+/* Mobile/PWA hardening */
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:calc(78px + var(--safe-top));scroll-padding-bottom:42vh}
+.site-header{top:0;padding-top:var(--safe-top);height:calc(78px + var(--safe-top))}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:where(button,a,input,select){scroll-margin-block:18px 42vh}
+:where(button,a):active{transform:scale(.985);opacity:.88}
+:where(input,select){font-size:16px}
+:where(.section-intro h2,.sidebar-heading h3,.drawer-head h2,.card h3){text-align:left;min-width:0}
+:where(.card h3,.cart-item h4){overflow-wrap:anywhere;word-break:normal}
+:where(.card,.sidebar,.cart-drawer,.cart-item){min-width:0}
+.card{border-radius:14px}
+.photo{aspect-ratio:4/4.6}
+.photo img{width:100%;height:100%;object-fit:cover}
+.cart-item img{aspect-ratio:1/1.1}
+.cart-drawer{padding-top:calc(25px + var(--safe-top));padding-bottom:calc(22px + var(--safe-bottom));height:100vh;height:100dvh}
+.sidebar{padding-top:calc(22px + var(--safe-top));padding-bottom:calc(22px + var(--safe-bottom));max-height:100vh;max-height:100dvh}
+.toast{bottom:calc(20px + var(--safe-bottom))}
+@media(max-width:650px){
+ .site-header{height:calc(68px + var(--safe-top));padding-top:var(--safe-top)}
+ .editorial-hero{background-image:linear-gradient(90deg,rgba(24,15,10,.88),rgba(24,15,10,.55) 60%,rgba(24,15,10,.2)),url('/assets/hero.png')}
+ .section-intro{align-items:flex-start;text-align:left}
+ .section-intro h2{font-size:clamp(25px,7vw,32px);line-height:1.15}
+ .section-intro p{text-align:left}
+ .card h3{min-height:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .description{min-height:0}
+ .cart-drawer{padding-left:18px;padding-right:18px}
+ .checkout-button{margin-bottom:var(--safe-bottom)}
+}
+@media(prefers-reduced-motion:reduce){:where(button,a):active{transform:none;opacity:.9}}
+</style>
 </head>
 <body>
   <header class="site-header">
