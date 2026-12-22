@@ -578,3 +578,7 @@ th {
     transition: none !important;
   }
 }
+
+/* Foco visível e estados */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #6d4938!important;outline-offset:3px!important;box-shadow:0 0 0 2px #fff!important}
+button:disabled,[aria-disabled="true"]{opacity:.72;cursor:not-allowed}
