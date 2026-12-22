@@ -157,7 +157,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
      let subtotal=0;const items=[];for(const it of b.itens){const [[p]]=await c.execute('SELECT id,nome,preco FROM produtos WHERE id=?',[Number(it.produto_id)]);if(!p)throw Object.assign(new Error('Produto inválido.'),{status:400});const q=n(it.quantidade);if(q<=0)throw Object.assign(new Error('Quantidade inválida.'),{status:400});const total=round(q*n(p.preco));subtotal+=total;items.push({id:p.id,nome:p.nome,q,price:n(p.preco),total});}
      const code='AC-'+Date.now().toString(36).toUpperCase(),fee=n(b.taxa_entrega),total=round(subtotal+fee);const [r]=await c.execute('INSERT INTO pedidos(codigo,cliente_nome,cliente_telefone,cliente_email,tipo_entrega,endereco,plataforma,data_entrega,status,subtotal,taxa_entrega,total,observacoes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',[code,b.cliente_nome.trim(),b.cliente_telefone||null,b.cliente_email||null,b.tipo_entrega||'entrega',b.endereco||null,b.plataforma||null,b.data_entrega||null,b.status||'pendente',subtotal,fee,total,b.observacoes||null]);for(const it of items)await c.execute('INSERT INTO pedido_itens(pedido_id,produto_id,produto_nome,quantidade,preco_unitario,total) VALUES(?,?,?,?,?,?)',[r.insertId,it.id,it.nome,it.q,it.price,it.total]);
     }else if((m=url.match(/^\/api\/admin\/produtos\/(\d+)\/composicao$/))&&method==='POST'){
-     if(!['insumo','receita'].includes(b.tipo_item)||n(b.quantidade)<=0)throw Object.assign(new Error('Composição inválida.'),{status:400});await c.execute('INSERT INTO produto_composicoes(produto_id,tipo_item,insumo_id,receita_id,quantidade,unidade,perda_percentual) VALUES(?,?,?,?,?,?,?)',[Number(m[1]),b.tipo_item,b.insumo_id||null,b.receita_id||null,n(b.quantidade),b.unidade,n(b.perda_percentual)]);
+     if(!['insumo','receita','operacional'].includes(b.tipo_item)||n(b.quantidade)<=0)throw Object.assign(new Error('Composição inválida.'),{status:400});await c.execute('INSERT INTO produto_composicoes(produto_id,tipo_item,insumo_id,receita_id,quadro_chave,quantidade,unidade,perda_percentual) VALUES(?,?,?,?,?,?,?,?)',[Number(m[1]),b.tipo_item,b.insumo_id||null,b.receita_id||null,b.quadro_chave||null,n(b.quantidade),b.unidade,n(b.perda_percentual)]);
     }else if((m=url.match(/^\/api\/admin\/produtos\/composicao\/(\d+)$/))&&method==='DELETE'){
      await c.execute('DELETE FROM produto_composicoes WHERE id=?',[Number(m[1])]);
     }else if(url==='/api/admin/importar/insumos'&&method==='POST'){
@@ -231,7 +231,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
    for(const x of productGroups){
     const name=String(x.nome||'').trim(),key=clean(name);
     if(!name||!key||productMap.has(key)){skipped++;continue}
-    const slug=key.replace(/\\s+/g,'-')+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const slug=key.replace(/\s+/g,'-')+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     const [r]=await c.execute('INSERT INTO produtos(categoria_id,nome,slug,descricao,preco,imagem,disponivel,destaque,ordem,aceita_encomenda,custo_producao,preco_sugerido,fator_margem_lucro,peso_bruto_gramas,rendimento_precificacao) VALUES(NULL,?,?,NULL,0,NULL,0,0,0,0,0,NULL,?,?,?)',[name,slug,n(x.fator_margem_lucro),n(x.peso_bruto_gramas),Math.max(n(x.rendimento)||1,0.0001)]);
     const id=Number(r.insertId);productMap.set(key,id);newProducts.push({id,...x});createdProducts++;
    }
