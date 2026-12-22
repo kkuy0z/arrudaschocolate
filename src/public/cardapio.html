@@ -359,14 +359,16 @@
     $("cartOpen").addEventListener("click",openCart);
     $("cartClose").addEventListener("click",closeCart);
     $("cartBackdrop").addEventListener("click",closeCart);
-    $("checkoutButton").addEventListener("click",checkout);\n    $("marketplaceCheckouts").addEventListener("click",event=>{const button=event.target.closest("[data-marketplace]");if(button&&!button.disabled)openMarketplace(button.dataset.marketplace)});
+    $("checkoutButton").addEventListener("click",checkout);
+    $("marketplaceCheckouts").addEventListener("click",event=>{const button=event.target.closest("[data-marketplace]");if(button&&!button.disabled)openMarketplace(button.dataset.marketplace)});
     $("filterOpen").addEventListener("click",openFilters);
     $("mobileFilterOpen").addEventListener("click",openFilters);
     $("filterClose").addEventListener("click",closeFilters);
     $("filterBackdrop").addEventListener("click",closeFilters);
     document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeCart();closeFilters()}});
     $("currentYear").textContent = new Date().getFullYear();
-    loadMarketplaceLinks();\n    loadCatalog();
+    loadMarketplaceLinks();
+    loadCatalog();
   </script>
 </body>
 </html>
