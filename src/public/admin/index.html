@@ -544,23 +544,21 @@
 }
 #overviewView .overview-quick-actions .overview-quick-actions-list{
   display:flex!important;flex-wrap:wrap!important;justify-content:center!important;
-  align-items:center!important;gap:24px!important;width:100%!important;
-  max-width:100%!important;margin:0 auto!important;
+  gap:24px!important;width:100%!important;max-width:100%!important;margin:0 auto!important;
 }
 #overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action{
-  box-sizing:border-box!important;flex:0 0 136px!important;
-  width:136px!important;min-width:136px!important;max-width:136px!important;
-  height:136px!important;min-height:136px!important;max-height:136px!important;
-  aspect-ratio:1 / 1!important;border-radius:50%!important;
+  box-sizing:border-box!important;width:136px!important;height:136px!important;
+  flex:0 0 136px!important;aspect-ratio:1 / 1!important;border-radius:50%!important;
+  min-width:136px!important;max-width:136px!important;min-height:136px!important;max-height:136px!important;
   display:flex!important;flex-direction:column!important;align-items:center!important;
   justify-content:center!important;gap:8px!important;padding:14px!important;
   text-align:center!important;white-space:normal!important;overflow:hidden!important;
   color:#2c1d14!important;font-size:.8rem!important;line-height:1.2!important;
   font-weight:650!important;text-decoration:none!important;
-  background:rgba(255,255,255,.58)!important;
+  background:rgba(255,255,255,0.58)!important;
   backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
-  border:1px solid rgba(255,255,255,.88)!important;
-  box-shadow:0 8px 24px rgba(44,29,20,.08)!important;
+  border:1px solid rgba(255,255,255,0.88)!important;
+  box-shadow:0 10px 28px rgba(44,29,20,0.08)!important;
   transition:transform .22s ease,background .22s ease,box-shadow .22s ease!important;
 }
 #overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action:hover,
@@ -583,7 +581,6 @@
   text-align:center!important;
 }
 @media(max-width:520px){
-  #overviewView .overview-quick-actions .overview-quick-actions-list{gap:16px!important}
   #overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action{
     flex-basis:136px!important;width:136px!important;min-width:136px!important;
     max-width:136px!important;height:136px!important;min-height:136px!important;max-height:136px!important;
