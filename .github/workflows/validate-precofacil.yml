@@ -3,11 +3,6 @@ name: Validate PreçoFácil integration
 on:
   push:
     branches: [main]
-    paths:
-      - "server/modules/management.js"
-      - "src/public/admin/modules.js"
-      - "database/migrations/**"
-      - ".github/workflows/validate-precofacil.yml"
   workflow_dispatch:
 
 permissions:
