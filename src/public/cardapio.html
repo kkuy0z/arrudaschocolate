@@ -434,7 +434,7 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
       if(!cart.length){showToast("Adicione produtos à sacola antes de continuar.");return}
       const popup=window.open("about:blank","_blank");
       try{
-        const response=await fetch("/api/tracking/redirect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channel,sourceParams,analyticsConsent:(()=>{try{return JSON.parse(localStorage.getItem("arruda_cookie_consent_v1")||"null")?.analytics===true}catch{return false}})(),cart:cart.map(({id,name,quantity,price})=>({id,name,quantity,price}))})});
+        const response=await fetch("/api/tracking/redirect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channel,sourceParams:(()=>{try{const consent=JSON.parse(localStorage.getItem("arruda_cookie_consent_v1")||"null");return consent?.analytics===true?sourceParams:{}}catch{return {}}})(),analyticsConsent:(()=>{try{return JSON.parse(localStorage.getItem("arruda_cookie_consent_v1")||"null")?.analytics===true}catch{return false}})(),cart:cart.map(({id,name,quantity,price})=>({id,name,quantity,price}))})});
         const result=await response.json().catch(()=>({}));
         if(!response.ok||!result.url)throw new Error(result.erro||"Não foi possível registrar o redirecionamento.");
         if(popup)popup.location.href=result.url;else location.href=result.url;
