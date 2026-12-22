@@ -683,6 +683,31 @@ body,.app{min-height:100vh;min-height:100svh}
 :where(.panel,.card,.pricing-accordion,.leave-card){box-shadow:0 8px 26px rgba(44,29,20,.055)}
 @media(max-width:650px){.main{min-width:0;max-width:100%;overflow-x:clip}.draft-bar{max-width:calc(100vw - 24px)}.draft-bar .btn{white-space:nowrap;max-width:48%;overflow:hidden;text-overflow:ellipsis}}
 
+
+/* Responsividade e estabilidade de renderização */
+#app,.main,.module-view,.panel,.form-grid,.orders-table-host,#categoryProductChoices{min-width:0;max-width:100%}
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
+.main{width:auto;min-width:0}
+.table-wrap,.orders-table-host,.products-table-wrap{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.category-product-choices{display:block;max-height:min(42svh,360px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.category-product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px;min-width:0}
+.category-product-option{min-width:0;max-width:100%}
+.category-product-copy{min-width:0;overflow:hidden}
+.category-product-option strong,.category-product-option small{overflow-wrap:anywhere}
+.category-form,.category-form .form-grid{min-width:0}
+.category-savebar,.company-savebar{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+#overviewView .dashboard-actions{gap:clamp(10px,2vw,28px)}
+#overviewView .dashboard-actions .quick-action{flex:0 1 136px;min-width:112px;max-width:136px}
+#overviewView .revenue-chart-panel,#revenueChartWrap{min-width:0;max-width:100%}
+#measureCalc{right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.toast{right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 28px)}
+@media(max-width:1024px){.main{padding-inline:clamp(14px,2.4vw,26px)}.dashboard-grid{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:768px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:clamp(14px,2.5vw,22px)}.orders-filterbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.7fr);gap:10px}.orders-refresh-button{grid-column:1/-1;justify-self:start}}
+@media(max-width:520px){.category-product-grid{grid-template-columns:minmax(0,1fr)}#overviewView .dashboard-actions .quick-action{flex:0 1 112px;min-width:100px;max-width:112px;width:112px;height:112px}.orders-filterbar{grid-template-columns:minmax(0,1fr)}.orders-refresh-button{grid-column:auto}.orders-manual-form,.orders-form-grid{grid-template-columns:minmax(0,1fr)}.orders-items-section .orders-form-grid>.field:first-child{grid-column:1}.orders-table-host table{min-width:720px}.category-savebar{position:sticky;bottom:0;z-index:5;background:rgba(248,245,241,.96);backdrop-filter:blur(12px);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:360px){.main{padding-inline:10px}.panel{padding:13px}.top h1{font-size:clamp(24px,8vw,30px)}.nav button{min-width:0;padding-inline:4px}#overviewView .dashboard-actions{gap:8px}#overviewView .dashboard-actions .quick-action{flex-basis:104px;min-width:96px;width:104px;height:104px}}
+@media(min-width:1440px){.main{max-width:1720px;margin-right:auto}.dashboard-grid{gap:22px}}
+
 </style></head>
 <body>
 <section class="login-wrap" id="loginView"><form class="login-card" id="loginForm"><div class="brand-lockup"><img class="brand-logo" src="../../assets/logo.jpg" alt="Logo Arruda's Chocolates"><div><div class="brand">Arruda's Chocolates</div><div class="eyebrow">Painel administrativo</div></div></div><h1>Bem-vinda de volta.</h1><p class="login-intro">Acesse a área de gestão para organizar os produtos e categorias do seu cardápio.</p><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><p class="error" id="loginError"></p><button class="btn full" type="submit">Entrar no painel</button></form></section>
@@ -759,31 +784,41 @@ function renderCategoryProductChoices(categoryId=activeCategoryPickerId){
   return;
  }
  const selectedProducts=category?products.filter(product=>productBelongsToCategory(product,category)): [];
- host.innerHTML='<div class="category-picker-tools"><input id="categoryProductSearch" class="category-picker-search" type="search" placeholder="Buscar produto pelo nome..." autocomplete="off" aria-label="Buscar produto"></div><div class="category-product-grid">'+products.map(product=>{
+ const markup='<div class="category-picker-tools"><input id="categoryProductSearch" class="category-picker-search" type="search" placeholder="Buscar produto pelo nome..." autocomplete="off" aria-label="Buscar produto"></div><div class="category-product-grid">'+products.map(product=>{
   const id=String(product.id??"");
   const checked=selectedProducts.some(item=>String(item.id)===id);
   const price=product.preco!==undefined&&product.preco!==null?money(product.preco):"";
   const categoryName=product.categoria_nome||product.categoryName||"";
   return '<label class="category-product-option"><input type="checkbox" value="'+esc(id)+'" '+(checked?"checked":"")+'><span class="category-product-copy"><strong>'+esc(product.nome||product.name||"Produto sem nome")+'</strong><small>'+esc(price)+(categoryName?" · "+esc(categoryName):"")+'</small></span></label>';
  }).join("")+'</div>';
- const search=$("categoryProductSearch");
- search?.addEventListener("input",()=>{
-  const q=search.value.trim().toLocaleLowerCase("pt-BR");
-  let visible=0;
-  host.querySelectorAll(".category-product-option").forEach(card=>{
-   const match=card.textContent.toLocaleLowerCase("pt-BR").includes(q);
-   card.hidden=!match;
-   if(match)visible++;
+ host.replaceChildren(document.createRange().createContextualFragment(markup));
+ if(!host.dataset.delegated){
+  host.dataset.delegated="true";
+  let pickerSearchTimer=0;
+  host.addEventListener("input",event=>{
+   if(event.target.id!=="categoryProductSearch")return;
+   window.clearTimeout(pickerSearchTimer);
+   pickerSearchTimer=window.setTimeout(()=>{
+    const q=event.target.value.trim().toLocaleLowerCase("pt-BR");
+    let visible=0;
+    host.querySelectorAll(".category-product-option").forEach(card=>{
+     const match=card.textContent.toLocaleLowerCase("pt-BR").includes(q);
+     card.hidden=!match;
+     if(match)visible++;
+    });
+    let empty=host.querySelector(".category-no-results");
+    if(!visible&&!empty){
+     empty=document.createElement("div");
+     empty.className="category-no-results";
+     empty.innerHTML="<strong>Nenhum produto encontrado</strong><p>Tente buscar por outro nome.</p>";
+     host.querySelector(".category-product-grid")?.append(empty);
+    }else if(visible&&empty)empty.remove();
+   },100);
   });
-  let empty=host.querySelector(".category-no-results");
-  if(!visible&&!empty){
-   empty=document.createElement("div");
-   empty.className="category-no-results";
-   empty.innerHTML="<strong>Nenhum produto encontrado</strong><p>Tente buscar por outro nome.</p>";
-   host.querySelector(".category-product-grid")?.append(empty);
-  }else if(visible&&empty)empty.remove();
- });
- host.querySelectorAll('input[type="checkbox"]').forEach(input=>input.addEventListener("change",updateCategorySelectedCount));
+  host.addEventListener("change",event=>{
+   if(event.target.matches('.category-product-option input[type="checkbox"]'))updateCategorySelectedCount();
+  });
+ }
  updateCategorySelectedCount();
 }
 function updateCategorySelectedCount(){const host=$("categoryProductChoices"),count=host?.querySelectorAll('input[type="checkbox"]:checked').length||0,label=$("categorySelectedCount");if(label)label.textContent=count+(count===1?" selecionado":" selecionados");}
