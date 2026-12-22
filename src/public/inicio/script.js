@@ -17,10 +17,12 @@ document.addEventListener("DOMContentLoaded", () => {
     let previousScrollY = window.scrollY;
     let scrollTicking = false;
 
-    const closeMobileMenu = () => {
+    const closeMobileMenu = (restoreFocus = false) => {
+      const wasOpen = siteHeader.classList.contains("menu-open");
       siteHeader.classList.remove("menu-open");
       menuToggle?.setAttribute("aria-expanded", "false");
       menuToggle?.setAttribute("aria-label", "Abrir menu");
+      if (restoreFocus && wasOpen) menuToggle?.focus();
     };
 
     menuToggle?.addEventListener("click", () => {
@@ -40,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     window.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMobileMenu();
+      if (event.key === "Escape") closeMobileMenu(true);
     });
 
     window.addEventListener("scroll", () => {
