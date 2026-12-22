@@ -186,6 +186,48 @@
  #stockContent .stock-table{min-width:680px}
 }
 @media(prefers-reduced-motion:reduce){#stockContent *{transition:none!important}}
+
+/* Quadro de dados: hierarquia, blocos recolhíveis e ação de salvamento */
+#settingsContent .settings-main-panel{padding:24px;overflow:visible}
+#settingsContent .settings-heading{align-items:center;gap:18px;margin-bottom:18px}
+#settingsContent .settings-toggle-all{white-space:nowrap;min-height:42px;border:1px solid #cbb9ac;background:#fff;color:#38271e;font-weight:700}
+#settingsContent .settings-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px;margin:0 0 18px;background:#faf7f4;border:1px solid #eee5de;border-radius:12px}
+#settingsContent .settings-toolbar .btn{min-height:42px;padding:10px 16px;white-space:nowrap;box-shadow:none}
+#settingsContent .settings-toolbar .btn.soft{background:#fff!important;color:#38271e!important;border:1px solid #cbb9ac!important}
+#settingsContent .settings-toolbar .btn.soft:hover{background:#f3ece6!important;border-color:#9e8170!important}
+#settingsContent .settings-toolbar .settings-primary-action{background:#231710!important;color:#fff!important;border:1px solid #231710!important;margin-left:auto}
+#settingsContent .settings-toolbar .settings-primary-action:hover{background:#3b291f!important}
+#settingsContent .settings-form{display:grid;gap:12px}
+#settingsContent details.settings-group{border:1px solid #e8ded6;border-radius:13px;background:#fff;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+#settingsContent details.settings-group[open]{border-color:#d4c2b5;box-shadow:0 4px 14px rgba(35,23,16,.045)}
+#settingsContent .settings-group-summary{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 19px;cursor:pointer;list-style:none;min-height:76px}
+#settingsContent .settings-group-summary::-webkit-details-marker{display:none}
+#settingsContent .settings-group-summary:hover{background:#fcfaf8}
+#settingsContent .settings-group-copy{display:grid;gap:4px;min-width:0}
+#settingsContent .settings-group-copy strong{color:#2c1d14;font-size:14px;font-weight:800}
+#settingsContent .settings-group-copy small{color:#88776b;font-size:12px;line-height:1.45;font-weight:500}
+#settingsContent .settings-group-meta{display:flex;align-items:center;gap:13px;flex-shrink:0}
+#settingsContent .settings-field-count{padding:5px 9px;border-radius:20px;background:#f4eee9;color:#604b40;font-size:11px;font-weight:800;white-space:nowrap}
+#settingsContent .settings-chevron{color:#765d4d;font-size:21px;line-height:1;transition:transform .18s}
+#settingsContent details[open] .settings-chevron{transform:rotate(180deg)}
+#settingsContent .settings-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 20px;padding:3px 19px 20px;border-top:1px solid #f1eae5}
+#settingsContent .settings-field{min-width:0;margin:0}
+#settingsContent .settings-field label{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:7px;color:#49372c;font-weight:700;line-height:1.4}
+#settingsContent .settings-field .settings-unit{flex-shrink:0;color:#927d70;font-size:11px;font-weight:700;white-space:nowrap}
+#settingsContent .settings-field input{width:100%;min-height:45px;border:1px solid #e2d7cf;border-radius:9px;background:#fff;padding:10px 12px;color:#2c1d14}
+#settingsContent .settings-field input:focus{outline:2px solid rgba(116,83,62,.18);border-color:#8c6d58}
+#settingsContent .settings-savebar{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px;background:rgba(255,255,255,.96);border:1px solid #e5d9d0;border-radius:12px;box-shadow:0 7px 22px rgba(35,23,16,.10);backdrop-filter:blur(10px)}
+#settingsContent .settings-savebar>span{color:#806f63;font-size:12px;line-height:1.4}
+#settingsContent .settings-savebar .btn{white-space:nowrap;min-height:43px}
+#settingsContent .settings-import-panel{margin-top:18px;padding:22px;border:1px solid #e9dfd8;border-radius:13px;background:#fff}
+#settingsContent .settings-import-heading{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+#settingsContent .settings-import-heading h2{margin:0 0 4px;color:#2c1d14}
+#settingsContent .settings-import-heading p{margin:0}
+#settingsContent .settings-import-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:11px;background:#f3ece6;color:#5a4030;font-size:23px;font-weight:700}
+#settingsContent .settings-import-info{padding:15px 17px;border:1px solid #eee5de;border-radius:10px;background:#faf7f4}
+#settingsContent .settings-import-info strong{color:#49372c;font-size:12px}
+#settingsContent .settings-import-info p{margin:6px 0 0;color:#79685c;font-size:13px;line-height:1.65}
+@media(max-width:700px){#settingsContent .settings-main-panel{padding:16px}#settingsContent .settings-heading{align-items:flex-start;flex-direction:column}#settingsContent .settings-toggle-all{width:100%}#settingsContent .settings-toolbar{display:grid;grid-template-columns:1fr;gap:9px}#settingsContent .settings-toolbar .btn{width:100%;white-space:normal}#settingsContent .settings-toolbar .settings-primary-action{margin-left:0}#settingsContent .settings-group-summary{padding:14px;gap:10px}#settingsContent .settings-group-copy small{max-width:230px}#settingsContent .settings-group-meta{gap:7px}#settingsContent .settings-fields{grid-template-columns:minmax(0,1fr);padding:3px 14px 16px;gap:14px}#settingsContent .settings-savebar{bottom:8px;align-items:stretch;flex-direction:column;gap:9px;padding:10px}#settingsContent .settings-savebar .btn{width:100%}#settingsContent .settings-import-panel{padding:17px}}
 </style><link rel="stylesheet" href="/admin/modules.css"></head>
 <body>
 <section class="login-wrap" id="loginView"><form class="login-card" id="loginForm"><div class="brand-lockup"><img class="brand-logo" src="../../assets/logo.jpg" alt="Logo Arruda's Chocolates"><div><div class="brand">Arruda's Chocolates</div><div class="eyebrow">Painel administrativo</div></div></div><h1>Bem-vinda de volta.</h1><p class="login-intro">Acesse a área de gestão para organizar os produtos e categorias do seu cardápio.</p><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><p class="error" id="loginError"></p><button class="btn full" type="submit">Entrar no painel</button></form></section>
