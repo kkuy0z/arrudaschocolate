@@ -16,6 +16,10 @@ const style=document.createElement('style');style.textContent='.production-tabs{
   display:flex!important;flex-direction:column!important;align-items:center!important;
   justify-content:center!important;width:100%!important;text-align:center!important;
 }
+#overviewView #dashboardShortcuts.overview-quick-actions .overview-quick-actions-description{
+  display:block!important;width:100%!important;margin:0 auto 20px!important;
+  text-align:center!important;
+}
 #overviewView #dashboardShortcuts.overview-quick-actions .overview-quick-actions-list{
   display:flex!important;flex-wrap:wrap!important;justify-content:center!important;
   gap:24px!important;width:100%!important;max-width:100%!important;margin:0 auto!important;
@@ -286,6 +290,7 @@ const boot=()=>{
    revenuePanel=document.createElement('section');
    revenuePanel.id='revenueChartPanel';
    revenuePanel.className='panel chart-panel revenue-chart-panel';
+   revenuePanel.innerHTML='<div class="panel-head"><div><h2>Faturamento</h2><p class="dashboard-subtitle">Evolução diária dos últimos 30 dias</p></div></div><div id="revenueChartWrap" class="chart-wrap"><canvas id="adminRevenueChart" aria-label="Gráfico de faturamento dos últimos 30 dias" role="img"></canvas><p id="revenueChartFallback" style="display:none;margin:12px 0;color:#806e63;font-size:12px">O gráfico não pôde ser desenhado. Verifique se a biblioteca Chart.js foi carregada.</p></div>';
    v.appendChild(revenuePanel);
   }
   let revenueWrap=revenuePanel.querySelector('#revenueChartWrap');
@@ -333,6 +338,8 @@ const boot=()=>{
   }
   const palette=['#73aa85','#f1aea8','#dfc4b0','#8d6b5a','#b9c9b5','#d7a18f'],counts=new Map();
   products.forEach(p=>{const name=p.categoria_nome||categories.find(c=>String(c.id)===String(p.categoria_id))?.nome||'Sem categoria';counts.set(name,(counts.get(name)||0)+1)});
+  // O cartão e o canvas permanecem no DOM mesmo quando todos os valores são zero.
+  // A criação do gráfico não depende de existir faturamento ou pedidos no período.
   if(window.Chart){
    const revenueCanvas=$('adminRevenueChart');
    if(revenueCanvas&&revenueCanvas.isConnected){
