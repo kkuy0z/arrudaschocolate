@@ -70,7 +70,7 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
   await ensure();const status=String(req.body.status||'');if(!statuses.includes(status))return res.status(400).json({erro:'Status inválido.'});
   const [[order]]=await pool.execute('SELECT * FROM channel_orders WHERE id=?',[req.params.id]);if(!order)return res.status(404).json({erro:'Pedido não encontrado.'});
   await pool.execute('UPDATE channel_orders SET status=? WHERE id=?',[status,req.params.id]);
-  let sync={skipped:true};if(adapters[order.channel]&&order.external_order_id&&!String(order.external_order_id).startsWith('TEST-'))sync=await adapters[order.channel].syncStatus(order,status);
+  let sync={skipped:true};if(adapters[order.channel]&&order.external_order_id&&!String(order.external_order_id).startsWith('TEST-')){try{sync=await adapters[order.channel].syncStatus(order,status)}catch(error){sync={configured:true,error:error.message};}}
   res.json({mensagem:'Status atualizado.',sync});
  }));
 };
