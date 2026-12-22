@@ -553,4 +553,18 @@ const boot=()=>{
   editCategories?.addEventListener('click',()=>document.querySelector('[data-view="categories"]')?.click());
  }).catch(e=>console.warn('Dashboard operacional:',e.message));
 };window.refreshAdminModule=()=>{const id=window.currentAdminView;if(id==='orders')return loadOrders();if(id==='production')return loadProduction();if(id==='company')return loadCompany();};const appRoot=$('app');if(appRoot&&appRoot.style.display==='none'){const observer=new MutationObserver(()=>{if(appRoot.style.display!=='none'&&(!window.currentAdminView||window.currentAdminView==='overview')){observer.disconnect();boot();}});observer.observe(appRoot,{attributes:true,attributeFilter:['style']});}else if(appRoot)boot();
+
+const keepFocusedFieldVisible=element=>{
+ if(!(element instanceof HTMLElement)||!element.matches('input,select,textarea,[contenteditable="true"]'))return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ window.requestAnimationFrame(()=>element.scrollIntoView({block:'center',inline:'nearest',behavior:reduced?'auto':'smooth'}));
+};
+document.addEventListener('focusin',event=>keepFocusedFieldVisible(event.target),true);
+if(window.visualViewport){
+ let viewportScrollFrame=0;
+ window.visualViewport.addEventListener('resize',()=>{
+  window.cancelAnimationFrame(viewportScrollFrame);
+  viewportScrollFrame=window.requestAnimationFrame(()=>keepFocusedFieldVisible(document.activeElement));
+ },{passive:true});
+}
 })();
