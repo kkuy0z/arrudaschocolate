@@ -407,8 +407,10 @@ manualOrderPolishStyle.textContent=`
 #ordersContent .orders-items-section .orders-form-grid>.field:has(#ordProduct){grid-column:2/3;grid-row:1}
 #ordersContent .orders-items-section .orders-form-grid>.field:has(#ordQty){grid-column:1/2;grid-row:2}
 #ordersContent .orders-items-section .orders-form-grid>.field:has(#ordFee){grid-column:2/3;grid-row:2}
-#ordersContent .orders-items-section .orders-form-grid select{box-sizing:border-box;display:block;width:100%;max-width:100%;min-width:0;height:46px;min-height:46px;padding:0 12px;border:1px solid #e3d8cf;border-radius:9px;background-color:#fff;color:#2c1d14;font:inherit;font-size:12px;line-height:normal;appearance:auto;-webkit-appearance:menulist}
+#ordersContent .orders-items-section .orders-form-grid select{box-sizing:border-box;display:block;width:100%;max-width:100%;min-width:0;height:46px;min-height:46px;padding:0 38px 0 12px;border:1px solid #e3d8cf;border-radius:9px;background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 5.75 4.5 4.5 4.5-4.5' fill='none' stroke='%232c1d14' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px;color:#2c1d14;font:inherit;font-size:12px;line-height:normal;appearance:none;-webkit-appearance:none}
 #ordersContent .orders-items-section .orders-form-grid select:focus-visible{outline:3px solid rgba(75,48,32,.28);outline-offset:2px;border-color:#6d4937;box-shadow:0 0 0 3px rgba(75,48,32,.12)}
+#ordersContent .orders-items-section .orders-form-grid>.field:has(select){min-width:0}
+#ordersContent .orders-items-section .orders-form-grid>.field>select{margin:0}
 #ordersContent .orders-items-section .orders-form-grid input{min-width:0}
 @media(max-width:768px){
  #ordersContent .orders-manual-form{grid-template-columns:minmax(0,1fr);align-items:stretch}
