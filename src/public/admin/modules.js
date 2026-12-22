@@ -24,7 +24,7 @@ const style=document.createElement('style');style.textContent='.production-tabs{
 #ordersContent .unified-orders-controls input,#ordersContent .unified-orders-controls select{width:100%;min-width:0;height:42px;padding:0 12px;border:1px solid #dfd1c7;border-radius:8px;background:#fff;color:#2c1d14;font:inherit;font-size:12px}
 #ordersContent .unified-orders-controls input:focus-visible,#ordersContent .unified-orders-controls select:focus-visible{outline:3px solid rgba(115,170,133,.2);border-color:#8d6b5a}
 #ordersContent .orders-simulate-button{white-space:nowrap;font-size:10px;padding:0 12px;min-height:38px}#ordersContent .unified-orders-controls .orders-total-count{white-space:nowrap}#ordersContent .unified-orders-controls .pill{white-space:nowrap}
-#ordersContent .orders-config-link{justify-self:end;color:#806e63;font-size:11px;text-decoration:none}
+#ordersContent .orders-config-link{justify-self:start;align-self:center;display:inline-flex;align-items:center;gap:7px;width:max-content;max-width:100%;padding:7px 10px;border:1px solid #e8ddd5;border-radius:8px;background:#fbf8f5;color:#49372d;font-size:11px;font-weight:700;text-decoration:none;transition:background .18s ease,border-color .18s ease,color .18s ease}
 #ordersContent .orders-config-link:hover{color:#2c1d14;text-decoration:underline}
 #ordersContent .unified-orders-list{display:grid;gap:10px}
 #ordersContent .unified-order-card{margin:0;border-color:#eadfd8;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(35,23,16,.025)}
@@ -103,11 +103,17 @@ const style=document.createElement('style');style.textContent='.production-tabs{
 #ordersContent .unified-orders-controls .orders-refresh-button{flex:0 0 auto;white-space:nowrap}
 #ordersContent .unified-orders-controls .orders-simulate-button{flex:0 1 auto;white-space:nowrap}
 #ordersContent .unified-orders-controls .orders-total-count,#ordersContent .unified-orders-controls .pill{flex:0 0 auto;white-space:nowrap}
+#ordersContent .unified-orders-controls .orders-total-count{padding:8px 12px;border:1px solid #d9c9be;border-radius:999px;background:#f4ece5;color:#38271e;font-size:11px;font-weight:750;letter-spacing:.005em}
+#ordersContent #channelNewCount{padding:8px 11px;border:1px solid #c9d9ca;border-radius:999px;background:#edf4ed;color:#315b3d;font-size:11px;font-weight:750;line-height:1.2}
+#ordersContent .orders-config-link:hover{background:#f2eae3;border-color:#d8c7ba;color:#231710;text-decoration:none}
+#ordersContent .orders-config-link:focus-visible{outline:3px solid rgba(44,29,20,.25);outline-offset:3px}
+#ordersContent .unified-order-footer:empty{min-height:62px;padding-top:12px;padding-bottom:15px}
+@media(max-width:600px){#ordersContent .orders-config-link{justify-self:start;margin-top:0}#ordersContent .unified-order-footer{min-height:58px}}
 #ordersContent .unified-order-card{display:grid;grid-template-columns:minmax(0,1fr);gap:0;overflow:hidden;padding:0}
 #ordersContent .unified-order-header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:17px 18px 14px;border-bottom:1px solid #eee5df}
 #ordersContent .unified-order-identification{display:grid;gap:7px;min-width:0}
-#ordersContent .unified-order-title{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
-#ordersContent .unified-order-code{color:#2c1d14;font-size:13px;letter-spacing:.015em;overflow-wrap:anywhere}
+#ordersContent .unified-order-title{display:flex;align-items:center;flex-wrap:wrap;column-gap:15px;row-gap:8px;min-width:0}
+#ordersContent .unified-order-code{min-width:0;max-width:100%;color:#2c1d14;font-size:13px;letter-spacing:.015em;overflow-wrap:anywhere;word-break:normal}
 #ordersContent .unified-order-summary{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:0 0 auto}
 #ordersContent .unified-order-status{white-space:nowrap}
 #ordersContent .unified-order-total{font-size:17px;font-weight:750;color:#231710;font-variant-numeric:tabular-nums lining-nums}
@@ -118,7 +124,7 @@ const style=document.createElement('style');style.textContent='.production-tabs{
 #ordersContent .unified-order-item small{grid-column:2;color:#88776c;font-size:11px}
 #ordersContent .unified-order-notes{margin:0;padding:9px 11px;border-radius:8px;background:#faf6f2;color:#69574b;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
 #ordersContent .unified-order-simulation-note{display:flex;gap:7px;align-items:flex-start;margin:0;color:#8a7057;font-size:10px;line-height:1.45}
-#ordersContent .unified-order-footer{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:12px 18px 15px;border-top:1px solid #f0e8e2}
+#ordersContent .unified-order-footer{box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;min-height:62px;padding:12px 18px 15px;border-top:1px solid #f0e8e2}
 #ordersContent .unified-order-footer button{white-space:nowrap}
 #ordersContent .unified-order-footer button:focus-visible{outline:3px solid rgba(115,170,133,.42);outline-offset:3px}
 #ordersContent .unified-order-footer .unified-order-cancel{color:#805044;border-color:#e8d8d0}
