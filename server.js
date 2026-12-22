@@ -61,9 +61,9 @@ app.use(
         return callback(null, true);
       }
 
-      const allowedOrigins = ["http://localhost:3000", "http://127.0.0.1:3000"];
+      const allowedOriginsLocal = ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:3001", "http://127.0.0.1:3001", ...allowedOrigins];
 
-      if (allowedOrigins.includes(origin)) {
+      if (allowedOriginsLocal.includes(origin)) {
         return callback(null, true);
       }
 
