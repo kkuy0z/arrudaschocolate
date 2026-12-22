@@ -240,12 +240,9 @@ const boot=()=>{
  Promise.allSettled([api('/api/admin/dashboard'),api('/api/admin/produtos'),api('/api/admin/categorias')]).then(results=>{
   if(bootSequence!==overviewBootSequence)return;
   const dr=results[0],pr=results[1],cr=results[2],v=$('overviewView');
-  if(dr.status!=='fulfilled'){
-   console.error('Falha ao carregar o dashboard:',dr.reason);
-   if(v&&!v.querySelector('.dashboard-load-error')){const warning=document.createElement('p');warning.className='notice dashboard-load-error';warning.textContent='Não foi possível atualizar os dados do painel. Os últimos valores exibidos foram preservados. Verifique a conexão e tente atualizar.';v.append(warning)}
-   return;
-  }
-  const d=dr.value||{},products=pr.status==='fulfilled'?pr.value:[],categories=cr.status==='fulfilled'?cr.value:[];
+  const dashboardAvailable=dr.status==='fulfilled';
+  if(!dashboardAvailable)console.error('Falha ao carregar os dados financeiros do dashboard; o gráfico será montado com valores zerados:',dr.reason);
+  const d=dashboardAvailable?(dr.value||{}):{},products=pr.status==='fulfilled'?pr.value:[],categories=cr.status==='fulfilled'?cr.value:[];
   if(!v||bootSequence!==overviewBootSequence||window.currentAdminView&&window.currentAdminView!=='overview')return;
   if(pr.status!=='fulfilled'||cr.status!=='fulfilled')console.error('Falha ao carregar catálogo no dashboard:',{produtos:pr.reason,categorias:cr.reason});
   const revenueRows=Array.isArray(d.faturamento_diario)?d.faturamento_diario:[],revenueByDay=new Map(revenueRows.map(x=>[String(x.data).slice(0,10),Number(x.valor||0)])),revenueLabels=[],revenueValues=[];for(let offset=29;offset>=0;offset--){const day=new Date();day.setHours(12,0,0,0);day.setDate(day.getDate()-offset);const key=day.getFullYear()+'-'+String(day.getMonth()+1).padStart(2,'0')+'-'+String(day.getDate()).padStart(2,'0');revenueLabels.push(day.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}));revenueValues.push(revenueByDay.get(key)||0)}
