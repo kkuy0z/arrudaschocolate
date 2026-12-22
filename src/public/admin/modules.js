@@ -401,7 +401,9 @@ manualOrderPolishStyle.textContent=`
 #ordersContent .orders-form-section:not(.orders-items-section) .orders-form-grid>.field:has(#ordCustomerNote){grid-column:1/-1}
 #ordersContent .orders-form-section:not(.orders-items-section) .orders-form-grid :is(input,select){box-sizing:border-box;width:100%;min-width:0;height:46px;min-height:46px;border-radius:9px}
 #ordersContent .orders-form-section:not(.orders-items-section) .orders-form-grid :is(input,select):focus-visible{outline:3px solid rgba(75,48,32,.28);outline-offset:2px;border-color:#6d4937;box-shadow:0 0 0 3px rgba(75,48,32,.12)}
-#ordersContent .orders-items-section .orders-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:14px}
+#ordersContent .orders-items-section .orders-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:14px}
+#ordersContent .orders-items-section .orders-form-grid>.orders-category-filter-field,
+#ordersContent .orders-items-section .orders-form-grid>.field:has(#ordProduct){min-width:0}
 #ordersContent .orders-items-section .orders-form-grid>.orders-category-filter-field{grid-column:1}
 #ordersContent .orders-items-section .orders-form-grid>.orders-category-filter-field{grid-column:1/2;grid-row:1}
 #ordersContent .orders-items-section .orders-form-grid>.field:has(#ordProduct){grid-column:2/3;grid-row:1}
