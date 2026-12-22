@@ -39,7 +39,7 @@ Copie os nomes de `.env.example` para o ambiente seguro do servidor (Render/Rail
 | 99Food | `FOOD99_WEBHOOK_SECRET` | `FOOD99_ACCESS_TOKEN` | `FOOD99_STATUS_API_URL` |
 | Keeta | `KEETA_WEBHOOK_SECRET` | `KEETA_ACCESS_TOKEN` | `KEETA_STATUS_API_URL` |
 
-O webhook compara o segredo recebido no header `x-webhook-token` (ou `x-webhook-secret`) com o segredo configurado. Em produção, configure um segredo forte para cada canal; sem ele, o endpoint rejeita chamadas.
+Em produção, cada webhook exige `x-webhook-timestamp` (Unix em segundos, tolerância de 5 minutos) e `x-webhook-signature: sha256=<hex>`. A assinatura é HMAC-SHA256 do conteúdo bruto no formato `timestamp.corpo`, usando o segredo do canal. O segredo é comparado em tempo constante e a deduplicação usa a chave única `(channel, external_order_id)`. Fora de produção, o header legado `x-webhook-token`/`x-webhook-secret` continua aceito para testes locais. Configure segredos fortes e não habilite webhooks reais até adaptar o formato de assinatura ao contrato oficial de cada marketplace.
 
 Os adapters atuais normalizam os formatos comuns de payload e enviam a atualização de status para a URL de saída configurada usando `PATCH {URL}/{externalOrderId}/status`, com `Authorization: Bearer {TOKEN}` e JSON `{ status, channel, externalOrderId }`. **Esse endereço é um contrato de integração configurável, não uma URL oficial presumida das plataformas.** Após a aprovação, adapte o arquivo específico ao endpoint, autenticação, assinatura, enumeração de status e formato oficial fornecidos por cada marketplace. Não habilite sincronização de produção antes de validar esses contratos e a assinatura/autenticidade dos webhooks.
 
