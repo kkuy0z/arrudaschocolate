@@ -408,6 +408,7 @@ app.post(
 );
 
 require("./server/modules/management")(app, pool, autenticar);
+require("./server/modules/channels")(app, pool, autenticar);
 
 app.use((error, _req, res, _next) => {
   console.error(error);
