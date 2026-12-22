@@ -503,7 +503,7 @@ async function loadOrders(){
  const qtyInput=$('ordQty'),feeInput=$('ordFee'),addressInput=$('ordAddress'),addressField=addressInput?.closest('.field'),deliveryType=$('ordType');
  const enforceNonNegative=(input,min)=>{if(!input)return;input.addEventListener('input',()=>{if(input.value!==''&&Number(input.value)<0)input.value=String(min)});input.addEventListener('change',()=>{if(input.value!==''&&Number(input.value)<0)input.value=String(min)})};
  enforceNonNegative(qtyInput,1);enforceNonNegative(feeInput,0);
- const syncAddressHint=()=>{const pickup=deliveryType?.value==='retirada';addressField?.classList.toggle('orders-address-optional',pickup);if(addressInput)addressInput.placeholder=pickup?'Não necessário para retirada':'Rua, número e complemento'};
+ const syncAddressHint=()=>{const pickup=deliveryType?.value==='retirada';addressField?.classList.toggle('hidden',pickup);if(addressInput){addressInput.placeholder=pickup?'Não necessário para retirada':'Rua, número e complemento';if(pickup)addressInput.value=''}};
  deliveryType?.addEventListener('change',syncAddressHint);syncAddressHint();
  ['ordProduct','ordQty','ordFee'].forEach(id=>$(id).addEventListener('input',estimate));$('ordProduct').addEventListener('change',estimate);estimate();
  document.querySelector('[data-open-company-settings]')?.addEventListener('click',e=>{e.preventDefault();open('company');window.setTimeout(()=>document.querySelector('.company-subsection:nth-of-type(3)')?.scrollIntoView({behavior:'smooth',block:'start'}),120)});
