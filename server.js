@@ -182,7 +182,7 @@ app.get("/api/produtos", async (req, res, next) => {
   try {
     const params = [];
     let sql = `SELECT p.id, p.nome, p.slug, p.descricao, p.preco, p.imagem,
-      p.destaque, p.ordem, c.id AS categoria_id, c.nome AS categoria_nome, c.slug AS categoria_slug
+      p.destaque, p.ordem, p.unitario, c.id AS categoria_id, c.nome AS categoria_nome, c.slug AS categoria_slug
       FROM produtos p LEFT JOIN categorias c ON c.id = p.categoria_id
       WHERE p.disponivel = TRUE AND (c.id IS NULL OR c.ativa = TRUE)`;
     if (req.query.categoria) {
@@ -296,8 +296,7 @@ app.post("/api/admin/produtos", autenticar, async (req, res, next) => {
       ? Number(req.body.categoria_id)
       : null;
     const [result] = await pool.execute(
-      `INSERT INTO produtos (categoria_id, nome, slug, descricao, preco, imagem, disponivel, destaque, ordem, aceita_encomenda)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO produtos (categoria_id, nome, slug, descricao, preco, imagem, disponivel, destaque, ordem, aceita_encomenda, unitario)\n       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         categoriaId,
         nome,
@@ -328,7 +327,7 @@ app.put("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
       : null;
     const [result] = await pool.execute(
       `UPDATE produtos SET categoria_id = ?, nome = ?, descricao = ?, preco = ?, imagem = ?,
-       disponivel = ?, destaque = ?, ordem = ?, aceita_encomenda = ? WHERE id = ?`,
+       disponivel = ?, destaque = ?, ordem = ?, aceita_encomenda = ?, unitario = ? WHERE id = ?`,
       [
         categoriaId,
         String(req.body.nome).trim(),
