@@ -517,80 +517,36 @@
   #overviewView #dashboardShortcuts .dashboard-actions>.quick-action:hover{transform:none!important}
 }
 
-/* Atalhos rápidos — layout final específico (substitui regras antigas retangulares) */
-#overviewView .overview-quick-actions{
-  overflow:visible!important;background:transparent!important;
-  border-color:transparent!important;box-shadow:none!important;
-}
-
-#overviewView .overview-quick-actions .overview-quick-actions-header{
+/* Override final com especificidade superior às regras antigas de #dashboardShortcuts */
+#overviewView #dashboardShortcuts.overview-quick-actions .panel-head.quick-actions-head.overview-quick-actions-header,
+#overviewView #dashboardShortcuts.overview-quick-actions .panel-head.quick-actions-head.overview-quick-actions-header>div{
   display:flex!important;flex-direction:column!important;align-items:center!important;
-  justify-content:center!important;text-align:center!important;
-  width:100%!important;max-width:680px!important;margin:0 auto 12px!important;
+  justify-content:center!important;width:100%!important;text-align:center!important;
 }
-#overviewView .overview-quick-actions .overview-quick-actions-header>div{
-  width:100%!important;max-width:680px!important;margin-inline:auto!important;
-  text-align:center!important;
-}
-#overviewView .overview-quick-actions .overview-quick-actions-header h2,
-#overviewView .overview-quick-actions .overview-quick-actions-header p,
-#overviewView .overview-quick-actions .overview-quick-actions-description{
-  display:block!important;width:100%!important;max-width:680px!important;
-  margin-inline:auto!important;text-align:center!important;
-}
-#overviewView .overview-quick-actions .overview-quick-actions-description{
-  margin-top:0!important;margin-bottom:24px!important;color:#604b40!important;
-  line-height:1.6!important;
-}
-#overviewView .overview-quick-actions .overview-quick-actions-list{
+#overviewView #dashboardShortcuts.overview-quick-actions .overview-quick-actions-list{
   display:flex!important;flex-wrap:wrap!important;justify-content:center!important;
   gap:24px!important;width:100%!important;max-width:100%!important;margin:0 auto!important;
 }
-#overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action{
+#overviewView #dashboardShortcuts.overview-quick-actions .overview-quick-actions-list>.quick-action{
   box-sizing:border-box!important;width:136px!important;height:136px!important;
   flex:0 0 136px!important;aspect-ratio:1 / 1!important;border-radius:50%!important;
   min-width:136px!important;max-width:136px!important;min-height:136px!important;max-height:136px!important;
   display:flex!important;flex-direction:column!important;align-items:center!important;
   justify-content:center!important;gap:8px!important;padding:14px!important;
-  text-align:center!important;white-space:normal!important;overflow:hidden!important;
-  color:#2c1d14!important;font-size:.8rem!important;line-height:1.2!important;
-  font-weight:650!important;text-decoration:none!important;
-  background:rgba(255,255,255,0.58)!important;
+  text-align:center!important;text-decoration:none!important;white-space:normal!important;
+  color:#2c1d14!important;background:rgba(255,255,255,0.58)!important;
   backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
   border:1px solid rgba(255,255,255,0.88)!important;
   box-shadow:0 10px 28px rgba(44,29,20,0.08)!important;
-  transition:transform .22s ease,background .22s ease,box-shadow .22s ease!important;
 }
-#overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action:hover,
-#overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action:focus-visible{
-  transform:translateY(-3px)!important;background:rgba(255,255,255,.8)!important;box-shadow:0 12px 28px rgba(44,29,20,.12)!important;
-}
-#overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action:focus-visible{
-  outline:3px solid #477657!important;outline-offset:4px!important;
-}
-#overviewView .overview-quick-actions .overview-quick-actions-list .quick-icon{
+#overviewView #dashboardShortcuts.overview-quick-actions .overview-quick-actions-list>.quick-action .quick-icon{
   width:32px!important;height:32px!important;min-width:32px!important;flex:0 0 32px!important;
   display:grid!important;place-items:center!important;border-radius:50%!important;
-  background:rgba(115,170,133,.19)!important;color:#3f704e!important;
-  font-size:20px!important;line-height:1!important;
 }
-#overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action>span:last-child{
-  display:block!important;width:100%!important;min-width:0!important;max-width:100px!important;
-  overflow-wrap:anywhere!important;word-break:normal!important;
-  color:#2c1d14!important;font-size:.8rem!important;line-height:1.2!important;
-  text-align:center!important;
+#overviewView #dashboardShortcuts.overview-quick-actions .overview-quick-actions-list>.quick-action:hover,
+#overviewView #dashboardShortcuts.overview-quick-actions .overview-quick-actions-list>.quick-action:focus-visible{
+  transform:translateY(-3px)!important;background:rgba(255,255,255,0.8)!important;
 }
-@media(max-width:520px){
-  #overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action{
-    flex-basis:136px!important;width:136px!important;min-width:136px!important;
-    max-width:136px!important;height:136px!important;min-height:136px!important;max-height:136px!important;
-    padding:10px!important;
-  }
-}
-@media(prefers-reduced-motion:reduce){
-  #overviewView .overview-quick-actions .overview-quick-actions-list>.quick-action{transition:none!important}
-}
-
 </style></head>
 <body>
 <section class="login-wrap" id="loginView"><form class="login-card" id="loginForm"><div class="brand-lockup"><img class="brand-logo" src="../../assets/logo.jpg" alt="Logo Arruda's Chocolates"><div><div class="brand">Arruda's Chocolates</div><div class="eyebrow">Painel administrativo</div></div></div><h1>Bem-vinda de volta.</h1><p class="login-intro">Acesse a área de gestão para organizar os produtos e categorias do seu cardápio.</p><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><p class="error" id="loginError"></p><button class="btn full" type="submit">Entrar no painel</button></form></section>
