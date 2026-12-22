@@ -74,9 +74,17 @@ app.use(
 );
 
 app.use(express.json({ limit: "10mb" }));
-app.use("/assets", express.static(path.join(__dirname, "src", "assets")));
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
-app.use(express.static(path.join(__dirname, "src", "public")));
+const staticOptions = {
+  etag: true,
+  lastModified: true,
+  setHeaders(res) {
+    // Arquivos sem hash no nome precisam ser revalidados após cada deploy.
+    res.setHeader("Cache-Control", "no-cache, must-revalidate");
+  },
+};
+app.use("/assets", express.static(path.join(__dirname, "src", "assets"), staticOptions));
+app.use("/uploads", express.static(path.join(__dirname, "uploads"), staticOptions));
+app.use(express.static(path.join(__dirname, "src", "public"), staticOptions));
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
