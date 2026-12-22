@@ -156,7 +156,22 @@
     function readCart(){
       try {
         const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
-        return Array.isArray(saved) ? saved.filter(item => item && Number.isFinite(Number(item.id)) && Number(item.quantity) > 0) : [];
+        if (!Array.isArray(saved)) return [];
+        return saved.slice(0,100).filter(item =>
+          item && Number.isSafeInteger(Number(item.id)) && Number(item.id) > 0 &&
+          Number.isInteger(Number(item.quantity)) && Number(item.quantity) > 0
+        ).map(item => {
+          const image = String(item.image || "");
+          const safeImage = /^(https:\/\/|\/assets\/|\/uploads\/)/i.test(image) ? image.slice(0,1000) : "";
+          return {
+            id: Number(item.id),
+            name: String(item.name || "Produto").slice(0,160),
+            price: Number.isFinite(Number(item.price)) && Number(item.price) >= 0 ? Number(item.price) : 0,
+            image: safeImage,
+            unitario: Boolean(item.unitario),
+            quantity: Math.min(99, Number(item.quantity))
+          };
+        });
       } catch { return []; }
     }
     function persistCart(){ localStorage.setItem(CART_STORAGE_KEY,JSON.stringify(cart)); }
