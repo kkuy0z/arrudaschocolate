@@ -433,6 +433,17 @@
 @media(max-width:760px){#ordersContent .orders-filterbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#ordersContent .orders-refresh-button{grid-column:1/-1;width:100%}#ordersContent .orders-manual-form{grid-template-columns:minmax(0,1fr)}#ordersContent .orders-form-section,#ordersContent .orders-items-section{grid-column:1}}
 @media(max-width:520px){#ordersContent .orders-panel-heading{align-items:flex-start;flex-direction:column}#ordersContent .orders-filterbar{grid-template-columns:minmax(0,1fr);padding:12px}#ordersContent .orders-refresh-button{grid-column:auto}#ordersContent .orders-form-grid{grid-template-columns:minmax(0,1fr)}#ordersContent .orders-form-section{padding:15px}#ordersContent .orders-form-submit{justify-content:stretch}#ordersContent .orders-create-button{width:100%}}
 
+
+/* Estado vazio de pedidos — pattern de fundo */
+#ordersContent .orders-empty-state{
+  background-image:
+    linear-gradient(145deg,rgba(255,255,255,.88),rgba(248,245,241,.78)),
+    url('/assets/pattern.jpg');
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+
 </style><link rel="stylesheet" href="/admin/modules.css"><style id="recipe-management-refinement">
 #production-recipes{padding-bottom:112px}
 #production-recipes .recipe-create-panel,#production-recipes .recipe-list-panel{min-width:0;border:1px solid #eadfd8;border-radius:14px;background:#fff}
