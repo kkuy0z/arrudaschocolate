@@ -15,11 +15,37 @@ CREATE TABLE IF NOT EXISTS clientes (
   UNIQUE KEY uq_clientes_mp_customer (mercado_pago_customer_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-ALTER TABLE pedidos
-  ADD COLUMN cliente_id BIGINT UNSIGNED NULL AFTER id,
-  ADD COLUMN origem ENUM('admin','site') NOT NULL DEFAULT 'admin' AFTER plataforma,
-  ADD KEY idx_pedidos_cliente_id (cliente_id),
-  ADD CONSTRAINT fk_pedidos_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL;
+SET @ddl = IF(
+  (SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema=DATABASE() AND table_name='pedidos' AND column_name='cliente_id')=0,
+  'ALTER TABLE pedidos ADD COLUMN cliente_id BIGINT UNSIGNED NULL AFTER id',
+  'SELECT 1'
+);
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @ddl = IF(
+  (SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema=DATABASE() AND table_name='pedidos' AND column_name='origem')=0,
+  'ALTER TABLE pedidos ADD COLUMN origem ENUM(''admin'',''site'') NOT NULL DEFAULT ''admin'' AFTER plataforma',
+  'SELECT 1'
+);
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @ddl = IF(
+  (SELECT COUNT(*) FROM information_schema.statistics
+   WHERE table_schema=DATABASE() AND table_name='pedidos' AND index_name='idx_pedidos_cliente_id')=0,
+  'ALTER TABLE pedidos ADD KEY idx_pedidos_cliente_id (cliente_id)',
+  'SELECT 1'
+);
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @ddl = IF(
+  (SELECT COUNT(*) FROM information_schema.table_constraints
+   WHERE constraint_schema=DATABASE() AND table_name='pedidos' AND constraint_name='fk_pedidos_cliente')=0,
+  'ALTER TABLE pedidos ADD CONSTRAINT fk_pedidos_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL',
+  'SELECT 1'
+);
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 CREATE TABLE IF NOT EXISTS storefront_payment_attempts (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
