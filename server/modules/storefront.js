@@ -104,6 +104,25 @@ module.exports = function registerStorefront(app, pool) {
 
   app.get("/api/storefront/me", customerAuth, (req, res) => res.json({ cliente: req.customer }));
 
+  app.get("/api/storefront/orders", customerAuth, async (req, res, next) => {
+    try {
+      const [orders] = await pool.execute(
+        `SELECT p.id,p.codigo,p.status,p.total,p.tipo_entrega,p.criado_em,
+          a.status AS pagamento_status,a.metodo
+         FROM pedidos p
+         LEFT JOIN storefront_payment_attempts a ON a.id=(
+           SELECT a2.id FROM storefront_payment_attempts a2
+           WHERE a2.pedido_id=p.id AND a2.cliente_id=?
+           ORDER BY a2.criado_em DESC,a2.id DESC LIMIT 1
+         )
+         WHERE p.cliente_id=? AND p.origem='site'
+         ORDER BY p.criado_em DESC LIMIT 50`,
+        [req.customer.id, req.customer.id]
+      );
+      res.json(orders);
+    } catch (error) { next(error); }
+  });
+
   app.get("/api/storefront/config", (_req, res) => {
     res.json({ publicKey: publicKey(), paymentsReady: Boolean(accessToken() && publicKey()) });
   });
