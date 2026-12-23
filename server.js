@@ -44,11 +44,11 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://sdk.mercadopago.com"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
         imgSrc: ["'self'", "data:", "https:"],
-        connectSrc: ["'self'"],
+        connectSrc: ["'self'", "https://api.mercadopago.com"],
       },
     },
   }),
@@ -424,6 +424,7 @@ app.post(
 
 require("./server/modules/management")(app, pool, autenticar);
 require("./server/modules/channels")(app, pool, autenticar);
+require("./server/modules/storefront")(app, pool);
 
 app.use((error, _req, res, _next) => {
   console.error(error);
