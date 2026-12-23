@@ -1052,6 +1052,111 @@ body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
 }
 </style>
 
+
+<style id="admin-desktop-icon-label-navigation">
+/* Desktop: rail compacta com ícone e legenda abaixo */
+@media(min-width:651px){
+  #app>.sidebar{
+    width:94px!important;
+    left:16px!important;
+    top:16px!important;
+    bottom:16px!important;
+    padding:15px 9px!important;
+    align-items:stretch!important;
+    gap:8px!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+  }
+  #app>.sidebar .sidebar-brand{
+    justify-content:center!important;
+    min-height:48px!important;
+    margin:0 0 5px!important;
+    padding:3px!important;
+  }
+  #app>.sidebar .sidebar-brand .brand-logo{width:39px!important;height:39px!important}
+  #app>.sidebar .nav{
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:7px!important;
+    width:100%!important;
+    padding:0!important;
+    overflow:visible!important;
+  }
+  #app>.sidebar .nav button,
+  #app>.sidebar .sidebar-more-menu button,
+  #app>.sidebar .logout{
+    display:flex!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:66px!important;
+    flex:0 0 66px!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:5px!important;
+    padding:7px 3px!important;
+    border-radius:12px!important;
+    text-align:center!important;
+  }
+  #app>.sidebar .nav button svg,
+  #app>.sidebar .sidebar-more-menu button svg,
+  #app>.sidebar .logout svg{
+    display:block!important;
+    width:21px!important;
+    height:21px!important;
+    flex:0 0 21px!important;
+    margin:0!important;
+  }
+  #app>.sidebar .nav button span,
+  #app>.sidebar .sidebar-more-menu button span,
+  #app>.sidebar .logout span{
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+    font-size:9px!important;
+    font-weight:600!important;
+    line-height:1.2!important;
+    text-align:center!important;
+  }
+  #app>.sidebar .sidebar-more-trigger{display:none!important}
+  #app>.sidebar .sidebar-more-menu{
+    position:static!important;
+    display:flex!important;
+    flex:1 0 auto!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:7px!important;
+    width:100%!important;
+    min-height:0!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:visible!important;
+    border:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+    opacity:1!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+    transform:none!important;
+  }
+  #app>.sidebar .logout{
+    margin-top:auto!important;
+    border-top:1px solid rgba(110,83,66,.13)!important;
+  }
+  #app>.main{margin-left:124px!important}
+}
+@media(max-height:620px) and (min-width:651px){
+  #app>.sidebar .nav button,
+  #app>.sidebar .sidebar-more-menu button,
+  #app>.sidebar .logout{min-height:57px!important;flex-basis:57px!important}
+}
+</style>
+
 </head>
 <body><a class="skip-link" href="#app">Pular para o painel</a>
 <section class="login-wrap" id="loginView"><form class="login-card" id="loginForm"><a class="brand-lockup login-brand-link" href="/inicio/" aria-label="Arruda's Chocolates — voltar ao site"><img class="brand-logo" src="../../assets/logo.jpg" alt="Logo Arruda's Chocolates"><span><span class="brand">Arruda's Chocolates</span><span class="eyebrow">Painel administrativo</span></span></a><h1>Bem-vinda de volta.</h1><p class="login-intro">Acesse a área de gestão para organizar os produtos e categorias do seu cardápio.</p><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><p class="error" id="loginError"></p><button class="btn full" type="submit">Entrar no painel</button></form></section>
