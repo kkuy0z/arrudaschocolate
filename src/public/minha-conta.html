@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f3ed">
+  <title>Minha conta | Arruda's Chocolates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#231710;--ink2:#2c1d14;--paper:#f7f3ed;--white:#fffdfa;--line:#e5d9cc;--muted:#806f62;--accent:#9b785e}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif;min-height:100vh}
+    a{color:inherit;text-decoration:none}button,input{font:inherit}.top{height:70px;padding:0 clamp(16px,5vw,64px);display:flex;align-items:center;justify-content:space-between;background:rgba(255,253,250,.92);border-bottom:1px solid var(--line)}
+    .brand{font:600 22px "Playfair Display",serif}.brand span{color:#9b785e}.top a:last-child{font-size:12px;color:#725b4b}
+    main{width:min(900px,calc(100% - 32px));margin:42px auto 70px}.intro{margin-bottom:24px}.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}h1,h2{font-family:"Playfair Display",serif}h1{font-size:clamp(30px,5vw,42px);margin:8px 0}h2{font-size:23px;margin:0 0 8px}.muted{color:var(--muted);font-size:12px;line-height:1.6}
+    .panel{padding:clamp(18px,3vw,28px);margin:16px 0;border:1px solid rgba(117,84,58,.16);border-radius:16px;background:var(--white);box-shadow:0 12px 34px rgba(44,29,20,.06)}
+    .tabs{display:flex;gap:8px;margin:18px 0}.tabs button{flex:1;min-height:40px;border:1px solid var(--line);border-radius:24px;background:white;color:var(--ink);cursor:pointer}.tabs button.active,.primary{background:var(--ink);color:white}
+    .field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11px;font-weight:700;color:#735c4b}.field input{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink)}
+    .primary,.secondary{min-height:42px;padding:0 17px;border:0;border-radius:24px;font-size:11px;font-weight:700;cursor:pointer}.primary{background:var(--ink);color:white}.secondary{background:#eee5d9;color:var(--ink)}
+    .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.error{color:#a13e32;font-size:12px}.card-row,.order-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.card-row:last-child,.order-row:last-child{border-bottom:0}
+    .card-copy,.order-copy{display:grid;gap:5px;min-width:0}.card-copy strong,.order-copy strong{font-size:12px}.card-copy small,.order-copy small{font-size:10px;color:var(--muted)}
+    .danger{border:0;background:none;color:#9a4b3d;font-size:10px;cursor:pointer}.status{font-size:10px;padding:5px 9px;border-radius:20px;background:#f0e8de;white-space:nowrap}
+    [hidden]{display:none!important}:where(a,button,input):focus-visible{outline:2px solid #8b6a52;outline-offset:3px}
+    @media(max-width:480px){.top{height:62px}.brand{font-size:19px}.top a:last-child{font-size:10px}main{margin-top:28px}.card-row,.order-row{align-items:flex-start}.actions>*{flex:1}}
+  </style>
+</head>
+<body>
+  <header class="top"><a class="brand" href="/cardapio.html">Arruda's <span>Chocolates</span></a><a href="/cardapio.html">Voltar ao cardápio →</a></header>
+  <main>
+    <div class="intro"><span class="eyebrow">Área do cliente</span><h1>Minha conta</h1><p class="muted">Gerencie seus cartões salvos e acompanhe seus pedidos.</p></div>
+    <section class="panel" id="authPanel">
+      <h2 id="authTitle">Entre na sua conta</h2><p class="muted">É necessário ter uma conta para fazer pedidos e consultar seus dados.</p>
+      <div class="tabs"><button type="button" class="active" data-mode="login">Entrar</button><button type="button" data-mode="register">Criar conta</button></div>
+      <form id="authForm">
+        <div class="field" id="nameWrap" hidden><label for="name">Nome completo</label><input id="name" name="nome" autocomplete="name" minlength="2"></div>
+        <div class="field" id="phoneWrap" hidden><label for="phone">Telefone</label><input id="phone" name="telefone" autocomplete="tel" inputmode="tel"></div>
+        <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="password">Senha</label><input id="password" name="senha" type="password" autocomplete="current-password" minlength="10" required></div>
+        <p class="error" id="authError" role="alert"></p><button class="primary" id="authSubmit" type="submit">Entrar</button>
+      </form>
+    </section>
+    <div id="accountArea" hidden>
+      <section class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><span class="eyebrow">Perfil</span><h2 id="customerName">Minha conta</h2><p class="muted" id="customerEmail"></p></div><button class="secondary" id="logout" type="button">Sair</button></div>
+      </section>
+      <section class="panel">
+        <span class="eyebrow">Pagamento</span><h2>Cartões salvos</h2><p class="muted">São exibidos somente bandeira, últimos quatro dígitos e validade. A loja não armazena número completo nem CVV.</p>
+        <div id="cardsList"><p class="muted">Carregando cartões…</p></div>
+        <div class="actions"><a class="primary" href="/cardapio.html">Adicionar cartão no próximo pedido</a></div>
+        <p class="muted">No checkout, selecione “Novo cartão” e marque “Salvar cartão para próximas compras”. O Mercado Pago fará a tokenização segura.</p>
+        <p class="error" id="cardsError" role="alert"></p>
+      </section>
+      <section class="panel">
+        <span class="eyebrow">Acompanhamento</span><h2>Histórico de pedidos</h2><div id="ordersList"><p class="muted">Carregando pedidos…</p></div>
+      </section>
+    </div>
+  </main>
+<script>
+(() => {
+  const $=id=>document.getElementById(id);
+  let token=localStorage.getItem("arruda_customer_token")||"",mode="login";
+  const money=value=>Number(value||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  async function request(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.erro||"Não foi possível concluir a solicitação.");return data;}
+  function setMode(next){mode=next;$("authTitle").textContent=next==="login"?"Entre na sua conta":"Crie sua conta";$("nameWrap").hidden=next!=="register";$("phoneWrap").hidden=next!=="register";$("name").required=next==="register";$("password").autocomplete=next==="login"?"current-password":"new-password";$("authSubmit").textContent=next==="login"?"Entrar":"Criar conta";document.querySelectorAll("[data-mode]").forEach(button=>button.classList.toggle("active",button.dataset.mode===next));}
+  document.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener("click",()=>setMode(button.dataset.mode)));
+  $("authForm").addEventListener("submit",async event=>{event.preventDefault();$("authError").textContent="";const body=Object.fromEntries(new FormData(event.currentTarget).entries());try{const data=await request("/api/storefront/"+(mode==="login"?"login":"register"),{method:"POST",body:JSON.stringify(body)});token=data.token;localStorage.setItem("arruda_customer_token",token);await loadAccount();}catch(error){$("authError").textContent=error.message;}});
+  function renderCards(cards){const host=$("cardsList");if(!cards.length){host.innerHTML='<p class="muted">Nenhum cartão salvo nesta conta.</p>';return;}host.replaceChildren();cards.forEach(card=>{const row=document.createElement("div");row.className="card-row";const copy=document.createElement("div");copy.className="card-copy";const title=document.createElement("strong");title.textContent=(card.bandeira||"Cartão")+" ···· "+(card.ultimos_quatro||"----");const expiry=document.createElement("small");expiry.textContent="Validade "+(card.validade||"—");copy.append(title,expiry);const remove=document.createElement("button");remove.className="danger";remove.type="button";remove.textContent="Excluir";remove.addEventListener("click",async()=>{if(!confirm("Excluir este cartão salvo?"))return;remove.disabled=true;try{await request("/api/storefront/cards/"+encodeURIComponent(card.id),{method:"DELETE"});await loadCards();}catch(error){$("cardsError").textContent=error.message;remove.disabled=false;}});row.append(copy,remove);host.append(row);});}
+  async function loadCards(){const cards=await request("/api/storefront/cards");renderCards(Array.isArray(cards)?cards:[]);}
+  async function loadOrders(){const orders=await request("/api/storefront/orders");const host=$("ordersList");if(!orders.length){host.innerHTML='<p class="muted">Você ainda não fez pedidos pelo site.</p>';return;}host.replaceChildren();orders.forEach(order=>{const row=document.createElement("div");row.className="order-row";const copy=document.createElement("div");copy.className="order-copy";const title=document.createElement("strong");title.textContent="Pedido "+order.codigo;const detail=document.createElement("small");detail.textContent=new Date(order.criado_em).toLocaleString("pt-BR")+" · "+(order.tipo_entrega==="retirada"?"Retirada":"Entrega")+" · "+money(order.total);copy.append(title,detail);const status=document.createElement("span");status.className="status";status.textContent=String(order.status||"pendente").replaceAll("_"," ");row.append(copy,status);host.append(row);});}
+  async function loadAccount(){try{const data=await request("/api/storefront/me");$("authPanel").hidden=true;$("accountArea").hidden=false;$("customerName").textContent=data.cliente.nome;$("customerEmail").textContent=data.cliente.email;await Promise.all([loadCards(),loadOrders()]);}catch(error){localStorage.removeItem("arruda_customer_token");token="";$("authPanel").hidden=false;$("accountArea").hidden=true;$("authError").textContent=error.message;}}
+  $("logout").addEventListener("click",()=>{localStorage.removeItem("arruda_customer_token");token="";$("accountArea").hidden=true;$("authPanel").hidden=false;setMode("login");});
+  if(token)loadAccount();else setMode("login");
+})();
+</script>
+</body>
+</html>
