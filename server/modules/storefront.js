@@ -106,18 +106,22 @@ module.exports = function registerStorefront(app, pool) {
     const host = process.env.SMTP_HOST;
     const port = Number(process.env.SMTP_PORT || 587);
     const user = process.env.SMTP_USER;
+    const from = process.env.SMTP_FROM || user;
     const pass = process.env.SMTP_PASS;
     if (!host || !port || !user || !pass) throw Object.assign(new Error("O envio de e-mail ainda não está configurado pela loja."), { status: 503 });
     let socket;
     try {
       if (port === 465) {
         socket = tls.connect({ host, port, servername: host });
+        const greeting = smtpRead(socket);
         await new Promise((resolve, reject) => { socket.once("secureConnect", resolve); socket.once("error", reject); });
+        await greeting;
       } else {
         socket = net.connect({ host, port });
+        const greeting = smtpRead(socket);
         await new Promise((resolve, reject) => { socket.once("connect", resolve); socket.once("error", reject); });
+        await greeting;
       }
-      await smtpRead(socket);
       await smtpCommand(socket, "EHLO arrudaschocolates.com.br", [250]);
       if (port !== 465) {
         await smtpCommand(socket, "STARTTLS", [220]);
@@ -128,7 +132,7 @@ module.exports = function registerStorefront(app, pool) {
         await smtpCommand(socket, "EHLO arrudaschocolates.com.br", [250]);
       }
       await smtpCommand(socket, "AUTH PLAIN " + Buffer.from("\0" + user + "\0" + pass).toString("base64"), [235]);
-      await smtpCommand(socket, "MAIL FROM:<" + user + ">", [250]);
+      await smtpCommand(socket, "MAIL FROM:<" + from + ">", [250]);
       await smtpCommand(socket, "RCPT TO:<" + email + ">", [250, 251]);
       await smtpCommand(socket, "DATA", [354]);
       const message = [
