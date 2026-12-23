@@ -1054,40 +1054,36 @@ body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
 
 
 <style id="admin-desktop-icon-label-navigation">
-/* Desktop: rail compacta com ícone e legenda abaixo */
+/* Desktop: rail compacta com sete opções em grade uniforme */
 @media(min-width:651px){
-  #app>.sidebar [data-admin-more]{display:none!important;visibility:hidden!important;pointer-events:none!important;width:0!important;min-width:0!important;min-height:0!important;flex:0 0 0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
+  #app>.sidebar [data-admin-more]{display:none!important;visibility:hidden!important;pointer-events:none!important;width:0!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
   #app>.sidebar{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:48px repeat(7,minmax(0,1fr))!important;
     width:90px!important;
     left:16px!important;
     top:16px!important;
     bottom:16px!important;
     padding:15px 9px!important;
     align-items:stretch!important;
-    gap:0!important;
+    gap:5px!important;
     overflow:hidden!important;
     user-select:none!important;
     -webkit-user-drag:none!important;
   }
   #app>.sidebar .sidebar-brand{
+    grid-row:1!important;
+    display:flex!important;
     justify-content:center!important;
-    min-height:48px!important;
-    margin:0 0 5px!important;
+    align-items:center!important;
+    min-height:0!important;
+    margin:0!important;
     padding:3px!important;
   }
   #app>.sidebar .sidebar-brand .brand-logo{width:39px!important;height:39px!important}
-  #app>.sidebar .nav{
-    display:flex!important;
-    flex:3 1 0!important;
-    min-height:0!important;
-    flex-direction:column!important;
-    align-items:stretch!important;
-    justify-content:stretch!important;
-    gap:0!important;
-    width:100%!important;
-    padding:0!important;
-    overflow:visible!important;
-  }
+  #app>.sidebar .nav,
+  #app>.sidebar .sidebar-more-menu{display:contents!important}
   #app>.sidebar .nav button,
   #app>.sidebar .sidebar-more-menu button,
   #app>.sidebar .logout{
@@ -1095,14 +1091,16 @@ body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
     width:100%!important;
     min-width:0!important;
     min-height:0!important;
-    flex:1 1 0!important;
+    flex:none!important;
     flex-direction:column!important;
     align-items:center!important;
     justify-content:center!important;
     gap:4px!important;
-    padding:5px 2px!important;
+    margin:0!important;
+    padding:4px 2px!important;
     border-radius:12px!important;
     text-align:center!important;
+    box-sizing:border-box!important;
   }
   #app>.sidebar .nav button svg,
   #app>.sidebar .sidebar-more-menu button svg,
@@ -1129,40 +1127,15 @@ body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
     text-align:center!important;
   }
   #app>.sidebar .sidebar-more-trigger{display:none!important}
-  #app>.sidebar .sidebar-more-menu{
-    position:static!important;
-    display:flex!important;
-    flex:4 1 0!important;
-    min-height:0!important;
-    flex-direction:column!important;
-    align-items:stretch!important;
-    justify-content:stretch!important;
-    gap:0!important;
-    width:100%!important;
-    min-height:0!important;
-    margin:0!important;
-    padding:0!important;
-    overflow:visible!important;
-    border:0!important;
-    background:transparent!important;
-    box-shadow:none!important;
-    opacity:1!important;
-    visibility:visible!important;
-    pointer-events:auto!important;
-    transform:none!important;
-  }
-  #app>.sidebar .logout{
-    margin-top:0!important;
-    border-top:1px solid rgba(110,83,66,.13)!important;
-  }
+  #app>.sidebar .logout{border-top:0!important}
   #app>.main{margin-left:108px!important}
 }
 @media(max-height:620px) and (min-width:651px){
-  #app>.sidebar .nav button,
-  #app>.sidebar .sidebar-more-menu button,
-  #app>.sidebar .logout{min-height:0!important}
-}
-</style>
+  #app>.sidebar{grid-template-rows:42px repeat(7,minmax(0,1fr))!important;gap:3px!important;padding-top:10px!important;padding-bottom:10px!important}
+  #app>.sidebar .nav button svg,
+  #app>.sidebar .sidebar-more-menu button svg,
+  #app>.sidebar .logout svg{width:18px!important;height:18px!important;flex-basis:18px!important}
+}</style>
 
 </head>
 <body><a class="skip-link" href="#app">Pular para o painel</a>
