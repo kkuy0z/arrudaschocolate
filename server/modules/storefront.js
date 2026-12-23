@@ -136,7 +136,7 @@ module.exports = function registerStorefront(app, pool) {
       await smtpCommand(socket, "RCPT TO:<" + email + ">", [250, 251]);
       await smtpCommand(socket, "DATA", [354]);
       const message = [
-        "From: Arruda's Chocolates <" + user + ">",
+        "From: Arruda's Chocolates <" + from + ">",
         "To: <" + email + ">",
         "Subject: Seu código de acesso - Arruda's Chocolates",
         "MIME-Version: 1.0",
