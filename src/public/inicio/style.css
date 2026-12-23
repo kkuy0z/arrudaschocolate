@@ -248,7 +248,7 @@ header nav ul li a.active::after {
 
 .hero-content h1 span {
   font-family: var(--fonte-titulo);
-  color: var(--verde);
+  color: #2f6b45 !important;
   font-style: italic;
 }
 
