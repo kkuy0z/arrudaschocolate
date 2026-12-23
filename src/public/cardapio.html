@@ -859,7 +859,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     $("productOptionFields").addEventListener("change",updateOptionPrice);
     $("productOptionFields").addEventListener("input",event=>{if(event.target.matches("[data-product-quantity]"))updateOptionPrice();});
     $("productOptionConfirm").addEventListener("click",confirmProductOptions);
-    document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeCart();closeFilters();closeProductOptions()}});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeCart();closeFilters();closeProductOptions();if(!storefrontModal().hidden)storefrontClose();}});
     $("currentYear").textContent = new Date().getFullYear();
     loadMarketplaceLinks();
     loadCatalog();
