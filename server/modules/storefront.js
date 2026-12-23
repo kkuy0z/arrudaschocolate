@@ -249,7 +249,8 @@ module.exports = function registerStorefront(app, pool) {
         pedido: { id: orderId, codigo: orderCode, total, status: mpOrder.status || "created" },
         pagamento: {
           metodo: method,
-          status: mpOrder.status || "created",
+          status: mpOrder.status || payment.status || "created",
+          status_detail: mpOrder.status_detail || payment.status_detail || null,
           qr_code: payment.payment_method?.qr_code || null,
           qr_code_base64: payment.payment_method?.qr_code_base64 || null,
           ticket_url: payment.payment_method?.ticket_url || null,
@@ -313,7 +314,7 @@ module.exports = function registerStorefront(app, pool) {
       const payment = order.transactions?.payments?.[0] || {};
       const paid = order.status === "processed" || payment.status === "processed";
       await pool.execute(
-        "UPDATE storefront_payment_attempts SET status=?,status_detail=?,payment_id=?,raw_response=? WHERE external_reference=?",
+        "UPDATE storefront_payment_attempts SET status=?,status_detail=?,payment_id=?,raw_response=? WHERE external_reference=? AND payment_recorded_at IS NULL",
         [order.status || payment.status || "unknown", order.status_detail || payment.status_detail || null, payment.id || null, JSON.stringify(order), reference]
       );
       if (paid) await settlePayment(attempt.pedido_id, reference, attempt.metodo, payment.id || providerId, Number(attempt.amount));
