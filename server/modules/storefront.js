@@ -209,7 +209,7 @@ module.exports = function registerStorefront(app, pool) {
       );
       await connection.commit();
 
-      const payer = { email: req.customer.email, entity_type: "individual", first_name: req.customer.nome, ...(body.identificationType && body.identificationNumber ? { identification: { type: String(body.identificationType).slice(0,10), number: String(body.identificationNumber).replace(/\\D/g, "").slice(0,20) } } : {}) };
+      const payer = { email: req.customer.email, entity_type: "individual", first_name: req.customer.nome, ...(body.identificationType && body.identificationNumber ? { identification: { type: String(body.identificationType).slice(0,10), number: String(body.identificationNumber).replace(/\D/g, "").slice(0,20) } } : {}) };
       const paymentMethod = method === "pix"
         ? { id: "pix", type: "bank_transfer" }
         : { id: String(body.paymentMethodId || ""), type: "credit_card", token: String(body.cardToken), installments: Math.max(1, Math.min(12, Number(body.installments) || 1)), ...(Number(body.issuerId) ? { issuer_id: Number(body.issuerId) } : {}) };
