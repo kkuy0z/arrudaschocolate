@@ -2699,3 +2699,19 @@ button,.btn-primary,.btn-secondary,.hero-buttons a{max-width:100%;text-overflow:
 #destaque .gallery-controls{margin-top:22px}
 @media(max-width:650px){#destaque .gallery-wrapper{padding-inline:12px}#destaque .gallery{height:auto;aspect-ratio:16/9;min-height:200px;max-height:280px}#destaque .gallery-info{left:16px;right:16px;bottom:34px}#destaque .gallery-info span{margin-bottom:6px;font-size:9px}#destaque .gallery-info h3{margin-bottom:5px;font-size:clamp(19px,5.8vw,25px)}#destaque .gallery-info p{font-size:clamp(10px,3vw,12px);line-height:1.4}#destaque .gallery-dots{bottom:8px;gap:7px;padding:6px 9px}#destaque .gallery-dot{flex-basis:7px;width:7px;min-width:7px;height:7px;min-height:7px}#destaque .gallery-dot[aria-current=true]{flex-basis:18px;width:18px}}
 @media(max-width:360px){#destaque .gallery{min-height:180px;max-height:240px}#destaque .gallery-info p{max-width:95%;font-size:10px}}
+
+
+/* Correção de interação — setas do carrossel Destaques especiais */
+#destaque .gallery-controls {
+  position: relative;
+  z-index: 20;
+  pointer-events: auto;
+}
+#destaque .gallery-controls button,
+#destaque .gallery-controls #prev,
+#destaque .gallery-controls #next {
+  position: relative;
+  z-index: 20;
+  pointer-events: auto;
+  cursor: pointer;
+}
