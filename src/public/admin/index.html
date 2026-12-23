@@ -817,46 +817,49 @@ body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
 @media(max-width:360px){#overviewView #dashboardShortcuts .dashboard-actions>.quick-action{flex-basis:104px!important;width:104px!important;min-width:104px!important;max-width:104px!important;height:104px!important;min-height:104px!important;max-height:104px!important}}
 
 </style><link rel="stylesheet" href="/responsive.css?v=20261222-responsive-1">
-<link rel="stylesheet" href="/admin/responsive.css?v=20261222-admin-responsive-1">
+<link rel="stylesheet" href="/admin/responsive.css?v=20261222-admin-responsive-2">
 </head>
 <body><a class="skip-link" href="#app">Pular para o painel</a>
 <section class="login-wrap" id="loginView"><form class="login-card" id="loginForm"><a class="brand-lockup login-brand-link" href="/inicio/" aria-label="Arruda's Chocolates — voltar ao site"><img class="brand-logo" src="../../assets/logo.jpg" alt="Logo Arruda's Chocolates"><span><span class="brand">Arruda's Chocolates</span><span class="eyebrow">Painel administrativo</span></span></a><h1>Bem-vinda de volta.</h1><p class="login-intro">Acesse a área de gestão para organizar os produtos e categorias do seu cardápio.</p><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><p class="error" id="loginError"></p><button class="btn full" type="submit">Entrar no painel</button></form></section>
 <div class="app" id="app"><aside class="sidebar" aria-label="Navegação administrativa"><a class="sidebar-brand" href="/inicio/" aria-label="Arruda's Chocolates — voltar ao site"><img class="brand-logo" src="../../assets/logo.jpg" alt="Arruda's Chocolates"></a><nav class="nav" aria-label="Menu principal"><button class="active" data-view="overview" title="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg><span>Início</span></button><button data-view="products" title="Produtos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 8 8-5 8 5-8 5-8-5Z"/><path d="M4 8v9l8 4 8-4V8M12 13v8"/></svg><span>Produtos</span></button><button data-module="orders" title="Pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h7"/></svg><span>Pedidos</span></button><button class="sidebar-more-trigger" type="button" data-admin-more aria-expanded="false" aria-controls="adminMoreMenu" title="Mais opções"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Mais</span></button></nav><div class="sidebar-more-menu" id="adminMoreMenu" aria-label="Mais opções"><button data-view="categories" title="Categorias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg><span>Categorias</span></button><button data-module="production" title="Produção e custos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg><span>Produção</span></button><button data-module="company" title="Dados da empresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-3h4v3"/></svg><span>Dados da empresa</span></button><button class="logout" id="logout" title="Sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sair</span></button></div></aside>
 <script>
-(()=> {
- const sidebar=document.querySelector('.app .sidebar');
+(()=>{
+ const sidebar=document.querySelector('.sidebar');
  const trigger=sidebar?.querySelector('[data-admin-more]');
  const menu=sidebar?.querySelector('#adminMoreMenu');
  if(!sidebar||!trigger||!menu)return;
- const close=({restoreFocus=false}={})=>{
-  menu.classList.remove('is-open');
-  trigger.setAttribute('aria-expanded','false');
+ const isOpen=()=>trigger.getAttribute('aria-expanded')==='true';
+ const setOpen=(open,{restoreFocus=false}={})=>{
+  menu.classList.toggle('is-open',open);
+  trigger.setAttribute('aria-expanded',String(open));
+  trigger.classList.toggle('is-active',open||Boolean(menu.querySelector('button.active')));
   if(restoreFocus)trigger.focus();
  };
  trigger.addEventListener('click',event=>{
   event.preventDefault();
   event.stopPropagation();
-  const willOpen=trigger.getAttribute('aria-expanded')!=='true';
-  menu.classList.toggle('is-open',willOpen);
-  trigger.setAttribute('aria-expanded',String(willOpen));
+  setOpen(!isOpen());
  });
  menu.addEventListener('click',event=>{
-  const item=event.target.closest('button');
-  if(item)close();
+  const target=event.target instanceof Element?event.target:event.target?.parentElement;
+  if(target?.closest('button'))setOpen(false);
  });
  document.addEventListener('click',event=>{
-  if(!sidebar.contains(event.target))close();
+  if(isOpen()&&!sidebar.contains(event.target))setOpen(false);
  });
  document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&menu.classList.contains('is-open'))close({restoreFocus:true});
+  if(event.key==='Escape'&&isOpen())setOpen(false,{restoreFocus:true});
  });
- const syncActive=()=>{
-  trigger.classList.toggle('is-active',Boolean(menu.querySelector('button.active')));
- };
  document.addEventListener('click',event=>{
-  if(event.target.closest('[data-view],[data-module]'))requestAnimationFrame(syncActive);
+  const target=event.target instanceof Element?event.target:event.target?.parentElement;
+  if(target?.closest('[data-view],[data-module]'))requestAnimationFrame(()=>{
+   trigger.classList.toggle('is-active',Boolean(menu.querySelector('button.active')));
+  });
  });
- syncActive();
+ document.addEventListener('admin:view-changed',()=>{
+  trigger.classList.toggle('is-active',Boolean(menu.querySelector('button.active')));
+ });
+ setOpen(false);
 })();
 </script>
 <main class="main" id="app"><header class="top"><div><h1 id="pageTitle">Visão geral</h1><p class="muted">Gerencie o cardápio da sua loja.</p></div><a class="btn soft admin-menu-link" href="/cardapio.html" target="_blank">Ver cardápio <span aria-hidden="true"></span></a></header>
