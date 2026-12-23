@@ -97,6 +97,9 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
 }));
 app.use(express.static(path.join(__dirname, "src", "public"), staticOptions));
 
+// Página inicial pública da loja.
+app.get("/", (_req, res) => res.redirect(302, "/cardapio.html"));
+
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
