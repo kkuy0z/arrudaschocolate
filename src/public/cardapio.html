@@ -451,8 +451,11 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         : '<span class="no-photo">Arruda\'s Chocolates</span>';
       const promoNote=Number(product.preco_promocional)>0&&Number(product.quantidade_minima_promocional)>0?'<small>'+money(product.preco_promocional)+' cada a partir de '+Number(product.quantidade_minima_promocional)+' unidades</small>':'';
       const options=readProductOptions(product);
-      const optionNote=options.groups.length||options.packages.length?'<small>Escolha sabor e/ou pacote ao adicionar</small>':'';
-      return '<article class="card"><div class="photo">'+photo+badge+'</div><div class="card-body"><div class="product-category">'+esc(product.categoria_nome||"Especialidade")+'</div><h3>'+esc(product.nome)+'</h3><p class="description">'+esc(product.descricao||"Preparado artesanalmente para você.")+'</p><div class="product-bottom"><div class="price">'+(options.packages.length?'A partir de ':'')+money(product.preco)+(product.unitario?'<small>por unidade</small>':'')+promoNote+optionNote+'</div><button class="add-button" type="button" data-add="'+Number(product.id)+'" aria-label="Escolher opções de '+esc(product.nome)+'" title="Escolher opções">+</button></div></div></article>';
+      const optionNote=options.groups.length||options.packages.length?'<small>Escolha uma opção ao adicionar</small>':'';
+      const hasPrice=Number(product.preco)>0;
+      const priceLabel=hasPrice?(options.packages.length?'A partir de ':'')+money(product.preco)+(product.unitario?'<small>por unidade</small>':'')+promoNote+optionNote:'Preço a confirmar'+optionNote;
+      const addControl=hasPrice?'<button class="add-button" type="button" data-add="'+Number(product.id)+'" aria-label="Escolher opções de '+esc(product.nome)+'" title="Escolher opções">+</button>':'<button class="add-button" type="button" disabled aria-label="Preço ainda não cadastrado" title="Preço a confirmar">—</button>';
+      return '<article class="card"><div class="photo">'+photo+badge+'</div><div class="card-body"><div class="product-category">'+esc(product.categoria_nome||"Especialidade")+'</div><h3>'+esc(product.nome)+'</h3><p class="description">'+esc(product.descricao||"Preparado artesanalmente para você.")+'</p><div class="product-bottom"><div class="price">'+priceLabel+'</div>'+addControl+'</div></div></article>';
     }
     function getFilteredProducts(){
       const query = normalize($("search").value || $("searchMobile").value);
