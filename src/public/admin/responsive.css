@@ -1,0 +1,244 @@
+/* Arruda's Chocolates — responsividade estrutural do painel administrativo
+   Camada carregada por último em /admin/ para prevalecer sobre estilos legados.
+   Não altera rotas, autenticação, APIs ou comportamento dos módulos. */
+
+:root{
+  --admin-safe-top:env(safe-area-inset-top,0px);
+  --admin-safe-right:env(safe-area-inset-right,0px);
+  --admin-safe-bottom:env(safe-area-inset-bottom,0px);
+  --admin-safe-left:env(safe-area-inset-left,0px);
+  --admin-ink:#231710;
+  --admin-ink-2:#2c1d14;
+  --admin-gap:clamp(10px,1.5vw,18px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{
+  width:100%;
+  max-width:100%;
+  min-width:320px;
+  overflow-x:clip;
+}
+body{padding-left:var(--admin-safe-left);padding-right:var(--admin-safe-right)}
+#app,.app,#adminModules,#overviewView,.module-view,
+#productsContent,#categoriesContent,#ordersContent,#productionContent,
+#companyContent,#settingsContent,#historyContent,
+.app .main,.app .sidebar,.app .top,.app .panel,.app .panel-head,
+.app .stats,.app .dashboard-grid,.app .form-grid,
+#adminModules section,#adminModules article,#adminModules form,
+#ordersContent form,#ordersContent section,#ordersContent article{
+  min-width:0;
+  max-width:100%;
+}
+#app,.app,.app .main,#adminModules,.module-view{overflow-x:clip}
+.app{width:100%;min-height:100vh;min-height:100svh}
+.app .main{
+  width:auto;
+  min-width:0;
+  max-width:1600px;
+  margin-left:108px;
+  margin-right:0;
+  padding-top:calc(42px + var(--admin-safe-top));
+  padding-right:clamp(18px,3.5vw,56px);
+  padding-bottom:calc(42px + var(--admin-safe-bottom));
+  padding-left:clamp(18px,3.5vw,56px);
+}
+.app .top,.app .panel-head,.app .dashboard-actions,
+.app .actions,.app .orders-filterbar,.app .orders-panel-heading,
+.app .category-picker-heading,.app .production-tabs,
+.app .channel-toolbar,.app .channel-filters,.app .orders-toolbar{
+  min-width:0;
+  flex-wrap:wrap;
+  gap:var(--admin-gap);
+}
+.app .top>* ,.app .panel-head>*{min-width:0;max-width:100%}
+.app .top h1,.app .panel h2,.app .panel-head h2{
+  min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;
+  text-overflow:clip;overflow:visible;
+}
+.app .panel{min-width:0;max-width:100%;padding:clamp(14px,2vw,26px)}
+.app .stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--admin-gap);
+}
+.app .stat{min-width:0;max-width:100%;padding:clamp(14px,1.8vw,23px)}
+.app .stat strong{min-width:0;max-width:100%;overflow-wrap:anywhere;font-size:clamp(21px,2.3vw,34px)}
+.app .dashboard-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--admin-gap);
+  min-width:0;
+}
+.app .dashboard-grid>*{min-width:0;max-width:100%}
+.app .form-grid,.app .orders-form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 var(--admin-gap);
+  min-width:0;
+}
+.app .form-grid>* ,.app .orders-form-grid>*{min-width:0;max-width:100%}
+.app input,.app select,.app textarea,.app button{max-width:100%;min-width:0}
+.app input:not([type=checkbox]):not([type=radio]),
+.app select,.app textarea{width:100%}
+.app button,.app .btn,.app [role=button]{min-height:44px}
+.app .actions,.app .dashboard-actions{display:flex;flex-wrap:wrap;align-items:center}
+.app .actions>*{flex:0 1 auto}
+.app .table-wrap,.app .table-responsive,
+.app [class*="table-wrap"],.app [class*="table-host"]{
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.app .table-wrap table,.app .table-responsive table,
+.app [class*="table-wrap"] table,.app [class*="table-host"] table{
+  width:max-content;
+  min-width:100%;
+  max-width:none;
+  border-collapse:separate;
+}
+.app .chart-panel,.app .chart-wrap,#revenueChartPanel,#revenueChartWrap{
+  min-width:0;max-width:100%;
+}
+.app .chart-wrap{
+  position:relative;
+  width:100%;
+  height:clamp(220px,32vw,320px);
+  min-height:220px;
+  max-height:360px;
+}
+#revenueChartPanel{width:100%;max-width:100%;min-width:0}
+#revenueChartWrap{width:100%;max-width:100%;min-width:0;overflow:hidden}
+#adminRevenueChart{
+  display:block;
+  width:100%!important;
+  max-width:100%!important;
+}
+.app .draft-bar{
+  max-width:calc(100vw - 32px);
+  flex-wrap:wrap;
+  gap:10px;
+  padding-bottom:calc(13px + var(--admin-safe-bottom));
+}
+.app .toast{max-width:min(420px,calc(100vw - 24px));overflow-wrap:anywhere}
+
+/* Dialogs e drawers: cabeçalho/rodapé preservados, corpo com rolagem própria. */
+:where([role="dialog"],[aria-modal="true"],.modal,.modal-dialog,.modal-card,
+       .dialog,.dialog-card,.drawer,.drawer-panel,.leave-dialog){
+  box-sizing:border-box;
+  max-width:100%;
+}
+:where([role="dialog"],[aria-modal="true"],.modal,.modal-dialog,
+       .dialog,.drawer,.drawer-panel,.leave-dialog){
+  max-height:100vh;
+  max-height:100svh;
+  max-height:100dvh;
+}
+:where(.modal-content,.modal-card,.dialog-card,.drawer-content,.drawer-body,
+       .modal-body,.dialog-body){
+  min-width:0;
+  max-width:100%;
+  max-height:calc(100dvh - 32px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.leave-dialog{padding:max(12px,var(--admin-safe-top)) 12px max(12px,var(--admin-safe-bottom))}
+.leave-card{width:min(100%,420px);max-width:100%;max-height:calc(100dvh - 24px);overflow-y:auto}
+
+/* Tablet: rail estreita, conteúdo sem competir com a navegação. */
+@media (min-width:768px) and (max-width:1023px){
+  .app .sidebar{
+    position:fixed;z-index:40;left:10px;top:calc(10px + var(--admin-safe-top));
+    bottom:calc(10px + var(--admin-safe-bottom));width:64px;
+    padding:12px 4px;gap:8px;
+  }
+  .app .nav{min-width:0;width:100%;gap:5px}
+  .app .nav button,.app .logout{width:54px;min-width:0;min-height:52px}
+  .app .main{width:auto;margin-left:84px;margin-right:0;padding:30px clamp(16px,2.5vw,26px)}
+  .app .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .stat:last-child{grid-column:auto}
+  .app .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .top{align-items:flex-start}
+  #app .top>a.btn{white-space:normal;flex:0 1 auto}
+  .app .orders-manual-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .orders-form-section{min-width:0}
+}
+
+/* Mobile: barra inferior com navegação horizontal independente. */
+@media (max-width:767px){
+  html{scroll-padding-top:calc(12px + var(--admin-safe-top))}
+  .app .sidebar{
+    position:fixed;z-index:60;
+    inset:auto calc(8px + var(--admin-safe-right)) calc(8px + var(--admin-safe-bottom)) calc(8px + var(--admin-safe-left));
+    width:auto;height:auto;min-height:66px;max-height:92px;
+    margin:0;padding:7px 8px;
+    display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+    gap:6px;border-radius:15px;
+    background:rgba(255,255,255,.97);
+    box-shadow:0 8px 28px rgba(35,23,16,.16);
+  }
+  .app .sidebar-brand{flex:0 0 38px;width:38px;min-width:38px;margin:0}
+  .app .sidebar .brand-logo{width:34px;height:34px}
+  .app .nav{
+    flex:1 1 auto;min-width:0;width:auto;max-width:100%;
+    display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
+    gap:4px;margin:0;padding:0 2px;
+    overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+    scrollbar-width:none;
+  }
+  .app .nav::-webkit-scrollbar{display:none}
+  .app .nav button{
+    flex:0 0 48px;width:48px;min-width:48px;min-height:48px;
+    padding:5px 3px;white-space:normal;overflow:hidden;
+  }
+  .app .nav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .app .logout{
+    flex:0 0 44px;width:44px;min-width:44px;min-height:48px;
+    margin:0;padding:5px 2px;
+  }
+  .app .main{
+    width:100%;max-width:none;min-width:0;margin:0;
+    padding:calc(20px + var(--admin-safe-top)) 14px calc(104px + var(--admin-safe-bottom));
+  }
+  .app .top{align-items:flex-start;justify-content:flex-start;gap:10px;margin-bottom:22px}
+  .app .top h1{font-size:clamp(24px,7vw,32px);line-height:1.15}
+  .app .top>a.btn{white-space:normal;flex:0 1 auto}
+  .app .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .app .stat:last-child{grid-column:auto}
+  .app .dashboard-grid{grid-template-columns:minmax(0,1fr)}
+  .app .form-grid,.app .orders-form-grid{grid-template-columns:minmax(0,1fr)}
+  .app .orders-manual-form{grid-template-columns:minmax(0,1fr)}
+  .app .orders-form-section,.app .orders-items-section{grid-column:1}
+  .app .orders-filterbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .app .orders-filterbar>*{min-width:0;max-width:100%}
+  .app .orders-refresh-button{grid-column:1/-1;width:100%}
+  .app .panel-head{align-items:flex-start;flex-wrap:wrap}
+  .app .draft-bar{
+    left:8px;right:8px;bottom:calc(82px + var(--admin-safe-bottom));
+    max-width:calc(100vw - 16px);
+  }
+  .app .toast{left:12px;right:12px;bottom:calc(84px + var(--admin-safe-bottom));max-width:none}
+}
+@media (max-width:420px){
+  .app .main{padding-left:12px;padding-right:12px}
+  .app .panel{padding:14px}
+  .app .stats{grid-template-columns:minmax(0,1fr)}
+  .app .stat:last-child{grid-column:auto}
+  .app .orders-filterbar{grid-template-columns:minmax(0,1fr)}
+  .app .orders-refresh-button{grid-column:auto}
+  .app .orders-form-section{padding:13px}
+  .app .sidebar{inset-inline:6px;padding-inline:6px;gap:4px}
+  .app .sidebar-brand{flex-basis:34px;width:34px;min-width:34px}
+  .app .sidebar .brand-logo{width:30px;height:30px}
+  .app .nav{gap:2px}
+  .app .nav button{flex-basis:44px;width:44px;min-width:44px}
+  .app .logout{flex-basis:40px;width:40px;min-width:40px}
+  .app .draft-bar{left:6px;right:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  .app .sidebar,.app .nav button{transition:none}
+}
