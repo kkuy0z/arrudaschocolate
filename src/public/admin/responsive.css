@@ -361,3 +361,75 @@ body{padding-left:var(--admin-safe-left);padding-right:var(--admin-safe-right)}
     outline:3px solid #5a3827!important;outline-offset:3px!important;
   }
 }
+
+
+/* Navegação "Mais" — comportamento consistente em desktop, tablet e mobile. */
+.app .sidebar{position:fixed;isolation:isolate}
+.app .sidebar-more-menu{
+  display:none;position:absolute;left:calc(100% + 12px);right:auto;top:auto;bottom:12px;
+  width:min(260px,calc(100vw - 120px));max-width:calc(100vw - 32px);
+  max-height:min(70vh,520px);overflow-y:auto;overscroll-behavior:contain;
+  flex-direction:column;align-items:stretch;gap:5px;padding:10px;
+  border:1px solid rgba(44,29,20,.14);border-radius:14px;background:#fff;
+  box-shadow:0 14px 38px rgba(35,23,16,.2);z-index:1001;
+}
+.app .sidebar-more-menu.is-open{display:flex}
+.app .sidebar-more-menu>button{
+  display:flex;flex:0 0 auto;flex-direction:row;align-items:center;justify-content:flex-start;
+  gap:11px;width:100%;min-width:0;min-height:46px;height:auto;padding:10px 12px;
+  border:1px solid transparent;border-radius:9px;background:transparent;color:var(--admin-ink-2);
+  text-align:left;white-space:normal;font-size:12px;
+}
+.app .sidebar-more-menu>button span{
+  display:block;min-width:0;max-width:none;overflow:visible;white-space:normal;
+  overflow-wrap:anywhere;text-overflow:clip;font-size:12px;line-height:1.35;
+}
+.app .sidebar-more-menu>button svg{width:19px;height:19px;flex:0 0 19px}
+.app .sidebar-more-menu>button:hover,.app .sidebar-more-menu>button.active{
+  background:#f5eee9;border-color:rgba(44,29,20,.1)
+}
+.app .sidebar-more-menu>.logout{margin:3px 0 0;border-top:1px solid #eadfd8;border-radius:0 0 8px 8px}
+.app .sidebar-more-trigger{flex:0 0 auto}
+.app .sidebar-more-trigger.is-active{background:#f4eee9;color:var(--admin-ink);border-color:rgba(44,29,20,.12)}
+@media(min-width:768px){.app .sidebar-more-menu{left:calc(100% + 12px);bottom:12px;top:auto}}
+@media(max-width:767px){
+  .app .sidebar{overflow:visible!important}
+  .app .sidebar-more-menu{
+    position:fixed!important;
+    inset:auto calc(12px + env(safe-area-inset-right,0px)) calc(82px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))!important;
+    width:auto!important;max-width:none!important;max-height:min(62dvh,440px)!important;z-index:1001!important;
+  }
+  .app .sidebar-more-menu.is-open{display:flex!important}
+  .app .sidebar-more-trigger{min-width:0!important;width:100%!important}
+  .app .main{
+    width:100%!important;max-width:none!important;margin:0!important;
+    padding-left:clamp(12px,4vw,20px)!important;padding-right:clamp(12px,4vw,20px)!important;
+    padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+  }
+  .app .nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;overflow:visible!important}
+  .app .nav>button,.app .nav>.sidebar-more-trigger{
+    width:100%!important;min-width:0!important;max-width:100%!important;
+    min-height:50px!important;height:50px!important;padding:4px 2px!important;
+  }
+  .app .nav>button span,.app .nav>.sidebar-more-trigger span{
+    display:block!important;white-space:nowrap!important;overflow:visible!important;
+    text-overflow:clip!important;font-size:clamp(9px,2.5vw,10px)!important;
+  }
+  .app .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .app .dashboard-grid,.app .form-grid,.app .orders-form-grid,.app .orders-manual-form{
+    grid-template-columns:minmax(0,1fr)!important
+  }
+  .app .panel,.app .stat,.app .module-view,.app .production-pane{min-width:0!important;max-width:100%!important}
+  .app .top{flex-direction:column!important;align-items:flex-start!important}
+  .app .top>*{max-width:100%!important}
+  .app .table-wrap,.app [class*="table-host"],.app [class*="table-wrap"]{
+    width:100%!important;max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch
+  }
+}
+@media(max-width:420px){
+  .app .stats{grid-template-columns:minmax(0,1fr)!important}
+  .app .panel{padding:13px!important}
+  .app .sidebar{inset-inline:6px!important;padding-inline:6px!important}
+  .app .nav{gap:3px!important}
+}
+@media(prefers-reduced-motion:reduce){.app .sidebar-more-menu,.app .sidebar-more-trigger{transition:none!important}}
