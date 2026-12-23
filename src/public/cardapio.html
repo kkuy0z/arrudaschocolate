@@ -340,7 +340,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
   <script>
     const $ = id => document.getElementById(id);
     const WHATSAPP_NUMBER = "5511947802179";
-    const CART_STORAGE_KEY = "arrudas_cart_v1";
+    const CART_STORAGE_KEY = "arrudas_cart_v2";
     let selected = "";
     let allProducts = [];
     let categoriesData = [];
@@ -374,19 +374,19 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
             categoria_slug: String(item.categoria_slug || "").slice(0,120),
             preco_promocional: Number.isFinite(Number(item.preco_promocional)) && Number(item.preco_promocional) > 0 ? Number(item.preco_promocional) : null,
             quantidade_minima_promocional: Number.isInteger(Number(item.quantidade_minima_promocional)) && Number(item.quantidade_minima_promocional) > 0 ? Number(item.quantidade_minima_promocional) : null,
-            quantity: Math.min(99, Number(item.quantity))
+            tiers: Array.isArray(item.tiers) ? item.tiers.filter(tier=>Number(tier.min)>0&&Number(tier.unitPrice)>=0).map(tier=>({min:Number(tier.min),unitPrice:Number(tier.unitPrice)})) : [],
+            quantity: Math.min(999, Number(item.quantity))
           };
         });
       } catch { return []; }
     }
     function persistCart(){ localStorage.setItem(CART_STORAGE_KEY,JSON.stringify(cart)); }
-    function cartUnitPrice(item){
-      const minimum=Number(item.quantidade_minima_promocional)||0;
-      const promo=Number(item.preco_promocional)||0;
-      const groupedQuantity=cart.filter(entry=>Number(entry.id)===Number(item.id)&&Number(entry.preco_promocional)===promo&&Number(entry.quantidade_minima_promocional)===minimum).reduce((sum,entry)=>sum+Number(entry.quantity||0),0);
-      return minimum>0&&promo>0&&groupedQuantity>=minimum?promo:Number(item.price)||0;
+    function tierUnitPrice(tiers,quantity,fallback){
+      const applicable=(Array.isArray(tiers)?tiers:[]).filter(tier=>Number(tier.min)<=quantity).sort((a,b)=>Number(a.min)-Number(b.min)).pop();
+      return applicable?Number(applicable.unitPrice):Number(fallback)||0;
     }
-    function cartItemSubtotal(item){return cartUnitPrice(item)*item.quantity;}
+    function cartUnitPrice(item){return tierUnitPrice(item.tiers,item.quantity,item.price);}
+    function cartItemSubtotal(item){return Math.round(cartUnitPrice(item)*item.quantity*100)/100;}
     function showToast(message){
       $("toast").textContent = message;
       $("toast").classList.add("show");
@@ -485,7 +485,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     function readProductOptions(product){
       let raw=product?.opcoes||product?.options||null;
       if(typeof raw==="string"){try{raw=JSON.parse(raw)}catch{raw=null}}
-      return {groups:Array.isArray(raw?.groups)?raw.groups:[],packages:Array.isArray(raw?.packages)?raw.packages:[]};
+      return {groups:Array.isArray(raw?.groups)?raw.groups:[],packages:Array.isArray(raw?.packages)?raw.packages:[],tiers:Array.isArray(raw?.tiers)?raw.tiers:[]};
     }
     function closeProductOptions(){
       const modal=$("productOptionModal");
@@ -496,13 +496,14 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     function updateOptionPrice(){
       if(!pendingProduct)return;
       const config=readProductOptions(pendingProduct);
-      const pack=$("productOptionFields").querySelector("[data-package]");
-      const price=pack?Number(config.packages[Number(pack.value)]?.price)||Number(pendingProduct.preco):Number(pendingProduct.preco);
-      $("productOptionPrice").textContent=money(price);
+      const quantity=Math.max(1,Math.min(999,Number($("productOptionQuantity")?.value)||1));
+      const unitPrice=tierUnitPrice(config.tiers,quantity,pendingProduct.preco);
+      $("productOptionPrice").textContent=money(unitPrice*quantity);
+      const detail=$("productOptionPriceDetail");
+      if(detail)detail.textContent=money(unitPrice)+" por unidade · "+quantity+" unidade(s)";
     }
     function openProductOptions(product,opener){
       const config=readProductOptions(product);
-      if(!config.groups.length&&!config.packages.length){addConfiguredProduct(product,[],null);return}
       pendingProduct=product;pendingOpener=opener;
       $("productOptionTitle").textContent=product.nome;
       const fields=[];
@@ -510,28 +511,27 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         const options=Array.isArray(group.options)?group.options:[];
         fields.push('<fieldset class="product-option-field"><label for="productOptionGroup'+index+'">'+esc(group.label||"Opção")+'</label><select id="productOptionGroup'+index+'" data-option-group="'+esc(group.key||String(index))+'" required>'+options.map(option=>'<option value="'+esc(option.value??option.label)+'">'+esc(option.label??option.value)+'</option>').join("")+'</select></fieldset>');
       });
-      if(config.packages.length){
-        fields.push('<fieldset class="product-option-field"><label for="productOptionPackage">Tamanho do pacote</label><select id="productOptionPackage" data-package required>'+config.packages.map((pack,index)=>'<option value="'+index+'">'+esc(pack.label)+' · '+money(pack.price)+'</option>').join("")+'</select></fieldset>');
-      }
-      $("productOptionFields").innerHTML=fields.join("")+'<p class="product-option-description" id="productOptionDescription">'+esc(product.descricao||"Selecione as opções para adicionar o produto à sacola.")+'</p>';
+      fields.push('<fieldset class="product-option-field"><label for="productOptionQuantity">Quantidade</label><input id="productOptionQuantity" data-product-quantity type="number" inputmode="numeric" min="1" max="999" step="1" value="1" required></fieldset>');
+      $("productOptionFields").innerHTML=fields.join("")+'<p class="product-option-description" id="productOptionDescription">'+esc(product.descricao||"Informe a quantidade desejada.")+'</p><p class="product-option-description" id="productOptionPriceDetail" aria-live="polite"></p>';
       $("productOptionModal").hidden=false;document.body.classList.add("locked");updateOptionPrice();
-      const first=$("productOptionFields").querySelector("select");if(first)first.focus();else $("productOptionConfirm").focus();
+      const first=$("productOptionFields").querySelector("select, input");if(first)first.focus();else $("productOptionConfirm").focus();
     }
-    function addConfiguredProduct(product,selections,pack){
+    function addConfiguredProduct(product,selections,quantity){
       const optionLabel=selections.map(option=>option.label).join(" · ");
-      const packageLabel=pack?.label||"";
-      const displayName=[product.nome,optionLabel,packageLabel].filter(Boolean).join(" — ");
-      const price=pack?Number(pack.price):Number(product.preco);
-      const selectionKey=JSON.stringify({selections:selections.map(option=>({key:option.key,value:option.value})),package:packageLabel});
+      const displayName=[product.nome,optionLabel].filter(Boolean).join(" — ");
+      const price=Number(product.preco)||0;
+      const config=readProductOptions(product);
+      const tiers=config.tiers.map(tier=>({min:Number(tier.min),unitPrice:Number(tier.unitPrice)}));
+      const selectionKey=JSON.stringify({selections:selections.map(option=>({key:option.key,value:option.value}))});
       const cartKey=String(product.id)+"::"+selectionKey;
       const existing=cart.find(item=>item.cartKey===cartKey);
       if(existing){
-        if(existing.quantity>=99){showToast("Limite de 99 unidades por opção.");return}
-        existing.quantity+=1;
+        if(existing.quantity+quantity>999){showToast("Limite de 999 unidades por produto.");return}
+        existing.quantity+=quantity;
       }else{
-        cart.push({id:Number(product.id),cartKey,name:product.nome,displayName,price,image:product.imagem||"",unitario:pack?false:Boolean(product.unitario),categoria_slug:product.categoria_slug||"",preco_promocional:Number(product.preco_promocional)||null,quantidade_minima_promocional:Number(product.quantidade_minima_promocional)||null,quantity:1,optionLabel,packageLabel});
+        cart.push({id:Number(product.id),cartKey,name:product.nome,displayName,price,image:product.imagem||"",unitario:true,categoria_slug:product.categoria_slug||"",tiers,quantity,optionLabel});
       }
-      persistCart();renderCart();showToast(displayName+" adicionado à sacola");
+      persistCart();renderCart();showToast(quantity+" unidade(s) de "+displayName+" adicionada(s) à sacola");
     }
     function confirmProductOptions(){
       if(!pendingProduct)return;
@@ -541,9 +541,10 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         const option=(group?.options||[]).find(item=>String(item.value??item.label)===select.value);
         return {key:select.dataset.optionGroup,value:select.value,label:option?.label??option?.value??select.value};
       });
-      const packageSelect=$("productOptionFields").querySelector("[data-package]");
-      const pack=packageSelect?config.packages[Number(packageSelect.value)]:null;
-      const product=pendingProduct;closeProductOptions();addConfiguredProduct(product,selections,pack);
+      const quantityInput=$("productOptionFields").querySelector("[data-product-quantity]");
+      const quantity=Number(quantityInput?.value);
+      if(!Number.isInteger(quantity)||quantity<1||quantity>999){showToast("Informe uma quantidade entre 1 e 999.");quantityInput?.focus();return}
+      const product=pendingProduct;closeProductOptions();addConfiguredProduct(product,selections,quantity);
     }
     function addToCart(id,opener){
       const product=allProducts.find(item=>Number(item.id)===id);
@@ -554,7 +555,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       const item=cart.find(entry=>entry.cartKey===cartKey||(!entry.cartKey&&String(entry.id)===cartKey));
       if(!item)return;
       const next=item.quantity+delta;
-      if(next>99){showToast("Limite de 99 unidades por opção.");return}
+      if(next>999){showToast("Limite de 999 unidades por produto.");return}
       item.quantity=next;
       if(item.quantity<=0)cart=cart.filter(entry=>entry!==item);
       persistCart();renderCart();
