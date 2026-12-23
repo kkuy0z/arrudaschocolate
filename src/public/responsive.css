@@ -105,3 +105,50 @@ body{min-height:100vh;min-height:100svh}
   html{scroll-behavior:auto}
   :where(*,*::before,*::after){scroll-behavior:auto;transition-duration:0.01ms;animation-duration:0.01ms;animation-iteration-count:1}
 }
+
+
+/* Hardening final de responsividade, acessibilidade e superfícies de pagamento. */
+:root{
+  --ds-space-1:4px;--ds-space-2:8px;--ds-space-3:12px;--ds-space-4:16px;
+  --ds-space-5:20px;--ds-space-6:24px;
+  --ds-z-header:30;--ds-z-drawer:60;--ds-z-dialog:120;--ds-z-toast:140;
+  --ds-radius-control:10px;
+  --ds-ink:#231710;--ds-ink-2:#2c1d14;
+}
+html{scrollbar-gutter:stable}
+body{overflow-x:clip}
+:where(button,a,[role="button"],input,select,textarea){min-width:0}
+:where(button,a,[role="button"]){min-height:44px}
+:where(input:not([type="checkbox"]):not([type="radio"]),select,textarea){min-height:44px;font-size:16px}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid #8b6a52;outline-offset:3px;
+  box-shadow:0 0 0 2px rgba(255,253,250,.95);
+}
+:where(.price,.total,.subtotal,.cart-total,.bag-count,.quantity,.stat strong,[data-money]){
+  font-variant-numeric:tabular-nums;
+}
+:where(.modal,.dialog,.drawer,[role="dialog"],[aria-modal="true"]){
+  box-sizing:border-box;overscroll-behavior:contain;
+}
+:where(.modal-content,.dialog-content,.modal-body,.dialog-body,.drawer-body){
+  min-width:0;min-height:0;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+:where(img,video,canvas,iframe){max-width:100%}
+@media (max-width:767px){
+  html,body{width:100%;max-width:100%;overflow-x:clip}
+  :where(.grid,.form-grid,.dashboard-grid,.stats){min-width:0}
+}
+@media (max-width:380px){
+  :where(.panel,.card,.modal-card,.dialog-card){min-width:0;max-width:100%}
+  :where(.actions,.storefront-actions,.product-option-footer){flex-wrap:wrap}
+  :where(.actions,.storefront-actions,.product-option-footer)>*{min-width:0;max-width:100%}
+}
+@media (orientation:landscape) and (max-height:520px){
+  :where(.modal,.dialog,.drawer,[role="dialog"],[aria-modal="true"]){
+    max-height:calc(100dvh - 16px);overflow-y:auto;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
