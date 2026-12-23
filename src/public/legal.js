@@ -47,11 +47,12 @@
     if(read()) return;
     const box=document.createElement("section");
     box.className="cookie-consent";box.setAttribute("role","dialog");box.setAttribute("aria-modal","false");box.setAttribute("aria-labelledby","cookieTitle");
-    box.innerHTML='<h2 id="cookieTitle">Preferências de cookies</h2><p>Utilizamos armazenamento estritamente necessário para guardar sua escolha. Não ativamos analytics ou publicidade neste site sem consentimento. Consulte o <a href="/legal.html#cookies">Aviso de Cookies</a>.</p><div class="cookie-actions"><button type="button" data-cookie-accept>Permitir opcionais</button><button type="button" class="secondary" data-cookie-reject>Rejeitar opcionais</button><button type="button" class="secondary" data-cookie-necessary>Apenas necessários</button></div>';
+    box.innerHTML='<h2 id="cookieTitle">Preferências de cookies</h2><p>Utilizamos armazenamento estritamente necessário para guardar sua escolha. Não ativamos analytics ou publicidade neste site sem consentimento. Consulte o <a href="/legal.html#cookies">Aviso de Cookies</a>.</p><div class="cookie-actions"><button type="button" data-cookie-accept>Permitir opcionais</button><button type="button" class="secondary" data-cookie-reject>Rejeitar opcionais</button><button type="button" class="secondary" data-cookie-necessary>Apenas necessários</button><button type="button" class="secondary" data-cookie-close aria-label="Fechar aviso de cookies">Fechar</button></div>';
     document.body.append(box);
     box.querySelector("[data-cookie-accept]").onclick=()=>save("accepted");
     box.querySelector("[data-cookie-reject]").onclick=()=>save("rejected");
     box.querySelector("[data-cookie-necessary]").onclick=()=>save("necessary");
+    box.querySelector("[data-cookie-close]").onclick=()=>save("necessary");
   }
   document.addEventListener("click",e=>{if(e.target.closest("[data-cookie-settings]")){localStorage.removeItem(KEY);localStorage.removeItem(LEGACY_KEY);document.cookie=KEY+"=; max-age=0; path=/; SameSite=Lax";render();document.querySelector(".cookie-consent")?.querySelector("button")?.focus();}});
   fetch("/api/empresa/publica").then(r=>r.ok?r.json():null).then(company=>{
