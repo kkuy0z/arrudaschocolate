@@ -697,7 +697,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       if(!cart.length){showToast("Adicione produtos à sacola antes de continuar.");return}
       const popup=window.open("about:blank","_blank");
       try{
-        const response=await fetch("/api/tracking/redirect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channel,sourceParams:(()=>{try{const consent=JSON.parse(localStorage.getItem("arruda_cookie_consent_v1")||"null");return consent?.analytics===true?sourceParams:{}}catch{return {}}})(),analyticsConsent:(()=>{try{return JSON.parse(localStorage.getItem("arruda_cookie_consent_v1")||"null")?.analytics===true}catch{return false}})()})});
+        const response=await fetch("/api/tracking/redirect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channel,sourceParams:(()=>{try{const consent=JSON.parse(localStorage.getItem("arruda_cookie_consent_v1")||"null");const choice=localStorage.getItem("cookieConsent");return (choice==="accepted"||consent?.analytics===true)?sourceParams:{}}catch{return {}}})(),analyticsConsent:(()=>{try{return localStorage.getItem("cookieConsent")==="accepted"||JSON.parse(localStorage.getItem("arruda_cookie_consent_v1")||"null")?.analytics===true}catch{return false}})()})});
         const result=await response.json().catch(()=>({}));
         if(!response.ok||!result.url)throw new Error(result.erro||"Não foi possível registrar o redirecionamento.");
         if(popup)popup.location.href=result.url;else location.href=result.url;
