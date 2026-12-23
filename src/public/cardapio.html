@@ -302,7 +302,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     <div class="header-actions">
       <input class="header-search" id="search" type="search" placeholder="Buscar um sabor..." aria-label="Buscar produtos">
       <button class="bag-button" id="cartOpen" type="button" aria-label="Abrir sacola"><span>Sacola</span><span class="bag-count" id="cartCount">0</span></button>
-      <button class="menu-button" id="mobileMenuToggle" type="button" aria-expanded="false" aria-controls="header-navigation" aria-label="Abrir navegação">Menu</button>
+      <button class="menu-button" id="mobileMenuToggle" type="button" aria-expanded="false" aria-controls="header-navigation" aria-label="Abrir navegação"><span></span><span></span><span></span></button>
     </div>
   </header>
 
@@ -341,6 +341,11 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         </div>
         <section class="grid" id="products"><div class="empty">Carregando nosso cardápio...</div></section>
       </section>
+      <aside class="cart-drawer desktop-cart" id="cartDrawer" aria-label="Sua sacola" aria-hidden="true" tabindex="-1">
+        <div class="drawer-head"><h2>Sua sacola</h2><button class="drawer-close" id="cartClose" type="button" aria-label="Fechar sacola">×</button></div>
+        <div class="cart-items" id="cartItems"><div class="cart-empty"><strong>Sua sacola está vazia</strong>Adicione seus favoritos para montar seu pedido.</div></div>
+        <div class="cart-summary"><div class="cart-total"><span>Total parcial</span><strong id="cartTotal">R$ 0,00</strong></div><button class="checkout-button" id="checkoutButton" type="button" disabled>Finalizar pedido </button><p class="cart-note">Cadastro obrigatório para comprar pelo site. Pagamento por Pix ou cartão.</p><p class="marketplace-label">Peça também pelos aplicativos</p><div class="marketplace-checkouts" id="marketplaceCheckouts"><button type="button" data-marketplace="ifood" disabled>iFood</button><button type="button" data-marketplace="99food" disabled>99Food</button><button type="button" data-marketplace="keeta" disabled>Keeta</button></div></div>
+      </aside>
     </div>
   </main>
 
@@ -357,11 +362,6 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     <button type="button" id="mobileBagOpen">Ver sacola</button>
   </div>
   <div class="drawer-backdrop" id="cartBackdrop"></div>
-  <aside class="cart-drawer" id="cartDrawer" aria-label="Sua sacola" aria-hidden="true">
-    <div class="drawer-head"><h2>Sua sacola</h2><button class="drawer-close" id="cartClose" type="button" aria-label="Fechar sacola">×</button></div>
-    <div class="cart-items" id="cartItems"><div class="cart-empty"><strong>Sua sacola está vazia</strong>Adicione seus favoritos para montar seu pedido.</div></div>
-    <div class="cart-summary"><div class="cart-total"><span>Total parcial</span><strong id="cartTotal">R$ 0,00</strong></div><button class="checkout-button" id="checkoutButton" type="button" disabled>Finalizar pedido </button><p class="cart-note">Cadastro obrigatório para comprar pelo site. Pagamento por Pix ou cartão.</p><p class="marketplace-label">Peça também pelos aplicativos</p><div class="marketplace-checkouts" id="marketplaceCheckouts"><button type="button" data-marketplace="ifood" disabled>iFood</button><button type="button" data-marketplace="99food" disabled>99Food</button><button type="button" data-marketplace="keeta" disabled>Keeta</button></div></div>
-  </aside>
   <div class="product-option-backdrop" id="productOptionModal" hidden>
     <section class="product-option-dialog" role="dialog" aria-modal="true" aria-labelledby="productOptionTitle" aria-describedby="productOptionDescription">
       <header class="product-option-head">
@@ -406,6 +406,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     function syncBodyLock(){
       const locked =
         !!$("cartDrawer")?.classList.contains("open") ||
+        !!document.querySelector(".site-header")?.classList.contains("menu-open") ||
         !!$("categorySidebar")?.classList.contains("open") ||
         !!($("productOptionModal") && !$("productOptionModal").hidden) ||
         !!($("storefrontModal") && !$("storefrontModal").hidden);
@@ -415,9 +416,22 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     function syncMobileBagBar(){
       const bar=$("mobileBagBar");
       if(!bar)return;
-      const overlayOpen=!!$("cartDrawer")?.classList.contains("open")||!!$("categorySidebar")?.classList.contains("open")||!!($("productOptionModal")&&!$("productOptionModal").hidden)||!!($("storefrontModal")&&!$("storefrontModal").hidden);
+      const overlayOpen=!!document.querySelector(".site-header")?.classList.contains("menu-open")||!!$("cartDrawer")?.classList.contains("open")||!!$("categorySidebar")?.classList.contains("open")||!!($("productOptionModal")&&!$("productOptionModal").hidden)||!!($("storefrontModal")&&!$("storefrontModal").hidden);
       const count=cart.reduce((sum,item)=>sum+item.quantity,0);
       bar.hidden=count===0||overlayOpen||!window.matchMedia("(max-width: 768px)").matches;
+    }
+    function isDesktopCart(){return window.matchMedia("(min-width: 1024px)").matches;}
+    function syncCartPresentation(){
+      const drawer=$("cartDrawer");
+      if(!drawer)return;
+      const desktop=isDesktopCart();
+      drawer.setAttribute("aria-hidden",String(!desktop&&!drawer.classList.contains("open")));
+      if($("cartClose"))$("cartClose").hidden=desktop;
+      if(desktop){
+        $("cartBackdrop")?.classList.remove("open");
+        drawer.classList.remove("open");
+      }
+      syncMobileBagBar();
     }
     const WHATSAPP_NUMBER = "5511947802179";
     const CART_STORAGE_KEY = "arrudas_cart_v2";
@@ -476,6 +490,12 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     let cartOpener=null,filterOpener=null;
     function openCart(){
       cartOpener=document.activeElement;
+      if(isDesktopCart()){
+        $("cartDrawer").setAttribute("aria-hidden","false");
+        $("cartDrawer").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+        $("cartDrawer").focus({preventScroll:true});
+        return;
+      }
       $("cartDrawer").classList.add("open");
       $("cartBackdrop").classList.add("open");
       $("cartDrawer").setAttribute("aria-hidden","false");
@@ -484,6 +504,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       $("cartClose").focus();
     }
     function closeCart(){
+      if(isDesktopCart())return;
       const wasOpen=$("cartDrawer").classList.contains("open");
       $("cartDrawer").classList.remove("open");
       $("cartBackdrop").classList.remove("open");
@@ -869,7 +890,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     $("sortOrder").addEventListener("change",renderProducts);
     $("cartOpen").addEventListener("click",openCart);
     $("mobileBagOpen").addEventListener("click",openCart);
-    window.addEventListener("resize",syncMobileBagBar,{passive:true});
+    window.addEventListener("resize",()=>{syncMobileBagBar();syncCartPresentation();},{passive:true});
     $("cartClose").addEventListener("click",closeCart);
     $("cartBackdrop").addEventListener("click",closeCart);
     $("checkoutButton").addEventListener("click",checkout);
@@ -877,10 +898,14 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     $("filterOpen").addEventListener("click",openFilters);
     const mobileMenuToggle = $("mobileMenuToggle");
     const headerNavigation = $("header-navigation");
-    const closeHeaderMenu = () => {
-      document.querySelector(".site-header")?.classList.remove("menu-open");
+    const closeHeaderMenu = (restoreFocus=false) => {
+      const header=document.querySelector(".site-header");
+      const wasOpen=!!header?.classList.contains("menu-open");
+      header?.classList.remove("menu-open");
       mobileMenuToggle?.setAttribute("aria-expanded","false");
       mobileMenuToggle?.setAttribute("aria-label","Abrir navegação");
+      syncBodyLock();
+      if(restoreFocus&&wasOpen)mobileMenuToggle?.focus();
     };
     mobileMenuToggle?.addEventListener("click",()=>{
       const header = document.querySelector(".site-header");
@@ -888,12 +913,13 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       header?.classList.toggle("menu-open",opening);
       mobileMenuToggle.setAttribute("aria-expanded",String(opening));
       mobileMenuToggle.setAttribute("aria-label",opening?"Fechar navegação":"Abrir navegação");
+      syncBodyLock();
     });
     headerNavigation?.querySelectorAll("a").forEach(link=>link.addEventListener("click",closeHeaderMenu));
     document.addEventListener("click",event=>{
       if(!event.target.closest(".site-header"))closeHeaderMenu();
     });
-    document.addEventListener("keydown",event=>{if(event.key==="Escape")closeHeaderMenu();});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape")closeHeaderMenu(true);});
     $("filterClose").addEventListener("click",closeFilters);
     $("filterBackdrop").addEventListener("click",closeFilters);
     $("productOptionClose").addEventListener("click",closeProductOptions);
@@ -920,6 +946,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
     });
     $("currentYear").textContent = new Date().getFullYear();
+    syncCartPresentation();
     loadMarketplaceLinks();
     loadCatalog();
   </script>
@@ -928,6 +955,6 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
 </script>
 <script src="/legal.js" defer></script>
   <link rel="stylesheet" href="/responsive.css?v=20261223-a11y-2">
-  <link rel="stylesheet" href="/cardapio-responsive.css?v=20261223-1">
+  <link rel="stylesheet" href="/cardapio-responsive.css?v=20261223-cart-sticky-2">
 </body>
 </html>
