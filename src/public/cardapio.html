@@ -480,6 +480,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       $("cartBackdrop").classList.add("open");
       $("cartDrawer").setAttribute("aria-hidden","false");
       document.body.classList.add("locked");
+      syncMobileBagBar();
       $("cartClose").focus();
     }
     function closeCart(){
@@ -495,6 +496,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       $("categorySidebar").classList.add("open");
       $("filterBackdrop").classList.add("open");
       document.body.classList.add("locked");
+      syncMobileBagBar();
       $("filterClose").focus();
     }
     function closeFilters(){
@@ -593,7 +595,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       });
       fields.push('<fieldset class="product-option-field"><label for="productOptionQuantity">Quantidade</label><input id="productOptionQuantity" data-product-quantity type="number" inputmode="numeric" min="1" max="999" step="1" value="1" required></fieldset>');
       $("productOptionFields").innerHTML=fields.join("")+'<p class="product-option-description" id="productOptionDescription">'+esc(product.descricao||"Informe a quantidade desejada.")+'</p><p class="product-option-description" id="productOptionPriceDetail" aria-live="polite"></p>';
-      $("productOptionModal").hidden=false;document.body.classList.add("locked");updateOptionPrice();
+      $("productOptionModal").hidden=false;document.body.classList.add("locked");syncBodyLock();updateOptionPrice();
       const first=$("productOptionFields").querySelector("select, input");if(first)first.focus();else $("productOptionConfirm").focus();
     }
     function addConfiguredProduct(product,selections,quantity){
