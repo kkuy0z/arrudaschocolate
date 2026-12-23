@@ -1,8 +1,29 @@
 (() => {
-  const KEY = "arruda_cookie_consent_v1";
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } };
-  const save = (analytics) => {
-    localStorage.setItem(KEY, JSON.stringify({necessary:true, analytics:!!analytics, updatedAt:new Date().toISOString()}));
+  const KEY = "cookieConsent";
+  const LEGACY_KEY = "arruda_cookie_consent_v1";
+  const read = () => {
+    try {
+      const current = localStorage.getItem(KEY);
+      if (current === "accepted" || current === "rejected" || current === "necessary") return current;
+      const cookie = document.cookie.split("; ").find((item) => item.startsWith(KEY + "="));
+      if (cookie) {
+        const value = decodeURIComponent(cookie.split("=").slice(1).join("="));
+        if (["accepted", "rejected", "necessary"].includes(value)) return value;
+      }
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || "null");
+      if (legacy && legacy.necessary === true) return legacy.analytics ? "accepted" : "necessary";
+    } catch (error) {
+      console.warn("[Cookies] Não foi possível ler a preferência salva:", error);
+    }
+    return null;
+  };
+  const save = (choice) => {
+    try {
+      localStorage.setItem(KEY, choice);
+      document.cookie = KEY + "=" + encodeURIComponent(choice) + "; max-age=31536000; path=/; SameSite=Lax";
+    } catch (error) {
+      console.warn("[Cookies] Não foi possível salvar a preferência:", error);
+    }
     render();
   };
   const style = document.createElement("style");
@@ -28,11 +49,11 @@
     box.className="cookie-consent";box.setAttribute("role","dialog");box.setAttribute("aria-modal","false");box.setAttribute("aria-labelledby","cookieTitle");
     box.innerHTML='<h2 id="cookieTitle">Preferências de cookies</h2><p>Utilizamos armazenamento estritamente necessário para guardar sua escolha. Não ativamos analytics ou publicidade neste site sem consentimento. Consulte o <a href="/legal.html#cookies">Aviso de Cookies</a>.</p><div class="cookie-actions"><button type="button" data-cookie-accept>Permitir opcionais</button><button type="button" class="secondary" data-cookie-reject>Rejeitar opcionais</button><button type="button" class="secondary" data-cookie-necessary>Apenas necessários</button></div>';
     document.body.append(box);
-    box.querySelector("[data-cookie-accept]").onclick=()=>save(true);
-    box.querySelector("[data-cookie-reject]").onclick=()=>save(false);
-    box.querySelector("[data-cookie-necessary]").onclick=()=>save(false);
+    box.querySelector("[data-cookie-accept]").onclick=()=>save("accepted");
+    box.querySelector("[data-cookie-reject]").onclick=()=>save("rejected");
+    box.querySelector("[data-cookie-necessary]").onclick=()=>save("necessary");
   }
-  document.addEventListener("click",e=>{if(e.target.closest("[data-cookie-settings]")){localStorage.removeItem(KEY);render();document.querySelector(".cookie-consent")?.querySelector("button")?.focus();}});
+  document.addEventListener("click",e=>{if(e.target.closest("[data-cookie-settings]")){localStorage.removeItem(KEY);localStorage.removeItem(LEGACY_KEY);document.cookie=KEY+"=; max-age=0; path=/; SameSite=Lax";render();document.querySelector(".cookie-consent")?.querySelector("button")?.focus();}});
   fetch("/api/empresa/publica").then(r=>r.ok?r.json():null).then(company=>{
     if(!company)return;
     document.querySelectorAll("[data-company-name]").forEach(el=>el.textContent=company.nome_fantasia||"Arruda's Chocolates");
@@ -45,5 +66,10 @@
       if(contact)el.textContent=contact;
     });
   }).catch(()=>{});
-  render();
+  const initializeConsent = () => render();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeConsent, { once: true });
+  } else {
+    initializeConsent();
+  }
 })();
