@@ -1127,7 +1127,13 @@ body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
     text-align:center!important;
   }
   #app>.sidebar .sidebar-more-trigger{display:none!important}
-  #app>.sidebar .logout{border-top:0!important}
+  #app>.sidebar .nav button[data-view="overview"]{grid-row:2!important}
+  #app>.sidebar .nav button[data-view="products"]{grid-row:3!important}
+  #app>.sidebar .nav button[data-module="orders"]{grid-row:4!important}
+  #app>.sidebar .sidebar-more-menu button[data-view="categories"]{grid-row:5!important}
+  #app>.sidebar .sidebar-more-menu button[data-module="production"]{grid-row:6!important}
+  #app>.sidebar .sidebar-more-menu button[data-module="company"]{grid-row:7!important}
+  #app>.sidebar .logout{grid-row:8!important;border-top:0!important}
   #app>.main{margin-left:108px!important}
 }
 @media(max-height:620px) and (min-width:651px){
