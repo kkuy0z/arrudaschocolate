@@ -244,8 +244,8 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     .product-option-body{display:grid;gap:17px;padding:20px 22px}
     .product-option-field{display:grid;gap:8px;margin:0;padding:0;border:0}
     .product-option-field label{color:#5e4737;font-size:11px;font-weight:750}
-    .product-option-field select{width:100%;min-height:46px;padding:0 13px;border:1px solid #d9c8b8;border-radius:12px;background:#fff;color:#231710;font-size:13px;outline:none}
-    .product-option-field select:focus{border-color:#8f674b;box-shadow:0 0 0 3px rgba(143,103,75,.14)}
+    .product-option-field select,.product-option-field input{width:100%;min-height:46px;padding:0 13px;border:1px solid #d9c8b8;border-radius:12px;background:#fff;color:#231710;font-size:16px;outline:none}
+    .product-option-field select:focus,.product-option-field input:focus{border-color:#8f674b;box-shadow:0 0 0 3px rgba(143,103,75,.14)}
     .product-option-description{margin:0;color:#806c5d;font-size:11px;line-height:1.5}
     .product-option-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 22px 22px;border-top:1px solid #eadfd4}
     .product-option-price{display:grid;gap:3px;color:#806c5d;font-size:10px}
@@ -675,6 +675,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     $("productOptionClose").addEventListener("click",closeProductOptions);
     $("productOptionModal").addEventListener("click",event=>{if(event.target.id==="productOptionModal")closeProductOptions()});
     $("productOptionFields").addEventListener("change",updateOptionPrice);
+    $("productOptionFields").addEventListener("input",event=>{if(event.target.matches("[data-product-quantity]"))updateOptionPrice();});
     $("productOptionConfirm").addEventListener("click",confirmProductOptions);
     document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeCart();closeFilters();closeProductOptions()}});
     $("currentYear").textContent = new Date().getFullYear();
