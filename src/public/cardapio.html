@@ -333,12 +333,20 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
             price: Number.isFinite(Number(item.price)) && Number(item.price) >= 0 ? Number(item.price) : 0,
             image: safeImage,
             unitario: Boolean(item.unitario),
+            preco_promocional: Number.isFinite(Number(item.preco_promocional)) && Number(item.preco_promocional) > 0 ? Number(item.preco_promocional) : null,
+            quantidade_minima_promocional: Number.isInteger(Number(item.quantidade_minima_promocional)) && Number(item.quantidade_minima_promocional) > 0 ? Number(item.quantidade_minima_promocional) : null,
             quantity: Math.min(99, Number(item.quantity))
           };
         });
       } catch { return []; }
     }
     function persistCart(){ localStorage.setItem(CART_STORAGE_KEY,JSON.stringify(cart)); }
+    function cartUnitPrice(item){
+      const minimum=Number(item.quantidade_minima_promocional)||0;
+      const promo=Number(item.preco_promocional)||0;
+      return minimum>0&&promo>0&&item.quantity>=minimum?promo:Number(item.price)||0;
+    }
+    function cartItemSubtotal(item){return cartUnitPrice(item)*item.quantity;}
     function showToast(message){
       $("toast").textContent = message;
       $("toast").classList.add("show");
@@ -401,7 +409,8 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       const photo = product.imagem
         ? '<img src="'+esc(product.imagem)+'" alt="'+esc(product.nome)+'" loading="lazy" decoding="async" fetchpriority="low">'
         : '<span class="no-photo">Arruda\'s Chocolates</span>';
-      return '<article class="card"><div class="photo">'+photo+badge+'</div><div class="card-body"><div class="product-category">'+esc(product.categoria_nome||"Especialidade")+'</div><h3>'+esc(product.nome)+'</h3><p class="description">'+esc(product.descricao||"Preparado artesanalmente para você.")+'</p><div class="product-bottom"><div class="price">'+money(product.preco)+(product.unitario?'<small>por unidade</small>':'')+'</div><button class="add-button" type="button" data-add="'+Number(product.id)+'" aria-label="Adicionar '+esc(product.nome)+' à sacola" title="Adicionar à sacola">+</button></div></div></article>';
+      const promoNote=Number(product.preco_promocional)>0&&Number(product.quantidade_minima_promocional)>0?'<small>'+money(product.preco_promocional)+' cada a partir de '+Number(product.quantidade_minima_promocional)+' unidades</small>':'';
+      return '<article class="card"><div class="photo">'+photo+badge+'</div><div class="card-body"><div class="product-category">'+esc(product.categoria_nome||"Especialidade")+'</div><h3>'+esc(product.nome)+'</h3><p class="description">'+esc(product.descricao||"Preparado artesanalmente para você.")+'</p><div class="product-bottom"><div class="price">'+money(product.preco)+(product.unitario?'<small>por unidade</small>':'')+promoNote+'</div><button class="add-button" type="button" data-add="'+Number(product.id)+'" aria-label="Adicionar '+esc(product.nome)+' à sacola" title="Adicionar à sacola">+</button></div></div></article>';
     }
     function getFilteredProducts(){
       const query = normalize($("search").value || $("searchMobile").value);
@@ -434,7 +443,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       if(existing) {
         if(existing.quantity >= 99) { showToast("Limite de 99 unidades por produto."); return; }
         existing.quantity += 1;
-      } else cart.push({id:Number(product.id),name:product.nome,price:Number(product.preco),image:product.imagem||"",unitario:Boolean(product.unitario),quantity:1});
+      } else cart.push({id:Number(product.id),name:product.nome,price:Number(product.preco),image:product.imagem||"",unitario:Boolean(product.unitario),preco_promocional:Number(product.preco_promocional)||null,quantidade_minima_promocional:Number(product.quantidade_minima_promocional)||null,quantity:1});
       persistCart();
       renderCart();
       showToast(product.nome+" adicionado à sacola");
@@ -451,13 +460,15 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     }
     function renderCart(){
       const count = cart.reduce((sum,item)=>sum+item.quantity,0);
-      const total = cart.reduce((sum,item)=>sum+item.price*item.quantity,0);
+      const total = cart.reduce((sum,item)=>sum+cartItemSubtotal(item),0);
       $("cartCount").textContent = count;
       $("cartTotal").textContent = money(total);
       $("checkoutButton").disabled = count===0;
       $("cartItems").innerHTML = cart.length ? cart.map(item=>{
-        const subtotal = item.price * item.quantity;
-        return '<article class="cart-item"><img src="'+(item.image?esc(item.image):'/assets/logo.jpg')+'" alt="" loading="lazy" decoding="async"><div class="cart-item-content"><h4>'+esc(item.name)+'</h4><div class="cart-item-price">'+money(item.price)+(item.unitario?' / unidade':'')+'</div>'+(item.quantity>1?'<div class="cart-item-subtotal">Subtotal · '+money(subtotal)+'</div>':'')+'<div class="quantity"><button type="button" data-quantity="'+Number(item.id)+'" data-delta="-1" aria-label="Diminuir quantidade">−</button><span>'+item.quantity+'</span><button type="button" data-quantity="'+Number(item.id)+'" data-delta="1" aria-label="Aumentar quantidade">+</button></div></div><button class="remove-item" type="button" data-remove="'+Number(item.id)+'">Remover</button></article>';
+        const unitPrice=cartUnitPrice(item);
+        const subtotal = cartItemSubtotal(item);
+        const discounted=unitPrice<Number(item.price);
+        return '<article class="cart-item"><img src="'+(item.image?esc(item.image):'/assets/logo.jpg')+'" alt="" loading="lazy" decoding="async"><div class="cart-item-content"><h4>'+esc(item.name)+'</h4><div class="cart-item-price">'+money(unitPrice)+(item.unitario?' / unidade':'')+(discounted?'<small>Preço por quantidade aplicado</small>':'')+'</div>'+(item.quantity>1?'<div class="cart-item-subtotal">Subtotal · '+money(subtotal)+'</div>':'')+'<div class="quantity"><button type="button" data-quantity="'+Number(item.id)+'" data-delta="-1" aria-label="Diminuir quantidade">−</button><span>'+item.quantity+'</span><button type="button" data-quantity="'+Number(item.id)+'" data-delta="1" aria-label="Aumentar quantidade">+</button></div></div><button class="remove-item" type="button" data-remove="'+Number(item.id)+'">Remover</button></article>';
       }).join("") : '<div class="cart-empty"><strong>Sua sacola está vazia</strong>Adicione seus favoritos para montar seu pedido.</div>';
     }
 
@@ -487,8 +498,8 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
 
     function checkout(){
       if(!cart.length) return;
-      const total = cart.reduce((sum,item)=>sum+item.price*item.quantity,0);
-      const lines = cart.map(item=>'• '+item.quantity+'x '+item.name+' — '+money(item.price*item.quantity)).join("\n");
+      const total = cart.reduce((sum,item)=>sum+cartItemSubtotal(item),0);
+      const lines = cart.map(item=>'• '+item.quantity+'x '+item.name+' — '+money(cartItemSubtotal(item))).join("\n");
       const message = "Olá! Gostaria de solicitar este pedido na Arruda's Chocolates:\n\n"+lines+"\n\nTotal parcial: "+money(total)+"\n\nPodem confirmar disponibilidade, entrega/retirada e prazo?";
       window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");
     }
