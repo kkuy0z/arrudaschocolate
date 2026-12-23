@@ -120,6 +120,22 @@ document.addEventListener("DOMContentLoaded", () => {
       const cells = Array.from(track.children);
       const totalOriginalCells = originalCells.length;
 
+      // Indicadores de navegação dentro do viewport.
+      const dotsContainer = document.createElement("div");
+      dotsContainer.className = "gallery-dots";
+      dotsContainer.setAttribute("aria-label", "Selecionar destaque");
+      dotsContainer.setAttribute("role", "group");
+      const dots = originalCells.map((_, dotIndex) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "gallery-dot";
+        dot.setAttribute("aria-label", `Ir para o destaque ${dotIndex + 1}`);
+        dot.setAttribute("aria-current", "false");
+        dotsContainer.appendChild(dot);
+        return dot;
+      });
+      gallery.appendChild(dotsContainer);
+
       // Começa no primeiro card original.
       let currentIndex = 1;
 
@@ -137,28 +153,18 @@ document.addEventListener("DOMContentLoaded", () => {
         "(prefers-reduced-motion: reduce)",
       );
 
-      // Calcula a posição para centralizar o card.
+      // Cada slide ocupa a largura integral do viewport.
       function getPosition(index) {
-        const cell = cells[index];
-        if (!cell) return 0;
-
-        // A diferença entre os retângulos remove o translateX atual do track.
-        const trackRect = track.getBoundingClientRect();
-        const cellRect = cell.getBoundingClientRect();
-        const cellCenterInTrack = cellRect.left - trackRect.left + cellRect.width / 2;
-
-        return gallery.clientWidth / 2 - cellCenterInTrack;
+        return -index * gallery.clientWidth;
       }
 
-      // Aplica a posição do carrossel.
-      function updateGallery(animate = true, duration = 2200, easing = "cubic-bezier(0.22, 0.61, 0.36, 1)") {
+      // Atualiza o slide e o indicador ativo.
+      function updateGallery(animate = true, duration = 500, easing = "ease-in-out") {
         const shouldAnimate = animate && !prefersReducedMotion.matches;
-
-        track.style.transition = shouldAnimate
-          ? `transform ${duration}ms ${easing}`
-          : "none";
-
-        track.style.transform = `translateX(${getPosition(currentIndex)}px)`;
+        track.style.transition = shouldAnimate ? `transform ${duration}ms ${easing}` : "none";
+        track.style.transform = `translate3d(${getPosition(currentIndex)}px, 0, 0)`;
+        const activeDot = (currentIndex - 1 + totalOriginalCells) % totalOriginalCells;
+        dots.forEach((dot, dotIndex) => dot.setAttribute("aria-current", String(dotIndex === activeDot)));
       }
 
       // Finaliza a transição e reposiciona os clones.
@@ -199,6 +205,14 @@ document.addEventListener("DOMContentLoaded", () => {
           animationFallback = setTimeout(finishTransition, duration + 150);
         }
       }
+
+      // Navegação direta pelos indicadores.
+      dots.forEach((dot, dotIndex) => {
+        dot.addEventListener("click", () => {
+          pauseForManualNavigation();
+          goToSlide(dotIndex + 1, 500, "ease-in-out");
+        });
+      });
 
       // Próximo card.
       function nextSlide(duration = 850, easing = "cubic-bezier(0.22, 0.61, 0.36, 1)") {
