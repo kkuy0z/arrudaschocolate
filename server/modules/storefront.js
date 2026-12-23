@@ -2,6 +2,8 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const rateLimit = require("express-rate-limit");
+const net = require("net");
+const tls = require("tls");
 
 const money = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 const emailValid = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -67,37 +69,189 @@ module.exports = function registerStorefront(app, pool) {
     return created.id;
   };
 
-  app.post("/api/storefront/register", customerLoginLimiter, async (req, res, next) => {
-    try {
-      const nome = String(req.body?.nome || "").trim().slice(0, 160);
-      const email = String(req.body?.email || "").trim().toLowerCase();
-      const telefone = String(req.body?.telefone || "").trim().slice(0, 40) || null;
-      const senha = String(req.body?.senha || "");
-      if (nome.length < 2 || !emailValid(email) || senha.length < 10 || senha.length > 72) {
-        return res.status(400).json({ erro: "Informe nome, e-mail válido e senha com pelo menos 10 caracteres." });
+
+  const authTablesReady = pool.query("CREATE TABLE IF NOT EXISTS storefront_auth_codes (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,email VARCHAR(190) NOT NULL,code_hash CHAR(64) NOT NULL,nome VARCHAR(160) NULL,telefone VARCHAR(40) NULL,tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY (id),KEY idx_storefront_auth_email (email, created_at)) ENGINE=InnoDB")
+    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_oauth_codes (code_hash CHAR(64) NOT NULL,cliente_id BIGINT UNSIGNED NOT NULL,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY (code_hash),KEY idx_storefront_oauth_expiry (expires_at),CONSTRAINT fk_storefront_oauth_customer FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"));
+
+  const baseUrl = () => String(process.env.BASE_URL || "").trim().replace(/\/+$/, "");
+  const googleCallbackUrl = () => baseUrl() + "/auth/google/callback";
+  const hashCode = value => crypto.createHash("sha256").update(String(value)).digest("hex");
+
+  const smtpRead = socket => new Promise((resolve, reject) => {
+    let buffer = "";
+    const cleanup = () => { socket.off("data", onData); socket.off("error", onError); socket.off("close", onClose); };
+    const onError = error => { cleanup(); reject(error); };
+    const onClose = () => { cleanup(); reject(new Error("Conexão SMTP encerrada inesperadamente.")); };
+    const onData = chunk => {
+      buffer += chunk.toString("utf8");
+      const lines = buffer.split(/\r?\n/);
+      const last = lines.filter(Boolean).at(-1) || "";
+      if (/^\d{3} /.test(last)) {
+        cleanup();
+        const code = Number(last.slice(0, 3));
+        if (code >= 400) reject(new Error("Servidor SMTP recusou a operação (" + code + ")."));
+        else resolve(buffer);
       }
-      const hash = await bcrypt.hash(senha, 12);
-      const [result] = await pool.execute(
-        "INSERT INTO clientes(nome,email,telefone,senha_hash) VALUES(?,?,?,?)",
-        [nome, email, telefone, hash]
-      );
-      const customer = { id: result.insertId, nome, email, telefone, mercado_pago_customer_id: null };
-      return res.status(201).json({ token: issueCustomerToken(customer), cliente: customer });
+    };
+    socket.on("data", onData); socket.on("error", onError); socket.on("close", onClose);
+  });
+  const smtpCommand = async (socket, command, expected) => {
+    socket.write(command + "\r\n");
+    const response = await smtpRead(socket);
+    const code = Number(response.slice(-5, -2));
+    if (expected && !expected.includes(code)) throw new Error("Resposta SMTP inesperada (" + code + ").");
+    return response;
+  };
+  const sendOtpEmail = async (email, code) => {
+    const host = process.env.SMTP_HOST;
+    const port = Number(process.env.SMTP_PORT || 587);
+    const user = process.env.SMTP_USER;
+    const pass = process.env.SMTP_PASS;
+    if (!host || !port || !user || !pass) throw Object.assign(new Error("O envio de e-mail ainda não está configurado pela loja."), { status: 503 });
+    let socket;
+    try {
+      if (port === 465) {
+        socket = tls.connect({ host, port, servername: host });
+        await new Promise((resolve, reject) => { socket.once("secureConnect", resolve); socket.once("error", reject); });
+      } else {
+        socket = net.connect({ host, port });
+        await new Promise((resolve, reject) => { socket.once("connect", resolve); socket.once("error", reject); });
+      }
+      await smtpRead(socket);
+      await smtpCommand(socket, "EHLO arrudaschocolates.com.br", [250]);
+      if (port !== 465) {
+        await smtpCommand(socket, "STARTTLS", [220]);
+        socket = await new Promise((resolve, reject) => {
+          const secure = tls.connect({ socket, servername: host }, () => resolve(secure));
+          secure.once("error", reject);
+        });
+        await smtpCommand(socket, "EHLO arrudaschocolates.com.br", [250]);
+      }
+      await smtpCommand(socket, "AUTH PLAIN " + Buffer.from("\0" + user + "\0" + pass).toString("base64"), [235]);
+      await smtpCommand(socket, "MAIL FROM:<" + user + ">", [250]);
+      await smtpCommand(socket, "RCPT TO:<" + email + ">", [250, 251]);
+      await smtpCommand(socket, "DATA", [354]);
+      const message = [
+        "From: Arruda's Chocolates <" + user + ">",
+        "To: <" + email + ">",
+        "Subject: Seu código de acesso - Arruda's Chocolates",
+        "MIME-Version: 1.0",
+        "Content-Type: text/plain; charset=UTF-8",
+        "",
+        "Seu código de acesso é: " + code,
+        "",
+        "Ele expira em 10 minutos. Se você não solicitou este código, ignore este e-mail.",
+        "",
+        "Arruda's Chocolates",
+      ].join("\r\n").replace(/^\./gm, "..");
+      socket.write(message + "\r\n.\r\n");
+      await smtpRead(socket);
+      socket.write("QUIT\r\n");
+    } finally { if (socket && !socket.destroyed) socket.end(); }
+  };
+
+  const findOrCreateCustomer = async ({ email, nome, telefone }) => {
+    let [[customer]] = await pool.execute("SELECT id,nome,email,telefone,mercado_pago_customer_id,ativo FROM clientes WHERE email=? LIMIT 1", [email]);
+    if (customer) {
+      if (!customer.ativo) throw Object.assign(new Error("Esta conta está desativada. Entre em contato com a loja."), { status: 403 });
+      return customer;
+    }
+    const displayName = String(nome || email.split("@")[0]).trim().slice(0, 160) || "Cliente";
+    const randomPassword = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
+    try {
+      const [created] = await pool.execute("INSERT INTO clientes(nome,email,telefone,senha_hash) VALUES(?,?,?,?)", [displayName, email, telefone || null, randomPassword]);
+      return { id: created.insertId, nome: displayName, email, telefone: telefone || null, mercado_pago_customer_id: null };
+    } catch (error) {
+      if (error.code !== "ER_DUP_ENTRY") throw error;
+      [[customer]] = await pool.execute("SELECT id,nome,email,telefone,mercado_pago_customer_id,ativo FROM clientes WHERE email=? LIMIT 1", [email]);
+      if (!customer || !customer.ativo) throw Object.assign(new Error("Não foi possível acessar esta conta."), { status: 403 });
+      return customer;
+    }
+  };
+
+  app.post("/api/storefront/auth/email/send", customerLoginLimiter, async (req, res, next) => {
+    try {
+      await authTablesReady;
+      const email = String(req.body?.email || "").trim().toLowerCase();
+      const nome = String(req.body?.nome || "").trim().slice(0, 160);
+      const telefone = String(req.body?.telefone || "").trim().slice(0, 40) || null;
+      if (!emailValid(email) || email.length > 190) return res.status(400).json({ erro: "Informe um e-mail válido." });
+      const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+      await pool.execute("DELETE FROM storefront_auth_codes WHERE email=?", [email]);
+      await pool.execute("INSERT INTO storefront_auth_codes(email,code_hash,nome,telefone,expires_at) VALUES(?,?,?,?,DATE_ADD(UTC_TIMESTAMP(), INTERVAL 10 MINUTE))", [email, hashCode(code + secret), nome || null, telefone]);
+      try { await sendOtpEmail(email, code); }
+      catch (mailError) { await pool.execute("DELETE FROM storefront_auth_codes WHERE email=?", [email]); throw mailError; }
+      res.json({ enviado: true, mensagem: "O código foi enviado. Confira sua caixa de entrada." });
     } catch (error) { next(error); }
   });
 
-  app.post("/api/storefront/login", customerLoginLimiter, async (req, res, next) => {
+  app.post("/api/storefront/auth/email/verify", customerLoginLimiter, async (req, res, next) => {
     try {
+      await authTablesReady;
       const email = String(req.body?.email || "").trim().toLowerCase();
-      const senha = String(req.body?.senha || "");
-      const [[customer]] = await pool.execute(
-        "SELECT id,nome,email,telefone,senha_hash,mercado_pago_customer_id FROM clientes WHERE email=? AND ativo=TRUE LIMIT 1",
-        [email]
-      );
-      if (!customer || !(await bcrypt.compare(senha, customer.senha_hash))) {
-        return res.status(401).json({ erro: "E-mail ou senha inválidos." });
+      const code = String(req.body?.codigo || "").replace(/\D/g, "").slice(0, 6);
+      if (!emailValid(email) || !/^\d{6}$/.test(code)) return res.status(400).json({ erro: "Informe o e-mail e o código de 6 dígitos." });
+      const [[challenge]] = await pool.execute("SELECT id,code_hash,nome,telefone,tentativas FROM storefront_auth_codes WHERE email=? AND expires_at>UTC_TIMESTAMP() ORDER BY id DESC LIMIT 1", [email]);
+      if (!challenge || Number(challenge.tentativas) >= 5) return res.status(401).json({ erro: "Código inválido ou expirado. Solicite outro." });
+      const submitted = Buffer.from(hashCode(code + secret), "hex");
+      const expected = Buffer.from(challenge.code_hash, "hex");
+      if (submitted.length !== expected.length || !crypto.timingSafeEqual(submitted, expected)) {
+        await pool.execute("UPDATE storefront_auth_codes SET tentativas=tentativas+1 WHERE id=?", [challenge.id]);
+        return res.status(401).json({ erro: "Código inválido ou expirado." });
       }
-      delete customer.senha_hash;
+      await pool.execute("DELETE FROM storefront_auth_codes WHERE id=?", [challenge.id]);
+      const customer = await findOrCreateCustomer({ email, nome: challenge.nome, telefone: challenge.telefone });
+      res.json({ token: issueCustomerToken(customer), cliente: customer });
+    } catch (error) { next(error); }
+  });
+
+  app.get("/auth/google", async (req, res) => {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId || !process.env.GOOGLE_CLIENT_SECRET || !baseUrl()) return res.status(503).send("Login com Google ainda não configurado.");
+    const state = crypto.randomBytes(24).toString("hex");
+    const signedState = jwt.sign({ state, purpose: "google-oauth" }, secret, { expiresIn: "10m" });
+    const secure = baseUrl().startsWith("https://") ? "; Secure" : "";
+    res.setHeader("Set-Cookie", "arruda_google_state=" + signedState + "; HttpOnly; SameSite=Lax; Path=/auth/google/callback; Max-Age=600" + secure);
+    const params = new URLSearchParams({ client_id: clientId, redirect_uri: googleCallbackUrl(), response_type: "code", scope: "openid email profile", state, prompt: "select_account" });
+    res.redirect("https://accounts.google.com/o/oauth2/v2/auth?" + params.toString());
+  });
+
+  app.get("/auth/google/callback", async (req, res) => {
+    const redirectError = () => res.redirect(baseUrl() + "/minha-conta.html?auth_error=google");
+    try {
+      const cookies = String(req.headers.cookie || "").split(";").map(v => v.trim());
+      const stateCookie = cookies.find(v => v.startsWith("arruda_google_state="))?.slice("arruda_google_state=".length);
+      const signed = jwt.verify(stateCookie || "", secret);
+      if (signed.purpose !== "google-oauth" || !req.query.state || signed.state !== String(req.query.state) || !req.query.code) return redirectError();
+      const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+        method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ code: String(req.query.code), client_id: process.env.GOOGLE_CLIENT_ID, client_secret: process.env.GOOGLE_CLIENT_SECRET, redirect_uri: googleCallbackUrl(), grant_type: "authorization_code" }),
+      });
+      const tokens = await tokenResponse.json();
+      if (!tokenResponse.ok || !tokens.id_token) return redirectError();
+      const verifyResponse = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(tokens.id_token));
+      const identity = await verifyResponse.json();
+      if (!verifyResponse.ok || identity.aud !== process.env.GOOGLE_CLIENT_ID || identity.email_verified !== "true" || !emailValid(identity.email || "")) return redirectError();
+      const customer = await findOrCreateCustomer({ email: String(identity.email).toLowerCase(), nome: identity.name || identity.given_name || "" });
+      await authTablesReady;
+      const exchangeCode = crypto.randomBytes(32).toString("hex");
+      await pool.execute("INSERT INTO storefront_oauth_codes(code_hash,cliente_id,expires_at) VALUES(?,?,DATE_ADD(UTC_TIMESTAMP(), INTERVAL 2 MINUTE))", [hashCode(exchangeCode), customer.id]);
+      const secure = baseUrl().startsWith("https://") ? "; Secure" : "";
+      res.setHeader("Set-Cookie", "arruda_google_state=; HttpOnly; SameSite=Lax; Path=/auth/google/callback; Max-Age=0" + secure);
+      res.redirect(baseUrl() + "/minha-conta.html?google_code=" + encodeURIComponent(exchangeCode));
+    } catch { redirectError(); }
+  });
+
+  app.post("/api/storefront/auth/google/exchange", async (req, res, next) => {
+    try {
+      await authTablesReady;
+      const code = String(req.body?.code || "");
+      if (!/^[a-f0-9]{64}$/.test(code)) return res.status(400).json({ erro: "Código de autenticação inválido." });
+      const [[exchange]] = await pool.execute("SELECT cliente_id FROM storefront_oauth_codes WHERE code_hash=? AND expires_at>UTC_TIMESTAMP() LIMIT 1", [hashCode(code)]);
+      if (!exchange) return res.status(401).json({ erro: "A autenticação expirou. Tente novamente." });
+      await pool.execute("DELETE FROM storefront_oauth_codes WHERE code_hash=?", [hashCode(code)]);
+      const [[customer]] = await pool.execute("SELECT id,nome,email,telefone,mercado_pago_customer_id FROM clientes WHERE id=? AND ativo=TRUE LIMIT 1", [exchange.cliente_id]);
+      if (!customer) return res.status(401).json({ erro: "Conta não encontrada." });
       res.json({ token: issueCustomerToken(customer), cliente: customer });
     } catch (error) { next(error); }
   });
