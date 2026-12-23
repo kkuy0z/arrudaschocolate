@@ -694,7 +694,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         storefrontModal().querySelector("[data-store-close]").addEventListener("click",storefrontClose);
         $("sfDelivery").addEventListener("change",()=>{$("sfAddressWrap").hidden=$("sfDelivery").value==="retirada";});
         $("sfPayment").addEventListener("change",async()=>{const card=$("sfPayment").value==="credito";$("sfCardFields").hidden=!card;$("sfCheckoutActions").hidden=card;if(card){await initializeMercadoPagoClient();await loadSavedCards();if($("sfCardMode").value==="new")await initializeMercadoPagoCardForm(total);}else{unmountMercadoPagoFields();}});
-        $("sfCardMode").addEventListener("change",async()=>{const saved=$("sfCardMode").value==="saved";$("sfSavedCardPanel").hidden=!saved;$("sfNewCardPanel").hidden=saved;if(saved){if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}await initializeMercadoPagoClient();await loadSavedCards();if(savedCards.length)mountSavedCardSecurityCode();}else{if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}await initializeMercadoPagoCardForm(total);}});
+        $("sfCardMode").addEventListener("change",async()=>{const saved=$("sfCardMode").value==="saved";$("sfSavedCardPanel").hidden=!saved;$("sfNewCardPanel").hidden=saved;if(saved){if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}await initializeMercadoPagoClient();await loadSavedCards();if(savedCards.length)mountSavedCardSecurityCode();}else{if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}const submit=$("form-checkout__submit");if(submit)submit.disabled=false;await initializeMercadoPagoCardForm(total);}});
         $("sfSavedCardPay").addEventListener("click",payWithSavedCard);
         $("sfPixButton").addEventListener("click",async()=>{if($("sfPayment").value==="pix")await submitStorefrontOrder("pix");});
       }catch(error){storefrontClose();showToast(error.message||"Faça login novamente.");localStorage.removeItem("arruda_customer_token");storefrontToken="";openCustomerAuth("login");}
@@ -731,7 +731,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         if(!card)throw new Error("Selecione um cartão salvo.");
         const token=await mpInstance.fields.createCardToken({cardId:String(card.id)});
         if(!token?.id)throw new Error("Não foi possível tokenizar o CVV. Confira o código e tente novamente.");
-        await submitStorefrontOrder("credito",{token:token.id,paymentMethodId:card.payment_method_id,installments:1});
+        await submitStorefrontOrder("credito",{token:token.id,paymentMethodId:card.payment_method_id,installments:1});if(!$("storefrontCheckoutForm")?.hidden)button.disabled=false;
       }catch(error){$("sfSavedCardError").textContent=/security|cvv|code/i.test(error.message)?"CVV inválido. Confira o código de segurança e tente novamente.":error.message||"Falha na tokenização do cartão.";button.disabled=false;}
     }
     async function submitStorefrontOrder(method,cardData={}){
