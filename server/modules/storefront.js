@@ -182,7 +182,7 @@ module.exports = function registerStorefront(app, pool) {
         if (typeof options === "string") { try { options = JSON.parse(options); } catch { options = {}; } }
         const tiers = Array.isArray(options?.tiers) ? options.tiers : [];
         const tier = tiers.filter(row => Number(row.min) <= quantity).sort((a,b) => Number(a.min)-Number(b.min)).pop();
-        const unitPrice = money(tier ? tier.unitPrice : product.preco);
+        const unitPrice = Number(tier ? tier.unitPrice : product.preco);
         const lineTotal = money(unitPrice * quantity);
         subtotal = money(subtotal + lineTotal);
         const selection = String(item.selecao || "").trim().slice(0, 300);
@@ -249,6 +249,9 @@ module.exports = function registerStorefront(app, pool) {
       });
     } catch (error) {
       if (connection) { try { await connection.rollback(); } catch {} }
+      if (orderCode) {
+        try { await pool.execute("UPDATE storefront_payment_attempts SET status='failed',status_detail=? WHERE external_reference=? AND provider_order_id IS NULL", [String(error.message || "Falha no pagamento").slice(0,100), orderCode]); } catch {}
+      }
       next(error);
     } finally { connection.release(); }
   });
