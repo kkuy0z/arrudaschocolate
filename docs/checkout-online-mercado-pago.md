@@ -47,6 +47,7 @@ Ative notificações de Orders e configure o segredo de assinatura correspondent
 - O navegador envia somente o token gerado pelo SDK do Mercado Pago para `POST /api/storefront/cards`.
 - A loja não armazena número completo, CVV ou validade do cartão.
 - A listagem consulta os cartões do customer Mercado Pago autenticado e filtra pelos IDs associados ao cliente local.
+- A página `/minha-conta.html` permite autenticação, consulta de cartões salvos, exclusão e visualização do histórico de pedidos do próprio cliente. O cadastro de um cartão novo acontece no checkout ao marcar a opção de salvar.
 - A exclusão exige autenticação e correspondência entre cliente local e ID do cartão.
 - Ao reutilizar, o cliente seleciona o cartão e informa novamente o CVV em um campo seguro criado por `mp.fields.create("securityCode")`; o SDK gera um token novo com `mp.fields.createCardToken({ cardId })`.
 - O backend exige que o ID do cartão reutilizado pertença ao cliente autenticado.
