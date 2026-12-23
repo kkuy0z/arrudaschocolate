@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const rateLimit = require("express-rate-limit");
 
 const money = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 const emailValid = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -48,6 +49,8 @@ module.exports = function registerStorefront(app, pool) {
     }
   };
 
+  const customerLoginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: "draft-7", legacyHeaders: false, message: { erro: "Muitas tentativas. Aguarde alguns minutos." } });
+
   const issueCustomerToken = (customer) => jwt.sign(
     { id: Number(customer.id), role: "customer" },
     secret,
@@ -64,7 +67,7 @@ module.exports = function registerStorefront(app, pool) {
     return created.id;
   };
 
-  app.post("/api/storefront/register", async (req, res, next) => {
+  app.post("/api/storefront/register", customerLoginLimiter, async (req, res, next) => {
     try {
       const nome = String(req.body?.nome || "").trim().slice(0, 160);
       const email = String(req.body?.email || "").trim().toLowerCase();
@@ -83,7 +86,7 @@ module.exports = function registerStorefront(app, pool) {
     } catch (error) { next(error); }
   });
 
-  app.post("/api/storefront/login", async (req, res, next) => {
+  app.post("/api/storefront/login", customerLoginLimiter, async (req, res, next) => {
     try {
       const email = String(req.body?.email || "").trim().toLowerCase();
       const senha = String(req.body?.senha || "");
@@ -206,10 +209,10 @@ module.exports = function registerStorefront(app, pool) {
       );
       await connection.commit();
 
-      const payer = { email: req.customer.email, entity_type: "individual", first_name: req.customer.nome };
+      const payer = { email: req.customer.email, entity_type: "individual", first_name: req.customer.nome, ...(body.identificationType && body.identificationNumber ? { identification: { type: String(body.identificationType).slice(0,10), number: String(body.identificationNumber).replace(/\\D/g, "").slice(0,20) } } : {}) };
       const paymentMethod = method === "pix"
         ? { id: "pix", type: "bank_transfer" }
-        : { id: String(body.paymentMethodId || ""), type: "credit_card", token: String(body.cardToken), installments: Math.max(1, Math.min(12, Number(body.installments) || 1)) };
+        : { id: String(body.paymentMethodId || ""), type: "credit_card", token: String(body.cardToken), installments: Math.max(1, Math.min(12, Number(body.installments) || 1)), ...(Number(body.issuerId) ? { issuer_id: Number(body.issuerId) } : {}) };
       if (method === "credito" && !paymentMethod.id) throw Object.assign(new Error("Bandeira do cartão não identificada pelo formulário seguro."), { status: 400 });
 
       const mpOrder = await mpRequest("/v1/orders", {
