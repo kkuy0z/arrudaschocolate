@@ -242,3 +242,93 @@ body{padding-left:var(--admin-safe-left);padding-right:var(--admin-safe-right)}
 @media (prefers-reduced-motion:reduce){
   .app .sidebar,.app .nav button{transition:none}
 }
+
+
+/* Navegação mobile compacta: quatro destinos principais + menu Mais. */
+.sidebar-more-trigger{
+  width:60px;min-height:58px;padding:9px 3px;border:1px solid transparent;
+  border-radius:14px;background:transparent;color:#81736b;font-size:10px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  transition:background .2s ease,color .2s ease,border-color .2s ease;
+}
+.sidebar-more-trigger svg{width:20px;height:20px;flex:none}
+.sidebar-more-trigger span{line-height:1.1}
+.sidebar-more-trigger:hover,.sidebar-more-trigger.is-active{
+  background:rgba(255,255,255,.88);color:var(--admin-ink);border-color:rgba(35,23,16,.08)
+}
+.sidebar-more-menu{display:contents}
+.sidebar-more-trigger:focus-visible,.sidebar-more-menu button:focus-visible{
+  outline:3px solid rgba(44,29,20,.62);outline-offset:3px;
+  box-shadow:0 0 0 2px rgba(255,255,255,.96)
+}
+@media(max-width:767px){
+  .app .sidebar{
+    min-height:68px;max-height:none;height:auto;
+    justify-content:center;gap:0;
+    padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));
+    background:#fff;border:1px solid rgba(44,29,20,.10);
+  }
+  .app .sidebar-brand{display:none!important}
+  .app .nav{
+    flex:1 1 100%;width:100%;max-width:none;min-width:0;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    align-items:stretch;justify-content:stretch;gap:4px;
+    overflow:visible;padding:0;margin:0;
+  }
+  .app .nav>button,.app .nav>.sidebar-more-trigger{
+    flex:initial;width:100%;min-width:0;min-height:52px;height:52px;
+    padding:5px 2px;gap:3px;border-radius:11px;
+    display:flex;align-items:center;justify-content:center;
+    overflow:visible;transform:none;
+  }
+  .app .nav>button svg,.app .nav>.sidebar-more-trigger svg{
+    width:19px;height:19px;flex:0 0 19px;
+  }
+  .app .nav>button span,.app .nav>.sidebar-more-trigger span{
+    display:block;width:100%;max-width:100%;min-width:0;
+    overflow:visible;text-overflow:clip;white-space:nowrap;
+    font-size:10px;line-height:1.15;text-align:center;
+  }
+  .app .nav>button.active{
+    background:#f4eee9;border-color:rgba(44,29,20,.12);
+    box-shadow:inset 0 -2px 0 #2c1d14;
+  }
+  .app .nav>button.active,.app .nav>button:hover{transform:none}
+  .app .sidebar-more-trigger{font-size:10px}
+  .app .sidebar-more-menu{
+    display:none;position:absolute;left:8px;right:8px;bottom:calc(100% + 10px);
+    z-index:70;min-width:0;padding:9px;gap:5px;
+    flex-direction:column;align-items:stretch;
+    border:1px solid rgba(44,29,20,.12);border-radius:14px;
+    background:rgba(255,255,255,.99);
+    box-shadow:0 12px 34px rgba(35,23,16,.18);
+  }
+  .app .sidebar-more-menu.is-open{display:flex}
+  .app .sidebar-more-menu>button{
+    width:100%;min-width:0;min-height:46px;height:auto;
+    flex:0 0 auto;display:flex;flex-direction:row;
+    justify-content:flex-start;align-items:center;gap:12px;
+    padding:10px 13px;border:1px solid transparent;border-radius:9px;
+    background:transparent;color:var(--admin-ink-2);
+    font-size:12px;text-align:left;white-space:normal;
+  }
+  .app .sidebar-more-menu>button svg{width:19px;height:19px;flex:0 0 19px}
+  .app .sidebar-more-menu>button span{
+    display:block;min-width:0;max-width:none;overflow:visible;
+    white-space:normal;text-overflow:clip;font-size:12px;line-height:1.35;
+  }
+  .app .sidebar-more-menu>button.active,
+  .app .sidebar-more-menu>button:hover{
+    background:#f5eee9;border-color:rgba(44,29,20,.09);color:var(--admin-ink)
+  }
+  .app .sidebar-more-menu>.logout{margin:3px 0 0;border-top:1px solid #eadfd8;border-radius:0 0 8px 8px}
+  .app .main{
+    padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));
+  }
+}
+@media(max-width:420px){
+  .app .sidebar{inset-inline:6px;padding-inline:6px}
+  .app .nav{gap:3px}
+  .app .nav>button,.app .nav>.sidebar-more-trigger{min-height:50px;height:50px}
+  .app .nav>button span,.app .nav>.sidebar-more-trigger span{font-size:9px}
+}
