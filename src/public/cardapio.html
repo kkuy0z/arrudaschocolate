@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#fffdfa"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="icon" type="image/svg+xml" href="/inicio/favicon.svg"><link rel="apple-touch-icon" href="/assets/logo.jpg">
+  <meta name="theme-color" content="#fffdfa"><meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="icon" type="image/svg+xml" href="/inicio/favicon.svg"><link rel="apple-touch-icon" href="/assets/logo.jpg">
   <link rel="preload" as="image" href="/assets/hero.png" fetchpriority="high">
   <meta name="description" content="Explore o cardápio da Arruda's Chocolates e escolha seus sabores favoritos.">
   <meta property="og:type" content="website">
@@ -291,17 +292,17 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     }
 
 </style>
-<link rel="stylesheet" href="/responsive.css?v=20261222-responsive-1">
+
 </head>
 <body>
   <a class="skip-link" href="#catalogo">Pular para o conteúdo</a>
   <header class="site-header">
     <a class="brand" href="/inicio/" aria-label="Arruda's Chocolates — início"><img class="brand-mark" src="/assets/logo.jpg" alt=""><span><span class="brand-name">Arruda's</span> Chocolates</span></a>
-    <nav class="header-nav" id="header-navigation" aria-label="Navegação principal"><a href="/inicio/">Início</a><a href="#catalogo">Cardápio</a><a href="/inicio/#contato">Contato</a></nav>
+    <nav class="header-nav" id="header-navigation" aria-label="Navegação principal"><a href="/inicio/">Início</a><a href="#catalogo">Cardápio</a><a href="/inicio/#contato">Contato</a><a href="/minha-conta.html">Minha conta</a></nav>
     <div class="header-actions">
       <input class="header-search" id="search" type="search" placeholder="Buscar um sabor..." aria-label="Buscar produtos">
       <button class="bag-button" id="cartOpen" type="button" aria-label="Abrir sacola"><span>Sacola</span><span class="bag-count" id="cartCount">0</span></button>
-      <button class="menu-button" id="mobileMenuToggle" type="button" aria-expanded="false" aria-controls="header-navigation" aria-label="Abrir navegação">Menu</button>
+      <button class="menu-button" id="mobileMenuToggle" type="button" aria-expanded="false" aria-controls="header-navigation" aria-label="Abrir navegação"><span></span><span></span><span></span></button>
     </div>
   </header>
 
@@ -340,6 +341,11 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         </div>
         <section class="grid" id="products"><div class="empty">Carregando nosso cardápio...</div></section>
       </section>
+      <aside class="cart-drawer desktop-cart" id="cartDrawer" aria-label="Sua sacola" aria-hidden="true" tabindex="-1">
+        <div class="drawer-head"><h2>Sua sacola</h2><button class="drawer-close" id="cartClose" type="button" aria-label="Fechar sacola">×</button></div>
+        <div class="cart-items" id="cartItems"><div class="cart-empty"><strong>Sua sacola está vazia</strong>Adicione seus favoritos para montar seu pedido.</div></div>
+        <div class="cart-summary"><div class="cart-total"><span>Total parcial</span><strong id="cartTotal">R$ 0,00</strong></div><button class="checkout-button" id="checkoutButton" type="button" disabled>Finalizar pedido </button><p class="cart-note">Cadastro obrigatório para comprar pelo site. Pagamento por Pix ou cartão.</p><p class="marketplace-label">Peça também pelos aplicativos</p><div class="marketplace-checkouts" id="marketplaceCheckouts"><button type="button" data-marketplace="ifood" disabled>iFood</button><button type="button" data-marketplace="99food" disabled>99Food</button><button type="button" data-marketplace="keeta" disabled>Keeta</button></div></div>
+      </aside>
     </div>
   </main>
 
@@ -351,12 +357,11 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
   </section>
   <footer class="footer"><a class="footer-brand" href="/inicio/">Arruda's <span>Chocolates</span></a><p>Feito com carinho para adoçar seus melhores momentos.</p><nav class="footer-links"><a href="/inicio/">Início</a><a href="/inicio/#contato">Contato</a><a href="https://www.instagram.com/arrudachocolates/" target="_blank" rel="noopener noreferrer">Instagram </a><a href="https://wa.me/5511947802179" target="_blank" rel="noopener noreferrer">WhatsApp </a></nav><nav class="footer-links footer-legal" aria-label="Documentos legais"><a href="/legal.html#privacidade">Privacidade</a><a href="/legal.html#termos">Termos</a><a href="/legal.html#cookies">Cookies</a><a href="/legal.html#reembolso">Reembolso e cancelamento</a><button type="button" data-cookie-settings>Preferências de cookies</button></nav><div class="footer-bottom">© <span id="currentYear"></span> Arruda's Chocolates · Todos os direitos reservados.</div></footer>
 
+  <div class="mobile-bag-bar" id="mobileBagBar" hidden aria-live="polite">
+    <div class="mobile-bag-summary"><span id="mobileBagCount">0 itens</span><strong id="mobileBagTotal">R$ 0,00</strong></div>
+    <button type="button" id="mobileBagOpen">Ver sacola</button>
+  </div>
   <div class="drawer-backdrop" id="cartBackdrop"></div>
-  <aside class="cart-drawer" id="cartDrawer" aria-label="Sua sacola" aria-hidden="true">
-    <div class="drawer-head"><h2>Sua sacola</h2><button class="drawer-close" id="cartClose" type="button" aria-label="Fechar sacola">×</button></div>
-    <div class="cart-items" id="cartItems"><div class="cart-empty"><strong>Sua sacola está vazia</strong>Adicione seus favoritos para montar seu pedido.</div></div>
-    <div class="cart-summary"><div class="cart-total"><span>Total parcial</span><strong id="cartTotal">R$ 0,00</strong></div><button class="checkout-button" id="checkoutButton" type="button" disabled>Enviar pedido pelo WhatsApp </button><p class="cart-note">A disponibilidade, entrega e confirmação do pedido serão alinhadas pelo WhatsApp.</p><p class="marketplace-label">Peça também pelos aplicativos</p><div class="marketplace-checkouts" id="marketplaceCheckouts"><button type="button" data-marketplace="ifood" disabled>iFood</button><button type="button" data-marketplace="99food" disabled>99Food</button><button type="button" data-marketplace="keeta" disabled>Keeta</button></div></div>
-  </aside>
   <div class="product-option-backdrop" id="productOptionModal" hidden>
     <section class="product-option-dialog" role="dialog" aria-modal="true" aria-labelledby="productOptionTitle" aria-describedby="productOptionDescription">
       <header class="product-option-head">
@@ -371,9 +376,63 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="storefrontModal" class="storefront-modal" hidden></div>
+  <script src="https://sdk.mercadopago.com/js/v2"></script>
+
+  <style>
+    .storefront-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;background:rgba(25,16,11,.58);backdrop-filter:blur(7px)}
+    .storefront-modal[hidden]{display:none}
+    .storefront-dialog{width:min(560px,100%);max-height:min(90dvh,850px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--white);box-shadow:0 25px 90px rgba(0,0,0,.22)}
+    .storefront-dialog h2{margin:0 0 7px;font:600 27px "Playfair Display",serif}
+    .storefront-dialog p{color:var(--muted);font-size:12px;line-height:1.6}
+    .storefront-field{display:grid;gap:6px;margin:12px 0}
+    .storefront-field label{font-size:10px;font-weight:700;color:#735c4b}
+    .storefront-field input,.storefront-field select,.storefront-field textarea,.mp-field{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:12px "DM Sans",sans-serif}
+    .storefront-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
+    .storefront-primary,.storefront-secondary{min-height:42px;padding:0 17px;border:0;border-radius:24px;cursor:pointer;font-size:11px;font-weight:700}
+    .storefront-primary{background:var(--ink);color:white}.storefront-secondary{background:#eee5d9;color:var(--ink)}
+    .storefront-close{float:right;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:white;cursor:pointer}
+    .storefront-tabs{display:flex;gap:8px;margin:16px 0}.storefront-tabs button{flex:1;padding:10px;border:1px solid var(--line);border-radius:20px;background:white;font-size:11px;cursor:pointer}.storefront-tabs button.active{background:var(--ink);color:white}
+    .storefront-status{padding:14px;border-radius:12px;background:#f3ede5;color:var(--ink);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+    .storefront-qr{display:block;width:min(230px,100%);margin:15px auto;border:8px solid white;box-shadow:0 2px 14px #0001}
+    .mp-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mp-card-grid .storefront-field{margin:5px 0}
+    .mp-frame{min-height:42px;padding:10px;border:1px solid var(--line);border-radius:9px;background:white}
+    .saved-card-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.saved-card-row label{display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer}.saved-card-row label span{display:grid;gap:4px}.saved-card-row strong{font-size:11px}.saved-card-row small,.storefront-muted{color:var(--muted);font-size:10px}.storefront-link-button{border:0;background:none;color:#8a5b3d;font-size:10px;cursor:pointer}.storefront-save-card{display:flex;align-items:flex-start;gap:9px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#faf6f0}.storefront-save-card input{margin-top:2px}.storefront-save-card span{display:grid;gap:4px}.storefront-save-card strong{font-size:11px}.storefront-save-card small{color:var(--muted);font-size:10px;line-height:1.5}.storefront-dialog [hidden]{display:none!important}.storefront-dialog button:disabled{opacity:.55;cursor:wait}
+    @media(max-width:520px){.storefront-dialog{padding:18px}.mp-card-grid{grid-template-columns:1fr}}
+  </style>
 
   <script>
     const $ = id => document.getElementById(id);
+    function syncBodyLock(){
+      const locked =
+        !!$("cartDrawer")?.classList.contains("open") ||
+        !!document.querySelector(".site-header")?.classList.contains("menu-open") ||
+        !!$("categorySidebar")?.classList.contains("open") ||
+        !!($("productOptionModal") && !$("productOptionModal").hidden) ||
+        !!($("storefrontModal") && !$("storefrontModal").hidden);
+      document.body.classList.toggle("locked",locked);
+      syncMobileBagBar();
+    }
+    function syncMobileBagBar(){
+      const bar=$("mobileBagBar");
+      if(!bar)return;
+      const overlayOpen=!!document.querySelector(".site-header")?.classList.contains("menu-open")||!!$("cartDrawer")?.classList.contains("open")||!!$("categorySidebar")?.classList.contains("open")||!!($("productOptionModal")&&!$("productOptionModal").hidden)||!!($("storefrontModal")&&!$("storefrontModal").hidden);
+      const count=cart.reduce((sum,item)=>sum+item.quantity,0);
+      bar.hidden=count===0||overlayOpen||!window.matchMedia("(max-width: 768px)").matches;
+    }
+    function isDesktopCart(){return window.matchMedia("(min-width: 1024px)").matches;}
+    function syncCartPresentation(){
+      const drawer=$("cartDrawer");
+      if(!drawer)return;
+      const desktop=isDesktopCart();
+      drawer.setAttribute("aria-hidden",String(!desktop&&!drawer.classList.contains("open")));
+      if($("cartClose"))$("cartClose").hidden=desktop;
+      if(desktop){
+        $("cartBackdrop")?.classList.remove("open");
+        drawer.classList.remove("open");
+      }
+      syncMobileBagBar();
+    }
     const WHATSAPP_NUMBER = "5511947802179";
     const CART_STORAGE_KEY = "arrudas_cart_v2";
     let selected = "";
@@ -431,18 +490,26 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     let cartOpener=null,filterOpener=null;
     function openCart(){
       cartOpener=document.activeElement;
+      if(isDesktopCart()){
+        $("cartDrawer").setAttribute("aria-hidden","false");
+        $("cartDrawer").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+        $("cartDrawer").focus({preventScroll:true});
+        return;
+      }
       $("cartDrawer").classList.add("open");
       $("cartBackdrop").classList.add("open");
       $("cartDrawer").setAttribute("aria-hidden","false");
       document.body.classList.add("locked");
+      syncMobileBagBar();
       $("cartClose").focus();
     }
     function closeCart(){
+      if(isDesktopCart())return;
       const wasOpen=$("cartDrawer").classList.contains("open");
       $("cartDrawer").classList.remove("open");
       $("cartBackdrop").classList.remove("open");
       $("cartDrawer").setAttribute("aria-hidden","true");
-      document.body.classList.remove("locked");
+      syncBodyLock();
       if(wasOpen) (cartOpener||$("cartOpen")).focus();
     }
     function openFilters(){
@@ -450,13 +517,14 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       $("categorySidebar").classList.add("open");
       $("filterBackdrop").classList.add("open");
       document.body.classList.add("locked");
+      syncMobileBagBar();
       $("filterClose").focus();
     }
     function closeFilters(){
       const wasOpen=$("categorySidebar").classList.contains("open");
       $("categorySidebar").classList.remove("open");
       $("filterBackdrop").classList.remove("open");
-      document.body.classList.remove("locked");
+      syncBodyLock();
       if(wasOpen) (filterOpener||$("filterOpen")).focus();
     }
     function categoryCounts(){
@@ -525,7 +593,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     function closeProductOptions(){
       const modal=$("productOptionModal");
       if(modal.hidden)return;
-      modal.hidden=true;document.body.classList.remove("locked");pendingProduct=null;
+      modal.hidden=true;syncBodyLock();pendingProduct=null;
       if(pendingOpener?.isConnected)pendingOpener.focus();
     }
     function updateOptionPrice(){
@@ -548,7 +616,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       });
       fields.push('<fieldset class="product-option-field"><label for="productOptionQuantity">Quantidade</label><input id="productOptionQuantity" data-product-quantity type="number" inputmode="numeric" min="1" max="999" step="1" value="1" required></fieldset>');
       $("productOptionFields").innerHTML=fields.join("")+'<p class="product-option-description" id="productOptionDescription">'+esc(product.descricao||"Informe a quantidade desejada.")+'</p><p class="product-option-description" id="productOptionPriceDetail" aria-live="polite"></p>';
-      $("productOptionModal").hidden=false;document.body.classList.add("locked");updateOptionPrice();
+      $("productOptionModal").hidden=false;document.body.classList.add("locked");syncBodyLock();updateOptionPrice();
       const first=$("productOptionFields").querySelector("select, input");if(first)first.focus();else $("productOptionConfirm").focus();
     }
     function addConfiguredProduct(product,selections,quantity){
@@ -599,6 +667,8 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       const count = cart.reduce((sum,item)=>sum+item.quantity,0);
       const total = cart.reduce((sum,item)=>sum+cartItemSubtotal(item),0);
       $("cartCount").textContent = count;
+      $("mobileBagCount").textContent = count+" "+(count===1?"item":"itens");
+      $("mobileBagTotal").textContent = money(total);
       $("cartTotal").textContent = money(total);
       $("checkoutButton").disabled = count===0;
       $("cartItems").innerHTML = cart.length ? cart.map(item=>{
@@ -607,6 +677,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         const discounted=unitPrice<Number(item.price);
         return '<article class="cart-item"><img src="'+(item.image?esc(item.image):'/assets/logo.jpg')+'" alt="" loading="lazy" decoding="async"><div class="cart-item-content"><h4>'+esc(item.displayName||item.name)+'</h4><div class="cart-item-price">'+money(unitPrice)+(item.unitario?' / unidade':'')+(discounted?'<small>Desconto por quantidade aplicado</small>':'')+'</div>'+(item.quantity>1?'<div class="cart-item-subtotal">Subtotal · '+money(subtotal)+'</div>':'')+'<div class="quantity"><button type="button" data-quantity="'+esc(item.cartKey||String(item.id))+'" data-delta="-1" aria-label="Diminuir quantidade">−</button><span>'+item.quantity+'</span><button type="button" data-quantity="'+esc(item.cartKey||String(item.id))+'" data-delta="1" aria-label="Aumentar quantidade">+</button></div></div><button class="remove-item" type="button" data-remove="'+esc(item.cartKey||String(item.id))+'">Remover</button></article>';
       }).join("") : '<div class="cart-empty"><strong>Sua sacola está vazia</strong>Adicione seus favoritos para montar seu pedido.</div>';
+      syncMobileBagBar();
     }
 
     async function loadMarketplaceLinks(){
@@ -633,12 +704,131 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       }catch(error){if(popup)popup.close();showToast(error.message||"Falha ao abrir o aplicativo.");}
     }
 
+    let storefrontToken=localStorage.getItem("arruda_customer_token")||"";
+    let storefrontCustomer=null,mpCardForm=null,mpInstance=null,mpSavedSecurityField=null,activeStorefrontEvents=null;
+    let savedCards=[],selectedSavedCardId="";
+    const storefrontModal=()=>$("storefrontModal");
+    let storefrontOpener=null;
+    function storefrontShow(html){
+      const modal=storefrontModal();
+      if(modal.hidden)storefrontOpener=document.activeElement;
+      modal.innerHTML='<section class="storefront-dialog" role="dialog" aria-modal="true"><div class="storefront-dialog-body">'+html+'</div></section>';
+      modal.hidden=false;syncBodyLock();
+      requestAnimationFrame(()=>modal.querySelector("input,select,textarea,button,[tabindex]:not([tabindex='-1'])")?.focus());
+    }
+    function storefrontClose(){
+      const modal=storefrontModal();modal.hidden=true;modal.replaceChildren();syncBodyLock();
+      if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}
+      if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}
+      if(activeStorefrontEvents){clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
+      if(storefrontOpener?.isConnected)storefrontOpener.focus();
+      storefrontOpener=null;
+    }
+    async function storefrontRequest(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(storefrontToken?{Authorization:"Bearer "+storefrontToken}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.erro||"Não foi possível concluir a solicitação.");return data;}
+    function openCustomerAuth(mode="login"){
+      storefrontShow('<button class="storefront-close" type="button" data-store-close aria-label="Fechar">×</button><h2>Entre para continuar</h2><p>O cadastro é obrigatório para fazer pedidos pelo site e acompanhar cada etapa.</p><div class="storefront-tabs"><button type="button" data-auth-mode="login" class="'+(mode==="login"?"active":"")+'">Entrar</button><button type="button" data-auth-mode="register" class="'+(mode==="register"?"active":"")+'">Criar conta</button></div><form id="storefrontAuthForm">'+(mode==="register"?'<div class="storefront-field"><label for="sfName">Nome completo</label><input id="sfName" name="nome" autocomplete="name" required minlength="2"></div><div class="storefront-field"><label for="sfPhone">Telefone</label><input id="sfPhone" name="telefone" autocomplete="tel" inputmode="tel"></div>':'')+'<div class="storefront-field"><label for="sfEmail">E-mail</label><input id="sfEmail" name="email" type="email" autocomplete="email" required></div><div class="storefront-field"><label for="sfPassword">Senha</label><input id="sfPassword" name="senha" type="password" autocomplete="'+(mode==="login"?"current-password":"new-password")+'" minlength="10" required></div><p id="sfAuthError" role="alert"></p><div class="storefront-actions"><button class="storefront-primary" type="submit">'+(mode==="login"?"Entrar e continuar":"Criar conta e continuar")+'</button></div></form>');
+      storefrontModal().querySelector("[data-store-close]").addEventListener("click",storefrontClose);
+      storefrontModal().querySelectorAll("[data-auth-mode]").forEach(button=>button.addEventListener("click",()=>openCustomerAuth(button.dataset.authMode)));
+      $("storefrontAuthForm").addEventListener("submit",async event=>{
+        event.preventDefault();const form=new FormData(event.currentTarget);const payload=Object.fromEntries(form.entries());
+        try{const result=await storefrontRequest("/api/storefront/"+(mode==="login"?"login":"register"),{method:"POST",body:JSON.stringify(payload)});storefrontToken=result.token;storefrontCustomer=result.cliente;localStorage.setItem("arruda_customer_token",storefrontToken);openOnlineCheckout();}
+        catch(error){$("sfAuthError").textContent=error.message;}
+      });
+    }
+    async function loadSavedCards(){
+      try{savedCards=await storefrontRequest("/api/storefront/cards");if(!Array.isArray(savedCards))savedCards=[];renderSavedCards();}
+      catch(error){savedCards=[];renderSavedCards();$("sfSavedCardError")&&($("sfSavedCardError").textContent="Não foi possível carregar seus cartões salvos. "+error.message);}
+    }
+    function renderSavedCards(){
+      const host=$("sfSavedCardList");if(!host)return;
+      if(!savedCards.length){host.innerHTML='<p class="storefront-muted">Você ainda não tem cartões salvos. Escolha “Novo cartão” para cadastrar.</p>';return;}
+      if(!savedCards.some(card=>String(card.id)===String(selectedSavedCardId)))selectedSavedCardId=String(savedCards[0].id);
+      host.innerHTML=savedCards.map(card=>'<div class="saved-card-row"><label><input type="radio" name="sfSavedCard" value="'+esc(card.id)+'" '+(String(card.id)===String(selectedSavedCardId)?"checked":"")+'><span><strong>'+esc(card.bandeira||"Cartão")+' ···· '+esc(card.ultimos_quatro||"----")+'</strong><small>Validade '+esc(card.validade||"—")+'</small></span></label><button type="button" class="storefront-link-button" data-delete-card="'+esc(card.id)+'">Excluir</button></div>').join("");
+      host.querySelectorAll('input[name="sfSavedCard"]').forEach(input=>input.addEventListener("change",()=>{selectedSavedCardId=input.value;mountSavedCardSecurityCode();}));
+      host.querySelectorAll("[data-delete-card]").forEach(button=>button.addEventListener("click",async()=>{if(!confirm("Excluir este cartão salvo?"))return;button.disabled=true;try{await storefrontRequest("/api/storefront/cards/"+encodeURIComponent(button.dataset.deleteCard),{method:"DELETE"});savedCards=savedCards.filter(card=>String(card.id)!==String(button.dataset.deleteCard));selectedSavedCardId=savedCards[0]?String(savedCards[0].id):"";renderSavedCards();if(savedCards.length)mountSavedCardSecurityCode();else if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}}catch(error){button.disabled=false;$("sfSavedCardError").textContent=error.message;}}));
+    }
+    async function openOnlineCheckout(){
+      try{
+        if(!storefrontCustomer){const result=await storefrontRequest("/api/storefront/me");storefrontCustomer=result.cliente;}
+        const total=cart.reduce((sum,item)=>sum+cartItemSubtotal(item),0);
+        storefrontShow('<button class="storefront-close" type="button" data-store-close aria-label="Fechar">×</button><h2>Finalizar pedido</h2><p>Olá, '+esc(storefrontCustomer.nome)+'. Confira a entrega e escolha a forma de pagamento.</p><div id="storefrontCheckoutForm"><div class="storefront-field"><label for="sfDelivery">Recebimento</label><select id="sfDelivery" name="tipo_entrega"><option value="entrega">Entrega</option><option value="retirada">Retirada na loja</option></select></div><div class="storefront-field" id="sfAddressWrap"><label for="sfAddress">Endereço completo</label><textarea id="sfAddress" name="endereco" rows="3" placeholder="Rua, número, bairro, cidade e complemento"></textarea></div><div class="storefront-field"><label for="sfPayment">Pagamento</label><select id="sfPayment" name="metodo"><option value="pix">Pix</option><option value="credito">Cartão de crédito</option></select></div><div id="sfCardFields" hidden><p>Escolha um cartão salvo ou cadastre um novo. Os dados sensíveis são capturados exclusivamente nos campos seguros do Mercado Pago.</p><div class="storefront-field"><label for="sfCardMode">Cartão</label><select id="sfCardMode"><option value="new">Novo cartão</option><option value="saved">Usar cartão salvo</option></select></div><div id="sfSavedCardPanel" hidden><div id="sfSavedCardList"></div><div class="storefront-field"><label>Código de segurança (CVV)</label><div id="sfSavedSecurityCode" class="mp-frame"></div><small class="storefront-muted">O CVV é capturado pelo campo seguro do Mercado Pago e não é armazenado.</small></div><p id="sfSavedCardError" role="alert"></p><button class="storefront-primary" type="button" id="sfSavedCardPay">Pagar com cartão salvo · '+money(total)+'</button></div><div id="sfNewCardPanel"><form id="form-checkout"><div class="storefront-field"><label>Número do cartão</label><div id="form-checkout__cardNumber" class="mp-frame"></div></div><div class="mp-card-grid"><div class="storefront-field"><label>Validade</label><div id="form-checkout__expirationDate" class="mp-frame"></div></div><div class="storefront-field"><label>CVV</label><div id="form-checkout__securityCode" class="mp-frame"></div></div></div><div class="storefront-field"><label for="form-checkout__cardholderName">Nome no cartão</label><input id="form-checkout__cardholderName" autocomplete="cc-name"></div><div class="storefront-field"><label for="form-checkout__identificationType">Documento</label><select id="form-checkout__identificationType"></select></div><div class="storefront-field"><label for="form-checkout__identificationNumber">Número do documento</label><input id="form-checkout__identificationNumber" inputmode="numeric" autocomplete="off"></div><div class="storefront-field"><label for="form-checkout__issuer">Banco emissor</label><select id="form-checkout__issuer"></select></div><div class="storefront-field"><label for="form-checkout__installments">Parcelas</label><select id="form-checkout__installments"></select></div><input type="hidden" id="form-checkout__cardholderEmail" value="'+esc(storefrontCustomer.email)+'"><label class="storefront-save-card"><input type="checkbox" id="sfSaveCard"> <span><strong>Salvar cartão para próximas compras</strong><small>Opcional. O Mercado Pago tokeniza e guarda o cartão; a loja recebe apenas o identificador seguro e os dados mascarados.</small></span></label><button class="storefront-primary" type="submit" id="form-checkout__submit">Pagar '+money(total)+'</button></form></div></div><p id="sfCheckoutError" role="alert"></p><div class="storefront-actions" id="sfCheckoutActions"><button class="storefront-primary" type="button" id="sfPixButton">Gerar Pix · '+money(total)+'</button></div></div><div id="sfPaymentResult"></div>');
+        storefrontModal().querySelector("[data-store-close]").addEventListener("click",storefrontClose);
+        $("sfDelivery").addEventListener("change",()=>{$("sfAddressWrap").hidden=$("sfDelivery").value==="retirada";});
+        $("sfPayment").addEventListener("change",async()=>{const card=$("sfPayment").value==="credito";$("sfCardFields").hidden=!card;$("sfCheckoutActions").hidden=card;if(card){await initializeMercadoPagoClient();await loadSavedCards();if($("sfCardMode").value==="new")await initializeMercadoPagoCardForm(total);}else{unmountMercadoPagoFields();}});
+        $("sfCardMode").addEventListener("change",async()=>{const saved=$("sfCardMode").value==="saved";$("sfSavedCardPanel").hidden=!saved;$("sfNewCardPanel").hidden=saved;if(saved){if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}await initializeMercadoPagoClient();await loadSavedCards();if(savedCards.length)mountSavedCardSecurityCode();}else{if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}const submit=$("form-checkout__submit");if(submit)submit.disabled=false;await initializeMercadoPagoCardForm(total);}});
+        $("sfSavedCardPay").addEventListener("click",payWithSavedCard);
+        $("sfPixButton").addEventListener("click",async()=>{if($("sfPayment").value==="pix")await submitStorefrontOrder("pix");});
+      }catch(error){storefrontClose();showToast(error.message||"Faça login novamente.");localStorage.removeItem("arruda_customer_token");storefrontToken="";openCustomerAuth("login");}
+    }
+    function unmountMercadoPagoFields(){if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}}
+    async function initializeMercadoPagoClient(){
+      if(mpInstance)return mpInstance;
+      const config=await storefrontRequest("/api/storefront/config");
+      if(!config.publicKey)throw new Error("Pagamento por cartão ainda não foi habilitado pela loja.");
+      if(typeof MercadoPago==="undefined")throw new Error("SDK de pagamento indisponível.");
+      mpInstance=new MercadoPago(config.publicKey,{locale:"pt-BR"});
+      return mpInstance;
+    }
+    async function initializeMercadoPagoCardForm(total){
+      try{
+        await initializeMercadoPagoClient();
+        if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}
+        mpCardForm=mpInstance.cardForm({amount:total.toFixed(2),iframe:true,form:{id:"form-checkout",cardNumber:{id:"form-checkout__cardNumber",placeholder:"Número do cartão"},expirationDate:{id:"form-checkout__expirationDate",placeholder:"MM/AA"},securityCode:{id:"form-checkout__securityCode",placeholder:"CVV"},cardholderName:{id:"form-checkout__cardholderName",placeholder:"Nome impresso"},issuer:{id:"form-checkout__issuer",placeholder:"Emissor"},installments:{id:"form-checkout__installments",placeholder:"Parcelas"},identificationType:{id:"form-checkout__identificationType"},identificationNumber:{id:"form-checkout__identificationNumber",placeholder:"CPF"},cardholderEmail:{id:"form-checkout__cardholderEmail"}},callbacks:{onFormMounted:error=>{if(error)$("sfCheckoutError").textContent="Não foi possível carregar o formulário seguro do cartão."},onSubmit:async event=>{event.preventDefault();const data=mpCardForm.getCardFormData();if($("sfSaveCard")?.checked){const submit=$("form-checkout__submit");submit.disabled=true;try{const saved=await storefrontRequest("/api/storefront/cards",{method:"POST",body:JSON.stringify({cardToken:data.token})});await loadSavedCards();selectedSavedCardId=String(saved.id);$("sfCardMode").value="saved";$("sfNewCardPanel").hidden=true;$("sfSavedCardPanel").hidden=false;renderSavedCards();$("sfSavedCardError").textContent="Cartão salvo com segurança. Informe novamente o CVV no campo seguro para concluir o pagamento.";await mountSavedCardSecurityCode();}catch(error){$("sfCheckoutError").textContent=error.message;submit.disabled=false;}return;}await submitStorefrontOrder("credito",data);}}});
+      }catch(error){if($("sfCheckoutError"))$("sfCheckoutError").textContent=error.message;}
+    }
+    async function mountSavedCardSecurityCode(){
+      try{
+        if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}
+        await initializeMercadoPagoClient();
+        const host=$("sfSavedSecurityCode");if(!host)return;
+        host.replaceChildren();
+        mpSavedSecurityField=mpInstance.fields.create("securityCode",{placeholder:"CVV"}).mount("sfSavedSecurityCode");
+      }catch(error){$("sfSavedCardError").textContent="Não foi possível carregar o campo seguro de CVV. "+error.message;}
+    }
+    async function payWithSavedCard(){
+      const button=$("sfSavedCardPay");button.disabled=true;$("sfSavedCardError").textContent="";
+      try{
+        const card=savedCards.find(item=>String(item.id)===String(selectedSavedCardId));
+        if(!card)throw new Error("Selecione um cartão salvo.");
+        const token=await mpInstance.fields.createCardToken({cardId:String(card.id)});
+        if(!token?.id)throw new Error("Não foi possível tokenizar o CVV. Confira o código e tente novamente.");
+        await submitStorefrontOrder("credito",{token:token.id,paymentMethodId:card.payment_method_id,installments:1,savedCardId:String(card.id)});if(!$("storefrontCheckoutForm")?.hidden)button.disabled=false;
+      }catch(error){$("sfSavedCardError").textContent=/security|cvv|code/i.test(error.message)?"CVV inválido. Confira o código de segurança e tente novamente.":error.message||"Falha na tokenização do cartão.";button.disabled=false;}
+    }
+    async function submitStorefrontOrder(method,cardData={}){
+      const button=method==="pix"?$("sfPixButton"):$("form-checkout__submit");if(button)button.disabled=true;
+      if($("sfCheckoutError"))$("sfCheckoutError").textContent="";
+      try{
+        const payload={itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity,selecao:item.optionLabel||""})),tipo_entrega:$("sfDelivery").value,endereco:$("sfAddress").value,metodo:method};
+        if(method==="credito"){payload.cardToken=cardData.token;payload.paymentMethodId=cardData.paymentMethodId;payload.installments=Number(cardData.installments)||1;payload.issuerId=cardData.issuerId;if(cardData.savedCardId)payload.savedCardId=cardData.savedCardId;payload.identificationType=cardData.identificationType;payload.identificationNumber=cardData.identificationNumber;}
+        const result=await storefrontRequest("/api/storefront/orders",{method:"POST",body:JSON.stringify(payload)});
+        const payment=result.pagamento||{},paymentStatus=String(payment.status||result.pedido?.status||"").toLowerCase();
+        if(["rejected","failed","cancelled","canceled"].includes(paymentStatus)||String(payment.status_detail||"").toLowerCase().includes("rejected")){
+          $("sfCheckoutError").innerHTML="Pagamento recusado ou não autorizado. Seu carrinho foi preservado. Tente novamente com outro cartão ou Pix. <button type=\"button\" class=\"storefront-secondary\" id=\"sfRetryPayment\">Voltar às formas de pagamento</button>";
+          $("sfRetryPayment").addEventListener("click",()=>openOnlineCheckout());
+          if(button)button.disabled=false;
+          return;
+        }
+        cart=[];persistCart();renderCart();
+        renderStorefrontPaymentResult(result);
+      }catch(error){
+        const message=/security|cvv/i.test(error.message)?"CVV inválido. Confira o código de segurança.":/expired|expirad/i.test(error.message)?"Cartão expirado. Escolha outro cartão ou Pix.":/token/i.test(error.message)?"Falha na tokenização. Tente novamente ou escolha Pix.":/reject|recus/i.test(error.message)?"Cartão recusado. Tente outro cartão ou Pix.":error.message;
+        $("sfCheckoutError").textContent=message;if(button)button.disabled=false;
+      }
+    }
+    function renderStorefrontPaymentResult(result){
+      const payment=result.pagamento||{},order=result.pedido||{};
+      const qr=payment.qr_code_base64?'<img class="storefront-qr" alt="QR Code Pix" src="data:image/png;base64,'+esc(payment.qr_code_base64)+'">':"";
+      const pix=payment.qr_code?'<button class="storefront-secondary" id="sfCopyPix" type="button">Copiar código Pix</button>':"";
+      $("storefrontCheckoutForm").hidden=true;
+      $("sfPaymentResult").innerHTML='<div class="storefront-status"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor: '+money(order.total)+'<br>Status do pagamento: '+esc(payment.status||"aguardando confirmação")+'<br><span id="sfLiveStatus">Aguardando confirmação do pagamento...</span></div>'+qr+'<div class="storefront-actions">'+pix+(payment.ticket_url?'<a class="storefront-primary" href="'+esc(payment.ticket_url)+'" target="_blank" rel="noopener">Abrir pagamento</a>':"")+'</div><p>O pedido aparecerá no painel da loja. A confirmação acontece automaticamente após a validação do pagamento.</p>';
+      $("sfCopyPix")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);showToast("Código Pix copiado.");}catch{showToast("Não foi possível copiar automaticamente.");}});
+      if(order.codigo&&storefrontToken){activeStorefrontEvents=window.setInterval(async()=>{try{const state=await storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo));$("sfLiveStatus").textContent="Pedido: "+state.pedido.status+" · Pagamento: "+(state.pedido.pagamento_status||"aguardando");}catch(error){console.warn("Acompanhamento do pedido:",error.message);}},4000);}
+    }
     function checkout(){
-      if(!cart.length) return;
-      const total = cart.reduce((sum,item)=>sum+cartItemSubtotal(item),0);
-      const lines = cart.map(item=>'• '+item.quantity+'x '+(item.displayName||item.name)+' — '+money(cartItemSubtotal(item))).join("\n");
-      const message = "Olá! Gostaria de solicitar este pedido na Arruda's Chocolates:\n\n"+lines+"\n\nTotal parcial: "+money(total)+"\n\nPodem confirmar disponibilidade, entrega/retirada e prazo?";
-      window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");
+      if(!cart.length)return;
+      if(!storefrontToken){openCustomerAuth("login");return;}
+      openOnlineCheckout();
     }
     async function loadCatalog(){
       $("products").innerHTML = '<div class="empty">Carregando nosso cardápio...</div>';
@@ -699,6 +889,8 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     $("clearPrice").addEventListener("click",()=>{$("priceMin").value="";$("priceMax").value="";renderProducts()});
     $("sortOrder").addEventListener("change",renderProducts);
     $("cartOpen").addEventListener("click",openCart);
+    $("mobileBagOpen").addEventListener("click",openCart);
+    window.addEventListener("resize",()=>{syncMobileBagBar();syncCartPresentation();},{passive:true});
     $("cartClose").addEventListener("click",closeCart);
     $("cartBackdrop").addEventListener("click",closeCart);
     $("checkoutButton").addEventListener("click",checkout);
@@ -706,10 +898,14 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     $("filterOpen").addEventListener("click",openFilters);
     const mobileMenuToggle = $("mobileMenuToggle");
     const headerNavigation = $("header-navigation");
-    const closeHeaderMenu = () => {
-      document.querySelector(".site-header")?.classList.remove("menu-open");
+    const closeHeaderMenu = (restoreFocus=false) => {
+      const header=document.querySelector(".site-header");
+      const wasOpen=!!header?.classList.contains("menu-open");
+      header?.classList.remove("menu-open");
       mobileMenuToggle?.setAttribute("aria-expanded","false");
       mobileMenuToggle?.setAttribute("aria-label","Abrir navegação");
+      syncBodyLock();
+      if(restoreFocus&&wasOpen)mobileMenuToggle?.focus();
     };
     mobileMenuToggle?.addEventListener("click",()=>{
       const header = document.querySelector(".site-header");
@@ -717,12 +913,13 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       header?.classList.toggle("menu-open",opening);
       mobileMenuToggle.setAttribute("aria-expanded",String(opening));
       mobileMenuToggle.setAttribute("aria-label",opening?"Fechar navegação":"Abrir navegação");
+      syncBodyLock();
     });
     headerNavigation?.querySelectorAll("a").forEach(link=>link.addEventListener("click",closeHeaderMenu));
     document.addEventListener("click",event=>{
       if(!event.target.closest(".site-header"))closeHeaderMenu();
     });
-    document.addEventListener("keydown",event=>{if(event.key==="Escape")closeHeaderMenu();});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape")closeHeaderMenu(true);});
     $("filterClose").addEventListener("click",closeFilters);
     $("filterBackdrop").addEventListener("click",closeFilters);
     $("productOptionClose").addEventListener("click",closeProductOptions);
@@ -730,8 +927,26 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     $("productOptionFields").addEventListener("change",updateOptionPrice);
     $("productOptionFields").addEventListener("input",event=>{if(event.target.matches("[data-product-quantity]"))updateOptionPrice();});
     $("productOptionConfirm").addEventListener("click",confirmProductOptions);
-    document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeCart();closeFilters();closeProductOptions()}});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeCart();closeFilters();closeProductOptions();if(!storefrontModal().hidden)storefrontClose();}});
+    document.addEventListener("keydown",event=>{
+      if(event.key!=="Tab")return;
+      const layers=[
+        $("cartDrawer")?.classList.contains("open")?$("cartDrawer"):null,
+        $("categorySidebar")?.classList.contains("open")?$("categorySidebar"):null,
+        $("productOptionModal")&&!$("productOptionModal").hidden?$("productOptionModal"):null,
+        $("storefrontModal")&&!$("storefrontModal").hidden?$("storefrontModal"):null
+      ].filter(Boolean);
+      const layer=layers[layers.length-1];
+      if(!layer)return;
+      const focusable=[...layer.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+        .filter(element=>element.getClientRects().length>0);
+      if(!focusable.length){event.preventDefault();return;}
+      const first=focusable[0],last=focusable[focusable.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    });
     $("currentYear").textContent = new Date().getFullYear();
+    syncCartPresentation();
     loadMarketplaceLinks();
     loadCatalog();
   </script>
@@ -739,5 +954,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
 (()=>{const header=document.querySelector(".site-header");if(!header)return;let ticking=false;const update=()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{header.classList.toggle("header-scrolled",window.scrollY>12);header.classList.remove("header-hidden");ticking=false})};window.addEventListener("scroll",update,{passive:true});update()})();
 </script>
 <script src="/legal.js" defer></script>
+  <link rel="stylesheet" href="/responsive.css?v=20261223-a11y-2">
+  <link rel="stylesheet" href="/cardapio-responsive.css?v=20261223-cart-sticky-2">
 </body>
 </html>

@@ -31,6 +31,9 @@ const pool = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0,
   charset: "utf8mb4",
+  ssl: process.env.DB_SSL === "true"
+    ? { minVersion: "TLSv1.2" }
+    : undefined,
 });
 
 const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173")
@@ -44,11 +47,12 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://sdk.mercadopago.com"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
         imgSrc: ["'self'", "data:", "https:"],
-        connectSrc: ["'self'"],
+        connectSrc: ["'self'", "https://api.mercadopago.com", "https://api.mercadolibre.com"],
+        frameSrc: ["'self'", "https://*.mercadopago.com", "https://*.mercadolibre.com"],
       },
     },
   }),
@@ -92,6 +96,9 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
   },
 }));
 app.use(express.static(path.join(__dirname, "src", "public"), staticOptions));
+
+// Página inicial original da loja.
+app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "src", "public", "inicio", "index.html")));
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -424,6 +431,7 @@ app.post(
 
 require("./server/modules/management")(app, pool, autenticar);
 require("./server/modules/channels")(app, pool, autenticar);
+require("./server/modules/storefront")(app, pool);
 
 app.use((error, _req, res, _next) => {
   console.error(error);

@@ -433,3 +433,56 @@ body{padding-left:var(--admin-safe-left);padding-right:var(--admin-safe-right)}
   .app .nav{gap:3px!important}
 }
 @media(prefers-reduced-motion:reduce){.app .sidebar-more-menu,.app .sidebar-more-trigger{transition:none!important}}
+
+
+/* Final viewport pass: short screens, safe areas, dialogs and chart containment. */
+:root{
+  --admin-space-1:4px;--admin-space-2:8px;--admin-space-3:12px;
+  --admin-space-4:16px;--admin-space-5:20px;--admin-space-6:24px;
+  --admin-z-rail:60;--admin-z-dialog:120;--admin-z-toast:140;
+}
+html,body,#app,.app{max-width:100%;min-width:320px}
+.app .main,.app .panel,.app .module-view,.app .dashboard-grid>*,
+.app .stats>*,.app .form-grid>*,.app .orders-form-grid>*{min-width:0}
+.app .actions,.app .dashboard-actions,.app .panel-head,.app .orders-toolbar,
+.app .orders-filterbar,.app .channel-toolbar,.app .channel-filters{flex-wrap:wrap}
+.app .actions>*{min-width:0;max-width:100%}
+.app .chart-wrap,#revenueChartWrap,#revenueChartPanel{width:100%;min-width:0;max-width:100%;overflow:hidden}
+#adminRevenueChart{display:block;width:100%!important;max-width:100%!important}
+:where(.table-wrap,.table-responsive,[class*="table-host"],[class*="table-wrap"]){
+  min-width:0;max-width:100%;overscroll-behavior-x:contain;
+}
+:where([role="dialog"],[aria-modal="true"],.modal,.modal-dialog,.modal-card,
+       .dialog,.dialog-card,.drawer,.drawer-panel,.leave-dialog){
+  box-sizing:border-box;max-width:calc(100vw - 24px);
+  max-height:calc(100vh - 24px);max-height:calc(100svh - 24px);
+  max-height:calc(100dvh - 24px);overscroll-behavior:contain;
+}
+:where(.modal-content,.modal-body,.dialog-body,.drawer-body,.drawer-content){
+  min-width:0;min-height:0;max-height:calc(100dvh - 32px);
+  overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+}
+:where(button,a,[role="button"],input,select,textarea){min-width:0}
+:where(button,a,[role="button"]){min-height:44px;touch-action:manipulation}
+:where(input:not([type="checkbox"]):not([type="radio"]),select,textarea){min-height:44px;font-size:16px}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid #7c543d;outline-offset:3px;
+  box-shadow:0 0 0 2px #fff;
+}
+:where(.stat strong,.money,.price,.total,[data-money]){font-variant-numeric:tabular-nums}
+@media(max-width:767px){
+  .app .main{padding-bottom:calc(120px + var(--admin-safe-bottom))}
+  .app .table-wrap,.app .table-responsive,.app [class*="table-host"]{
+    overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+  }
+}
+@media(max-width:420px){
+  .app .actions>*{flex:1 1 100%}
+  .app .panel-head>*{max-width:100%}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .app .sidebar{max-height:calc(100dvh - 16px);overflow-y:auto}
+  :where([role="dialog"],[aria-modal="true"],.modal,.dialog,.drawer,.leave-dialog){
+    max-height:calc(100dvh - 16px);overflow-y:auto;
+  }
+}
