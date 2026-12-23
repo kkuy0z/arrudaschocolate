@@ -2429,3 +2429,83 @@ button,.btn-primary,.btn-secondary,.hero-buttons a{max-width:100%;text-overflow:
   .hero-content h2 { margin-bottom: 8px; }
   .hero-buttons { margin-top: 16px; }
 }
+
+
+/* Menu mobile — botão hambúrguer com traço mais definido e área de toque confortável. */
+@media (max-width: 650px) {
+  .menu-toggle {
+    display: inline-flex;
+    flex: 0 0 46px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 1px solid rgba(44, 29, 20, .18);
+    border-radius: 15px;
+    background: linear-gradient(145deg, #fff 0%, #f8f3ee 100%);
+    color: #2c1d14;
+    box-shadow: 0 3px 10px rgba(35, 23, 16, .09), inset 0 1px 0 rgba(255,255,255,.9);
+    -webkit-tap-highlight-color: transparent;
+    transition: background .22s ease, border-color .22s ease, box-shadow .22s ease, transform .22s ease;
+  }
+
+  .menu-toggle span {
+    display: block;
+    width: 21px;
+    height: 2px;
+    margin: 0;
+    border-radius: 999px;
+    background: currentColor;
+    transform-origin: center;
+    transition: width .24s ease, transform .28s cubic-bezier(.2,.8,.2,1), opacity .18s ease;
+  }
+
+  .menu-toggle span:nth-child(2) {
+    width: 15px;
+    align-self: center;
+    margin-left: 6px;
+  }
+
+  .menu-toggle[aria-expanded="true"] {
+    background: #2c1d14;
+    border-color: #2c1d14;
+    color: #fffaf5;
+    box-shadow: 0 5px 14px rgba(35, 23, 16, .2);
+  }
+
+  .menu-toggle[aria-expanded="true"] span {
+    width: 21px;
+  }
+
+  .menu-toggle[aria-expanded="true"] span:first-child {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(.35);
+  }
+
+  .menu-toggle[aria-expanded="true"] span:last-child {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .menu-toggle:active {
+    transform: scale(.94);
+  }
+
+  .menu-toggle:focus-visible {
+    outline: 3px solid rgba(150, 91, 58, .42);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-toggle,
+  .menu-toggle span {
+    transition: none !important;
+  }
+}
