@@ -332,3 +332,32 @@ body{padding-left:var(--admin-safe-left);padding-right:var(--admin-safe-right)}
   .app .nav>button,.app .nav>.sidebar-more-trigger{min-height:50px;height:50px}
   .app .nav>button span,.app .nav>.sidebar-more-trigger span{font-size:9px}
 }
+
+
+/* Correção do drawer "Mais": camada fixa independente do overflow da rail. */
+@media(max-width:767px){
+  .app .sidebar{overflow:visible!important}
+  .app .sidebar #adminMoreMenu{
+    display:none!important;
+    position:fixed!important;
+    inset:auto calc(12px + env(safe-area-inset-right,0px)) calc(82px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))!important;
+    width:auto!important;max-width:none!important;max-height:min(62dvh,440px)!important;
+    overflow-y:auto!important;overscroll-behavior:contain;
+    flex-direction:column!important;align-items:stretch!important;
+    padding:10px!important;gap:5px!important;
+    border:1px solid rgba(44,29,20,.14)!important;border-radius:15px!important;
+    background:#fff!important;
+    box-shadow:0 14px 38px rgba(35,23,16,.22)!important;
+    z-index:1000!important;
+  }
+  .app .sidebar #adminMoreMenu.is-open{display:flex!important}
+  .app .sidebar #adminMoreMenu>button{
+    display:flex!important;width:100%!important;min-height:48px!important;
+    flex:0 0 auto!important;opacity:1!important;visibility:visible!important;
+    transform:none!important;
+  }
+  .app .sidebar [data-admin-more]:focus-visible,
+  .app .sidebar #adminMoreMenu>button:focus-visible{
+    outline:3px solid #5a3827!important;outline-offset:3px!important;
+  }
+}
