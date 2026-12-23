@@ -70,7 +70,7 @@ WHERE slug='brownies-brownie-tradicional';
 INSERT INTO produtos
 (categoria_id,nome,slug,descricao,preco,disponivel,destaque,ordem,unitario,aceita_encomenda,opcoes,preco_promocional,quantidade_minima_promocional)
 VALUES
-((SELECT id FROM categorias WHERE slug='brownies' LIMIT 1),'Mini brownie','mini-delicias-mini-brownie','Mini brownie.',0,TRUE,FALSE,2,FALSE,FALSE,NULL,NULL,NULL),
+((SELECT id FROM categorias WHERE slug='mini-delicias' LIMIT 1),'Mini brownie','mini-delicias-mini-brownie','Mini brownie.',0,TRUE,FALSE,2,FALSE,FALSE,NULL,NULL,NULL),
 ((SELECT id FROM categorias WHERE slug='mini-delicias' LIMIT 1),'Mini tortinha','mini-delicias-mini-tortinha','Mini tortinha.',0,TRUE,FALSE,2,FALSE,FALSE,NULL,NULL,NULL),
 ((SELECT id FROM categorias WHERE slug='mini-delicias' LIMIT 1),'Mini banoffee','mini-delicias-mini-banoffee','Mini banoffee.',0,TRUE,FALSE,3,FALSE,FALSE,NULL,NULL,NULL),
 ((SELECT id FROM categorias WHERE slug='mini-delicias' LIMIT 1),'Pirulitos de chocolate','mini-delicias-pirulitos-chocolate','Escolha entre chocolate ao leite e chocolate branco.',0,TRUE,FALSE,4,FALSE,FALSE,JSON_OBJECT('groups',JSON_ARRAY(JSON_OBJECT('key','chocolate','label','Tipo de chocolate','options',JSON_ARRAY(JSON_OBJECT('label','Ao leite','value','Ao leite'),JSON_OBJECT('label','Branco','value','Branco'))))),NULL,NULL),
