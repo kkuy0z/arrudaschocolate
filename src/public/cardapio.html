@@ -352,6 +352,10 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
   </section>
   <footer class="footer"><a class="footer-brand" href="/inicio/">Arruda's <span>Chocolates</span></a><p>Feito com carinho para adoçar seus melhores momentos.</p><nav class="footer-links"><a href="/inicio/">Início</a><a href="/inicio/#contato">Contato</a><a href="https://www.instagram.com/arrudachocolates/" target="_blank" rel="noopener noreferrer">Instagram </a><a href="https://wa.me/5511947802179" target="_blank" rel="noopener noreferrer">WhatsApp </a></nav><nav class="footer-links footer-legal" aria-label="Documentos legais"><a href="/legal.html#privacidade">Privacidade</a><a href="/legal.html#termos">Termos</a><a href="/legal.html#cookies">Cookies</a><a href="/legal.html#reembolso">Reembolso e cancelamento</a><button type="button" data-cookie-settings>Preferências de cookies</button></nav><div class="footer-bottom">© <span id="currentYear"></span> Arruda's Chocolates · Todos os direitos reservados.</div></footer>
 
+  <div class="mobile-bag-bar" id="mobileBagBar" hidden aria-live="polite">
+    <div class="mobile-bag-summary"><span id="mobileBagCount">0 itens</span><strong id="mobileBagTotal">R$ 0,00</strong></div>
+    <button type="button" id="mobileBagOpen">Ver sacola</button>
+  </div>
   <div class="drawer-backdrop" id="cartBackdrop"></div>
   <aside class="cart-drawer" id="cartDrawer" aria-label="Sua sacola" aria-hidden="true">
     <div class="drawer-head"><h2>Sua sacola</h2><button class="drawer-close" id="cartClose" type="button" aria-label="Fechar sacola">×</button></div>
@@ -406,6 +410,14 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         !!($("productOptionModal") && !$("productOptionModal").hidden) ||
         !!($("storefrontModal") && !$("storefrontModal").hidden);
       document.body.classList.toggle("locked",locked);
+      syncMobileBagBar();
+    }
+    function syncMobileBagBar(){
+      const bar=$("mobileBagBar");
+      if(!bar)return;
+      const overlayOpen=!!$("cartDrawer")?.classList.contains("open")||!!$("categorySidebar")?.classList.contains("open")||!!($("productOptionModal")&&!$("productOptionModal").hidden)||!!($("storefrontModal")&&!$("storefrontModal").hidden);
+      const count=cart.reduce((sum,item)=>sum+item.quantity,0);
+      bar.hidden=count===0||overlayOpen||!window.matchMedia("(max-width: 768px)").matches;
     }
     const WHATSAPP_NUMBER = "5511947802179";
     const CART_STORAGE_KEY = "arrudas_cart_v2";
@@ -632,6 +644,8 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       const count = cart.reduce((sum,item)=>sum+item.quantity,0);
       const total = cart.reduce((sum,item)=>sum+cartItemSubtotal(item),0);
       $("cartCount").textContent = count;
+      $("mobileBagCount").textContent = count+" "+(count===1?"item":"itens");
+      $("mobileBagTotal").textContent = money(total);
       $("cartTotal").textContent = money(total);
       $("checkoutButton").disabled = count===0;
       $("cartItems").innerHTML = cart.length ? cart.map(item=>{
@@ -640,6 +654,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         const discounted=unitPrice<Number(item.price);
         return '<article class="cart-item"><img src="'+(item.image?esc(item.image):'/assets/logo.jpg')+'" alt="" loading="lazy" decoding="async"><div class="cart-item-content"><h4>'+esc(item.displayName||item.name)+'</h4><div class="cart-item-price">'+money(unitPrice)+(item.unitario?' / unidade':'')+(discounted?'<small>Desconto por quantidade aplicado</small>':'')+'</div>'+(item.quantity>1?'<div class="cart-item-subtotal">Subtotal · '+money(subtotal)+'</div>':'')+'<div class="quantity"><button type="button" data-quantity="'+esc(item.cartKey||String(item.id))+'" data-delta="-1" aria-label="Diminuir quantidade">−</button><span>'+item.quantity+'</span><button type="button" data-quantity="'+esc(item.cartKey||String(item.id))+'" data-delta="1" aria-label="Aumentar quantidade">+</button></div></div><button class="remove-item" type="button" data-remove="'+esc(item.cartKey||String(item.id))+'">Remover</button></article>';
       }).join("") : '<div class="cart-empty"><strong>Sua sacola está vazia</strong>Adicione seus favoritos para montar seu pedido.</div>';
+      syncMobileBagBar();
     }
 
     async function loadMarketplaceLinks(){
@@ -674,7 +689,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     function storefrontShow(html){
       const modal=storefrontModal();
       if(modal.hidden)storefrontOpener=document.activeElement;
-      modal.innerHTML='<section class="storefront-dialog" role="dialog" aria-modal="true">'+html+'</section>';
+      modal.innerHTML='<section class="storefront-dialog" role="dialog" aria-modal="true"><div class="storefront-dialog-body">'+html+'</div></section>';
       modal.hidden=false;syncBodyLock();
       requestAnimationFrame(()=>modal.querySelector("input,select,textarea,button,[tabindex]:not([tabindex='-1'])")?.focus());
     }
@@ -851,6 +866,8 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     $("clearPrice").addEventListener("click",()=>{$("priceMin").value="";$("priceMax").value="";renderProducts()});
     $("sortOrder").addEventListener("change",renderProducts);
     $("cartOpen").addEventListener("click",openCart);
+    $("mobileBagOpen").addEventListener("click",openCart);
+    window.addEventListener("resize",syncMobileBagBar,{passive:true});
     $("cartClose").addEventListener("click",closeCart);
     $("cartBackdrop").addEventListener("click",closeCart);
     $("checkoutButton").addEventListener("click",checkout);
