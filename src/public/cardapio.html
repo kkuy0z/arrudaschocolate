@@ -392,6 +392,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     .storefront-qr{display:block;width:min(230px,100%);margin:15px auto;border:8px solid white;box-shadow:0 2px 14px #0001}
     .mp-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mp-card-grid .storefront-field{margin:5px 0}
     .mp-frame{min-height:42px;padding:10px;border:1px solid var(--line);border-radius:9px;background:white}
+    .saved-card-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.saved-card-row label{display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer}.saved-card-row label span{display:grid;gap:4px}.saved-card-row strong{font-size:11px}.saved-card-row small,.storefront-muted{color:var(--muted);font-size:10px}.storefront-link-button{border:0;background:none;color:#8a5b3d;font-size:10px;cursor:pointer}.storefront-save-card{display:flex;align-items:flex-start;gap:9px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#faf6f0}.storefront-save-card input{margin-top:2px}.storefront-save-card span{display:grid;gap:4px}.storefront-save-card strong{font-size:11px}.storefront-save-card small{color:var(--muted);font-size:10px;line-height:1.5}.storefront-dialog [hidden]{display:none!important}.storefront-dialog button:disabled{opacity:.55;cursor:wait}
     @media(max-width:520px){.storefront-dialog{padding:18px}.mp-card-grid{grid-template-columns:1fr}}
   </style>
 
@@ -657,10 +658,11 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     }
 
     let storefrontToken=localStorage.getItem("arruda_customer_token")||"";
-    let storefrontCustomer=null,mpCardForm=null,activeStorefrontEvents=null;
+    let storefrontCustomer=null,mpCardForm=null,mpInstance=null,mpSavedSecurityField=null,activeStorefrontEvents=null;
+    let savedCards=[],selectedSavedCardId="";
     const storefrontModal=()=>$("storefrontModal");
     function storefrontShow(html){storefrontModal().innerHTML='<section class="storefront-dialog" role="dialog" aria-modal="true">'+html+'</section>';storefrontModal().hidden=false;document.body.classList.add("locked");}
-    function storefrontClose(){storefrontModal().hidden=true;storefrontModal().replaceChildren();document.body.classList.remove("locked");if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}if(activeStorefrontEvents){clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}}
+    function storefrontClose(){storefrontModal().hidden=true;storefrontModal().replaceChildren();document.body.classList.remove("locked");if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}if(activeStorefrontEvents){clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}}
     async function storefrontRequest(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(storefrontToken?{Authorization:"Bearer "+storefrontToken}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.erro||"Não foi possível concluir a solicitação.");return data;}
     function openCustomerAuth(mode="login"){
       storefrontShow('<button class="storefront-close" type="button" data-store-close aria-label="Fechar">×</button><h2>Entre para continuar</h2><p>O cadastro é obrigatório para fazer pedidos pelo site e acompanhar cada etapa.</p><div class="storefront-tabs"><button type="button" data-auth-mode="login" class="'+(mode==="login"?"active":"")+'">Entrar</button><button type="button" data-auth-mode="register" class="'+(mode==="register"?"active":"")+'">Criar conta</button></div><form id="storefrontAuthForm">'+(mode==="register"?'<div class="storefront-field"><label for="sfName">Nome completo</label><input id="sfName" name="nome" autocomplete="name" required minlength="2"></div><div class="storefront-field"><label for="sfPhone">Telefone</label><input id="sfPhone" name="telefone" autocomplete="tel" inputmode="tel"></div>':'')+'<div class="storefront-field"><label for="sfEmail">E-mail</label><input id="sfEmail" name="email" type="email" autocomplete="email" required></div><div class="storefront-field"><label for="sfPassword">Senha</label><input id="sfPassword" name="senha" type="password" autocomplete="'+(mode==="login"?"current-password":"new-password")+'" minlength="10" required></div><p id="sfAuthError" role="alert"></p><div class="storefront-actions"><button class="storefront-primary" type="submit">'+(mode==="login"?"Entrar e continuar":"Criar conta e continuar")+'</button></div></form>');
@@ -672,37 +674,86 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         catch(error){$("sfAuthError").textContent=error.message;}
       });
     }
+    async function loadSavedCards(){
+      try{savedCards=await storefrontRequest("/api/storefront/cards");if(!Array.isArray(savedCards))savedCards=[];renderSavedCards();}
+      catch(error){savedCards=[];renderSavedCards();$("sfSavedCardError")&&($("sfSavedCardError").textContent="Não foi possível carregar seus cartões salvos. "+error.message);}
+    }
+    function renderSavedCards(){
+      const host=$("sfSavedCardList");if(!host)return;
+      if(!savedCards.length){host.innerHTML='<p class="storefront-muted">Você ainda não tem cartões salvos. Escolha “Novo cartão” para cadastrar.</p>';return;}
+      if(!savedCards.some(card=>String(card.id)===String(selectedSavedCardId)))selectedSavedCardId=String(savedCards[0].id);
+      host.innerHTML=savedCards.map(card=>'<div class="saved-card-row"><label><input type="radio" name="sfSavedCard" value="'+esc(card.id)+'" '+(String(card.id)===String(selectedSavedCardId)?"checked":"")+'><span><strong>'+esc(card.bandeira||"Cartão")+' ···· '+esc(card.ultimos_quatro||"----")+'</strong><small>Validade '+esc(card.validade||"—")+'</small></span></label><button type="button" class="storefront-link-button" data-delete-card="'+esc(card.id)+'">Excluir</button></div>').join("");
+      host.querySelectorAll('input[name="sfSavedCard"]').forEach(input=>input.addEventListener("change",()=>{selectedSavedCardId=input.value;mountSavedCardSecurityCode();}));
+      host.querySelectorAll("[data-delete-card]").forEach(button=>button.addEventListener("click",async()=>{if(!confirm("Excluir este cartão salvo?"))return;button.disabled=true;try{await storefrontRequest("/api/storefront/cards/"+encodeURIComponent(button.dataset.deleteCard),{method:"DELETE"});savedCards=savedCards.filter(card=>String(card.id)!==String(button.dataset.deleteCard));selectedSavedCardId=savedCards[0]?String(savedCards[0].id):"";renderSavedCards();if(savedCards.length)mountSavedCardSecurityCode();else if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}}catch(error){button.disabled=false;$("sfSavedCardError").textContent=error.message;}}));
+    }
     async function openOnlineCheckout(){
       try{
         if(!storefrontCustomer){const result=await storefrontRequest("/api/storefront/me");storefrontCustomer=result.cliente;}
         const total=cart.reduce((sum,item)=>sum+cartItemSubtotal(item),0);
-        storefrontShow('<button class="storefront-close" type="button" data-store-close aria-label="Fechar">×</button><h2>Finalizar pedido</h2><p>Olá, '+esc(storefrontCustomer.nome)+'. Confira a entrega e escolha a forma de pagamento.</p><div id="storefrontCheckoutForm"><div class="storefront-field"><label for="sfDelivery">Recebimento</label><select id="sfDelivery" name="tipo_entrega"><option value="entrega">Entrega</option><option value="retirada">Retirada na loja</option></select></div><div class="storefront-field" id="sfAddressWrap"><label for="sfAddress">Endereço completo</label><textarea id="sfAddress" name="endereco" rows="3" placeholder="Rua, número, bairro, cidade e complemento"></textarea></div><div class="storefront-field"><label for="sfPayment">Pagamento</label><select id="sfPayment" name="metodo"><option value="pix">Pix</option><option value="credito">Cartão de crédito</option></select></div><div id="sfCardFields" hidden><p>Os dados do cartão são capturados em campos seguros do Mercado Pago.</p><form id="form-checkout"><div class="storefront-field"><label>Número do cartão</label><div id="form-checkout__cardNumber" class="mp-frame"></div></div><div class="mp-card-grid"><div class="storefront-field"><label>Validade</label><div id="form-checkout__expirationDate" class="mp-frame"></div></div><div class="storefront-field"><label>CVV</label><div id="form-checkout__securityCode" class="mp-frame"></div></div></div><div class="storefront-field"><label for="form-checkout__cardholderName">Nome no cartão</label><input id="form-checkout__cardholderName" autocomplete="cc-name"></div><div class="storefront-field"><label for="form-checkout__identificationType">Documento</label><select id="form-checkout__identificationType"></select></div><div class="storefront-field"><label for="form-checkout__identificationNumber">Número do documento</label><input id="form-checkout__identificationNumber" inputmode="numeric"></div><div class="storefront-field"><label for="form-checkout__issuer">Banco emissor</label><select id="form-checkout__issuer"></select></div><div class="storefront-field"><label for="form-checkout__installments">Parcelas</label><select id="form-checkout__installments"></select></div><input type="hidden" id="form-checkout__cardholderEmail" value="'+esc(storefrontCustomer.email)+'"><button class="storefront-primary" type="submit" id="form-checkout__submit">Pagar '+money(total)+'</button></form></div><p id="sfCheckoutError" role="alert"></p><div class="storefront-actions" id="sfCheckoutActions"><button class="storefront-primary" type="submit" id="sfPixButton">Gerar Pix · '+money(total)+'</button></div></div><div id="sfPaymentResult"></div>');
+        storefrontShow('<button class="storefront-close" type="button" data-store-close aria-label="Fechar">×</button><h2>Finalizar pedido</h2><p>Olá, '+esc(storefrontCustomer.nome)+'. Confira a entrega e escolha a forma de pagamento.</p><div id="storefrontCheckoutForm"><div class="storefront-field"><label for="sfDelivery">Recebimento</label><select id="sfDelivery" name="tipo_entrega"><option value="entrega">Entrega</option><option value="retirada">Retirada na loja</option></select></div><div class="storefront-field" id="sfAddressWrap"><label for="sfAddress">Endereço completo</label><textarea id="sfAddress" name="endereco" rows="3" placeholder="Rua, número, bairro, cidade e complemento"></textarea></div><div class="storefront-field"><label for="sfPayment">Pagamento</label><select id="sfPayment" name="metodo"><option value="pix">Pix</option><option value="credito">Cartão de crédito</option></select></div><div id="sfCardFields" hidden><p>Escolha um cartão salvo ou cadastre um novo. Os dados sensíveis são capturados exclusivamente nos campos seguros do Mercado Pago.</p><div class="storefront-field"><label for="sfCardMode">Cartão</label><select id="sfCardMode"><option value="new">Novo cartão</option><option value="saved">Usar cartão salvo</option></select></div><div id="sfSavedCardPanel" hidden><div id="sfSavedCardList"></div><div class="storefront-field"><label>Código de segurança (CVV)</label><div id="sfSavedSecurityCode" class="mp-frame"></div><small class="storefront-muted">O CVV é capturado pelo campo seguro do Mercado Pago e não é armazenado.</small></div><p id="sfSavedCardError" role="alert"></p><button class="storefront-primary" type="button" id="sfSavedCardPay">Pagar com cartão salvo · '+money(total)+'</button></div><div id="sfNewCardPanel"><form id="form-checkout"><div class="storefront-field"><label>Número do cartão</label><div id="form-checkout__cardNumber" class="mp-frame"></div></div><div class="mp-card-grid"><div class="storefront-field"><label>Validade</label><div id="form-checkout__expirationDate" class="mp-frame"></div></div><div class="storefront-field"><label>CVV</label><div id="form-checkout__securityCode" class="mp-frame"></div></div></div><div class="storefront-field"><label for="form-checkout__cardholderName">Nome no cartão</label><input id="form-checkout__cardholderName" autocomplete="cc-name"></div><div class="storefront-field"><label for="form-checkout__identificationType">Documento</label><select id="form-checkout__identificationType"></select></div><div class="storefront-field"><label for="form-checkout__identificationNumber">Número do documento</label><input id="form-checkout__identificationNumber" inputmode="numeric" autocomplete="off"></div><div class="storefront-field"><label for="form-checkout__issuer">Banco emissor</label><select id="form-checkout__issuer"></select></div><div class="storefront-field"><label for="form-checkout__installments">Parcelas</label><select id="form-checkout__installments"></select></div><input type="hidden" id="form-checkout__cardholderEmail" value="'+esc(storefrontCustomer.email)+'"><label class="storefront-save-card"><input type="checkbox" id="sfSaveCard"> <span><strong>Salvar cartão para próximas compras</strong><small>Opcional. O Mercado Pago tokeniza e guarda o cartão; a loja recebe apenas o identificador seguro e os dados mascarados.</small></span></label><button class="storefront-primary" type="submit" id="form-checkout__submit">Pagar '+money(total)+'</button></form></div></div><p id="sfCheckoutError" role="alert"></p><div class="storefront-actions" id="sfCheckoutActions"><button class="storefront-primary" type="button" id="sfPixButton">Gerar Pix · '+money(total)+'</button></div></div><div id="sfPaymentResult"></div>');
         storefrontModal().querySelector("[data-store-close]").addEventListener("click",storefrontClose);
         $("sfDelivery").addEventListener("change",()=>{$("sfAddressWrap").hidden=$("sfDelivery").value==="retirada";});
-        $("sfPayment").addEventListener("change",async()=>{const card=$("sfPayment").value==="credito";$("sfCardFields").hidden=!card;$("sfCheckoutActions").hidden=card;if(card)await initializeMercadoPagoCardForm(total);else if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}});
+        $("sfPayment").addEventListener("change",async()=>{const card=$("sfPayment").value==="credito";$("sfCardFields").hidden=!card;$("sfCheckoutActions").hidden=card;if(card){await initializeMercadoPagoClient();await loadSavedCards();if($("sfCardMode").value==="new")await initializeMercadoPagoCardForm(total);}else{unmountMercadoPagoFields();}});
+        $("sfCardMode").addEventListener("change",async()=>{const saved=$("sfCardMode").value==="saved";$("sfSavedCardPanel").hidden=!saved;$("sfNewCardPanel").hidden=saved;if(saved){if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}await initializeMercadoPagoClient();await loadSavedCards();if(savedCards.length)mountSavedCardSecurityCode();}else{if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}await initializeMercadoPagoCardForm(total);}});
+        $("sfSavedCardPay").addEventListener("click",payWithSavedCard);
         $("sfPixButton").addEventListener("click",async()=>{if($("sfPayment").value==="pix")await submitStorefrontOrder("pix");});
       }catch(error){storefrontClose();showToast(error.message||"Faça login novamente.");localStorage.removeItem("arruda_customer_token");storefrontToken="";openCustomerAuth("login");}
     }
+    function unmountMercadoPagoFields(){if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}}
+    async function initializeMercadoPagoClient(){
+      if(mpInstance)return mpInstance;
+      const config=await storefrontRequest("/api/storefront/config");
+      if(!config.publicKey)throw new Error("Pagamento por cartão ainda não foi habilitado pela loja.");
+      if(typeof MercadoPago==="undefined")throw new Error("SDK de pagamento indisponível.");
+      mpInstance=new MercadoPago(config.publicKey,{locale:"pt-BR"});
+      return mpInstance;
+    }
     async function initializeMercadoPagoCardForm(total){
       try{
-        const config=await storefrontRequest("/api/storefront/config");
-        if(!config.publicKey)throw new Error("Pagamento por cartão ainda não foi habilitado pela loja.");
-        if(typeof MercadoPago==="undefined")throw new Error("SDK de pagamento indisponível.");
+        await initializeMercadoPagoClient();
         if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}
-        const mp=new MercadoPago(config.publicKey,{locale:"pt-BR"});
-        mpCardForm=mp.cardForm({amount:total.toFixed(2),iframe:true,form:{id:"form-checkout",cardNumber:{id:"form-checkout__cardNumber",placeholder:"Número do cartão"},expirationDate:{id:"form-checkout__expirationDate",placeholder:"MM/AA"},securityCode:{id:"form-checkout__securityCode",placeholder:"CVV"},cardholderName:{id:"form-checkout__cardholderName",placeholder:"Nome impresso"},issuer:{id:"form-checkout__issuer",placeholder:"Emissor"},installments:{id:"form-checkout__installments",placeholder:"Parcelas"},identificationType:{id:"form-checkout__identificationType"},identificationNumber:{id:"form-checkout__identificationNumber",placeholder:"CPF"},cardholderEmail:{id:"form-checkout__cardholderEmail"}},callbacks:{onFormMounted:error=>{if(error)$("sfCheckoutError").textContent="Não foi possível carregar o formulário de cartão."},onSubmit:async event=>{event.preventDefault();const data=mpCardForm.getCardFormData();await submitStorefrontOrder("credito",data);}}});
-      }catch(error){$("sfCheckoutError").textContent=error.message;}
+        mpCardForm=mpInstance.cardForm({amount:total.toFixed(2),iframe:true,form:{id:"form-checkout",cardNumber:{id:"form-checkout__cardNumber",placeholder:"Número do cartão"},expirationDate:{id:"form-checkout__expirationDate",placeholder:"MM/AA"},securityCode:{id:"form-checkout__securityCode",placeholder:"CVV"},cardholderName:{id:"form-checkout__cardholderName",placeholder:"Nome impresso"},issuer:{id:"form-checkout__issuer",placeholder:"Emissor"},installments:{id:"form-checkout__installments",placeholder:"Parcelas"},identificationType:{id:"form-checkout__identificationType"},identificationNumber:{id:"form-checkout__identificationNumber",placeholder:"CPF"},cardholderEmail:{id:"form-checkout__cardholderEmail"}},callbacks:{onFormMounted:error=>{if(error)$("sfCheckoutError").textContent="Não foi possível carregar o formulário seguro do cartão."},onSubmit:async event=>{event.preventDefault();const data=mpCardForm.getCardFormData();if($("sfSaveCard")?.checked){const submit=$("form-checkout__submit");submit.disabled=true;try{const saved=await storefrontRequest("/api/storefront/cards",{method:"POST",body:JSON.stringify({cardToken:data.token})});await loadSavedCards();selectedSavedCardId=String(saved.id);$("sfCardMode").value="saved";$("sfNewCardPanel").hidden=true;$("sfSavedCardPanel").hidden=false;renderSavedCards();$("sfSavedCardError").textContent="Cartão salvo com segurança. Informe novamente o CVV no campo seguro para concluir o pagamento.";await mountSavedCardSecurityCode();}catch(error){$("sfCheckoutError").textContent=error.message;submit.disabled=false;}return;}await submitStorefrontOrder("credito",data);}}});
+      }catch(error){if($("sfCheckoutError"))$("sfCheckoutError").textContent=error.message;}
+    }
+    async function mountSavedCardSecurityCode(){
+      try{
+        if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}
+        await initializeMercadoPagoClient();
+        const host=$("sfSavedSecurityCode");if(!host)return;
+        host.replaceChildren();
+        mpSavedSecurityField=mpInstance.fields.create("securityCode",{placeholder:"CVV"}).mount("sfSavedSecurityCode");
+      }catch(error){$("sfSavedCardError").textContent="Não foi possível carregar o campo seguro de CVV. "+error.message;}
+    }
+    async function payWithSavedCard(){
+      const button=$("sfSavedCardPay");button.disabled=true;$("sfSavedCardError").textContent="";
+      try{
+        const card=savedCards.find(item=>String(item.id)===String(selectedSavedCardId));
+        if(!card)throw new Error("Selecione um cartão salvo.");
+        const token=await mpInstance.fields.createCardToken({cardId:String(card.id)});
+        if(!token?.id)throw new Error("Não foi possível tokenizar o CVV. Confira o código e tente novamente.");
+        await submitStorefrontOrder("credito",{token:token.id,paymentMethodId:card.payment_method_id,installments:1});
+      }catch(error){$("sfSavedCardError").textContent=/security|cvv|code/i.test(error.message)?"CVV inválido. Confira o código de segurança e tente novamente.":error.message||"Falha na tokenização do cartão.";button.disabled=false;}
     }
     async function submitStorefrontOrder(method,cardData={}){
       const button=method==="pix"?$("sfPixButton"):$("form-checkout__submit");if(button)button.disabled=true;
-      $("sfCheckoutError").textContent="";
+      if($("sfCheckoutError"))$("sfCheckoutError").textContent="";
       try{
         const payload={itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity,selecao:item.optionLabel||""})),tipo_entrega:$("sfDelivery").value,endereco:$("sfAddress").value,metodo:method};
         if(method==="credito"){payload.cardToken=cardData.token;payload.paymentMethodId=cardData.paymentMethodId;payload.installments=Number(cardData.installments)||1;payload.issuerId=cardData.issuerId;payload.identificationType=cardData.identificationType;payload.identificationNumber=cardData.identificationNumber;}
         const result=await storefrontRequest("/api/storefront/orders",{method:"POST",body:JSON.stringify(payload)});
+        const payment=result.pagamento||{},paymentStatus=String(payment.status||result.pedido?.status||"").toLowerCase();
+        if(["rejected","failed","cancelled","canceled"].includes(paymentStatus)||String(payment.status_detail||"").toLowerCase().includes("rejected")){
+          $("sfCheckoutError").innerHTML="Pagamento recusado ou não autorizado. Seu carrinho foi preservado. Tente novamente com outro cartão ou Pix. <button type=\"button\" class=\"storefront-secondary\" id=\"sfRetryPayment\">Voltar às formas de pagamento</button>";
+          $("sfRetryPayment").addEventListener("click",()=>openOnlineCheckout());
+          if(button)button.disabled=false;
+          return;
+        }
         cart=[];persistCart();renderCart();
         renderStorefrontPaymentResult(result);
-      }catch(error){$("sfCheckoutError").textContent=error.message;if(button)button.disabled=false;}
+      }catch(error){
+        const message=/security|cvv/i.test(error.message)?"CVV inválido. Confira o código de segurança.":/expired|expirad/i.test(error.message)?"Cartão expirado. Escolha outro cartão ou Pix.":/token/i.test(error.message)?"Falha na tokenização. Tente novamente ou escolha Pix.":/reject|recus/i.test(error.message)?"Cartão recusado. Tente outro cartão ou Pix.":error.message;
+        $("sfCheckoutError").textContent=message;if(button)button.disabled=false;
+      }
     }
     function renderStorefrontPaymentResult(result){
       const payment=result.pagamento||{},order=result.pedido||{};
