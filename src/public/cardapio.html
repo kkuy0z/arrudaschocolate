@@ -694,10 +694,9 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       }catch(error){$("sfCheckoutError").textContent=error.message;}
     }
     async function submitStorefrontOrder(method,cardData={}){
-      const button=$("sfPixButton")||$("form-checkout__submit");if(button)button.disabled=true;
+      const button=method==="pix"?$("sfPixButton"):$("form-checkout__submit");if(button)button.disabled=true;
       $("sfCheckoutError").textContent="";
       try{
-        const form=$("storefrontCheckoutForm");
         const payload={itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity,selecao:item.optionLabel||""})),tipo_entrega:$("sfDelivery").value,endereco:$("sfAddress").value,metodo:method};
         if(method==="credito"){payload.cardToken=cardData.token;payload.paymentMethodId=cardData.paymentMethodId;payload.installments=Number(cardData.installments)||1;payload.issuerId=cardData.issuerId;payload.identificationType=cardData.identificationType;payload.identificationNumber=cardData.identificationNumber;}
         const result=await storefrontRequest("/api/storefront/orders",{method:"POST",body:JSON.stringify(payload)});
