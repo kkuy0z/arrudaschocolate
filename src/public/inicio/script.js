@@ -121,6 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const total = originalCells.length;
         let index = 1;
         let animating = false;
+        let transitionTimer = null;
         let autoplay = null;
         let resumeTimer = null;
         let galleryVisible = false;
@@ -157,6 +158,8 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         const finishTransition = () => {
+          if (!animating) return;
+          window.clearTimeout(transitionTimer);
           if (index === total + 1) index = 1;
           else if (index === 0) index = total;
           setPosition(false);
@@ -165,13 +168,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const moveTo = (nextIndex) => {
           if (animating || dragging) return;
+          window.clearTimeout(transitionTimer);
           index = nextIndex;
           animating = true;
           setPosition(true);
           if (reduceMotion.matches) {
             finishTransition();
           } else {
-            window.setTimeout(finishTransition, 560);
+            transitionTimer = window.setTimeout(finishTransition, 560);
           }
         };
 
