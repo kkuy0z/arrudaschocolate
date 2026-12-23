@@ -371,6 +371,29 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="storefrontModal" class="storefront-modal" hidden></div>
+  <script src="https://sdk.mercadopago.com/js/v2"></script>
+
+  <style>
+    .storefront-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;background:rgba(25,16,11,.58);backdrop-filter:blur(7px)}
+    .storefront-modal[hidden]{display:none}
+    .storefront-dialog{width:min(560px,100%);max-height:min(90dvh,850px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--white);box-shadow:0 25px 90px rgba(0,0,0,.22)}
+    .storefront-dialog h2{margin:0 0 7px;font:600 27px "Playfair Display",serif}
+    .storefront-dialog p{color:var(--muted);font-size:12px;line-height:1.6}
+    .storefront-field{display:grid;gap:6px;margin:12px 0}
+    .storefront-field label{font-size:10px;font-weight:700;color:#735c4b}
+    .storefront-field input,.storefront-field select,.storefront-field textarea,.mp-field{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:12px "DM Sans",sans-serif}
+    .storefront-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
+    .storefront-primary,.storefront-secondary{min-height:42px;padding:0 17px;border:0;border-radius:24px;cursor:pointer;font-size:11px;font-weight:700}
+    .storefront-primary{background:var(--ink);color:white}.storefront-secondary{background:#eee5d9;color:var(--ink)}
+    .storefront-close{float:right;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:white;cursor:pointer}
+    .storefront-tabs{display:flex;gap:8px;margin:16px 0}.storefront-tabs button{flex:1;padding:10px;border:1px solid var(--line);border-radius:20px;background:white;font-size:11px;cursor:pointer}.storefront-tabs button.active{background:var(--ink);color:white}
+    .storefront-status{padding:14px;border-radius:12px;background:#f3ede5;color:var(--ink);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+    .storefront-qr{display:block;width:min(230px,100%);margin:15px auto;border:8px solid white;box-shadow:0 2px 14px #0001}
+    .mp-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mp-card-grid .storefront-field{margin:5px 0}
+    .mp-frame{min-height:42px;padding:10px;border:1px solid var(--line);border-radius:9px;background:white}
+    @media(max-width:520px){.storefront-dialog{padding:18px}.mp-card-grid{grid-template-columns:1fr}}
+  </style>
 
   <script>
     const $ = id => document.getElementById(id);
@@ -633,12 +656,68 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       }catch(error){if(popup)popup.close();showToast(error.message||"Falha ao abrir o aplicativo.");}
     }
 
+    let storefrontToken=localStorage.getItem("arruda_customer_token")||"";
+    let storefrontCustomer=null,mpCardForm=null,activeStorefrontEvents=null;
+    const storefrontModal=()=>$("storefrontModal");
+    function storefrontShow(html){storefrontModal().innerHTML='<section class="storefront-dialog" role="dialog" aria-modal="true">'+html+'</section>';storefrontModal().hidden=false;document.body.classList.add("locked");}
+    function storefrontClose(){storefrontModal().hidden=true;storefrontModal().replaceChildren();document.body.classList.remove("locked");if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}if(activeStorefrontEvents){activeStorefrontEvents.close();activeStorefrontEvents=null;}}
+    async function storefrontRequest(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(storefrontToken?{Authorization:"Bearer "+storefrontToken}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.erro||"Não foi possível concluir a solicitação.");return data;}
+    function openCustomerAuth(mode="login"){
+      storefrontShow('<button class="storefront-close" type="button" data-store-close aria-label="Fechar">×</button><h2>Entre para continuar</h2><p>O cadastro é obrigatório para fazer pedidos pelo site e acompanhar cada etapa.</p><div class="storefront-tabs"><button type="button" data-auth-mode="login" class="'+(mode==="login"?"active":"")+'">Entrar</button><button type="button" data-auth-mode="register" class="'+(mode==="register"?"active":"")+'">Criar conta</button></div><form id="storefrontAuthForm">'+(mode==="register"?'<div class="storefront-field"><label for="sfName">Nome completo</label><input id="sfName" name="nome" autocomplete="name" required minlength="2"></div><div class="storefront-field"><label for="sfPhone">Telefone</label><input id="sfPhone" name="telefone" autocomplete="tel" inputmode="tel"></div>':'')+'<div class="storefront-field"><label for="sfEmail">E-mail</label><input id="sfEmail" name="email" type="email" autocomplete="email" required></div><div class="storefront-field"><label for="sfPassword">Senha</label><input id="sfPassword" name="senha" type="password" autocomplete="'+(mode==="login"?"current-password":"new-password")+'" minlength="10" required></div><p id="sfAuthError" role="alert"></p><div class="storefront-actions"><button class="storefront-primary" type="submit">'+(mode==="login"?"Entrar e continuar":"Criar conta e continuar")+'</button></div></form>');
+      storefrontModal().querySelector("[data-store-close]").addEventListener("click",storefrontClose);
+      storefrontModal().querySelectorAll("[data-auth-mode]").forEach(button=>button.addEventListener("click",()=>openCustomerAuth(button.dataset.authMode)));
+      $("storefrontAuthForm").addEventListener("submit",async event=>{
+        event.preventDefault();const form=new FormData(event.currentTarget);const payload=Object.fromEntries(form.entries());
+        try{const result=await storefrontRequest("/api/storefront/"+(mode==="login"?"login":"register"),{method:"POST",body:JSON.stringify(payload)});storefrontToken=result.token;storefrontCustomer=result.cliente;localStorage.setItem("arruda_customer_token",storefrontToken);openOnlineCheckout();}
+        catch(error){$("sfAuthError").textContent=error.message;}
+      });
+    }
+    async function openOnlineCheckout(){
+      try{
+        if(!storefrontCustomer){const result=await storefrontRequest("/api/storefront/me");storefrontCustomer=result.cliente;}
+        const total=cart.reduce((sum,item)=>sum+cartItemSubtotal(item),0);
+        storefrontShow('<button class="storefront-close" type="button" data-store-close aria-label="Fechar">×</button><h2>Finalizar pedido</h2><p>Olá, '+esc(storefrontCustomer.nome)+'. Confira a entrega e escolha a forma de pagamento.</p><form id="storefrontCheckoutForm"><div class="storefront-field"><label for="sfDelivery">Recebimento</label><select id="sfDelivery" name="tipo_entrega"><option value="entrega">Entrega</option><option value="retirada">Retirada na loja</option></select></div><div class="storefront-field" id="sfAddressWrap"><label for="sfAddress">Endereço completo</label><textarea id="sfAddress" name="endereco" rows="3" placeholder="Rua, número, bairro, cidade e complemento"></textarea></div><div class="storefront-field"><label for="sfPayment">Pagamento</label><select id="sfPayment" name="metodo"><option value="pix">Pix</option><option value="credito">Cartão de crédito</option></select></div><div id="sfCardFields" hidden><p>Os dados do cartão são capturados em campos seguros do Mercado Pago.</p><form id="form-checkout"><div class="storefront-field"><label>Número do cartão</label><div id="form-checkout__cardNumber" class="mp-frame"></div></div><div class="mp-card-grid"><div class="storefront-field"><label>Validade</label><div id="form-checkout__expirationDate" class="mp-frame"></div></div><div class="storefront-field"><label>CVV</label><div id="form-checkout__securityCode" class="mp-frame"></div></div></div><div class="storefront-field"><label for="form-checkout__cardholderName">Nome no cartão</label><input id="form-checkout__cardholderName" autocomplete="cc-name"></div><div class="storefront-field"><label for="form-checkout__identificationType">Documento</label><select id="form-checkout__identificationType"></select></div><div class="storefront-field"><label for="form-checkout__identificationNumber">Número do documento</label><input id="form-checkout__identificationNumber" inputmode="numeric"></div><div class="storefront-field"><label for="form-checkout__issuer">Banco emissor</label><select id="form-checkout__issuer"></select></div><div class="storefront-field"><label for="form-checkout__installments">Parcelas</label><select id="form-checkout__installments"></select></div><input type="hidden" id="form-checkout__cardholderEmail" value="'+esc(storefrontCustomer.email)+'"><button class="storefront-primary" type="submit" id="form-checkout__submit">Pagar '+money(total)+'</button></form></div><p id="sfCheckoutError" role="alert"></p><div class="storefront-actions" id="sfCheckoutActions"><button class="storefront-primary" type="submit" id="sfPixButton">Gerar Pix · '+money(total)+'</button></div></form><div id="sfPaymentResult"></div>');
+        storefrontModal().querySelector("[data-store-close]").addEventListener("click",storefrontClose);
+        $("sfDelivery").addEventListener("change",()=>{$("sfAddressWrap").hidden=$("sfDelivery").value==="retirada";});
+        $("sfPayment").addEventListener("change",async()=>{const card=$("sfPayment").value==="credito";$("sfCardFields").hidden=!card;$("sfCheckoutActions").hidden=card;if(card)await initializeMercadoPagoCardForm(total);else if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}});
+        $("storefrontCheckoutForm").addEventListener("submit",async event=>{event.preventDefault();if($("sfPayment").value!=="pix")return;await submitStorefrontOrder("pix");});
+      }catch(error){storefrontClose();showToast(error.message||"Faça login novamente.");localStorage.removeItem("arruda_customer_token");storefrontToken="";openCustomerAuth("login");}
+    }
+    async function initializeMercadoPagoCardForm(total){
+      try{
+        const config=await storefrontRequest("/api/storefront/config");
+        if(!config.publicKey)throw new Error("Pagamento por cartão ainda não foi habilitado pela loja.");
+        if(typeof MercadoPago==="undefined")throw new Error("SDK de pagamento indisponível.");
+        if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}
+        const mp=new MercadoPago(config.publicKey,{locale:"pt-BR"});
+        mpCardForm=mp.cardForm({amount:total.toFixed(2),iframe:true,form:{id:"form-checkout",cardNumber:{id:"form-checkout__cardNumber",placeholder:"Número do cartão"},expirationDate:{id:"form-checkout__expirationDate",placeholder:"MM/AA"},securityCode:{id:"form-checkout__securityCode",placeholder:"CVV"},cardholderName:{id:"form-checkout__cardholderName",placeholder:"Nome impresso"},issuer:{id:"form-checkout__issuer",placeholder:"Emissor"},installments:{id:"form-checkout__installments",placeholder:"Parcelas"},identificationType:{id:"form-checkout__identificationType"},identificationNumber:{id:"form-checkout__identificationNumber",placeholder:"CPF"},cardholderEmail:{id:"form-checkout__cardholderEmail"}},callbacks:{onFormMounted:error=>{if(error)$("sfCheckoutError").textContent="Não foi possível carregar o formulário de cartão."},onSubmit:async event=>{event.preventDefault();const data=mpCardForm.getCardFormData();await submitStorefrontOrder("credito",data);}}});
+      }catch(error){$("sfCheckoutError").textContent=error.message;}
+    }
+    async function submitStorefrontOrder(method,cardData={}){
+      const button=$("sfPixButton")||$("form-checkout__submit");if(button)button.disabled=true;
+      $("sfCheckoutError").textContent="";
+      try{
+        const form=$("storefrontCheckoutForm");
+        const payload={itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity,selecao:item.optionLabel||""})),tipo_entrega:$("sfDelivery").value,endereco:$("sfAddress").value,metodo:method};
+        if(method==="credito"){payload.cardToken=cardData.token;payload.paymentMethodId=cardData.paymentMethodId;payload.installments=Number(cardData.installments)||1;payload.issuerId=cardData.issuerId;payload.identificationType=cardData.identificationType;payload.identificationNumber=cardData.identificationNumber;}
+        const result=await storefrontRequest("/api/storefront/orders",{method:"POST",body:JSON.stringify(payload)});
+        cart=[];persistCart();renderCart();
+        renderStorefrontPaymentResult(result);
+      }catch(error){$("sfCheckoutError").textContent=error.message;if(button)button.disabled=false;}
+    }
+    function renderStorefrontPaymentResult(result){
+      const payment=result.pagamento||{},order=result.pedido||{};
+      const qr=payment.qr_code_base64?'<img class="storefront-qr" alt="QR Code Pix" src="data:image/png;base64,'+esc(payment.qr_code_base64)+'">':"";
+      const pix=payment.qr_code?'<button class="storefront-secondary" id="sfCopyPix" type="button">Copiar código Pix</button>':"";
+      $("storefrontCheckoutForm").hidden=true;
+      $("sfPaymentResult").innerHTML='<div class="storefront-status"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor: '+money(order.total)+'<br>Status do pagamento: '+esc(payment.status||"aguardando confirmação")+'<br><span id="sfLiveStatus">Aguardando confirmação do pagamento...</span></div>'+qr+'<div class="storefront-actions">'+pix+(payment.ticket_url?'<a class="storefront-primary" href="'+esc(payment.ticket_url)+'" target="_blank" rel="noopener">Abrir pagamento</a>':"")+'</div><p>O pedido aparecerá no painel da loja. A confirmação acontece automaticamente após a validação do pagamento.</p>';
+      $("sfCopyPix")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);showToast("Código Pix copiado.");}catch{showToast("Não foi possível copiar automaticamente.");}});
+      if(order.codigo&&storefrontToken){activeStorefrontEvents=new EventSource("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/events?token="+encodeURIComponent(storefrontToken));activeStorefrontEvents.addEventListener("update",event=>{const state=JSON.parse(event.data);$("sfLiveStatus").textContent="Pedido: "+state.status+" · Pagamento: "+(state.pagamento_status||"aguardando");});}
+    }
     function checkout(){
-      if(!cart.length) return;
-      const total = cart.reduce((sum,item)=>sum+cartItemSubtotal(item),0);
-      const lines = cart.map(item=>'• '+item.quantity+'x '+(item.displayName||item.name)+' — '+money(cartItemSubtotal(item))).join("\n");
-      const message = "Olá! Gostaria de solicitar este pedido na Arruda's Chocolates:\n\n"+lines+"\n\nTotal parcial: "+money(total)+"\n\nPodem confirmar disponibilidade, entrega/retirada e prazo?";
-      window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");
+      if(!cart.length)return;
+      if(!storefrontToken){openCustomerAuth("login");return;}
+      openOnlineCheckout();
     }
     async function loadCatalog(){
       $("products").innerHTML = '<div class="empty">Carregando nosso cardápio...</div>';
