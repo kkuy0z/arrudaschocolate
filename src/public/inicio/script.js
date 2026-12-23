@@ -618,10 +618,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const flowObserver = new ResizeObserver(updateProcessCurves);
         flowObserver.observe(flow);
         cards.forEach((card) => flowObserver.observe(card));
+      } else {
+        // Fallback apenas em navegadores sem ResizeObserver; evita trabalho duplicado.
+        window.addEventListener("resize", updateProcessCurves, { passive: true });
       }
 
-      window.addEventListener("resize", updateProcessCurves);
-      window.addEventListener("load", updateProcessCurves);
+      window.addEventListener("load", updateProcessCurves, { once: true });
       document.fonts?.ready?.then(updateProcessCurves);
     }
   }
