@@ -1065,8 +1065,9 @@ body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
     padding:15px 9px!important;
     align-items:stretch!important;
     gap:8px!important;
-    overflow-y:auto!important;
-    overflow-x:hidden!important;
+    overflow:hidden!important;
+    user-select:none!important;
+    -webkit-user-drag:none!important;
   }
   #app>.sidebar .sidebar-brand{
     justify-content:center!important;
@@ -1077,10 +1078,12 @@ body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
   #app>.sidebar .sidebar-brand .brand-logo{width:39px!important;height:39px!important}
   #app>.sidebar .nav{
     display:flex!important;
-    flex:0 0 auto!important;
+    flex:1 1 0!important;
+    min-height:0!important;
     flex-direction:column!important;
     align-items:stretch!important;
-    gap:7px!important;
+    justify-content:space-evenly!important;
+    gap:5px!important;
     width:100%!important;
     padding:0!important;
     overflow:visible!important;
@@ -1091,8 +1094,8 @@ body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
     display:flex!important;
     width:100%!important;
     min-width:0!important;
-    min-height:66px!important;
-    flex:0 0 66px!important;
+    min-height:0!important;
+    flex:1 1 0!important;
     flex-direction:column!important;
     align-items:center!important;
     justify-content:center!important;
@@ -1128,10 +1131,12 @@ body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
   #app>.sidebar .sidebar-more-menu{
     position:static!important;
     display:flex!important;
-    flex:1 0 auto!important;
+    flex:2 1 0!important;
+    min-height:0!important;
     flex-direction:column!important;
     align-items:stretch!important;
-    gap:7px!important;
+    justify-content:space-evenly!important;
+    gap:5px!important;
     width:100%!important;
     min-height:0!important;
     margin:0!important;
@@ -1146,7 +1151,7 @@ body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
     transform:none!important;
   }
   #app>.sidebar .logout{
-    margin-top:auto!important;
+    margin-top:0!important;
     border-top:1px solid rgba(110,83,66,.13)!important;
   }
   #app>.main{margin-left:124px!important}
@@ -1154,7 +1159,7 @@ body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
 @media(max-height:620px) and (min-width:651px){
   #app>.sidebar .nav button,
   #app>.sidebar .sidebar-more-menu button,
-  #app>.sidebar .logout{min-height:57px!important;flex-basis:57px!important}
+  #app>.sidebar .logout{min-height:0!important}
 }
 </style>
 
