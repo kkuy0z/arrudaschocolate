@@ -273,8 +273,8 @@ module.exports = function registerStorefront(app, pool) {
         pedido: { id: orderId, codigo: orderCode, total, status: mpOrder.status || "created" },
         pagamento: {
           metodo: method,
-          status: mpOrder.status || payment.status || "created",
-          status_detail: mpOrder.status_detail || payment.status_detail || null,
+          status: payment.status || mpOrder.status || "created",
+          status_detail: payment.status_detail || mpOrder.status_detail || null,
           qr_code: payment.payment_method?.qr_code || null,
           qr_code_base64: payment.payment_method?.qr_code_base64 || null,
           ticket_url: payment.payment_method?.ticket_url || null,
