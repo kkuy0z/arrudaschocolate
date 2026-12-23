@@ -731,7 +731,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         if(!card)throw new Error("Selecione um cartão salvo.");
         const token=await mpInstance.fields.createCardToken({cardId:String(card.id)});
         if(!token?.id)throw new Error("Não foi possível tokenizar o CVV. Confira o código e tente novamente.");
-        await submitStorefrontOrder("credito",{token:token.id,paymentMethodId:card.payment_method_id,installments:1});if(!$("storefrontCheckoutForm")?.hidden)button.disabled=false;
+        await submitStorefrontOrder("credito",{token:token.id,paymentMethodId:card.payment_method_id,installments:1,savedCardId:String(card.id)});if(!$("storefrontCheckoutForm")?.hidden)button.disabled=false;
       }catch(error){$("sfSavedCardError").textContent=/security|cvv|code/i.test(error.message)?"CVV inválido. Confira o código de segurança e tente novamente.":error.message||"Falha na tokenização do cartão.";button.disabled=false;}
     }
     async function submitStorefrontOrder(method,cardData={}){
@@ -739,7 +739,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       if($("sfCheckoutError"))$("sfCheckoutError").textContent="";
       try{
         const payload={itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity,selecao:item.optionLabel||""})),tipo_entrega:$("sfDelivery").value,endereco:$("sfAddress").value,metodo:method};
-        if(method==="credito"){payload.cardToken=cardData.token;payload.paymentMethodId=cardData.paymentMethodId;payload.installments=Number(cardData.installments)||1;payload.issuerId=cardData.issuerId;payload.identificationType=cardData.identificationType;payload.identificationNumber=cardData.identificationNumber;}
+        if(method==="credito"){payload.cardToken=cardData.token;payload.paymentMethodId=cardData.paymentMethodId;payload.installments=Number(cardData.installments)||1;payload.issuerId=cardData.issuerId;if(cardData.savedCardId)payload.savedCardId=cardData.savedCardId;payload.identificationType=cardData.identificationType;payload.identificationNumber=cardData.identificationNumber;}
         const result=await storefrontRequest("/api/storefront/orders",{method:"POST",body:JSON.stringify(payload)});
         const payment=result.pagamento||{},paymentStatus=String(payment.status||result.pedido?.status||"").toLowerCase();
         if(["rejected","failed","cancelled","canceled"].includes(paymentStatus)||String(payment.status_detail||"").toLowerCase().includes("rejected")){
