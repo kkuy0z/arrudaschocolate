@@ -206,7 +206,7 @@ app.get("/api/produtos", async (req, res, next) => {
   try {
     const params = [];
     let sql = `SELECT p.id, p.nome, p.slug, p.descricao, p.preco, p.imagem,
-      p.destaque, p.ordem, p.unitario, p.preco_promocional, p.quantidade_minima_promocional, c.id AS categoria_id, c.nome AS categoria_nome, c.slug AS categoria_slug
+      p.destaque, p.ordem, p.unitario, p.opcoes, p.preco_promocional, p.quantidade_minima_promocional, c.id AS categoria_id, c.nome AS categoria_nome, c.slug AS categoria_slug
       FROM produtos p LEFT JOIN categorias c ON c.id = p.categoria_id
       WHERE p.disponivel = TRUE AND (c.id IS NULL OR c.ativa = TRUE)`;
     if (req.query.categoria) {
