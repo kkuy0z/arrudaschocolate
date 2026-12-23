@@ -171,6 +171,11 @@ module.exports = function registerStorefront(app, pool) {
       if (!items.length || items.length > 50 || !method) return res.status(400).json({ erro: "Confira os itens e escolha Pix ou cartão." });
       if (delivery === "entrega" && address.length < 8) return res.status(400).json({ erro: "Informe o endereço completo para entrega." });
       if (method === "credito" && !String(body.cardToken || "").match(/^[A-Za-z0-9_-]{32,100}$/)) return res.status(400).json({ erro: "Não foi possível tokenizar o cartão." });
+      const savedCardId = String(body.savedCardId || "").trim();
+      if (savedCardId) {
+        const [[ownedCard]] = await pool.execute("SELECT mercado_pago_card_id FROM storefront_saved_cards WHERE cliente_id=? AND mercado_pago_card_id=? LIMIT 1", [req.customer.id, savedCardId]);
+        if (!ownedCard || !req.customer.mercado_pago_customer_id) return res.status(403).json({ erro: "Este cartão salvo não pertence à sua conta." });
+      }
 
       await connection.beginTransaction();
       let subtotal = 0;
@@ -217,7 +222,7 @@ module.exports = function registerStorefront(app, pool) {
       );
       await connection.commit();
 
-      const payer = { email: req.customer.email, entity_type: "individual", first_name: req.customer.nome, ...(body.identificationType && body.identificationNumber ? { identification: { type: String(body.identificationType).slice(0,10), number: String(body.identificationNumber).replace(/\D/g, "").slice(0,20) } } : {}) };
+      const payer = { email: req.customer.email, entity_type: "individual", first_name: req.customer.nome, ...(savedCardId ? { id: req.customer.mercado_pago_customer_id } : {}), ...(body.identificationType && body.identificationNumber ? { identification: { type: String(body.identificationType).slice(0,10), number: String(body.identificationNumber).replace(/\D/g, "").slice(0,20) } } : {}) };
       const paymentMethod = method === "pix"
         ? { id: "pix", type: "bank_transfer" }
         : { id: String(body.paymentMethodId || ""), type: "credit_card", token: String(body.cardToken), installments: Math.max(1, Math.min(12, Number(body.installments) || 1)), ...(Number(body.issuerId) ? { issuer_id: Number(body.issuerId) } : {}) };
