@@ -3,7 +3,7 @@
   --bege: #dfc4b0;
   --verde: #73aa85;
   --rosa: #f1aea8;
-  --marrom: #220b00;
+  --marrom: #231710;
   --fundo-claro: #f8f5f1;
   --fundo-rosa: #f8efed;
   --linha: #eadfd8;
@@ -137,8 +137,8 @@ button {
     border-color 0.25s;
 }
 .btn:hover {
-  background: #4a2112;
-  border-color: #4a2112;
+  background: #2c1d14;
+  border-color: #2c1d14;
   transform: translateY(-1px);
 }
 .btn.soft {
