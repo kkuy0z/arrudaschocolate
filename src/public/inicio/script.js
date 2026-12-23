@@ -82,395 +82,175 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* =========================================
-     1. CARROSSEL INFINITO
+     1. CARROSSEL INFINITO — DESTAQUES ESPECIAIS
   ========================================= */
 
-  const gallery = document.querySelector(".gallery");
-  const prevButton = document.querySelector("#prev");
-  const nextButton = document.querySelector("#next");
+  const gallery = document.querySelector("#destaque .gallery");
+  const controls = document.querySelector("#destaque .gallery-controls");
+  const prevButton = controls?.querySelector("#prev");
+  const nextButton = controls?.querySelector("#next");
 
-  if (gallery && prevButton && nextButton) {
-    const originalCells = Array.from(gallery.querySelectorAll(".gallery-cell"));
-
-    if (originalCells.length > 0) {
+  if (!gallery || !controls || !prevButton || !nextButton) {
+    console.warn("[Destaques] Elementos do carrossel não encontrados.", {
+      gallery: !!gallery, controls: !!controls,
+      previousButton: !!prevButton, nextButton: !!nextButton
+    });
+  } else {
+    const originalCells = Array.from(gallery.querySelectorAll(":scope > .gallery-cell"));
+    if (!originalCells.length) {
+      console.warn("[Destaques] Nenhum .gallery-cell foi encontrado dentro de .gallery.");
+    } else {
       const track = document.createElement("div");
       track.className = "gallery-track";
+      track.setAttribute("aria-label", "Destaques especiais");
 
-      // Clones para criar a continuidade entre o último e o primeiro card.
-      const firstClone = originalCells[0].cloneNode(true);
       const lastClone = originalCells[originalCells.length - 1].cloneNode(true);
-
-      firstClone.classList.add("gallery-clone");
+      const firstClone = originalCells[0].cloneNode(true);
       lastClone.classList.add("gallery-clone");
-
-      firstClone.setAttribute("aria-hidden", "true");
+      firstClone.classList.add("gallery-clone");
       lastClone.setAttribute("aria-hidden", "true");
+      firstClone.setAttribute("aria-hidden", "true");
 
-      // Monta a sequência: último clone + originais + primeiro clone.
-      track.appendChild(lastClone);
-
-      originalCells.forEach((cell) => {
-        track.appendChild(cell);
-      });
-
-      track.appendChild(firstClone);
-
+      track.append(lastClone, ...originalCells, firstClone);
       gallery.appendChild(track);
 
-      const cells = Array.from(track.children);
-      const totalOriginalCells = originalCells.length;
-
-      // Indicadores de navegação dentro do viewport.
-      const dotsContainer = document.createElement("div");
-      dotsContainer.className = "gallery-dots";
-      dotsContainer.setAttribute("aria-label", "Selecionar destaque");
-      dotsContainer.setAttribute("role", "group");
-      const dots = originalCells.map((_, dotIndex) => {
-        const dot = document.createElement("button");
-        dot.type = "button";
-        dot.className = "gallery-dot";
-        dot.setAttribute("aria-label", `Ir para o destaque ${dotIndex + 1}`);
-        dot.setAttribute("aria-current", "false");
-        dotsContainer.appendChild(dot);
-        return dot;
-      });
-      gallery.appendChild(dotsContainer);
-
-      // Começa no primeiro card original.
-      let currentIndex = 1;
-
-      let isAnimating = false;
-      let animationFallback = null;
-
-      // Controle de arraste.
-      let isDragging = false;
-      let startX = 0;
-      let currentX = 0;
-      let dragStartPosition = 0;
-      let activePointerId = null;
-
-      const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      );
-
-      // Cada slide ocupa a largura integral do viewport.
-      function getPosition(index) {
-        return -index * gallery.clientWidth;
-      }
-
-      // Atualiza o slide e o indicador ativo.
-      function updateGallery(animate = true, duration = 500, easing = "ease-in-out") {
-        const shouldAnimate = animate && !prefersReducedMotion.matches;
-        track.style.transition = shouldAnimate ? `transform ${duration}ms ${easing}` : "none";
-        track.style.transform = `translate3d(${getPosition(currentIndex)}px, 0, 0)`;
-        const activeDot = (currentIndex - 1 + totalOriginalCells) % totalOriginalCells;
-        dots.forEach((dot, dotIndex) => dot.setAttribute("aria-current", String(dotIndex === activeDot)));
-      }
-
-      // Finaliza a transição e reposiciona os clones.
-      function finishTransition() {
-        if (!isAnimating) return;
-
-        clearTimeout(animationFallback);
-
-        // Chegou ao clone do primeiro card.
-        if (currentIndex === cells.length - 1) {
-          currentIndex = 1;
-          updateGallery(false);
-        }
-
-        // Chegou ao clone do último card.
-        else if (currentIndex === 0) {
-          currentIndex = cells.length - 2;
-          updateGallery(false);
-        }
-
-        isAnimating = false;
-      }
-
-      // Navega até determinado índice.
-      function goToSlide(index, duration = 850, easing = "cubic-bezier(0.22, 0.61, 0.36, 1)") {
-        if (isAnimating || isDragging) return;
-
-        isAnimating = true;
-        currentIndex = index;
-
-        updateGallery(true, duration, easing);
-
-        // Garante que o bloqueio seja liberado mesmo
-        // quando o navegador não dispara transitionend.
-        if (prefersReducedMotion.matches) {
-          finishTransition();
-        } else {
-          animationFallback = setTimeout(finishTransition, duration + 150);
-        }
-      }
-
-      // Navegação direta pelos indicadores.
-      dots.forEach((dot, dotIndex) => {
-        dot.addEventListener("click", () => {
-          pauseForManualNavigation();
-          goToSlide(dotIndex + 1, 500, "ease-in-out");
-        });
-      });
-
-      // Próximo card.
-      function nextSlide(duration = 850, easing = "cubic-bezier(0.22, 0.61, 0.36, 1)") {
-        if (isAnimating || isDragging) return;
-
-        goToSlide(currentIndex + 1, duration, easing);
-      }
-
-      // Card anterior.
-      function prevSlide() {
-        if (isAnimating || isDragging) return;
-
-        goToSlide(currentIndex - 1, 850);
-      }
-
-      // Detecta o fim da animação.
-      track.addEventListener("transitionend", (event) => {
-        if (event.target !== track || event.propertyName !== "transform") {
-          return;
-        }
-
-        finishTransition();
-      });
-
-      // Botões manuais: pausam o autoplay e reiniciam a espera a cada clique.
-      nextButton.addEventListener("click", () => {
-        pauseForManualNavigation();
-        nextSlide(850);
-      });
-      prevButton.addEventListener("click", () => {
-        pauseForManualNavigation();
-        prevSlide();
-      });
-
-      // Evita arrastar imagens individualmente.
-      cells.forEach((cell) => {
-        const image = cell.querySelector("img");
-
-        if (image) {
-          image.draggable = false;
-        }
-      });
-
-      /* =========================================
-         ARRASTAR COM MOUSE OU TOQUE
-      ========================================= */
-
-      gallery.addEventListener("pointerdown", (event) => {
-        if (event.target.closest("button")) return;
-        if (event.target.closest("a")) return;
-        if (isAnimating) return;
-
-        isDragging = true;
-
-        startX = event.clientX;
-        currentX = startX;
-
-        activePointerId = event.pointerId;
-
-        dragStartPosition = getPosition(currentIndex);
-
-        track.style.transition = "none";
-
-        gallery.setPointerCapture(event.pointerId);
-      });
-
-      gallery.addEventListener("pointermove", (event) => {
-        if (!isDragging) return;
-
-        if (event.pointerId !== activePointerId) return;
-
-        currentX = event.clientX;
-
-        const difference = currentX - startX;
-
-        track.style.transform = `translateX(${dragStartPosition + difference}px)`;
-      });
-
-      function finishDrag(event) {
-        if (!isDragging) return;
-
-        if (
-          event &&
-          activePointerId !== null &&
-          event.pointerId !== activePointerId
-        ) {
-          return;
-        }
-
-        isDragging = false;
-
-        const difference = currentX - startX;
-
-        const threshold = gallery.clientWidth * 0.12;
-
-        activePointerId = null;
-
-        if (Math.abs(difference) > threshold) {
-          if (difference < 0) {
-            nextSlide();
-          } else {
-            prevSlide();
-          }
-        } else if (Math.abs(difference) > 3) {
-          updateGallery(true, 350);
-        }
-      }
-
-      gallery.addEventListener("pointerup", finishDrag);
-      gallery.addEventListener("pointercancel", finishDrag);
-
-      gallery.addEventListener("lostpointercapture", () => {
-        if (isDragging) {
-          finishDrag();
-        }
-      });
-
-      /* =========================================
-         REDIMENSIONAMENTO DA TELA
-      ========================================= */
-
-      let resizeTimeout;
-
-      window.addEventListener("resize", () => {
-        clearTimeout(resizeTimeout);
-
-        resizeTimeout = setTimeout(() => {
-          if (!isDragging) {
-            updateGallery(false);
-          }
-        }, 100);
-      });
-
-      // Atualiza caso a preferência de movimento seja alterada.
-      prefersReducedMotion.addEventListener?.("change", () => {
-        updateGallery(false);
-      });
-
-      // Reprodução automática: só avança quando a pessoa não está interagindo.
-      let autoplayInterval = null;
-      let manualResumeTimeout = null;
-      let isGalleryVisible = false;
-
-      function stopAutoplay() {
-        if (autoplayInterval !== null) {
-          clearInterval(autoplayInterval);
-          autoplayInterval = null;
-        }
-      }
-
-      function startAutoplay() {
-        stopAutoplay();
-
-        if (
-          !isGalleryVisible ||
-          document.hidden ||
-          isDragging ||
-          reduceMotion.matches
-        ) {
-          return;
-        }
-
-        // Avanço automático a cada 2 segundos, com movimento sereno e gradual.
-        autoplayInterval = setInterval(() => {
-          if (!isAnimating && !isDragging) {
-            // Movimento sereno e orgânico, com aceleração e desaceleração graduais.
-            nextSlide(1000, "cubic-bezier(0.37, 0, 0.63, 1)");
-          }
-        }, 2000);
-      }
-
-      // Após uma ação manual, aguarda 4 segundos sem novos cliques
-      // antes de retomar a rotação automática.
-      function pauseForManualNavigation() {
-        stopAutoplay();
-        clearTimeout(manualResumeTimeout);
-
-        manualResumeTimeout = setTimeout(() => {
-          manualResumeTimeout = null;
-          startAutoplay();
-        }, 4000);
-      }
-
-      // A rotação continua mesmo com o cursor sobre as fotos ou controles.
-      // Somente os cliques nas setas pausam temporariamente o autoplay.
-      const galleryInteractionArea = gallery.parentElement || gallery;
-
-      // Mantém a pausa enquanto a aba estiver em segundo plano.
-      gallery.addEventListener("pointerdown", (event) => {
-        if (!event.target.closest("button")) stopAutoplay();
-      });
-      gallery.addEventListener("pointerup", () => {
-        if (!manualResumeTimeout && !document.hidden) startAutoplay();
-      });
-      gallery.addEventListener("pointercancel", () => {
-        if (!manualResumeTimeout && !document.hidden) startAutoplay();
-      });
-
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-          stopAutoplay();
-        } else {
-          startAutoplay();
-        }
-      });
-
-      prefersReducedMotion.addEventListener?.("change", () => {
-        // Respeita a preferência de movimento reduzido e só retoma quando permitido.
-        startAutoplay();
-      });
-
-      // Aguarda as imagens terem dimensões definitivas antes de posicionar
-      // o primeiro card. Isso evita o primeiro deslocamento brusco.
-      const firstOriginalImage = originalCells[0]?.querySelector("img");
-      if (firstOriginalImage) {
-        firstOriginalImage.loading = "eager";
-        firstOriginalImage.fetchPriority = "high";
-      }
-
-      // Aguarda somente a primeira foto; as demais usam carregamento lazy.
-      const firstImageReady = firstOriginalImage && !firstOriginalImage.complete
-        ? new Promise((resolve) => {
-            firstOriginalImage.addEventListener("load", resolve, { once: true });
-            firstOriginalImage.addEventListener("error", resolve, { once: true });
-          })
-        : Promise.resolve();
-
-      firstImageReady.then(() => {
-        // Centraliza Encomendas Especiais antes de liberar o autoplay.
-        requestAnimationFrame(() => {
-          updateGallery(false);
-          requestAnimationFrame(() => updateGallery(false));
-        });
-
-        // O autoplay só começa quando a seção realmente entra na tela.
-        if ("IntersectionObserver" in window) {
-          const galleryObserver = new IntersectionObserver(
-            (entries) => {
-              const entry = entries[0];
-              isGalleryVisible = Boolean(entry && entry.isIntersecting);
-
-              if (isGalleryVisible) {
-                startAutoplay();
-              } else {
-                stopAutoplay();
-              }
-            },
-            { threshold: 0.35 },
-          );
-
-          galleryObserver.observe(galleryInteractionArea);
-        } else {
-          isGalleryVisible = true;
-          requestAnimationFrame(() => {
-            requestAnimationFrame(startAutoplay);
+      const trackCheck = gallery.querySelector(".gallery-track");
+      if (!trackCheck) {
+        console.warn("[Destaques] O trilho .gallery-track não foi criado.");
+      } else {
+        const total = originalCells.length;
+        let index = 1;
+        let animating = false;
+        let autoplay = null;
+        let resumeTimer = null;
+        let galleryVisible = false;
+        let startX = 0;
+        let dragging = false;
+
+        const dotsContainer = document.createElement("div");
+        dotsContainer.className = "gallery-dots";
+        dotsContainer.setAttribute("role", "group");
+        dotsContainer.setAttribute("aria-label", "Selecionar destaque");
+        const dots = originalCells.map((_, dotIndex) => {
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "gallery-dot";
+          dot.setAttribute("aria-label", `Ir para o destaque ${dotIndex + 1}`);
+          dot.addEventListener("click", () => {
+            pauseForManualNavigation();
+            moveTo(dotIndex + 1);
           });
+          dotsContainer.appendChild(dot);
+          return dot;
+        });
+        gallery.appendChild(dotsContainer);
+
+        const setPosition = (animate = true) => {
+          track.style.transition = animate && !reduceMotion.matches
+            ? "transform 500ms ease-in-out"
+            : "none";
+          track.style.transform = `translateX(-${index * 100}%)`;
+          const active = (index - 1 + total) % total;
+          dots.forEach((dot, dotIndex) =>
+            dot.setAttribute("aria-current", String(dotIndex === active))
+          );
+        };
+
+        const finishTransition = () => {
+          if (index === total + 1) index = 1;
+          else if (index === 0) index = total;
+          setPosition(false);
+          animating = false;
+        };
+
+        const moveTo = (nextIndex) => {
+          if (animating || dragging) return;
+          index = nextIndex;
+          animating = true;
+          setPosition(true);
+          if (reduceMotion.matches) {
+            finishTransition();
+          } else {
+            window.setTimeout(finishTransition, 560);
+          }
+        };
+
+        nextButton.addEventListener("click", (event) => {
+          event.preventDefault();
+          pauseForManualNavigation();
+          moveTo(index + 1);
+        });
+        prevButton.addEventListener("click", (event) => {
+          event.preventDefault();
+          pauseForManualNavigation();
+          moveTo(index - 1);
+        });
+
+        track.addEventListener("transitionend", (event) => {
+          if (event.target === track && event.propertyName === "transform") {
+            finishTransition();
+          }
+        });
+
+        gallery.addEventListener("pointerdown", (event) => {
+          if (event.target.closest("button, a") || animating) return;
+          dragging = true;
+          startX = event.clientX;
+          track.style.transition = "none";
+          gallery.setPointerCapture?.(event.pointerId);
+        });
+        gallery.addEventListener("pointerup", (event) => {
+          if (!dragging) return;
+          dragging = false;
+          const delta = event.clientX - startX;
+          if (Math.abs(delta) > gallery.clientWidth * 0.12) {
+            moveTo(index + (delta < 0 ? 1 : -1));
+          } else {
+            setPosition(true);
+          }
+        });
+        gallery.addEventListener("pointercancel", () => {
+          if (!dragging) return;
+          dragging = false;
+          setPosition(true);
+        });
+
+        const stopAutoplay = () => {
+          if (autoplay !== null) window.clearInterval(autoplay);
+          autoplay = null;
+        };
+        const startAutoplay = () => {
+          stopAutoplay();
+          if (!galleryVisible || document.hidden || reduceMotion.matches) return;
+          autoplay = window.setInterval(() => {
+            if (!animating && !dragging) moveTo(index + 1);
+          }, 5000);
+        };
+        function pauseForManualNavigation() {
+          stopAutoplay();
+          window.clearTimeout(resumeTimer);
+          resumeTimer = window.setTimeout(startAutoplay, 5000);
         }
-      });
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) stopAutoplay();
+          else startAutoplay();
+        });
+        window.addEventListener("resize", () => setPosition(false), { passive: true });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver(([entry]) => {
+            galleryVisible = !!entry?.isIntersecting;
+            if (galleryVisible) startAutoplay();
+            else stopAutoplay();
+          }, { threshold: 0.25 });
+          observer.observe(gallery);
+        } else {
+          galleryVisible = true;
+          startAutoplay();
+        }
+
+        setPosition(false);
+      }
     }
   }
 
