@@ -2207,3 +2207,117 @@ button,.btn-primary,.btn-secondary,.hero-buttons a{max-width:100%;text-overflow:
 
 .delivery-unavailable{display:inline-block;color:#5b4639;font-size:11px;line-height:1.5;text-align:center;max-width:100%;padding:8px 10px;border:1px dashed #b99b87;border-radius:4px}
 .delivery-logo--ifood .delivery-wordmark{font-weight:800;color:#e94b35;font-size:25px;letter-spacing:-.06em}
+
+
+/* NAVBAR — correção de navegação desktop e mobile */
+#site-header.site-header{
+  position:fixed;
+  inset:0 0 auto;
+  z-index:1200;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:72px;
+  height:72px;
+  padding-inline:clamp(18px,6vw,84px);
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  transform:none;
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+}
+#site-header .logo-container{position:relative;z-index:2;flex:0 0 48px}
+#site-header #main-navigation{
+  position:absolute;
+  top:50%;
+  left:50%;
+  display:block;
+  width:auto;
+  padding:0;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transform:translate(-50%,-50%);
+}
+#site-header #main-navigation ul{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(18px,3vw,38px);
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+#site-header #main-navigation a{
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  white-space:nowrap;
+  text-decoration:none;
+}
+#site-header .menu-toggle{display:none}
+#site-header.header-hidden{transform:translateY(0);opacity:1;pointer-events:auto}
+@media(max-width:800px){
+  #site-header.site-header{height:66px;min-height:66px;padding-inline:16px}
+  #site-header .menu-toggle{
+    display:grid;
+    place-content:center;
+    gap:5px;
+    position:relative;
+    z-index:3;
+    width:44px;
+    height:44px;
+    padding:10px;
+    border:1px solid rgba(34,11,0,.16);
+    border-radius:50%;
+    background:#fff;
+  }
+  #site-header #main-navigation{
+    position:absolute;
+    top:calc(100% + 8px);
+    left:50%;
+    display:block;
+    width:min(92vw,420px);
+    padding:10px;
+    border:1px solid rgba(34,11,0,.1);
+    border-radius:16px;
+    background:rgba(255,255,255,.98);
+    box-shadow:0 18px 40px rgba(34,11,0,.16);
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transform:translate(-50%,-8px);
+    transition:opacity .2s ease,visibility .2s ease,transform .2s ease;
+  }
+  #site-header.menu-open #main-navigation{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+    transform:translate(-50%,0);
+  }
+  #site-header #main-navigation ul{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:3px;
+  }
+  #site-header #main-navigation a{
+    display:flex;
+    width:100%;
+    min-height:46px;
+    padding:10px 14px;
+    border-radius:10px;
+    font-size:14px;
+  }
+  #site-header #main-navigation a:hover,
+  #site-header #main-navigation a.active{background:#f8efed}
+}
+@media(prefers-reduced-motion:reduce){
+  #site-header,#site-header #main-navigation{transition:none!important}
+}
