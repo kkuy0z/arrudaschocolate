@@ -882,6 +882,23 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     $("productOptionFields").addEventListener("input",event=>{if(event.target.matches("[data-product-quantity]"))updateOptionPrice();});
     $("productOptionConfirm").addEventListener("click",confirmProductOptions);
     document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeCart();closeFilters();closeProductOptions();if(!storefrontModal().hidden)storefrontClose();}});
+    document.addEventListener("keydown",event=>{
+      if(event.key!=="Tab")return;
+      const layers=[
+        $("cartDrawer")?.classList.contains("open")?$("cartDrawer"):null,
+        $("categorySidebar")?.classList.contains("open")?$("categorySidebar"):null,
+        $("productOptionModal")&&!$("productOptionModal").hidden?$("productOptionModal"):null,
+        $("storefrontModal")&&!$("storefrontModal").hidden?$("storefrontModal"):null
+      ].filter(Boolean);
+      const layer=layers[layers.length-1];
+      if(!layer)return;
+      const focusable=[...layer.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+        .filter(element=>element.getClientRects().length>0);
+      if(!focusable.length){event.preventDefault();return;}
+      const first=focusable[0],last=focusable[focusable.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    });
     $("currentYear").textContent = new Date().getFullYear();
     loadMarketplaceLinks();
     loadCatalog();
