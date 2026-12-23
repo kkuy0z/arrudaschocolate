@@ -398,6 +398,14 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
 
   <script>
     const $ = id => document.getElementById(id);
+    function syncBodyLock(){
+      const locked =
+        !!$("cartDrawer")?.classList.contains("open") ||
+        !!$("categorySidebar")?.classList.contains("open") ||
+        !!($("productOptionModal") && !$("productOptionModal").hidden) ||
+        !!($("storefrontModal") && !$("storefrontModal").hidden);
+      document.body.classList.toggle("locked",locked);
+    }
     const WHATSAPP_NUMBER = "5511947802179";
     const CART_STORAGE_KEY = "arrudas_cart_v2";
     let selected = "";
@@ -466,7 +474,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       $("cartDrawer").classList.remove("open");
       $("cartBackdrop").classList.remove("open");
       $("cartDrawer").setAttribute("aria-hidden","true");
-      document.body.classList.remove("locked");
+      syncBodyLock();
       if(wasOpen) (cartOpener||$("cartOpen")).focus();
     }
     function openFilters(){
@@ -480,7 +488,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       const wasOpen=$("categorySidebar").classList.contains("open");
       $("categorySidebar").classList.remove("open");
       $("filterBackdrop").classList.remove("open");
-      document.body.classList.remove("locked");
+      syncBodyLock();
       if(wasOpen) (filterOpener||$("filterOpen")).focus();
     }
     function categoryCounts(){
@@ -549,7 +557,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     function closeProductOptions(){
       const modal=$("productOptionModal");
       if(modal.hidden)return;
-      modal.hidden=true;document.body.classList.remove("locked");pendingProduct=null;
+      modal.hidden=true;syncBodyLock();pendingProduct=null;
       if(pendingOpener?.isConnected)pendingOpener.focus();
     }
     function updateOptionPrice(){
@@ -661,8 +669,22 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     let storefrontCustomer=null,mpCardForm=null,mpInstance=null,mpSavedSecurityField=null,activeStorefrontEvents=null;
     let savedCards=[],selectedSavedCardId="";
     const storefrontModal=()=>$("storefrontModal");
-    function storefrontShow(html){storefrontModal().innerHTML='<section class="storefront-dialog" role="dialog" aria-modal="true">'+html+'</section>';storefrontModal().hidden=false;document.body.classList.add("locked");}
-    function storefrontClose(){storefrontModal().hidden=true;storefrontModal().replaceChildren();document.body.classList.remove("locked");if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}if(activeStorefrontEvents){clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}}
+    let storefrontOpener=null;
+    function storefrontShow(html){
+      const modal=storefrontModal();
+      if(modal.hidden)storefrontOpener=document.activeElement;
+      modal.innerHTML='<section class="storefront-dialog" role="dialog" aria-modal="true">'+html+'</section>';
+      modal.hidden=false;syncBodyLock();
+      requestAnimationFrame(()=>modal.querySelector("input,select,textarea,button,[tabindex]:not([tabindex='-1'])")?.focus());
+    }
+    function storefrontClose(){
+      const modal=storefrontModal();modal.hidden=true;modal.replaceChildren();syncBodyLock();
+      if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}
+      if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}
+      if(activeStorefrontEvents){clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
+      if(storefrontOpener?.isConnected)storefrontOpener.focus();
+      storefrontOpener=null;
+    }
     async function storefrontRequest(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(storefrontToken?{Authorization:"Bearer "+storefrontToken}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.erro||"Não foi possível concluir a solicitação.");return data;}
     function openCustomerAuth(mode="login"){
       storefrontShow('<button class="storefront-close" type="button" data-store-close aria-label="Fechar">×</button><h2>Entre para continuar</h2><p>O cadastro é obrigatório para fazer pedidos pelo site e acompanhar cada etapa.</p><div class="storefront-tabs"><button type="button" data-auth-mode="login" class="'+(mode==="login"?"active":"")+'">Entrar</button><button type="button" data-auth-mode="register" class="'+(mode==="register"?"active":"")+'">Criar conta</button></div><form id="storefrontAuthForm">'+(mode==="register"?'<div class="storefront-field"><label for="sfName">Nome completo</label><input id="sfName" name="nome" autocomplete="name" required minlength="2"></div><div class="storefront-field"><label for="sfPhone">Telefone</label><input id="sfPhone" name="telefone" autocomplete="tel" inputmode="tel"></div>':'')+'<div class="storefront-field"><label for="sfEmail">E-mail</label><input id="sfEmail" name="email" type="email" autocomplete="email" required></div><div class="storefront-field"><label for="sfPassword">Senha</label><input id="sfPassword" name="senha" type="password" autocomplete="'+(mode==="login"?"current-password":"new-password")+'" minlength="10" required></div><p id="sfAuthError" role="alert"></p><div class="storefront-actions"><button class="storefront-primary" type="submit">'+(mode==="login"?"Entrar e continuar":"Criar conta e continuar")+'</button></div></form>');
@@ -868,7 +890,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
 (()=>{const header=document.querySelector(".site-header");if(!header)return;let ticking=false;const update=()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{header.classList.toggle("header-scrolled",window.scrollY>12);header.classList.remove("header-hidden");ticking=false})};window.addEventListener("scroll",update,{passive:true});update()})();
 </script>
 <script src="/legal.js" defer></script>
-  <link rel="stylesheet" href="/responsive.css?v=20261223-a11y">
+  <link rel="stylesheet" href="/responsive.css?v=20261223-a11y-2">
   <link rel="stylesheet" href="/cardapio-responsive.css?v=20261223-1">
 </body>
 </html>
