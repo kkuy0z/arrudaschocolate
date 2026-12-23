@@ -111,12 +111,20 @@ module.exports = function registerStorefront(app, pool) {
   app.get("/api/storefront/cards", customerAuth, async (req, res, next) => {
     try {
       if (!req.customer.mercado_pago_customer_id) return res.json([]);
+      const [ownedRows] = await pool.execute(
+        "SELECT mercado_pago_card_id FROM storefront_saved_cards WHERE cliente_id=?",
+        [req.customer.id]
+      );
+      const ownedIds = new Set(ownedRows.map(row => String(row.mercado_pago_card_id)));
+      if (!ownedIds.size) return res.json([]);
       const cards = await mpRequest("/v1/customers/" + encodeURIComponent(req.customer.mercado_pago_customer_id) + "/cards");
-      res.json((Array.isArray(cards) ? cards : []).map(card => ({
-        id: card.id,
+      res.json((Array.isArray(cards) ? cards : []).filter(card => ownedIds.has(String(card.id))).map(card => ({
+        id: String(card.id),
         bandeira: card.payment_method?.name || card.payment_method?.id || "Cartão",
+        payment_method_id: card.payment_method?.id || "",
         ultimos_quatro: card.last_four_digits || "",
         validade: card.expiration_month && card.expiration_year ? String(card.expiration_month).padStart(2, "0") + "/" + card.expiration_year : "",
+        security_code_length: Number(card.security_code?.length) || 3,
       })));
     } catch (error) { next(error); }
   });
