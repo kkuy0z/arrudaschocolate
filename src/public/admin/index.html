@@ -986,6 +986,72 @@ body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
 
 </style><link rel="stylesheet" href="/responsive.css?v=20261222-responsive-1">
 <link rel="stylesheet" href="/admin/responsive.css?v=20261222-admin-responsive-2">
+
+<style id="admin-glass-navigation">
+/* Navegação administrativa — glassmorphism minimalista */
+#app>.sidebar{
+  background:rgba(255,255,255,.56)!important;
+  background-image:none!important;
+  -webkit-backdrop-filter:blur(24px) saturate(155%)!important;
+  backdrop-filter:blur(24px) saturate(155%)!important;
+  border:1px solid rgba(255,255,255,.82)!important;
+  box-shadow:0 12px 38px rgba(55,35,23,.075),inset 0 1px 0 rgba(255,255,255,.82)!important;
+  color:#38271f!important;
+}
+#app>.sidebar .nav button,
+#app>.sidebar .sidebar-more-menu button,
+#app>.sidebar .logout{
+  background:transparent!important;
+  border:1px solid transparent!important;
+  border-radius:12px!important;
+  color:#806f65!important;
+  box-shadow:none!important;
+  transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease!important;
+}
+#app>.sidebar .nav button:hover,
+#app>.sidebar .sidebar-more-menu button:hover,
+#app>.sidebar .logout:hover{
+  background:rgba(255,255,255,.56)!important;
+  border-color:rgba(255,255,255,.72)!important;
+  color:#38271f!important;
+}
+#app>.sidebar .nav button.active,
+#app>.sidebar .sidebar-more-menu button.active,
+#app>.sidebar .sidebar-more-trigger.is-active{
+  background:rgba(255,255,255,.78)!important;
+  border-color:rgba(255,255,255,.94)!important;
+  color:#38271f!important;
+  box-shadow:0 4px 14px rgba(55,35,23,.055),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+#app>.sidebar .nav button.active::before{display:none!important}
+#app>.sidebar .nav button svg,
+#app>.sidebar .sidebar-more-menu button svg,
+#app>.sidebar .logout svg{color:inherit;opacity:.88}
+#app>.sidebar .sidebar-more-menu{
+  background:transparent!important;
+}
+#app>.sidebar .logout{border-top-color:rgba(110,83,66,.13)!important}
+#app>.sidebar .sidebar-more-trigger{font-weight:600}
+@media(max-width:650px){
+  #app>.sidebar{
+    background:rgba(255,255,255,.62)!important;
+    border-radius:18px!important;
+    box-shadow:0 10px 30px rgba(55,35,23,.08),inset 0 1px 0 rgba(255,255,255,.9)!important;
+  }
+  #app>.sidebar .sidebar-more-menu{
+    background:rgba(255,255,255,.76)!important;
+    -webkit-backdrop-filter:blur(24px) saturate(160%)!important;
+    backdrop-filter:blur(24px) saturate(160%)!important;
+    border:1px solid rgba(255,255,255,.9)!important;
+    border-radius:15px!important;
+    box-shadow:0 16px 38px rgba(55,35,23,.13),inset 0 1px 0 rgba(255,255,255,.9)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #app>.sidebar *{transition:none!important}
+}
+</style>
+
 </head>
 <body><a class="skip-link" href="#app">Pular para o painel</a>
 <section class="login-wrap" id="loginView"><form class="login-card" id="loginForm"><a class="brand-lockup login-brand-link" href="/inicio/" aria-label="Arruda's Chocolates — voltar ao site"><img class="brand-logo" src="../../assets/logo.jpg" alt="Logo Arruda's Chocolates"><span><span class="brand">Arruda's Chocolates</span><span class="eyebrow">Painel administrativo</span></span></a><h1>Bem-vinda de volta.</h1><p class="login-intro">Acesse a área de gestão para organizar os produtos e categorias do seu cardápio.</p><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><p class="error" id="loginError"></p><button class="btn full" type="submit">Entrar no painel</button></form></section>
