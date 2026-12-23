@@ -163,6 +163,7 @@ html,body{width:100%;max-width:100%;min-width:320px;overflow-x:clip}
   .storefront-field input,.storefront-field select,.storefront-field textarea{min-height:40px}
   .storefront-actions{position:sticky;bottom:-1px;z-index:2;padding:8px 0 2px;background:linear-gradient(transparent,#fffdfa 20%)}
   .storefront-primary{min-height:44px}
+  #form-checkout__submit,#sfSavedCardPay{position:sticky;bottom:0;z-index:3;box-shadow:0 -5px 12px rgba(255,253,250,.85)}
   .product-option-dialog{max-height:92vh;max-height:92dvh}
   .product-option-head{padding:12px 14px 10px}
   .product-option-title{font-size:19px}
