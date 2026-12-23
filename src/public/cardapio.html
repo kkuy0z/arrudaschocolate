@@ -333,6 +333,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
             price: Number.isFinite(Number(item.price)) && Number(item.price) >= 0 ? Number(item.price) : 0,
             image: safeImage,
             unitario: Boolean(item.unitario),
+            categoria_slug: String(item.categoria_slug || "").slice(0,120),
             preco_promocional: Number.isFinite(Number(item.preco_promocional)) && Number(item.preco_promocional) > 0 ? Number(item.preco_promocional) : null,
             quantidade_minima_promocional: Number.isInteger(Number(item.quantidade_minima_promocional)) && Number(item.quantidade_minima_promocional) > 0 ? Number(item.quantidade_minima_promocional) : null,
             quantity: Math.min(99, Number(item.quantity))
@@ -344,7 +345,8 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     function cartUnitPrice(item){
       const minimum=Number(item.quantidade_minima_promocional)||0;
       const promo=Number(item.preco_promocional)||0;
-      return minimum>0&&promo>0&&item.quantity>=minimum?promo:Number(item.price)||0;
+      const groupedQuantity=cart.filter(entry=>entry.categoria_slug===item.categoria_slug&&Number(entry.preco_promocional)===promo&&Number(entry.quantidade_minima_promocional)===minimum).reduce((sum,entry)=>sum+Number(entry.quantity||0),0);
+      return minimum>0&&promo>0&&groupedQuantity>=minimum?promo:Number(item.price)||0;
     }
     function cartItemSubtotal(item){return cartUnitPrice(item)*item.quantity;}
     function showToast(message){
@@ -443,7 +445,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       if(existing) {
         if(existing.quantity >= 99) { showToast("Limite de 99 unidades por produto."); return; }
         existing.quantity += 1;
-      } else cart.push({id:Number(product.id),name:product.nome,price:Number(product.preco),image:product.imagem||"",unitario:Boolean(product.unitario),preco_promocional:Number(product.preco_promocional)||null,quantidade_minima_promocional:Number(product.quantidade_minima_promocional)||null,quantity:1});
+      } else cart.push({id:Number(product.id),name:product.nome,price:Number(product.preco),image:product.imagem||"",unitario:Boolean(product.unitario),categoria_slug:product.categoria_slug||"",preco_promocional:Number(product.preco_promocional)||null,quantidade_minima_promocional:Number(product.quantidade_minima_promocional)||null,quantity:1});
       persistCart();
       renderCart();
       showToast(product.nome+" adicionado à sacola");
