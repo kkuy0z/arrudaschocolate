@@ -4,6 +4,9 @@ USE arrudas_chocolates;
 
 START TRANSACTION;
 
+UPDATE categorias SET ativa=FALSE
+WHERE slug NOT IN ('docinhos-tradicionais','docinhos-gourmet','surpresa-de-uva','mini-delicias','pao-de-mel','trufas','cones','copo-da-felicidade','bombas','espetos','brownies');
+
 INSERT INTO categorias (nome,slug,descricao,ativa,ordem) VALUES
 ('Docinhos Tradicionais','docinhos-tradicionais','Docinhos tradicionais por sabor e quantidade.',TRUE,1),
 ('Docinhos Gourmet','docinhos-gourmet','Docinhos gourmet por sabor e quantidade.',TRUE,2),
