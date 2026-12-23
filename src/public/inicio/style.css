@@ -2685,70 +2685,17 @@ button,.btn-primary,.btn-secondary,.hero-buttons a{max-width:100%;text-overflow:
 }
 
 
-/* Correção definitiva do layout horizontal dos destaques. */
-.destaques-section .gallery {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.destaques-section .gallery-track {
-  display: flex !important;
-  flex-flow: row nowrap !important;
-  align-items: center;
-  justify-content: flex-start;
-  width: max-content;
-  min-width: 100%;
-  max-width: none;
-  padding: 0;
-  gap: clamp(12px, 1.5vw, 18px);
-  will-change: transform;
-}
-
-.destaques-section .gallery-cell {
-  display: block;
-  position: relative;
-  flex: 0 0 min(66vw, 920px) !important;
-  width: min(66vw, 920px);
-  min-width: 0;
-  max-width: calc(100vw - 32px);
-  height: clamp(280px, 34vw, 420px);
-}
-
-.destaques-section .gallery-cell img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-}
-
-@media (max-width: 900px) {
-  .destaques-section .gallery-cell {
-    flex-basis: 82vw !important;
-    width: 82vw;
-    height: clamp(280px, 48vw, 380px);
-  }
-}
-
-@media (max-width: 650px) {
-  .destaques-section .gallery-track {
-    gap: 12px;
-  }
-
-  .destaques-section .gallery-cell {
-    flex-basis: 88vw !important;
-    width: 88vw;
-    max-width: calc(100vw - 28px);
-    height: clamp(250px, 72vw, 350px);
-  }
-}
-
-@media (max-width: 360px) {
-  .destaques-section .gallery-cell {
-    flex-basis: 90vw !important;
-    width: 90vw;
-    height: 250px;
-  }
-}
+/* DESTAQUES — CARROSSEL HORIZONTAL RESPONSIVO */
+#destaque.destaques-section{width:100%;overflow:hidden}
+#destaque .gallery-wrapper{width:min(100%,1200px);max-width:1200px;margin:0 auto;position:relative;padding-inline:clamp(12px,2vw,24px)}
+#destaque .gallery{position:relative;display:block;width:100%;max-width:100%;min-width:0;height:clamp(240px,35vw,420px);margin:0 auto;overflow:hidden;isolation:isolate;cursor:grab;touch-action:pan-y}
+#destaque .gallery-track{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:flex-start!important;width:100%!important;min-width:100%!important;max-width:none!important;height:100%;gap:0!important;padding:0!important;margin:0!important;transition:transform .5s ease-in-out;will-change:transform}
+#destaque .gallery-cell{display:block!important;position:relative;box-sizing:border-box;flex:0 0 100%!important;min-width:100%!important;width:100%!important;max-width:100%!important;height:100%!important;margin:0!important;overflow:hidden}
+#destaque .gallery-cell img{display:block!important;width:100%!important;min-width:100%;max-width:none!important;height:100%!important;object-fit:cover;object-position:center}
+#destaque .gallery-info{left:clamp(16px,4vw,40px);right:clamp(16px,4vw,40px);bottom:clamp(18px,4vw,36px)}
+#destaque .gallery-dots{position:absolute;z-index:5;left:50%;bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:calc(100% - 24px);padding:7px 11px;border-radius:999px;background:rgba(34,11,0,.38);transform:translateX(-50%)}
+#destaque .gallery-dot{display:block;flex:0 0 8px;width:8px;min-width:8px;height:8px;min-height:8px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.58);cursor:pointer;transition:width .2s ease,background .2s ease,border-radius .2s ease}
+#destaque .gallery-dot[aria-current=true]{flex-basis:22px;width:22px;background:#fff;border-radius:999px}
+#destaque .gallery-controls{margin-top:22px}
+@media(max-width:650px){#destaque .gallery-wrapper{padding-inline:12px}#destaque .gallery{height:auto;aspect-ratio:16/9;min-height:200px;max-height:280px}#destaque .gallery-info{left:16px;right:16px;bottom:34px}#destaque .gallery-info span{margin-bottom:6px;font-size:9px}#destaque .gallery-info h3{margin-bottom:5px;font-size:clamp(19px,5.8vw,25px)}#destaque .gallery-info p{font-size:clamp(10px,3vw,12px);line-height:1.4}#destaque .gallery-dots{bottom:8px;gap:7px;padding:6px 9px}#destaque .gallery-dot{flex-basis:7px;width:7px;min-width:7px;height:7px;min-height:7px}#destaque .gallery-dot[aria-current=true]{flex-basis:18px;width:18px}}
+@media(max-width:360px){#destaque .gallery{min-height:180px;max-height:240px}#destaque .gallery-info p{max-width:95%;font-size:10px}}
