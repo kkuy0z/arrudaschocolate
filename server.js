@@ -31,6 +31,9 @@ const pool = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0,
   charset: "utf8mb4",
+  ssl: process.env.DB_SSL === "true"
+    ? { minVersion: "TLSv1.2" }
+    : undefined,
 });
 
 const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173")
