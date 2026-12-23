@@ -23,10 +23,53 @@
     .danger{border:0;background:none;color:#9a4b3d;font-size:10px;cursor:pointer}.status{font-size:10px;padding:5px 9px;border-radius:20px;background:#f0e8de;white-space:nowrap}
     [hidden]{display:none!important}:where(a,button,input):focus-visible{outline:2px solid #8b6a52;outline-offset:3px}
     @media(max-width:480px){.top{min-height:64px;padding-inline:16px}.top-inner{width:100%;gap:10px}.brand{width:42px;height:42px}.top a:last-child{font-size:11px}main{width:calc(100% - 32px);margin-top:30px}.intro{margin-bottom:18px}.panel{padding:20px 16px}.tabs{margin-bottom:18px}.security-note{font-size:9px;gap:6px}.card-row,.order-row{align-items:flex-start}.actions>*{flex:1}}@media(max-width:360px){.top{padding-inline:12px}.top-inner{gap:8px}.brand{width:40px;height:40px}.top a:last-child{font-size:10px}main{width:calc(100% - 24px)}.panel{padding:18px 12px}.security-note{font-size:8.5px;gap:5px}.security-note svg{width:13px;height:13px;flex-basis:13px}.field input{padding-inline:11px}.tabs button{padding-inline:6px;font-size:12px}}@media(prefers-reduced-motion:reduce){.tabs button,.field input,.auth-submit,.password-toggle{transition:none}.spinner{animation:none}}
+    /* Login: composição em uma única tela, com fundo estampado e card sólido. */
+    body.auth-view{height:100svh;min-height:0;overflow:hidden;background-color:#f7f3ed;background-image:radial-gradient(ellipse at 12% 18%,rgba(155,120,94,.12) 0 1px,transparent 1.8px),radial-gradient(ellipse at 82% 72%,rgba(44,29,20,.09) 0 1px,transparent 1.8px),repeating-linear-gradient(135deg,transparent 0 28px,rgba(155,120,94,.045) 28px 29px,transparent 29px 56px);background-size:34px 34px,46px 46px,auto}
+    body.auth-view .top{min-height:64px;background:rgba(247,243,237,.78)}
+    body.auth-view main{min-height:calc(100svh - 64px);display:flex;flex-direction:column;justify-content:center;margin:0 auto;padding:12px 0 20px}
+    body.auth-view .intro{margin:0 0 12px}
+    body.auth-view h1{font-size:clamp(26px,4vw,32px)}
+    body.auth-view .panel{width:100%;margin:0;padding:20px 22px;background:#fffdfa;border:1px solid rgba(117,84,58,.16);box-shadow:0 8px 28px rgba(44,29,20,.07)}
+    body.auth-view .tabs{margin-bottom:12px}
+    body.auth-view .field{gap:5px;margin:10px 0}
+    body.auth-view .forgot-row{margin:0 0 8px}
+    body.auth-view .forgot-link{min-height:36px}
+    body.auth-view .security-note{margin-top:12px;padding-top:10px}
+    @media(max-width:480px){
+      body.auth-view .top{min-height:56px;padding-inline:16px}
+      body.auth-view .brand{width:40px;height:40px}
+      body.auth-view main{width:calc(100% - 32px);min-height:calc(100svh - 56px);padding:8px 0 14px}
+      body.auth-view .intro{margin-bottom:9px}
+      body.auth-view .panel{padding:17px 16px}
+      body.auth-view .tabs{margin-bottom:10px}
+      body.auth-view .field{margin:8px 0}
+      body.auth-view .field input{height:46px}
+      body.auth-view .auth-submit{height:46px;min-height:46px}
+      body.auth-view .security-note{margin-top:9px;padding-top:8px;font-size:9px}
+    }
+    @media(max-width:360px){
+      body.auth-view .top{padding-inline:12px}
+      body.auth-view main{width:calc(100% - 24px);padding:5px 0 10px}
+      body.auth-view .panel{padding:14px 12px}
+      body.auth-view .tabs button{min-height:42px}
+      body.auth-view .field input{height:44px}
+      body.auth-view .forgot-link{min-height:32px}
+      body.auth-view .security-note{font-size:8.5px;gap:5px}
+    }
+    @media(max-height:650px) and (max-width:480px){
+      body.auth-view main{padding-block:4px}
+      body.auth-view .intro{margin-bottom:6px}
+      body.auth-view h1{font-size:25px}
+      body.auth-view .panel{padding-block:12px}
+      body.auth-view .tabs{margin-bottom:7px}
+      body.auth-view .field{margin:6px 0}
+      body.auth-view .security-note{margin-top:6px;padding-top:6px}
+    }
+    @media(prefers-reduced-motion:reduce){body.auth-view *{scroll-behavior:auto}}
   </style>
   <link rel="stylesheet" href="/responsive.css?v=20261223-a11y-2">
 </head>
-<body>
+<body class="auth-view">
   <header class="top"><div class="top-inner"><a class="brand" href="/inicio/" aria-label="Arruda's Chocolates — início"><img src="/assets/logo.jpg" alt="Arruda's Chocolates" width="48" height="48" decoding="async"></a><a href="/cardapio.html">← Voltar ao cardápio</a></div></header>
   <main>
     <div class="intro"><h1>Minha conta</h1></div>
@@ -64,7 +107,7 @@
   let token=localStorage.getItem("arruda_customer_token")||"",mode="login";
   const money=value=>Number(value||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
   async function request(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.erro||"Não foi possível concluir a solicitação.");return data;}
-  function setMode(next){mode=next;$("nameWrap").hidden=next!=="register";$("phoneWrap").hidden=next!=="register";$("name").required=next==="register";$("password").autocomplete=next==="login"?"current-password":"new-password";$("forgotRow").hidden=next!=="login";$("authSubmit").textContent=next==="login"?"Entrar":"Criar conta";document.querySelectorAll("[data-mode]").forEach(button=>{const active=button.dataset.mode===next;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));});}
+  function setMode(next){mode=next;document.body.classList.toggle("auth-view",next==="login"&&!$("authPanel").hidden);$("nameWrap").hidden=next!=="register";$("phoneWrap").hidden=next!=="register";$("name").required=next==="register";$("password").autocomplete=next==="login"?"current-password":"new-password";$("forgotRow").hidden=next!=="login";$("authSubmit").textContent=next==="login"?"Entrar":"Criar conta";document.querySelectorAll("[data-mode]").forEach(button=>{const active=button.dataset.mode===next;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));});}
   document.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener("click",()=>setMode(button.dataset.mode)));
   $("passwordToggle").addEventListener("click",()=>{const visible=$("password").type==="password";$("password").type=visible?"text":"password";$("passwordToggle").setAttribute("aria-pressed",String(visible));$("passwordToggle").setAttribute("aria-label",visible?"Ocultar senha":"Mostrar senha");$("passwordToggle").innerHTML=visible?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';});
   $("forgotPassword").addEventListener("click",event=>{event.preventDefault();$("authError").textContent="Para redefinir sua senha, entre em contato com a loja. O fluxo de recuperação por código ainda não está disponível nesta página.";});
@@ -72,7 +115,7 @@
   function renderCards(cards){const host=$("cardsList");if(!cards.length){host.innerHTML='<p class="muted">Nenhum cartão salvo nesta conta.</p>';return;}host.replaceChildren();cards.forEach(card=>{const row=document.createElement("div");row.className="card-row";const copy=document.createElement("div");copy.className="card-copy";const title=document.createElement("strong");title.textContent=(card.bandeira||"Cartão")+" ···· "+(card.ultimos_quatro||"----");const expiry=document.createElement("small");expiry.textContent="Validade "+(card.validade||"—");copy.append(title,expiry);const remove=document.createElement("button");remove.className="danger";remove.type="button";remove.textContent="Excluir";remove.addEventListener("click",async()=>{if(!confirm("Excluir este cartão salvo?"))return;remove.disabled=true;try{await request("/api/storefront/cards/"+encodeURIComponent(card.id),{method:"DELETE"});await loadCards();}catch(error){$("cardsError").textContent=error.message;remove.disabled=false;}});row.append(copy,remove);host.append(row);});}
   async function loadCards(){const cards=await request("/api/storefront/cards");renderCards(Array.isArray(cards)?cards:[]);}
   async function loadOrders(){const orders=await request("/api/storefront/orders");const host=$("ordersList");if(!orders.length){host.innerHTML='<p class="muted">Você ainda não fez pedidos pelo site.</p>';return;}host.replaceChildren();orders.forEach(order=>{const row=document.createElement("div");row.className="order-row";const copy=document.createElement("div");copy.className="order-copy";const title=document.createElement("strong");title.textContent="Pedido "+order.codigo;const detail=document.createElement("small");detail.textContent=new Date(order.criado_em).toLocaleString("pt-BR")+" · "+(order.tipo_entrega==="retirada"?"Retirada":"Entrega")+" · "+money(order.total);copy.append(title,detail);const status=document.createElement("span");status.className="status";status.textContent=String(order.status||"pendente").replaceAll("_"," ");row.append(copy,status);host.append(row);});}
-  async function loadAccount(){try{const data=await request("/api/storefront/me");$("authPanel").hidden=true;$("accountArea").hidden=false;$("customerName").textContent=data.cliente.nome;$("customerEmail").textContent=data.cliente.email;await Promise.all([loadCards(),loadOrders()]);if(!window.accountOrdersTimer)window.accountOrdersTimer=window.setInterval(()=>{if(token&&!document.hidden)loadOrders().catch(error=>console.warn("Atualização do histórico:",error.message));},4000);}catch(error){localStorage.removeItem("arruda_customer_token");token="";$("authPanel").hidden=false;$("accountArea").hidden=true;$("authError").textContent=error.message;}}
+  async function loadAccount(){try{const data=await request("/api/storefront/me");$("authPanel").hidden=true;document.body.classList.remove("auth-view");$("accountArea").hidden=false;$("customerName").textContent=data.cliente.nome;$("customerEmail").textContent=data.cliente.email;await Promise.all([loadCards(),loadOrders()]);if(!window.accountOrdersTimer)window.accountOrdersTimer=window.setInterval(()=>{if(token&&!document.hidden)loadOrders().catch(error=>console.warn("Atualização do histórico:",error.message));},4000);}catch(error){localStorage.removeItem("arruda_customer_token");token="";$("authPanel").hidden=false;document.body.classList.add("auth-view");$("accountArea").hidden=true;$("authError").textContent=error.message;}}
   $("logout").addEventListener("click",()=>{localStorage.removeItem("arruda_customer_token");token="";$("accountArea").hidden=true;$("authPanel").hidden=false;setMode("login");});
   if(token)loadAccount();else setMode("login");
 })();
