@@ -2509,3 +2509,177 @@ button,.btn-primary,.btn-secondary,.hero-buttons a{max-width:100%;text-overflow:
     transition: none !important;
   }
 }
+
+
+/* =========================================
+   AJUSTE RESPONSIVO — DESTAQUES
+   Mantém o carrossel dentro da viewport em
+   desktop, tablets e celulares pequenos.
+========================================= */
+.destaques-section,
+.gallery-wrapper,
+.gallery {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.gallery {
+  width: 100%;
+  overflow: hidden;
+}
+
+.gallery-track {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.gallery-cell {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.gallery-cell img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+.gallery-info {
+  min-width: 0;
+}
+
+.gallery-info span {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.gallery-info h3 {
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.gallery-info p {
+  max-width: min(100%, 440px);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .destaques-section {
+    padding-block: clamp(56px, 8vw, 80px);
+  }
+
+  .gallery-track {
+    padding-inline: 8%;
+    gap: 14px;
+  }
+
+  .gallery-cell {
+    flex: 0 0 100%;
+    height: clamp(280px, 48vw, 380px);
+  }
+
+  .gallery-info {
+    left: clamp(18px, 3vw, 28px);
+    right: clamp(18px, 3vw, 28px);
+    bottom: clamp(20px, 3vw, 30px);
+  }
+}
+
+@media (max-width: 650px) {
+  .destaques-section {
+    padding-block: 54px;
+  }
+
+  .destaques-header {
+    padding-inline: 18px;
+    margin-bottom: 28px;
+  }
+
+  .destaques-header h2 {
+    font-size: clamp(28px, 8vw, 34px);
+    line-height: 1.15;
+  }
+
+  .destaques-header p {
+    max-width: 34rem;
+    margin-inline: auto;
+    font-size: 13px;
+  }
+
+  .gallery-track {
+    padding-inline: 4%;
+    gap: 10px;
+  }
+
+  .gallery-cell {
+    flex: 0 0 100%;
+    height: clamp(250px, 72vw, 350px);
+    border-radius: 8px;
+  }
+
+  .gallery-cell img {
+    object-position: center;
+  }
+
+  .gallery-info {
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+  }
+
+  .gallery-info span {
+    margin-bottom: 7px;
+    font-size: 9px;
+    letter-spacing: 1.4px;
+  }
+
+  .gallery-info h3 {
+    margin-bottom: 6px;
+    font-size: clamp(21px, 6vw, 26px);
+  }
+
+  .gallery-info p {
+    max-width: 100%;
+    font-size: 12px;
+  }
+
+  .gallery-controls {
+    gap: 14px;
+    margin-top: 22px;
+  }
+
+  .gallery-controls button {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  .gallery-track {
+    padding-inline: 3%;
+  }
+
+  .gallery-cell {
+    height: 250px;
+  }
+
+  .gallery-info {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .gallery-info h3 {
+    font-size: 21px;
+  }
+
+  .gallery-info p {
+    font-size: 11px;
+  }
+}
