@@ -100,7 +100,14 @@
       body.auth-view .security-note{margin-top:12px;padding-top:9px}
     }
     @media(prefers-reduced-motion:reduce){body.auth-view *{scroll-behavior:auto}}
-  </style>
+  
+    body.auth-view{min-height:100vh;min-height:100svh;height:auto;display:flex;flex-direction:column;padding-bottom:0}
+    body.auth-view main{flex:1 0 auto;min-height:calc(100svh - 60px);height:auto;margin:0 auto;padding:24px 0 38px;justify-content:center}
+    body.auth-view .security-note{white-space:normal;flex-wrap:wrap;line-height:1.55;margin-top:18px;padding-top:13px}
+    body.auth-view .security-note span{max-width:100%;min-width:0}
+    @media(max-width:480px){body.auth-view main{min-height:calc(100svh - 56px);padding:18px 0 34px}body.auth-view .security-note{font-size:9px}}
+    @media(max-width:360px){body.auth-view main{width:calc(100% - 24px);padding:16px 0 32px}body.auth-view .panel{padding:17px 12px}body.auth-view .security-note{font-size:9px;gap:5px}}
+</style>
   <link rel="stylesheet" href="/responsive.css?v=20261223-a11y-2">
 </head>
 <body class="auth-view">
