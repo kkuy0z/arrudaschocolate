@@ -918,16 +918,32 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       const payment=result.pagamento||{},order=result.pedido||{};
       const expiryValue=payment.pix_expires_at||payment.expires_at||order.pix_expires_at;
       const expiryTime=expiryValue?new Date(expiryValue).getTime():0;
+      const confirmedStatuses=["confirmed","processed","recebido","paid","confirmado"];
+      const terminalStatuses=[...confirmedStatuses,"rejected","cancelled","expired","failed","cancelado","cancelada"];
+      const isConfirmed=status=>confirmedStatuses.includes(String(status||"").toLowerCase());
       const qr=payment.qr_code?'<div class="storefront-qr" id="sfPixQr" role="img" aria-label="QR Code Pix do pedido"></div>':"";
       const pix=payment.qr_code?'<div class="storefront-field" id="sfPixField"><label for="sfPixCopyValue">Pix copia e cola</label><textarea class="sf-pix-code" id="sfPixCopyValue" readonly>'+esc(payment.qr_code)+'</textarea><button class="storefront-secondary" id="sfCopyPix" type="button">Copiar código Pix</button></div>':"";
       $("storefrontCheckoutForm").hidden=true;
       if($("sfCheckoutActions"))$("sfCheckoutActions").hidden=true;
-      $("sfPaymentResult").innerHTML='<div class="storefront-status"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor: '+money(order.total)+'<br><strong id="sfPaymentStatus" role="status" aria-live="polite">Status do pagamento: aguardando confirmação</strong><br><span id="sfLiveStatus">Assim que o recebimento do Pix for identificado, este modal será atualizado.</span><br><small id="sfPixCountdown" aria-live="polite"></small></div><div id="sfPixPaymentDetails">'+qr+pix+'</div><section class="sf-payment-steps" id="sfPaymentSteps"><h3>Próximas etapas</h3><ol><li>Pedido recebido</li><li>Pix gerado — aguardando pagamento</li><li>Confirmação do recebimento</li><li>Pedido segue para preparação</li></ol></section><div class="storefront-actions"><a class="storefront-primary" href="/minha-conta.html?pedido='+encodeURIComponent(order.codigo)+'">Acompanhar pedido no painel</a></div><p>Não envie um novo pagamento se já realizou o Pix. Aguarde a confirmação da loja.</p>';
-      const paymentDetails=$("sfPixPaymentDetails");if(paymentDetails)paymentDetails.style.cssText="box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden";
+      $("sfPaymentResult").innerHTML=
+        '<section class="sf-confirmation-card" id="sfConfirmationCard" hidden aria-live="polite">'+
+          '<span class="sf-confirmation-icon" aria-hidden="true"><svg viewBox="0 0 72 72" focusable="false"><circle class="sf-check-circle" cx="36" cy="36" r="31"></circle><path class="sf-check-path" d="M20 37.5 30.5 48 52 25"></path></svg></span>'+
+          '<div><strong>Pagamento confirmado!</strong><p>Seu Pix foi recebido com sucesso.</p></div>'+
+        '</section>'+
+        '<div class="storefront-status" id="sfOrderStatusCard"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor: '+money(order.total)+'<br><strong id="sfPaymentStatus" role="status" aria-live="polite">Status do pagamento: aguardando confirmação</strong><br><span id="sfLiveStatus">Assim que o recebimento do Pix for identificado, este modal será atualizado.</span><br><small id="sfPixCountdown" aria-live="polite"></small></div>'+
+        '<div id="sfPixPaymentDetails">'+qr+pix+'</div>'+
+        '<section class="sf-payment-steps" id="sfPaymentSteps"><h3>Etapas do pedido</h3><ol><li class="is-complete">Pedido recebido</li><li>Pix gerado — aguardando pagamento</li><li>Confirmação do recebimento</li><li>Pedido segue para preparação</li></ol></section>'+
+        '<div class="sf-result-actions"><a class="storefront-primary" href="/minha-conta.html?pedido='+encodeURIComponent(order.codigo)+'">Acompanhar pedido no painel</a>'+
+        '<button class="sf-refresh-payment" id="sfRefreshPayment" type="button">Atualizar agora</button></div>'+
+        '<p class="sf-final-message" id="sfFinalMessage">Aguarde a confirmação da loja. Não envie um novo pagamento se já realizou o Pix.</p>';
+      const paymentDetails=$("sfPixPaymentDetails");
+      if(paymentDetails)paymentDetails.style.cssText="box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden";
+      const countdown=$("sfPixCountdown");
       const expirePix=()=>{
+        if(isConfirmed(currentStatus))return;
         const details=$("sfPixPaymentDetails");
         if(details)details.replaceChildren();
-        const countdown=$("sfPixCountdown");if(countdown)countdown.textContent="";
+        if(countdown){countdown.textContent="";countdown.hidden=true;}
         const live=$("sfLiveStatus");if(live)live.textContent="Este Pix expirou. O QR Code e o código anterior foram desativados.";
         const message=document.createElement("p");message.textContent="Acesse Acompanhar pedido para solicitar um novo Pix. Não utilize o código expirado.";
         details?.append(message);
@@ -935,30 +951,83 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       if(payment.qr_code&&expiryTime>Date.now()){
         loadPixQr(payment.qr_code,"sfPixQr");
         $("sfCopyPix")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);showToast("Código Pix copiado.");}catch{$("sfPixCopyValue")?.select();showToast("Selecione e copie o código Pix.");}});
-      }else if(payment.qr_code){expirePix();}
-      const tick=()=>{
-        if(!expiryTime||expiryTime<=Date.now()){expirePix();return false;}
-        const remaining=Math.ceil((expiryTime-Date.now())/1000),minutes=Math.floor(remaining/60),seconds=remaining%60;
-        const countdown=$("sfPixCountdown");if(countdown)countdown.textContent="Pix válido por mais "+minutes+":"+String(seconds).padStart(2,"0");
-        return true;
+      }else if(payment.qr_code&&expiryTime){expirePix();}
+      let currentStatus=String(payment.status||"pending").toLowerCase();
+      let confirmationAnimated=false;
+      let pollInFlight=false;
+      let countdownTimer=null;
+      let visibilityHandler=null;
+      const stopPolling=()=>{
+        if(activeStorefrontEvents){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
+        if(visibilityHandler){document.removeEventListener("visibilitychange",visibilityHandler);visibilityHandler=null;}
       };
-      let countdownTimer=window.setInterval(()=>{if(!tick())window.clearInterval(countdownTimer);},1000);
+      const updateCountdown=()=>{
+        if(isConfirmed(currentStatus)){if(countdown){countdown.textContent="";countdown.hidden=true;}return;}
+        if(!expiryTime){if(countdown){countdown.textContent="";countdown.hidden=true;}return;}
+        if(expiryTime<=Date.now()){expirePix();if(countdownTimer)window.clearInterval(countdownTimer);return;}
+        const remaining=Math.ceil((expiryTime-Date.now())/1000);
+        if(countdown){countdown.hidden=false;countdown.textContent="Pix válido por mais "+Math.floor(remaining/60)+":"+String(remaining%60).padStart(2,"0");}
+      };
+      const showConfirmed=()=>{
+        if(confirmationAnimated)return;
+        confirmationAnimated=true;
+        currentStatus="confirmed";
+        const status=$("sfPaymentStatus"),live=$("sfLiveStatus"),card=$("sfConfirmationCard");
+        if(status)status.textContent="Pix efetuado — pagamento confirmado!";
+        if(live)live.textContent="Pagamento confirmado. Você já pode acompanhar a preparação no painel.";
+        if(card){card.hidden=false;requestAnimationFrame(()=>card.classList.add("is-visible"));}
+        if(countdown){countdown.textContent="";countdown.hidden=true;}
+        $("sfPixPaymentDetails")?.replaceChildren();
+        const steps=$("sfPaymentSteps");
+        if(steps){
+          steps.innerHTML="<h3>Pagamento concluído</h3><ol><li class=\"is-complete\">Pedido recebido</li><li class=\"is-complete\">Pix efetuado</li><li class=\"is-complete\">Pagamento confirmado</li><li class=\"is-current\">Pedido segue para preparação</li></ol>";
+        }
+        const finalMessage=$("sfFinalMessage");
+        if(finalMessage)finalMessage.textContent="Pagamento confirmado. Você já pode acompanhar a preparação no painel.";
+        const refresh=$("sfRefreshPayment");if(refresh)refresh.hidden=true;
+        stopPolling();
+        if(countdownTimer)window.clearInterval(countdownTimer);
+      };
+      const checkPayment=async(manual=false)=>{
+        if(pollInFlight||document.hidden||storefrontModal().hidden)return;
+        pollInFlight=true;
+        const refresh=$("sfRefreshPayment");
+        if(manual&&refresh){refresh.disabled=true;refresh.textContent="Verificando…";}
+        try{
+          const current=await storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo));
+          const p=current.pedido||{};
+          const nextStatus=String(p.pagamento_status||"pending").toLowerCase();
+          currentStatus=nextStatus;
+          if(isConfirmed(nextStatus)){showConfirmed();return;}
+          if(p.is_pix_expired||(["expired","failed","rejected","cancelled","cancelado","cancelada"].includes(nextStatus))){
+            expirePix();
+            const live=$("sfLiveStatus");if(live)live.textContent="O pagamento não está mais pendente. Consulte o painel para ver os detalhes do pedido.";
+            stopPolling();
+          }else{
+            const status=$("sfPaymentStatus");if(status)status.textContent="Status do pagamento: aguardando confirmação";
+            const live=$("sfLiveStatus");if(live)live.textContent="Pagamento: "+(p.pagamento_status||"pendente")+" · aguardando identificação do recebimento do Pix.";
+            updateCountdown();
+          }
+        }catch(error){console.warn("Acompanhamento do pedido:",error.message);}
+        finally{
+          pollInFlight=false;
+          if(manual&&refresh&&refresh.isConnected){refresh.disabled=false;refresh.textContent="Atualizar agora";}
+        }
+      };
+      $("sfRefreshPayment")?.addEventListener("click",()=>checkPayment(true));
+      updateCountdown();
+      if(expiryTime){
+        countdownTimer=window.setInterval(updateCountdown,1000);
+      }
       if(order.codigo){
-        let previousStatus="pending";
         if(activeStorefrontEvents)window.clearInterval(activeStorefrontEvents);
-        activeStorefrontEvents=window.setInterval(async()=>{
+        visibilityHandler=()=>{
           if(document.hidden)return;
-          try{
-            const current=await storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo));
-            const p=current.pedido||{},nextStatus=String(p.pagamento_status||"pending").toLowerCase();
-            const live=$("sfLiveStatus");
-            if(["confirmed","processed","recebido","paid","confirmado"].includes(nextStatus)){const status=$("sfPaymentStatus");if(status)status.textContent="Pix efetuado — pagamento confirmado!";if(live)live.textContent="Recebemos a confirmação do seu Pix. Seu pedido está confirmado e seguirá para preparação.";const steps=$("sfPaymentSteps");if(steps)steps.innerHTML="<h3>Pagamento concluído</h3><ol><li>Pedido recebido</li><li>Pix efetuado</li><li>Pagamento confirmado pela loja</li><li>Pedido seguirá para preparação</li></ol>";const details=$("sfPixPaymentDetails");details?.replaceChildren();window.clearInterval(countdownTimer);}
-            else if(p.is_pix_expired||(!expiryTime||expiryTime<=Date.now())){expirePix();window.clearInterval(countdownTimer);}
-            else if(live)live.textContent="Pagamento: "+(p.pagamento_status||"pendente")+" · aguardando identificação do recebimento do Pix.";
-            if(nextStatus!==previousStatus){previousStatus=nextStatus;window.ArrudaPerformance?.toast("Status do pagamento atualizado: "+nextStatus+".");}
-            if(["confirmed","processed","recebido","paid","confirmado","rejected","cancelled","expired","failed"].includes(nextStatus)){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
-          }catch(error){console.warn("Acompanhamento do pedido:",error.message);}
-        },8000);
+          checkPayment(false);
+        };
+        document.addEventListener("visibilitychange",visibilityHandler);
+        checkPayment(false);
+        activeStorefrontEvents=window.setInterval(()=>checkPayment(false),4000);
       }
     }
     function checkout(){if(!cart.length)return;openOnlineCheckout();}
@@ -1156,6 +1225,37 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
 .storefront-dialog .storefront-field select{appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23685445' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 @media(max-width:520px){.storefront-modal{padding:0;place-items:stretch}.storefront-dialog{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}.storefront-dialog .sf-checkout-header{padding:calc(13px + env(safe-area-inset-top,0px)) 16px 12px}.storefront-dialog .sf-checkout-scroll{padding:8px 16px 16px}.storefront-dialog .sf-checkout-footer{padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:360px){.storefront-dialog .sf-checkout-header{padding-inline:13px}.storefront-dialog .sf-checkout-scroll{padding-inline:13px}.storefront-dialog .sf-checkout-footer{padding-inline:13px}.storefront-dialog .sf-cep-row{grid-template-columns:minmax(0,1fr) 100px}.storefront-dialog .sf-address-grid{grid-template-columns:minmax(0,1fr) 76px}}
+</style>
+<style>
+  /* Checkout Pix: confirmação, polling e ações sem cortes */
+  .sf-confirmation-card{display:flex;align-items:center;gap:16px;margin:4px 0 16px;padding:17px;border:1px solid #d8e5dc;border-radius:16px;background:#f1f7f2;color:#23140d;opacity:0;transform:translateY(10px);transition:opacity .38s ease,transform .38s ease}
+  .sf-confirmation-card[hidden]{display:none}
+  .sf-confirmation-card.is-visible{opacity:1;transform:translateY(0)}
+  .sf-confirmation-card strong{display:block;font:600 20px/1.2 "Playfair Display",serif}
+  .sf-confirmation-card p{margin:5px 0 0;color:#594638;font-size:11px;line-height:1.5}
+  .sf-confirmation-icon{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;border-radius:50%;background:#e1eee5}
+  .sf-confirmation-icon svg{width:68px;height:68px;overflow:visible}
+  .sf-check-circle{fill:none;stroke:#477b5d;stroke-width:3;stroke-dasharray:195;stroke-dashoffset:195;transform:rotate(-90deg);transform-origin:36px 36px}
+  .sf-check-path{fill:none;stroke:#477b5d;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:48;stroke-dashoffset:48}
+  .sf-confirmation-card.is-visible .sf-check-circle{animation:sf-check-circle .65s ease forwards}
+  .sf-confirmation-card.is-visible .sf-check-path{animation:sf-check-draw .42s .48s ease forwards}
+  @keyframes sf-check-circle{to{stroke-dashoffset:0}}
+  @keyframes sf-check-draw{to{stroke-dashoffset:0}}
+  .sf-result-actions{display:flex;flex-direction:column;align-items:stretch;gap:9px;width:100%;margin:18px 0 12px}
+  .sf-result-actions .storefront-primary{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:52px;padding:12px 18px;text-align:center;white-space:normal;line-height:1.35;overflow-wrap:anywhere}
+  .sf-refresh-payment{align-self:center;min-height:36px;padding:7px 13px;border:0;border-radius:20px;background:transparent;color:#735c4b;font-size:11px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .sf-refresh-payment:disabled{opacity:.55;cursor:wait}
+  .sf-final-message{margin:10px 0 2px;padding:12px 14px;border-radius:11px;background:#f3ede5;color:#594638!important;font-size:11px!important;line-height:1.55}
+  .sf-payment-steps{gap:12px;margin:18px 0;padding:16px}
+  .sf-payment-steps ol{gap:11px;font-size:11px;line-height:1.55}
+  .sf-payment-steps li.is-complete{color:#315e50;font-weight:700}
+  .sf-payment-steps li.is-current{color:#23140d;font-weight:700}
+  .sf-payment-steps li.is-complete::marker{color:#477b5d}
+  @media(prefers-reduced-motion:reduce){
+    .sf-confirmation-card,.sf-confirmation-card.is-visible{opacity:1;transform:none;transition:none}
+    .sf-confirmation-card.is-visible .sf-check-circle,.sf-confirmation-card.is-visible .sf-check-path{animation:none;stroke-dashoffset:0}
+  }
+  @media(max-width:520px){.sf-confirmation-card{gap:12px;padding:14px}.sf-confirmation-icon{width:64px;height:64px;flex-basis:64px}.sf-confirmation-icon svg{width:58px;height:58px}.sf-confirmation-card strong{font-size:18px}}
 </style>
 </body>
 </html>
