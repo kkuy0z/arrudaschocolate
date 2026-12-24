@@ -124,3 +124,6 @@ body:not(.auth-view) main{width:min(1240px,calc(100% - 48px))}
  .quick-card{min-height:72px;padding:10px}
 }
 @media(prefers-reduced-motion:reduce){.logout-button,.quick-card,.quick-card>i,.empty-cta{transition:none}}
+
+/* Oculta o cabeçalho de autenticação antigo quando o painel já está aberto. */
+body:has(#accountArea:not([hidden])) > .top{display:none!important}
