@@ -1,6 +1,8 @@
 require("dotenv").config();
 
 const express = require("express");
+const http = require("http");
+const createRealtimeHub = require("./server/modules/realtime");
 const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
@@ -510,7 +512,11 @@ app.use((error, req, res, _next) => {
 });
 
 function startHttpListener(listenerPort) {
-  const server = app.listen(listenerPort, () => {
+  const server = http.createServer(app);
+  const realtimeHub = app.locals.realtimeHub || (app.locals.realtimeHub = createRealtimeHub(pool, jwtSecret));
+  app.locals.publishOrderUpdate = realtimeHub.publishOrderUpdate;
+  realtimeHub.attach(server);
+  server.listen(listenerPort, () => {
     console.log(
       `API Arruda's Chocolates em http://localhost:${listenerPort} — MySQL conectado.`,
     );
