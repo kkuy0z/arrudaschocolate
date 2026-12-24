@@ -282,6 +282,7 @@
           <div class="payment-card-fields"><label class="form-field"><span>Validade</span><div id="accountCardExpiry" class="mp-secure-field"></div></label><label class="form-field"><span>CVV</span><div id="accountCardCvv" class="mp-secure-field"></div></label></div>
           <label class="form-field"><span>Nome do titular</span><input id="accountCardHolder" autocomplete="cc-name" maxlength="100" required placeholder="Como está no cartão"></label>
           <input id="accountCardEmail" type="hidden" autocomplete="email">
+          <select id="accountCardIssuer" hidden aria-hidden="true"></select><select id="accountCardInstallments" hidden aria-hidden="true"></select>
           <div class="payment-card-fields"><label class="form-field"><span>Tipo de documento</span><select id="accountCardDocType"></select></label><label class="form-field"><span>CPF</span><input id="accountCardDocNumber" inputmode="numeric" autocomplete="off" maxlength="14" required placeholder="000.000.000-00"></label></div>
           <label class="check-field"><input id="accountCardPrimary" type="checkbox" checked> Definir como cartão principal</label>
           <p id="savedCardFeedback" class="feedback" role="status" aria-live="polite"></p>
