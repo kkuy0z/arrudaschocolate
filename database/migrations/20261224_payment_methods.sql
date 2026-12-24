@@ -40,3 +40,6 @@ PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 SET @ddl = 'ALTER TABLE storefront_payment_attempts MODIFY metodo ENUM(''pix'',''credito'',''debito'',''dinheiro'') NOT NULL DEFAULT ''pix''';
 PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @ddl = 'ALTER TABLE storefront_payment_attempts MODIFY metodo ENUM(''pix'',''credito'',''debito'',''dinheiro'') NOT NULL DEFAULT ''pix''';
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
