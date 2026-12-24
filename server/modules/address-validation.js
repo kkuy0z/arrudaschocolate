@@ -3,13 +3,13 @@
 const CEP_RE = /^\d{8}$/;
 const clean = value => String(value || "").trim();
 
-async function fetchJson(url, timeoutMs = 4500) {
+async function fetchJson(url, timeoutMs = 4500, extraHeaders = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(url, {
       signal: controller.signal,
-      headers: { Accept: "application/json" }
+      headers: { Accept: "application/json", ...extraHeaders }
     });
     if (!response.ok) throw new Error("Serviço de consulta indisponível.");
     return await response.json();
@@ -82,7 +82,7 @@ async function validateAddress(body) {
       street: [address.numero, address.rua].filter(Boolean).join(" "),
       city: address.cidade, state: address.uf
     });
-    const geo = await fetchJson("https://nominatim.openstreetmap.org/search?" + query, 5000);
+    const geo = await fetchJson("https://nominatim.openstreetmap.org/search?" + query, 5000, { "User-Agent": "ArrudasChocolates/1.0 (contato@arrudaschocolates.com.br)" });
     geocodificado = Array.isArray(geo) && geo.length > 0;
   } catch {}
   return { ...address, geocodificado };
