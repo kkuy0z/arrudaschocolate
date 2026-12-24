@@ -888,12 +888,32 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
 
     function renderStorefrontPaymentResult(result){
       const payment=result.pagamento||{},order=result.pedido||{};
+      const expiryValue=payment.pix_expires_at||payment.expires_at||order.pix_expires_at;
+      const expiryTime=expiryValue?new Date(expiryValue).getTime():0;
       const qr=payment.qr_code?'<div class="storefront-qr" id="sfPixQr" role="img" aria-label="QR Code Pix do pedido"></div>':"";
-      const pix=payment.qr_code?'<div class="storefront-field"><label for="sfPixCopyValue">Pix copia e cola</label><textarea class="sf-pix-code" id="sfPixCopyValue" readonly>'+esc(payment.qr_code)+'</textarea><button class="storefront-secondary" id="sfCopyPix" type="button">Copiar código Pix</button></div>':"";
+      const pix=payment.qr_code?'<div class="storefront-field" id="sfPixField"><label for="sfPixCopyValue">Pix copia e cola</label><textarea class="sf-pix-code" id="sfPixCopyValue" readonly>'+esc(payment.qr_code)+'</textarea><button class="storefront-secondary" id="sfCopyPix" type="button">Copiar código Pix</button></div>':"";
       $("storefrontCheckoutForm").hidden=true;
-      $("sfPaymentResult").innerHTML='<div class="storefront-status"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor: '+money(order.total)+'<br>Status do pagamento: Pendente<br><span id="sfLiveStatus">Aguardando confirmação manual após conferência do crédito no Nubank PJ.</span></div>'+qr+pix+'<section class="sf-payment-steps"><h3>Próximas etapas</h3><ol><li>Pedido recebido</li><li>Cliente realiza o Pix</li><li>Loja confere o crédito no extrato e confirma manualmente</li><li>Pedido segue para preparação</li></ol></section><div class="storefront-actions"><a class="storefront-primary" href="/minha-conta.html?pedido='+encodeURIComponent(order.codigo)+'">Acompanhar pedido no painel</a></div><p>Não envie um novo pagamento se já realizou o Pix. Aguarde a confirmação da loja.</p>';
-      if(payment.qr_code)loadPixQr(payment.qr_code,"sfPixQr");
-      $("sfCopyPix")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);showToast("Código Pix copiado.");}catch{$("sfPixCopyValue")?.select();showToast("Selecione e copie o código Pix.");}});
+      $("sfPaymentResult").innerHTML='<div class="storefront-status"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor: '+money(order.total)+'<br>Status do pagamento: Pendente<br><span id="sfLiveStatus">Aguardando confirmação manual após conferência do crédito no Nubank PJ.</span><br><small id="sfPixCountdown" aria-live="polite"></small></div><div id="sfPixPaymentDetails">'+qr+pix+'</div><section class="sf-payment-steps"><h3>Próximas etapas</h3><ol><li>Pedido recebido</li><li>Cliente realiza o Pix</li><li>Loja confere o crédito no extrato e confirma manualmente</li><li>Pedido segue para preparação</li></ol></section><div class="storefront-actions"><a class="storefront-primary" href="/minha-conta.html?pedido='+encodeURIComponent(order.codigo)+'">Acompanhar pedido no painel</a></div><p>Não envie um novo pagamento se já realizou o Pix. Aguarde a confirmação da loja.</p>';
+      const paymentDetails=$("sfPixPaymentDetails");if(paymentDetails)paymentDetails.style.cssText="box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden";
+      const expirePix=()=>{
+        const details=$("sfPixPaymentDetails");
+        if(details)details.replaceChildren();
+        const countdown=$("sfPixCountdown");if(countdown)countdown.textContent="";
+        const live=$("sfLiveStatus");if(live)live.textContent="Este Pix expirou. O QR Code e o código anterior foram desativados.";
+        const message=document.createElement("p");message.textContent="Acesse Acompanhar pedido para solicitar um novo Pix. Não utilize o código expirado.";
+        details?.append(message);
+      };
+      if(payment.qr_code&&expiryTime>Date.now()){
+        loadPixQr(payment.qr_code,"sfPixQr");
+        $("sfCopyPix")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);showToast("Código Pix copiado.");}catch{$("sfPixCopyValue")?.select();showToast("Selecione e copie o código Pix.");}});
+      }else if(payment.qr_code){expirePix();}
+      const tick=()=>{
+        if(!expiryTime||expiryTime<=Date.now()){expirePix();return false;}
+        const remaining=Math.ceil((expiryTime-Date.now())/1000),minutes=Math.floor(remaining/60),seconds=remaining%60;
+        const countdown=$("sfPixCountdown");if(countdown)countdown.textContent="Pix válido por mais "+minutes+":"+String(seconds).padStart(2,"0");
+        return true;
+      };
+      let countdownTimer=window.setInterval(()=>{if(!tick())window.clearInterval(countdownTimer);},1000);
       if(order.codigo){
         let previousStatus="pending";
         if(activeStorefrontEvents)window.clearInterval(activeStorefrontEvents);
@@ -901,11 +921,13 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
           if(document.hidden)return;
           try{
             const current=await storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo));
-            const nextStatus=String(current.pedido.pagamento_status||"pending").toLowerCase();
+            const p=current.pedido||{},nextStatus=String(p.pagamento_status||"pending").toLowerCase();
             const live=$("sfLiveStatus");
-            if(live)live.textContent=nextStatus==="confirmed"?"Pagamento confirmado pela loja.": "Pagamento: "+(current.pedido.pagamento_status||"pendente")+" · aguardando conferência manual.";
+            if(["confirmed","processed","recebido","paid","confirmado"].includes(nextStatus)){if(live)live.textContent="Pagamento confirmado pela loja.";const details=$("sfPixPaymentDetails");details?.replaceChildren();window.clearInterval(countdownTimer);}
+            else if(p.is_pix_expired||(!expiryTime||expiryTime<=Date.now())){expirePix();window.clearInterval(countdownTimer);}
+            else if(live)live.textContent="Pagamento: "+(p.pagamento_status||"pendente")+" · aguardando conferência manual.";
             if(nextStatus!==previousStatus){previousStatus=nextStatus;window.ArrudaPerformance?.toast("Status do pagamento atualizado: "+nextStatus+".");}
-            if(["confirmed","processed","recebido","rejected","cancelled","expired","failed"].includes(nextStatus)){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
+            if(["confirmed","processed","recebido","paid","confirmado","rejected","cancelled","expired","failed"].includes(nextStatus)){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
           }catch(error){console.warn("Acompanhamento do pedido:",error.message);}
         },8000);
       }
