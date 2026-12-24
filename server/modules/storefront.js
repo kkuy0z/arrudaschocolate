@@ -765,6 +765,8 @@ module.exports = function registerStorefront(app, pool) {
       if (!saved || !req.customer.mercado_pago_customer_id) return res.status(404).json({ erro: "Cartão não encontrado." });
       await mpRequest("/v1/customers/" + encodeURIComponent(req.customer.mercado_pago_customer_id) + "/cards/" + encodeURIComponent(saved.mercado_pago_card_id), { method: "DELETE" });
       await pool.execute("DELETE FROM storefront_saved_cards WHERE cliente_id=? AND mercado_pago_card_id=?", [req.customer.id, saved.mercado_pago_card_id]);
+      const [[primary]]=await pool.execute("SELECT mercado_pago_card_id FROM storefront_saved_cards WHERE cliente_id=? AND principal=1 LIMIT 1",[req.customer.id]);
+      if(!primary){const [[nextCard]]=await pool.execute("SELECT mercado_pago_card_id FROM storefront_saved_cards WHERE cliente_id=? ORDER BY criado_em DESC,id DESC LIMIT 1",[req.customer.id]);if(nextCard)await pool.execute("UPDATE storefront_saved_cards SET principal=1 WHERE cliente_id=? AND mercado_pago_card_id=?",[req.customer.id,nextCard.mercado_pago_card_id]);}
       res.json({ removido: true });
     } catch (error) { next(error); }
   });
