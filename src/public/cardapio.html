@@ -384,28 +384,51 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
 
 
   <style>
-    .storefront-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;background:rgba(25,16,11,.68)}
-    .storefront-dialog{max-height:85vh;max-height:85dvh;overflow-y:auto;overscroll-behavior:contain}
+    .storefront-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:12px;background:rgba(25,16,11,.68)}
+    .storefront-dialog{width:min(560px,100%);height:min(850px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow:hidden;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--white);box-shadow:0 25px 90px rgba(0,0,0,.22)}
+    .storefront-dialog-body{display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden}
+    .sf-checkout-header{position:relative;z-index:2;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 22px 15px;border-bottom:1px solid #eee5dc;background:#fffdfa}
+    .sf-checkout-heading{min-width:0}.sf-checkout-header h2{margin:0;font:600 25px/1.15 "Playfair Display",serif;color:#23140d}
+    .sf-checkout-header p{margin:5px 0 0;color:#685445;font-size:11px;line-height:1.45}
+    .storefront-close{float:none;flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;margin:0;border:1px solid var(--line);border-radius:50%;background:white;color:var(--ink);font-size:25px;line-height:1;cursor:pointer}
+    .storefront-close:hover{background:#f3ede5}.storefront-close:focus-visible{outline:3px solid rgba(94,139,126,.35);outline-offset:2px}
+    .sf-checkout-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 22px 18px}
+    .sf-checkout-footer{position:relative;z-index:2;flex:0 0 auto;padding:12px 22px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #e9dfd5;background:#fffdfa}
+    .sf-checkout-footer .storefront-actions{margin:0}
+    .sf-checkout-footer .storefront-primary{width:100%;min-height:48px;height:48px;font-size:12px;letter-spacing:.01em;transition:background .18s,transform .18s,box-shadow .18s}
+    .sf-checkout-footer .storefront-primary:hover{background:#3a291f;box-shadow:0 5px 14px rgba(35,20,13,.16)}
+    .sf-checkout-footer .storefront-primary:focus-visible{outline:3px solid rgba(94,139,126,.55);outline-offset:3px}
     .storefront-field textarea{resize:none}
-    .sf-cep-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-    .sf-cep-row input{min-width:0}
-    .sf-address-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .sf-cep-row{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;align-items:center}
+    .sf-cep-row input{min-width:0;height:44px}
+    .sf-cep-row .storefront-secondary{height:44px;min-height:44px;padding:0 12px;white-space:nowrap}
+    .sf-address-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,88px);gap:10px}
     .sf-order-summary{margin:18px 0;padding:15px;border:1px solid var(--line);border-radius:13px;background:#faf6f2}
     .sf-order-summary h3{margin:0 0 12px;font:600 17px "Playfair Display",serif}
     .sf-summary-items{display:grid;gap:9px;padding-bottom:12px;border-bottom:1px solid var(--line)}
     .sf-summary-item,.sf-summary-line,.sf-summary-total{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;font-size:11px}
     .sf-summary-item span{min-width:0;overflow-wrap:anywhere}.sf-summary-item small{color:var(--muted)}
     .sf-summary-item strong,.sf-summary-line strong,.sf-summary-total strong{white-space:nowrap;font-variant-numeric:tabular-nums}
-    .sf-summary-line{padding-top:10px;color:#685445}
-    .sf-fee-note{margin:8px 0 0;font-size:10px!important}
-    .sf-summary-total{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-weight:700;font-size:13px}
+    .sf-summary-line{padding-top:10px;color:#594638}
+    .sf-summary-total{margin-top:12px;padding-top:12px;border-top:1px solid #dfd3c7;font-weight:700;font-size:15px;color:#23140d}
     .sf-primary-address{margin:8px 0 14px}
+    .sf-payment-card{padding:14px;border:1px solid #d9e5df;border-radius:13px;background:#f2f7f4}
+    .sf-payment-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+    .sf-pix-mark{width:24px;height:24px;display:grid;place-items:center;border-radius:7px;background:#dcebe4;color:#315e50;font-size:14px;font-weight:800}
+    .sf-payment-heading strong{font-size:13px;color:#23140d}
+    .sf-manual-badge{margin-left:auto;padding:5px 8px;border-radius:20px;background:#e4eee9;color:#315e50;font-size:9px;font-weight:700}
+    .sf-payment-card p{margin:0;color:#594638!important;font-size:11px!important;line-height:1.55}
     .sf-payment-steps{display:grid;gap:7px;margin:15px 0;padding:13px;border-radius:12px;background:#f3ede5}
     .sf-payment-steps h3{margin:0 0 4px;font:600 16px "Playfair Display",serif}
     .sf-payment-steps ol{display:grid;gap:7px;margin:0;padding-left:20px;color:#685445;font-size:10px;line-height:1.5}
     .sf-payment-steps li::marker{color:var(--verde);font-weight:700}
     .sf-pix-code{width:100%;min-height:86px;resize:none;overflow-wrap:anywhere;font-size:10px}
-    @media(max-width:420px){.storefront-modal{padding:8px}.storefront-dialog{padding:15px;border-radius:15px}.sf-address-grid{gap:7px}.sf-order-summary{padding:12px}}
+    .storefront-dialog .storefront-field input,.storefront-dialog .storefront-field select{min-width:0;max-width:100%;outline:none;transition:border-color .18s,box-shadow .18s}
+    .storefront-dialog .storefront-field input:focus,.storefront-dialog .storefront-field select:focus{border-color:#8eaa9f;box-shadow:0 0 0 3px rgba(94,139,126,.12)}
+    .storefront-dialog .storefront-field select{appearance:none;padding-right:36px;background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23685445' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+    .sf-checkout-header p,.sf-checkout-scroll p{overflow-wrap:anywhere}
+    @media(max-width:520px){.storefront-modal{padding:0;place-items:stretch}.storefront-dialog{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}.sf-checkout-header{padding:calc(13px + env(safe-area-inset-top,0px)) 16px 12px}.sf-checkout-header h2{font-size:23px}.sf-checkout-scroll{padding:8px 16px 16px}.sf-checkout-footer{padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}.sf-address-grid{gap:8px}.sf-order-summary{padding:13px}}
+    @media(max-width:360px){.sf-checkout-header{padding-inline:13px}.sf-checkout-header h2{font-size:21px}.sf-checkout-scroll{padding-inline:13px}.sf-checkout-footer{padding-inline:13px}.sf-cep-row{grid-template-columns:minmax(0,1fr) 100px}.sf-address-grid{grid-template-columns:minmax(0,1fr) 76px}.sf-order-summary{padding:11px}}
 
     .storefront-modal[hidden]{display:none}
     .storefront-dialog{width:min(560px,100%);max-height:min(90dvh,850px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--white);box-shadow:0 25px 90px rgba(0,0,0,.22)}
@@ -755,7 +778,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     function storefrontShow(html){
       const modal=storefrontModal();
       if(modal.hidden)storefrontOpener=document.activeElement;
-      modal.innerHTML='<section class="storefront-dialog" role="dialog" aria-modal="true"><div class="storefront-dialog-body">'+html+'</div></section>';
+      modal.innerHTML='<section class="storefront-dialog" role="dialog" aria-modal="true">'+html+'</section>';
       modal.hidden=false;syncBodyLock();
       requestAnimationFrame(()=>modal.querySelector("input,select,textarea,button,[tabindex]:not([tabindex='-1'])")?.focus());
     }
@@ -788,7 +811,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
     function renderCheckoutSummary(){
       const host=$("sfOrderSummary");if(!host)return;
       const subtotal=checkoutSubtotal(),pickup=$("sfDelivery")?.value==="retirada",fee=pickup?0:deliveryFee;
-      host.textContent="Subtotal: "+money(subtotal)+" · Entrega: "+money(fee)+" · Total: "+money(subtotal+fee);
+      host.innerHTML='<div class="sf-summary-line"><span>Subtotal</span><strong>'+money(subtotal)+'</strong></div><div class="sf-summary-line"><span>Entrega</span><strong>'+(fee===0?'Grátis':money(fee))+'</strong></div><div class="sf-summary-total"><span>Total</span><strong>'+money(subtotal+fee)+'</strong></div>';
     }
     function updateCheckoutAddressMode(){
       const pickup=$("sfDelivery").value==="retirada";
@@ -804,6 +827,9 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       const input=$("sfAddressCep"),cep=String(input.value||"").replace(/\D/g,"");
       const feedback=$("sfAddressFeedback");
       if(cep.length!==8){feedback.textContent="Digite um CEP com 8 números.";return;}
+      const lookupButton=$("sfLookupCep");
+      const originalLabel=lookupButton?.textContent||"Consultar";
+      if(lookupButton){lookupButton.disabled=true;lookupButton.textContent="Buscando…";lookupButton.setAttribute("aria-busy","true");}
       feedback.textContent="Consultando CEP…";
       try{
         const data=await storefrontRequest("/api/storefront/cep/"+cep);
@@ -814,6 +840,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         feedback.textContent="CEP localizado. Confira o número e os dados antes de continuar.";
         $("sfAddressNumber").focus();
       }catch(error){feedback.textContent=error.message||"Não foi possível localizar o CEP.";}
+      finally{if(lookupButton){lookupButton.disabled=false;lookupButton.textContent=originalLabel;lookupButton.removeAttribute("aria-busy");}}
     }
     function manualAddressPayload(){
       return {
@@ -854,7 +881,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         deliveryFee=deliveryFeeConfigured?Math.max(0,Number(config.deliveryFee)||0):0;
         storefrontAddresses=await storefrontRequest("/api/storefront/addresses").catch(()=>[]);
         if(!Array.isArray(storefrontAddresses))storefrontAddresses=[];
-        storefrontShow('<button class="storefront-close" type="button" data-store-close aria-label="Fechar">×</button><h2>Finalizar pedido</h2><p>Olá, '+esc(storefrontCustomer.nome)+'. Confira os itens e o recebimento.</p><div id="storefrontCheckoutForm"><div class="storefront-field"><label for="sfDelivery">Recebimento</label><select id="sfDelivery" name="tipo_entrega"><option value="entrega">Entrega</option><option value="retirada">Retirada na loja</option></select></div><div class="storefront-field" id="sfSavedAddressWrap"><label for="sfSavedAddress">Endereço salvo</label><select id="sfSavedAddress"><option value="">Usar outro endereço</option></select></div><div id="sfAddressWrap"><div class="storefront-field"><label for="sfAddressCep">CEP</label><div class="sf-cep-row"><input id="sfAddressCep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"><button type="button" class="storefront-secondary" id="sfLookupCep">Consultar</button></div><small id="sfAddressFeedback" class="storefront-muted" role="status"></small></div><div class="storefront-field"><label for="sfAddressStreet">Rua / logradouro</label><input id="sfAddressStreet" autocomplete="address-line1"></div><div class="sf-address-grid"><div class="storefront-field"><label for="sfAddressNumber">Número</label><input id="sfAddressNumber" placeholder="Nº ou S/N"></div><div class="storefront-field"><label for="sfAddressComplement">Complemento</label><input id="sfAddressComplement"></div></div><div class="storefront-field"><label for="sfAddressDistrict">Bairro</label><input id="sfAddressDistrict"></div><div class="sf-address-grid"><div class="storefront-field"><label for="sfAddressCity">Cidade</label><input id="sfAddressCity"></div><div class="storefront-field"><label for="sfAddressState">UF</label><input id="sfAddressState" maxlength="2"></div></div></div><section class="sf-order-summary"><h3>Resumo do pedido</h3><div id="sfOrderSummary"></div></section><div class="storefront-field"><label>Forma de pagamento</label><div class="storefront-status"><strong>Pix Nubank PJ</strong><p>Pagamento exclusivamente via Pix. O pedido ficará pendente até a conferência manual do crédito pela loja.</p></div></div><p id="sfCheckoutError" role="alert"></p><div class="storefront-actions" id="sfCheckoutActions"><button class="storefront-primary" type="button" id="sfPixButton">Gerar Pix</button></div></div><div id="sfPaymentResult"></div>');
+        storefrontShow('<header class="sf-checkout-header"><div class="sf-checkout-heading"><h2>Finalizar pedido</h2><p>Olá, '+esc(storefrontCustomer.nome)+'. Confira os itens e o recebimento.</p></div><button class="storefront-close" type="button" data-store-close aria-label="Fechar">×</button></header><div class="sf-checkout-scroll"><div id="sfCheckoutForm"><div class="storefront-field"><label for="sfDelivery">Recebimento</label><select id="sfDelivery" name="tipo_entrega"><option value="entrega">Entrega</option><option value="retirada">Retirada na loja</option></select></div><div class="storefront-field" id="sfSavedAddressWrap"><label for="sfSavedAddress">Endereço salvo</label><select id="sfSavedAddress"><option value="">Usar outro endereço</option></select></div><div id="sfAddressWrap"><div class="storefront-field"><label for="sfAddressCep">CEP</label><div class="sf-cep-row"><input id="sfAddressCep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"><button type="button" class="storefront-secondary" id="sfLookupCep">Consultar</button></div><small id="sfAddressFeedback" class="storefront-muted" role="status"></small></div><div class="storefront-field"><label for="sfAddressStreet">Rua / logradouro</label><input id="sfAddressStreet" autocomplete="address-line1"></div><div class="sf-address-grid"><div class="storefront-field"><label for="sfAddressNumber">Número</label><input id="sfAddressNumber" placeholder="Nº ou S/N"></div><div class="storefront-field"><label for="sfAddressComplement">Complemento</label><input id="sfAddressComplement"></div></div><div class="storefront-field"><label for="sfAddressDistrict">Bairro</label><input id="sfAddressDistrict"></div><div class="sf-address-grid"><div class="storefront-field"><label for="sfAddressCity">Cidade</label><input id="sfAddressCity"></div><div class="storefront-field"><label for="sfAddressState">UF</label><input id="sfAddressState" maxlength="2"></div></div></div><section class="sf-order-summary"><h3>Resumo do pedido</h3><div id="sfOrderSummary"></div></section><div class="storefront-field"><label>Forma de pagamento</label><div class="sf-payment-card"><div class="sf-payment-heading"><span class="sf-pix-mark" aria-hidden="true">◇</span><strong>Pix Nubank PJ</strong><span class="sf-manual-badge">Confirmação manual</span></div><p>Este é o único método de pagamento disponível. O pedido ficará pendente até a loja conferir o crédito no Nubank PJ e confirmar manualmente.</p></div></div><p id="sfCheckoutError" role="alert"></p></div></div><footer class="sf-checkout-footer" id="sfCheckoutActions"><div class="storefront-actions"><button class="storefront-primary" type="button" id="sfPixButton">Gerar Pix</button></div></footer><div id="sfPaymentResult"></div>');
         storefrontModal().querySelector("[data-store-close]").addEventListener("click",storefrontClose);
         const savedSelect=$("sfSavedAddress");
         storefrontAddresses.forEach(address=>{const option=document.createElement("option");option.value=String(address.id);option.textContent=[address.rua,address.numero,address.bairro,address.cidade+"/"+address.uf].filter(Boolean).join(", ")+(address.principal?" · Principal":"");savedSelect.append(option);});
@@ -873,7 +900,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
     async function submitStorefrontOrder(paymentMethodId){
       if(checkoutSubmitting)return;
       const button=$("sfPixButton"),originalLabel=button?.textContent||"Gerar Pix";
-      checkoutSubmitting=true;if(button){button.disabled=true;button.textContent="Gerando Pix…";}
+      checkoutSubmitting=true;if(button){button.disabled=true;button.textContent="Gerando Pix...";button.setAttribute("aria-busy","true");}
       const finishProgress=window.ArrudaPerformance?.startProgress("Preparando seu pedido…");
       $("sfCheckoutError").textContent="";
       try{
@@ -882,7 +909,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         const result=await storefrontRequest("/api/storefront/orders",{method:"POST",body:JSON.stringify(payload)});
         if(result.pagamento?.status!=="pending"||!result.pagamento?.qr_code)throw new Error("O Pix não foi gerado corretamente. Nenhum pagamento foi confirmado.");
         cart=[];persistCart();renderCart();renderStorefrontPaymentResult(result);
-      }catch(error){$("sfCheckoutError").textContent=error.message;if(button){button.disabled=false;button.textContent=originalLabel;}}
+      }catch(error){$("sfCheckoutError").textContent=error.message;if(button){button.disabled=false;button.textContent=originalLabel;button.removeAttribute("aria-busy");}}
       finally{checkoutSubmitting=false;finishProgress?.();}
     }
     function loadPixQr(value,targetId){const draw=()=>{const host=$(targetId);if(!host||typeof QRCode==="undefined")return;host.replaceChildren();new QRCode(host,{text:value,width:220,height:220,colorDark:"#23140d",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});};if(typeof QRCode!=="undefined"){draw();return;}let script=document.querySelector("script[data-pix-qr]");if(!script){script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";script.dataset.pixQr="1";script.onload=draw;document.head.append(script);}else script.addEventListener("load",draw,{once:true});}
