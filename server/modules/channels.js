@@ -73,28 +73,6 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
   res.json({url});
  }));
 
- app.get('/api/admin/storefront-payments/pending-pix',autenticar,asyncRoute(async(req,res)=>{
-  const [rows]=await pool.execute("SELECT a.id,a.external_reference,a.amount,a.status,a.criado_em,p.cliente_nome,p.codigo FROM storefront_payment_attempts a INNER JOIN pedidos p ON p.id=a.pedido_id WHERE a.metodo='pix' AND a.payment_recorded_at IS NULL AND a.status IN ('pending','created') ORDER BY a.criado_em ASC LIMIT 100");
-  res.json(rows.map(row=>({...row,id:Number(row.id),amount:Number(row.amount)})));
- }));
- app.post('/api/admin/storefront-payments/:id/confirm',autenticar,asyncRoute(async(req,res)=>{
-  const id=Number(req.params.id);
-  if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({erro:'Pagamento inválido.'});
-  const connection=await pool.getConnection();
-  try{
-   await connection.beginTransaction();
-   const [[attempt]]=await connection.execute("SELECT a.id,a.pedido_id,a.external_reference,a.metodo,a.amount,a.status,a.payment_recorded_at,m.category,m.provider FROM storefront_payment_attempts a LEFT JOIN payment_methods m ON m.id=a.payment_method_id WHERE a.id=? FOR UPDATE",[id]);
-   if(!attempt||attempt.metodo!=='pix'||attempt.category!=='pix'||attempt.provider!=='manual'){await connection.rollback();return res.status(404).json({erro:'Pagamento Pix Nubank não encontrado.'});}
-   if(attempt.payment_recorded_at){await connection.commit();return res.json({confirmed:true,alreadyConfirmed:true});}
-   if(!['pending','created'].includes(String(attempt.status))){await connection.rollback();return res.status(409).json({erro:'Este pagamento não está aguardando confirmação.'});}
-   await connection.execute("INSERT INTO pagamentos(pedido_id,valor,metodo,status,referencia) VALUES(?,?,?,?,?)",[attempt.pedido_id,attempt.amount,'pix','recebido','NUBANK-PIX-'+attempt.external_reference]);
-   await connection.execute("UPDATE storefront_payment_attempts SET payment_recorded_at=NOW(),status='processed',status_detail='confirmed_manually_by_admin' WHERE id=? AND payment_recorded_at IS NULL",[id]);
-   await connection.execute("UPDATE pedidos SET status='confirmado' WHERE id=? AND status='pendente'",[attempt.pedido_id]);
-   await connection.commit();
-   res.json({confirmed:true,orderReference:attempt.external_reference});
-  }catch(error){try{await connection.rollback()}catch{}throw error;}
-  finally{connection.release();}
- }));
  app.get('/api/channels/public',asyncRoute(async(req,res)=>{await ensure();const [[s]]=await pool.execute('SELECT link_ifood,link_99,link_keeta FROM empresa_config WHERE id=1');res.json({ifood:s?.link_ifood||'', '99food':s?.link_99||'',keeta:s?.link_keeta||''})}));
  app.post('/api/admin/channel-orders/manual',autenticar,asyncRoute(async(req,res)=>{await ensure();const sourceId=Number(req.body?.sourceOrderId);if(!Number.isSafeInteger(sourceId)||sourceId<1)return res.status(400).json({erro:'Pedido de origem inválido.'});const [[source]]=await pool.execute('SELECT id,codigo,cliente_nome,tipo_entrega,total,observacoes FROM pedidos WHERE id=?',[sourceId]);if(!source)return res.status(404).json({erro:'Pedido de origem não encontrado.'});const [rows]=await pool.execute('SELECT produto_id,produto_nome,quantidade,preco_unitario,total FROM pedido_itens WHERE pedido_id=? ORDER BY id',[sourceId]);if(!rows.length)return res.status(400).json({erro:'O pedido de origem não possui itens.'});const items=rows.map(it=>({productId:Number(it.produto_id),name:it.produto_nome,quantity:Number(it.quantidade),unitPrice:Number(it.preco_unitario),total:Number(it.total)}));const order={channel:'manual',externalOrderId:'MANUAL-'+source.id,customerName:source.cliente_nome,items,deliveryType:source.tipo_entrega||'delivery',total:Number(source.total),notes:String(source.observacoes||'Pedido interno/manual.').slice(0,2000),rawPayload:{legacyOrderId:source.id}};const result=await insert(order);res.status(result.created?201:200).json({created:result.created,id:result.order.id,total:order.total});}));
  app.get('/api/admin/channel-orders',autenticar,asyncRoute(async(req,res)=>{
