@@ -535,11 +535,12 @@ module.exports = function registerStorefront(app, pool) {
   });
 
   app.post("/api/storefront/addresses", customerAuth, async (req, res, next) => {
-    const connection = await pool.getConnection();
+    let connection;
     try {
       await authTablesReady;
       const values = await validateAddress(req.body || {});
       if (!values.geocodificado && !req.body?.confirmar_endereco) throw Object.assign(new Error("Não encontramos uma correspondência exata deste endereço no mapa. Confira logradouro, número, bairro e cidade. Se estiver tudo correto, confirme para continuar."), { status: 409 });
+      connection = await pool.getConnection();
       await connection.beginTransaction();
       await connection.execute("SELECT id FROM clientes WHERE id=? FOR UPDATE", [req.customer.id]);
       const [[duplicate]] = await connection.execute(
@@ -562,17 +563,18 @@ module.exports = function registerStorefront(app, pool) {
     } catch (error) {
       try { await connection.rollback(); } catch {}
       next(error);
-    } finally { connection.release(); }
+    } finally { connection?.release(); }
   });
 
   app.put("/api/storefront/addresses/:id", customerAuth, async (req, res, next) => {
-    const connection = await pool.getConnection();
+    let connection;
     try {
       await authTablesReady;
       const values = await validateAddress(req.body || {});
       if (!values.geocodificado && !req.body?.confirmar_endereco) throw Object.assign(new Error("Não encontramos uma correspondência exata deste endereço no mapa. Confira logradouro, número, bairro e cidade. Se estiver tudo correto, confirme para continuar."), { status: 409 });
       const id = Number(req.params.id);
       if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ erro: "Endereço inválido." });
+      connection = await pool.getConnection();
       await connection.beginTransaction();
       await connection.execute("SELECT id FROM clientes WHERE id=? FOR UPDATE", [req.customer.id]);
       const [[owned]] = await connection.execute(
@@ -596,7 +598,7 @@ module.exports = function registerStorefront(app, pool) {
     } catch (error) {
       try { await connection.rollback(); } catch {}
       next(error);
-    } finally { connection.release(); }
+    } finally { connection?.release(); }
   });
 
   app.delete("/api/storefront/addresses/:id", customerAuth, async (req, res, next) => {
