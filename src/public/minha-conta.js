@@ -478,7 +478,7 @@
     const socket=new WebSocket(scheme+"//"+location.host+"/ws");
     orderRealtimeSocket=socket;
     state.realtimeConnected=false;
-    socket.addEventListener("open",()=>{state.realtimeConnected=true;if(paymentStatusPollTimer){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null}});
+    socket.addEventListener("open",()=>{state.realtimeConnected=true;if(state.selectedOrder&&!paymentStatusPollTimer)startPaymentStatusPolling(state.selectedOrder.codigo)});
     socket.addEventListener("message",async event=>{
       let message;try{message=JSON.parse(event.data)}catch{return}
       if(!["order:updated","order:created"].includes(message.type))return;
@@ -516,7 +516,7 @@
         if(paymentStatusPollTimer){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
         return;
       }
-      if(!accountRefreshTimer)accountRefreshTimer=window.setInterval(()=>{if(!document.hidden&&!area.hidden){loadOrders().catch(()=>{});loadPayments().catch(()=>{});}},20000);
+      if(!accountRefreshTimer)accountRefreshTimer=window.setInterval(()=>{if(!document.hidden&&!area.hidden){loadOrders().catch(()=>{});loadPayments().catch(()=>{});}},10000);
       if(state.selectedOrder&&!state.realtimeConnected&&!paymentStatusPollTimer)startPaymentStatusPolling(state.selectedOrder.codigo);
     };
     document.addEventListener("visibilitychange",syncAccountRefresh);
