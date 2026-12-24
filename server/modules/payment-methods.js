@@ -1,5 +1,5 @@
-const allowedCategories = new Set(["pix", "credit", "debit", "cash"]);
-const allowedTypes = new Set(["ONLINE", "OFFLINE"]);
+const allowedCategories = new Set(["pix", "credit", "debit"]);
+const allowedTypes = new Set(["ONLINE"]);
 const allowedProviders = new Set(["mercadopago", "manual"]);
 
 module.exports = function registerPaymentMethods(app, pool, authenticate) {
@@ -21,10 +21,9 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `).then(async () => {
     const seeds = [
-      ["Pix Nubank PJ","pix","ONLINE","manual",1],
-      ["Cartão de Crédito Online","credit","ONLINE","mercadopago",0],
-      ["Dinheiro na Entrega / Retirada","cash","OFFLINE","manual",1],
-      ["Cartão na Entrega / Retirada","debit","OFFLINE","manual",1],
+      ["Pix Online","pix","ONLINE","mercadopago",1],
+      ["Cartão de Crédito Online","credit","ONLINE","mercadopago",1],
+      ["Cartão de Débito Online","debit","ONLINE","mercadopago",1],
     ];
     for (const [name, category, type, provider, active] of seeds) {
       await pool.execute(
@@ -32,8 +31,8 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
         [name, category, type, provider, active],
       );
     }
-    await pool.execute("UPDATE payment_methods SET active=0 WHERE category='pix' AND name<>'Pix Nubank PJ'");
-    await pool.execute("UPDATE payment_methods SET active=0 WHERE category='credit' AND provider='mercadopago'");
+    await pool.execute("UPDATE payment_methods SET active=0 WHERE payment_type='OFFLINE' OR provider='manual'");
+    await pool.execute("UPDATE payment_methods SET active=0 WHERE category='cash'");
   });
 
   app.locals.paymentMethodsReady = ready;
@@ -53,11 +52,8 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
     const maxInstallments = Number(body?.maxInstallments || 1);
     if (!name || name.length > 120) return "Informe um nome de até 120 caracteres.";
     if (!allowedCategories.has(category) || !allowedTypes.has(paymentType) || !allowedProviders.has(provider)) return "Categoria, tipo ou provedor inválido.";
-    if (category === "pix" && (paymentType !== "ONLINE" || provider !== "manual")) return "Pix deve usar a configuração manual da chave Nubank PJ.";
-    if (category === "credit" && (paymentType !== "ONLINE" || provider !== "mercadopago")) return "Cartão online exige Mercado Pago.";
-    if (category !== "pix" && paymentType === "ONLINE" && provider !== "mercadopago") return "Esta forma online exige um provedor compatível.";
-    if (category !== "pix" && paymentType === "OFFLINE" && provider !== "manual") return "Esta forma offline deve usar confirmação manual.";
-    if (category === "cash" && paymentType !== "OFFLINE") return "Dinheiro deve ser uma forma offline.";
+    if (paymentType !== "ONLINE" || provider !== "mercadopago") return "Somente pagamentos online pelo Mercado Pago são permitidos.";
+    if (category === "pix" && maxInstallments !== 1) return "Pix não permite parcelamento.";
     if (!Number.isInteger(maxInstallments) || maxInstallments < 1 || maxInstallments > 12) return "Informe de 1 a 12 parcelas.";
     return null;
   };
