@@ -60,11 +60,9 @@ function evaluateMatch({ candidates, amountCents, receivedAt, payerName }) {
     return { action: "review", reason: "payment_outside_order_time_window" };
   }
 
-  const payer = normalizeName(payerName);
-  const customer = normalizeName(candidate.customer_name);
-  if (payer && (!customer || payer !== customer)) {
-    return { action: "review", reason: "payer_name_mismatch" };
-  }
+  // O nome do pagador é apenas informativo: não bloqueia a confirmação.
+  // A confirmação continua exigindo remetente autenticado, valor exato,
+  // uma única tentativa pendente e janela temporal válida.
   return { action: "confirm", candidate };
 }
 
