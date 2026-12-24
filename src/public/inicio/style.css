@@ -366,7 +366,7 @@ header nav ul li a.active::after {
   font: 500 clamp(34px, 4.5vw, 50px)/1.12 var(--fonte-titulo);
 }
 
-.catalog-heading h1, .catalog-heading h2 em {
+.catalog-heading h1 em, .catalog-heading h2 em {
   color: #a66c68;
   font-weight: 400;
 }
@@ -967,7 +967,7 @@ header nav ul li a.active::after {
   letter-spacing: -1.3px;
 }
 
-.order-copy h1, .order-copy h2 em {
+.order-copy h1 em, .order-copy h2 em {
   color: #a66c68;
   font-weight: 400;
 }
