@@ -874,6 +874,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         if(authStatus==="anonymous" && session.httpStatus===401){openCustomerAuth();return;}
         if(authStatus!=="authenticated" || !session.customer){showToast("Não foi possível confirmar sua sessão agora. Tente novamente em instantes.");return;}
         storefrontCustomer=session.customer;
+        if(new URLSearchParams(location.search).get("from")==="login")history.replaceState({},document.title,location.pathname);
         const config=await storefrontRequest("/api/storefront/config").catch(error=>{console.warn("[Checkout] Configuração temporariamente indisponível:",error.message);return {};});
         deliveryFeeConfigured=Number.isFinite(Number(config.deliveryFee))&&config.deliveryFeeConfigured===true;
         deliveryFee=deliveryFeeConfigured?Math.max(0,Number(config.deliveryFee)||0):0;
@@ -1149,7 +1150,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     loadCatalog().then(async()=>{
       await connectStorefrontCart();
       const params=new URLSearchParams(location.search);
-      if(params.get("checkout")==="1"){history.replaceState({},document.title,location.pathname);checkout();}
+      if(params.get("checkout")==="1"){const fromLogin=params.get("from")==="login";history.replaceState({},document.title,location.pathname+(fromLogin?"?from=login":""));checkout();}
     });
   </script>
   <script id="menuHeaderMotion">
