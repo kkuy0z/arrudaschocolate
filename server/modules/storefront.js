@@ -8,8 +8,9 @@ const money = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 10
 const emailValid = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 const { buildPixPayload, normalizePixCity } = require("./pix-utils");
+const { resolvePixTtlMinutes } = require("./pix-expiration");
 const pixConfiguration=()=>{const missing=[];const key=String(process.env.NUBANK_PIX_KEY||"").trim();const name=String(process.env.PIX_MERCHANT_NAME||"").trim();const city=normalizePixCity(process.env.PIX_MERCHANT_CITY);if(!key||Buffer.byteLength(key,"utf8")>77)missing.push("NUBANK_PIX_KEY");if(!name||Buffer.byteLength(name,"utf8")>25)missing.push("PIX_MERCHANT_NAME (máximo 25 caracteres)");if(!city||city.length>15)missing.push("PIX_MERCHANT_CITY (máximo 15 caracteres EMV)");return{ready:missing.length===0,missing};};
-const pixTtlMinutes=()=>{const raw=Number(process.env.NUBANK_PIX_TTL_MINUTES);return Number.isInteger(raw)&&raw>=1&&raw<=1440?raw:15;};
+const pixTtlMinutes=()=>resolvePixTtlMinutes(process.env.NUBANK_PIX_TTL_MINUTES);
 const paymentSettings=async()=>({maxInstallments:1,passFeeToCustomer:false,installmentFeeTable:{}});
 module.exports = function registerStorefront(app, pool, authenticate) {
   const secret = process.env.JWT_SECRET;
