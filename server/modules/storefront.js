@@ -247,7 +247,7 @@ module.exports = function registerStorefront(app, pool) {
     } catch (error) { next(error); }
   });
 
-  app.get("/auth/google", async (req, res) => {
+  app.get("/auth/google", customerLoginLimiter, async (req, res) => {
     const clientId = process.env.GOOGLE_CLIENT_ID;
     if (!clientId || !process.env.GOOGLE_CLIENT_SECRET || !baseUrl()) return res.status(503).send("Login com Google ainda não configurado.");
     const state = crypto.randomBytes(24).toString("hex");
@@ -258,7 +258,7 @@ module.exports = function registerStorefront(app, pool) {
     res.redirect("https://accounts.google.com/o/oauth2/v2/auth?" + params.toString());
   });
 
-  app.get("/auth/google/callback", async (req, res) => {
+  app.get("/auth/google/callback", customerLoginLimiter, async (req, res) => {
     const redirectError = () => res.redirect(baseUrl() + "/minha-conta.html?auth_error=google");
     try {
       const cookies = String(req.headers.cookie || "").split(";").map(v => v.trim());
@@ -284,7 +284,7 @@ module.exports = function registerStorefront(app, pool) {
     } catch { redirectError(); }
   });
 
-  app.post("/api/storefront/auth/google/exchange", async (req, res, next) => {
+  app.post("/api/storefront/auth/google/exchange", customerLoginLimiter, async (req, res, next) => {
     try {
       await authTablesReady;
       const code = String(req.body?.code || "");
