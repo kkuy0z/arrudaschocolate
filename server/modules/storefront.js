@@ -799,7 +799,7 @@ module.exports = function registerStorefront(app, pool) {
         if (!manualAddress.includes(normalizeText(postal.cidade)) || !new RegExp("(?:^|[^a-z])" + postal.uf.toLowerCase() + "(?:$|[^a-z])").test(manualAddress)) {
           return res.status(400).json({ erro: "A cidade e a UF informadas precisam corresponder ao CEP. Inclua cidade/UF no endereço ou selecione um endereço salvo." });
         }
-        if (!/\d/.test(withoutCityAndState)) return res.status(400).json({ erro: "Informe também o número do imóvel ou salve o endereço completo no Painel do Cliente." });
+        if (!/\d/.test(withoutCityAndState) && !/\bs\/?n\b/i.test(withoutCityAndState)) return res.status(400).json({ erro: "Informe também o número do imóvel (ou S/N) ou salve o endereço completo no Painel do Cliente." });
       }
       const method = body.metodo === "credito" ? "credito" : body.metodo === "pix" ? "pix" : "";
       if (!items.length || items.length > 50 || !method) return res.status(400).json({ erro: "Confira os itens e escolha Pix ou cartão." });
