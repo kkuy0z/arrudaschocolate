@@ -689,7 +689,7 @@ module.exports = function registerStorefront(app, pool) {
 
   app.get("/api/storefront/payments", customerAuth, async (req,res,next)=>{
     try{
-      const [rows]=await pool.execute("SELECT a.id,a.pedido_id,a.external_reference,a.metodo,a.amount,a.status,a.status_detail,a.ticket_url,a.qr_code,a.card_last_four,a.payment_id,a.payment_recorded_at,a.criado_em,p.codigo,p.criado_em AS pedido_criado_em FROM storefront_payment_attempts a INNER JOIN pedidos p ON p.id=a.pedido_id AND p.cliente_id=a.cliente_id WHERE a.cliente_id=? ORDER BY a.criado_em DESC,a.id DESC LIMIT 100",[req.customer.id]);
+      const [rows]=await pool.execute("SELECT a.id,a.pedido_id,a.external_reference,a.metodo,a.amount,a.status,a.status_detail,a.ticket_url,a.qr_code,a.card_last_four,a.payment_id,a.payment_recorded_at,a.installments,a.fee_amount,a.gross_amount,a.net_amount,a.payment_method_type,a.criado_em,p.codigo,p.criado_em AS pedido_criado_em FROM storefront_payment_attempts a INNER JOIN pedidos p ON p.id=a.pedido_id AND p.cliente_id=a.cliente_id WHERE a.cliente_id=? ORDER BY a.criado_em DESC,a.id DESC LIMIT 100",[req.customer.id]);
       res.json(rows);
     }catch(error){next(error);}
   });
@@ -697,14 +697,14 @@ module.exports = function registerStorefront(app, pool) {
   app.get("/api/storefront/payment-preference", customerAuth, async (req,res,next)=>{
     try{
       const [[row]]=await pool.execute("SELECT preferred_method FROM storefront_customer_payment_preferences WHERE cliente_id=? LIMIT 1",[req.customer.id]);
-      res.json({metodo:row?.preferred_method==="credito"?"credito":"pix"});
+      res.json({metodo:["credito","debito"].includes(row?.preferred_method)?row.preferred_method:"pix"});
     }catch(error){next(error);}
   });
 
   app.put("/api/storefront/payment-preference", customerAuth, async (req,res,next)=>{
     try{
       const method=String(req.body?.metodo||"");
-      if(!["pix","credito"].includes(method))return res.status(400).json({erro:"Escolha Pix ou cartão de crédito."});
+      if(!["pix","credito","debito"].includes(method))return res.status(400).json({erro:"Escolha Pix, crédito ou débito online."});
       await pool.execute("INSERT INTO storefront_customer_payment_preferences(cliente_id,preferred_method) VALUES(?,?) ON DUPLICATE KEY UPDATE preferred_method=VALUES(preferred_method)",[req.customer.id,method]);
       res.json({metodo:method,salvo:true});
     }catch(error){next(error);}
@@ -1122,7 +1122,10 @@ module.exports = function registerStorefront(app, pool) {
           (SELECT a.qr_code FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS qr_code,
           (SELECT a.qr_code_base64 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS qr_code_base64,
           (SELECT a.expires_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS expires_at,
-          (SELECT a.payment_id FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS mp_payment_id
+          (SELECT a.payment_id FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS mp_payment_id,
+          (SELECT a.fee_amount FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS fee_amount,
+          (SELECT a.installments FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS installments,
+          (SELECT a.payment_method_type FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS payment_method_type
          FROM pedidos p
          WHERE p.codigo=? AND p.cliente_id=? LIMIT 1`,
         [String(req.params.code),req.customer.id]
