@@ -175,7 +175,7 @@
     const isPaid=isPaymentConfirmed(order);
     const paymentNotice=safeText("section","","order-pix-payment");
     paymentNotice.setAttribute("role","status");paymentNotice.setAttribute("aria-live","polite");
-    if(isPaid){paymentNotice.append(safeText("strong","Pix efetuado — pagamento confirmado!"),safeText("p","Recebemos a confirmação do seu Pix. Seu pedido está confirmado e seguirá para preparação.","muted"));host.append(paymentNotice);}
+    if(isPaid){paymentNotice.append(safeText("strong","Pix efetuado — pagamento confirmado!"),safeText("p","Recebemos a confirmação do seu Pix. Acompanhe abaixo o andamento da preparação e da entrega.","muted"));host.append(paymentNotice);}
     else if(order.metodo==="pix"&&paymentStatus==="pending"){paymentNotice.append(safeText("strong","Pix aguardando confirmação"),safeText("p","Assim que o recebimento for identificado, esta página será atualizada automaticamente.","muted"));host.append(paymentNotice);}
     if(order.metodo==="pix"&&order.qr_code&&!isPaid&&paymentStatus==="pending"){
       const pixBox=safeText("section","","order-pix-payment");pixBox.style.cssText="box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden";
