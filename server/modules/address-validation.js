@@ -70,6 +70,7 @@ function normalizeAddress(body) {
 async function validateAddress(body) {
   const address=normalizeAddress(body);
   await lookupCep(address.cep);
+  if(body.confirmar_endereco)return {...address,geocodificado:false};
   let geocodificado=false;
   const queries=[
     new URLSearchParams({format:"jsonv2",limit:"1",addressdetails:"1",country:"Brasil",postalcode:address.cep,street:[address.rua,address.numero].filter(Boolean).join(" "),city:address.cidade,state:address.uf}),
