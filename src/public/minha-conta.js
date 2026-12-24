@@ -118,6 +118,56 @@
     if(order.ticket_url){const link=safeText("a","Visualizar comprovante / pagamento →","inline-action");link.href=order.ticket_url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);}
     else if(order.pagamentos?.length){host.append(safeText("p","Pagamento registrado. Guarde o comprovante emitido pelo seu banco ou aplicativo.","muted"));}
   }
+  async function loadAuthMethods(){
+    const rows=await api("/api/storefront/auth-methods");
+    const host=$("authMethodsList");host.replaceChildren();
+    if(!rows.length){host.append(safeText("p","Nenhum método adicional vinculado.","empty-state"));return;}
+    rows.forEach(method=>{
+      const row=safeText("div","","auth-method-row"),copy=safeText("div"),label=method.provider==="google"?"Google":"E-mail com código";
+      copy.append(safeText("strong",label),safeText("small",method.email||"Vinculado à conta"));
+      row.append(copy);
+      if(method.provider==="google"){
+        const button=safeText("button","Desvincular","secondary");button.type="button";button.setAttribute("aria-label","Desvincular acesso Google");
+        button.addEventListener("click",async()=>{
+          if(!confirm("Deseja desvincular o acesso Google desta conta?"))return;
+          button.disabled=true;
+          try{await api("/api/storefront/auth-methods/google",{method:"DELETE"});await loadAuthMethods();$("authMethodsFeedback").textContent="Acesso Google desvinculado.";}
+          catch(error){$("authMethodsFeedback").textContent=error.message;button.disabled=false;}
+        });
+        row.append(button);
+      }else row.append(safeText("small","Principal"));
+      host.append(row);
+    });
+  }
+  $("requestAccountDeletionCode")?.addEventListener("click",async()=>{
+    const button=$("requestAccountDeletionCode"),feedback=$("deleteAccountFeedback");
+    button.disabled=true;button.textContent="Enviando código…";
+    try{
+      await api("/api/storefront/account-deletion/send-code",{method:"POST",body:"{}"});
+      $("deleteAccountForm").hidden=false;
+      feedback.textContent="Código enviado. Confira o e-mail da sua conta. O código expira em 10 minutos.";
+      $("deleteAccountCode").focus();
+    }catch(error){feedback.textContent=error.message;}
+    finally{button.disabled=false;button.textContent="Solicitar novo código";}
+  });
+  $("deleteAccountCode")?.addEventListener("input",event=>{event.target.value=event.target.value.replace(/\\D/g,"").slice(0,6);});
+  $("deleteAccountForm")?.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const button=event.submitter,feedback=$("deleteAccountFeedback");
+    const confirmText=$("deleteAccountConfirmation").value.trim();
+    if(confirmText!=="EXCLUIR"){feedback.textContent="Digite exatamente EXCLUIR para confirmar.";return;}
+    if(!confirm("Esta ação desativará sua conta e removerá seus dados pessoais. Deseja continuar?"))return;
+    button.disabled=true;button.textContent="Excluindo conta…";
+    try{
+      const result=await api("/api/storefront/account",{method:"DELETE",body:JSON.stringify({codigo:$("deleteAccountCode").value,confirmacao:confirmText})});
+      localStorage.removeItem("arruda_customer_token");
+      localStorage.removeItem("arruda_customer");
+      if(result.externalCleanupPending)alert("Sua conta foi desativada. Alguns dados de pagamento no provedor externo precisam de conferência pela loja.");
+      alert("Conta excluída e dados pessoais anonimizados. O histórico financeiro foi preservado.");
+      location.href="/minha-conta.html?deleted=1";
+    }catch(error){feedback.textContent=error.message;button.disabled=false;button.textContent="Confirmar exclusão permanente";}
+  });
+
   async function loadProfile(){
     const data=await api("/api/storefront/me");state.profile=data.cliente;
     const firstName=(data.cliente.nome||"cliente").trim().split(/\s+/)[0];
@@ -197,7 +247,7 @@
     const skeleton='<div class="ac-skeleton ac-skeleton-line"></div><div class="ac-skeleton ac-skeleton-line short"></div><div class="ac-skeleton ac-skeleton-line"></div>';
     ["dashboardOrders","addressList","paymentsList","trackingContent"].forEach(id=>{const host=$(id);if(host)host.innerHTML=skeleton;});
     const finish=window.ArrudaPerformance?.startProgress("Carregando sua conta…");
-    try{await Promise.all([loadOrders(),loadProfile(),loadAddresses(),loadPayments()]);}
+    try{await Promise.all([loadOrders(),loadProfile(),loadAddresses(),loadPayments(),loadAuthMethods()]);}
     catch(error){
       console.error("Painel do cliente:",error);
       if(error.message.toLowerCase().includes("sessão"))$("trackingContent").textContent=error.message;
