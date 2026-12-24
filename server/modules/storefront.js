@@ -632,7 +632,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
   app.get("/api/storefront/payments", customerAuth, async (req,res,next)=>{
     try{await pixSchemaReady;}catch(error){return next(error);}
     try{
-      const [rows]=await pool.execute("SELECT a.id,a.pedido_id,a.external_reference,a.metodo,a.amount,a.status,a.status_detail,a.ticket_url,a.qr_code,a.card_last_four,a.payment_id,a.payment_recorded_at,a.confirmed_by,a.confirmed_at,a.confirmed_amount,a.installments,a.fee_amount,a.gross_amount,a.net_amount,a.payment_method_type,a.criado_em,pm.provider AS payment_provider,p.codigo,p.criado_em AS pedido_criado_em FROM storefront_payment_attempts a INNER JOIN pedidos p ON p.id=a.pedido_id AND p.cliente_id=a.cliente_id LEFT JOIN payment_methods pm ON pm.id=a.payment_method_id WHERE a.cliente_id=? ORDER BY a.criado_em DESC,a.id DESC LIMIT 100",[req.customer.id]);
+      const [rows]=await pool.execute("SELECT a.id,a.pedido_id,a.external_reference,a.metodo,a.amount,a.status,a.status_detail,a.qr_code,a.payment_id,a.payment_recorded_at,a.confirmed_by,a.confirmed_at,a.confirmed_amount,a.installments,a.fee_amount,a.gross_amount,a.net_amount,a.payment_method_type,a.criado_em,pm.provider AS payment_provider,p.codigo,p.criado_em AS pedido_criado_em FROM storefront_payment_attempts a INNER JOIN pedidos p ON p.id=a.pedido_id AND p.cliente_id=a.cliente_id LEFT JOIN payment_methods pm ON pm.id=a.payment_method_id WHERE a.cliente_id=? ORDER BY a.criado_em DESC,a.id DESC LIMIT 100",[req.customer.id]);
       res.json(rows);
     }catch(error){next(error);}
   });
@@ -767,7 +767,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
         `SELECT p.id,p.codigo,p.status,p.subtotal,p.taxa_entrega,p.total,p.tipo_entrega,p.endereco,p.criado_em,
           (SELECT a.status FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS pagamento_status,
           (SELECT a.metodo FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS metodo,
-          (SELECT a.ticket_url FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS ticket_url,
+          NULL AS ticket_url,
           (SELECT a.qr_code FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS qr_code,
           (SELECT a.qr_code_base64 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS qr_code_base64,
           (SELECT a.expires_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS expires_at,
