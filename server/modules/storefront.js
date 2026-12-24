@@ -71,7 +71,7 @@ module.exports = function registerStorefront(app, pool) {
 
 
   const authTablesReady = pool.query("CREATE TABLE IF NOT EXISTS storefront_auth_codes (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,email VARCHAR(190) NOT NULL,code_hash CHAR(64) NOT NULL,nome VARCHAR(160) NULL,telefone VARCHAR(40) NULL,tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY (id),KEY idx_storefront_auth_email (email, created_at)) ENGINE=InnoDB")
-    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_oauth_codes (code_hash CHAR(64) NOT NULL,cliente_id BIGINT UNSIGNED NOT NULL,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY (code_hash),KEY idx_storefront_oauth_expiry (expires_at),CONSTRAINT fk_storefront_oauth_customer FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"));
+    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_oauth_codes (code_hash CHAR(64) NOT NULL,cliente_id BIGINT UNSIGNED NOT NULL,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY (code_hash),KEY idx_storefront_oauth_expiry (expires_at),CONSTRAINT fk_storefront_oauth_customer FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))\n    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_addresses (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,cep CHAR(8) NOT NULL,rua VARCHAR(180) NOT NULL,numero VARCHAR(20) NOT NULL,complemento VARCHAR(100) NULL,bairro VARCHAR(100) NOT NULL,cidade VARCHAR(100) NOT NULL,uf CHAR(2) NOT NULL,principal TINYINT(1) NOT NULL DEFAULT 0,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_storefront_address_customer(cliente_id),CONSTRAINT fk_storefront_address_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"));
 
   const baseUrl = () => String(process.env.BASE_URL || "").trim().replace(/\/+$/, "");
   const googleCallbackUrl = () => baseUrl() + "/auth/google/callback";
@@ -264,6 +264,84 @@ module.exports = function registerStorefront(app, pool) {
   });
 
   app.get("/api/storefront/me", customerAuth, (req, res) => res.json({ cliente: req.customer }));
+  app.put("/api/storefront/me", customerAuth, async (req, res, next) => {
+    try {
+      const nome = String(req.body?.nome || "").trim().slice(0,160);
+      const telefone = String(req.body?.telefone || "").trim().slice(0,40);
+      if (nome.length < 2) return res.status(400).json({ erro: "Informe seu nome completo." });
+      await pool.execute("UPDATE clientes SET nome=?,telefone=? WHERE id=?", [nome, telefone || null, req.customer.id]);
+      const [[cliente]] = await pool.execute("SELECT id,nome,email,telefone FROM clientes WHERE id=? LIMIT 1", [req.customer.id]);
+      res.json({ cliente });
+    } catch (error) { next(error); }
+  });
+
+  app.get("/api/storefront/addresses", customerAuth, async (req, res, next) => {
+    try {
+      const [rows] = await pool.execute("SELECT id,cep,rua,numero,complemento,bairro,cidade,uf,principal FROM storefront_customer_addresses WHERE cliente_id=? ORDER BY principal DESC,id DESC", [req.customer.id]);
+      res.json(rows);
+    } catch (error) { next(error); }
+  });
+
+  app.post("/api/storefront/addresses", customerAuth, async (req, res, next) => {
+    try {
+      const b=req.body||{};
+      const values=[String(b.cep||"").replace(/\\D/g,"").slice(0,8),String(b.rua||"").trim().slice(0,180),String(b.numero||"").trim().slice(0,20),String(b.complemento||"").trim().slice(0,100),String(b.bairro||"").trim().slice(0,100),String(b.cidade||"").trim().slice(0,100),String(b.uf||"").trim().toUpperCase().slice(0,2)];
+      if(values[0].length!==8||values[1].length<2||!values[2]||values[4].length<2||values[5].length<2||values[6].length!==2) return res.status(400).json({erro:"Confira CEP, rua, número, bairro, cidade e UF."});
+      const principal=Boolean(b.principal);
+      if(principal) await pool.execute("UPDATE storefront_customer_addresses SET principal=0 WHERE cliente_id=?",[req.customer.id]);
+      const [created]=await pool.execute("INSERT INTO storefront_customer_addresses(cliente_id,cep,rua,numero,complemento,bairro,cidade,uf,principal) VALUES(?,?,?,?,?,?,?,?,?)",[req.customer.id,...values,principal?1:0]);
+      res.status(201).json({id:created.insertId,criado:true});
+    } catch(error){next(error);}
+  });
+
+  app.put("/api/storefront/addresses/:id", customerAuth, async (req,res,next)=>{
+    try{
+      const b=req.body||{};
+      const values=[String(b.cep||"").replace(/\\D/g,"").slice(0,8),String(b.rua||"").trim().slice(0,180),String(b.numero||"").trim().slice(0,20),String(b.complemento||"").trim().slice(0,100),String(b.bairro||"").trim().slice(0,100),String(b.cidade||"").trim().slice(0,100),String(b.uf||"").trim().toUpperCase().slice(0,2)];
+      if(values[0].length!==8||values[1].length<2||!values[2]||values[4].length<2||values[5].length<2||values[6].length!==2) return res.status(400).json({erro:"Confira os campos obrigatórios do endereço."});
+      const id=Number(req.params.id);
+      const [[owned]]=await pool.execute("SELECT id FROM storefront_customer_addresses WHERE id=? AND cliente_id=? LIMIT 1",[id,req.customer.id]);
+      if(!owned)return res.status(404).json({erro:"Endereço não encontrado."});
+      const principal=Boolean(b.principal);
+      if(principal)await pool.execute("UPDATE storefront_customer_addresses SET principal=0 WHERE cliente_id=?",[req.customer.id]);
+      await pool.execute("UPDATE storefront_customer_addresses SET cep=?,rua=?,numero=?,complemento=?,bairro=?,cidade=?,uf=?,principal=? WHERE id=? AND cliente_id=?",[...values,principal?1:0,id,req.customer.id]);
+      res.json({atualizado:true});
+    }catch(error){next(error);}
+  });
+
+  app.delete("/api/storefront/addresses/:id", customerAuth, async (req,res,next)=>{
+    try{
+      const [result]=await pool.execute("DELETE FROM storefront_customer_addresses WHERE id=? AND cliente_id=?",[Number(req.params.id),req.customer.id]);
+      if(!result.affectedRows)return res.status(404).json({erro:"Endereço não encontrado."});
+      res.json({removido:true});
+    }catch(error){next(error);}
+  });
+
+  app.patch("/api/storefront/addresses/:id/primary", customerAuth, async (req,res,next)=>{
+    try{
+      const id=Number(req.params.id);
+      const [[owned]]=await pool.execute("SELECT id FROM storefront_customer_addresses WHERE id=? AND cliente_id=? LIMIT 1",[id,req.customer.id]);
+      if(!owned)return res.status(404).json({erro:"Endereço não encontrado."});
+      await pool.execute("UPDATE storefront_customer_addresses SET principal=0 WHERE cliente_id=?",[req.customer.id]);
+      await pool.execute("UPDATE storefront_customer_addresses SET principal=1 WHERE id=? AND cliente_id=?",[id,req.customer.id]);
+      res.json({principal:true});
+    }catch(error){next(error);}
+  });
+
+  app.get("/api/storefront/payments", customerAuth, async (req,res,next)=>{
+    try{
+      const [rows]=await pool.execute(
+        `SELECT a.id,a.pedido_id,a.external_reference,a.metodo,a.amount,a.status,a.ticket_url,a.qr_code,a.created_at,
+          p.codigo,p.criado_em AS pedido_criado_em
+         FROM storefront_payment_attempts a
+         INNER JOIN pedidos p ON p.id=a.pedido_id AND p.cliente_id=a.cliente_id
+         WHERE a.cliente_id=? ORDER BY a.created_at DESC,a.id DESC LIMIT 100`,
+        [req.customer.id]
+      );
+      res.json(rows);
+    }catch(error){next(error);}
+  });
+
 
   app.get("/api/storefront/orders", customerAuth, async (req, res, next) => {
     try {
@@ -511,11 +589,17 @@ module.exports = function registerStorefront(app, pool) {
   app.get("/api/storefront/orders/:code", customerAuth, async (req, res, next) => {
     try {
       const [[order]] = await pool.execute(
-        "SELECT p.id,p.codigo,p.status,p.total,p.tipo_entrega,p.criado_em,a.status AS pagamento_status,a.metodo FROM pedidos p LEFT JOIN storefront_payment_attempts a ON a.pedido_id=p.id WHERE p.codigo=? AND p.cliente_id=? LIMIT 1",
-        [String(req.params.code), req.customer.id]
+        `SELECT p.id,p.codigo,p.status,p.subtotal,p.taxa_entrega,p.total,p.tipo_entrega,p.endereco,p.criado_em,
+          a.status AS pagamento_status,a.metodo,a.ticket_url,a.qr_code
+         FROM pedidos p
+         LEFT JOIN (SELECT pedido_id,status,metodo,ticket_url,qr_code,ROW_NUMBER() OVER(PARTITION BY pedido_id ORDER BY criado_em DESC,id DESC) rn FROM storefront_payment_attempts WHERE cliente_id=?) a ON a.pedido_id=p.id AND a.rn=1
+         WHERE p.codigo=? AND p.cliente_id=? LIMIT 1`,
+        [req.customer.id,String(req.params.code),req.customer.id]
       );
       if (!order) return res.status(404).json({ erro: "Pedido não encontrado." });
-      res.json({ pedido: order });
+      const [itens]=await pool.execute("SELECT produto_nome AS nome,quantidade,preco_unitario,total FROM pedido_itens WHERE pedido_id=? ORDER BY id",[order.id]);
+      const [pagamentos]=await pool.execute("SELECT id,valor,metodo,status,referencia,criado_em FROM pagamentos WHERE pedido_id=? ORDER BY id DESC",[order.id]);
+      res.json({pedido:order,itens,pagamentos});
     } catch (error) { next(error); }
   });
 
