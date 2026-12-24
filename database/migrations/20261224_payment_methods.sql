@@ -25,8 +25,15 @@ VALUES
 ON DUPLICATE KEY UPDATE
  category=VALUES(category),payment_type=VALUES(payment_type),provider=VALUES(provider);
 
-ALTER TABLE storefront_payment_attempts
-  ADD COLUMN payment_method_id BIGINT UNSIGNED NULL AFTER cliente_id,
-  ADD COLUMN expires_at DATETIME NULL AFTER qr_code_base64,
-  ADD KEY idx_storefront_attempt_method (payment_method_id),
-  ADD CONSTRAINT fk_storefront_attempt_method FOREIGN KEY (payment_method_id) REFERENCES payment_methods(id) ON DELETE SET NULL;
+SET @ddl = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='storefront_payment_attempts' AND column_name='payment_method_id')=0,
+ 'ALTER TABLE storefront_payment_attempts ADD COLUMN payment_method_id BIGINT UNSIGNED NULL AFTER cliente_id','SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @ddl = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='storefront_payment_attempts' AND column_name='expires_at')=0,
+ 'ALTER TABLE storefront_payment_attempts ADD COLUMN expires_at DATETIME NULL AFTER qr_code_base64','SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @ddl = IF((SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='storefront_payment_attempts' AND index_name='idx_storefront_attempt_method')=0,
+ 'ALTER TABLE storefront_payment_attempts ADD KEY idx_storefront_attempt_method (payment_method_id)','SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @ddl = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema=DATABASE() AND table_name='storefront_payment_attempts' AND constraint_name='fk_storefront_attempt_method')=0,
+ 'ALTER TABLE storefront_payment_attempts ADD CONSTRAINT fk_storefront_attempt_method FOREIGN KEY (payment_method_id) REFERENCES payment_methods(id) ON DELETE SET NULL','SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
