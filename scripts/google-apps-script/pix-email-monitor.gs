@@ -1,18 +1,23 @@
 /**
  * Arruda's Chocolates — monitor de avisos Pix do Nubank.
- * Configure PIX_WEBHOOK_URL e PIX_WEBHOOK_SECRET nas propriedades do script.
- * O segredo deve ser igual ao PIX_EMAIL_WEBHOOK_SECRET do Render.
  *
- * Importante: marcadores do Gmail pertencem à conversa, não à mensagem.
- * Por isso, o controle de processamento é feito por ID individual da mensagem
- * nas Propriedades do Script; os marcadores servem apenas para visualização.
+ * Propriedades do script:
+ *   PIX_WEBHOOK_URL
+ *   PIX_WEBHOOK_SECRET
+ *
+ * O segredo PIX_WEBHOOK_SECRET deve ser igual a PIX_EMAIL_WEBHOOK_SECRET
+ * configurado no serviço Render.
+ *
+ * O processamento é individual por ID da mensagem. Labels do Gmail são
+ * somente visuais, pois o Gmail aplica labels à conversa inteira.
  */
 const CONFIG = {
   SENDER: "todomundo@nubank.com.br",
-  INPUT_LABEL: "NubankPixEntrada",
   LABEL: "PixProcessado",
   REVIEW_LABEL: "PixRevisaoManual",
-  SEARCH: 'newer_than:90d label:NubankPixEntrada from:(todomundo@nubank.com.br) {subject:pix subject:transferência subject:transferencia}',
+  // Busca somente pelo remetente. Não depende de label nem de palavras
+  // no assunto, evitando perder avisos por diferenças no título do e-mail.
+  SEARCH: "newer_than:90d from:(todomundo@nubank.com.br)",
   MAX_THREADS: 50,
   HANDLED_PREFIX: "PIX_HANDLED_",
   HANDLED_RETENTION_DAYS: 90,
@@ -25,19 +30,21 @@ function setupPixMonitor() {
     throw new Error("Configure PIX_WEBHOOK_URL e PIX_WEBHOOK_SECRET nas propriedades do script.");
   }
 
-  [CONFIG.INPUT_LABEL, CONFIG.LABEL, CONFIG.REVIEW_LABEL].forEach(name => {
+  [CONFIG.LABEL, CONFIG.REVIEW_LABEL].forEach(name => {
     if (!GmailApp.getUserLabelByName(name)) GmailApp.createLabel(name);
   });
 
   ScriptApp.getProjectTriggers()
     .filter(trigger => trigger.getHandlerFunction() === "scanPixEmails")
     .forEach(trigger => ScriptApp.deleteTrigger(trigger));
+
   ScriptApp.newTrigger("scanPixEmails").timeBased().everyMinutes(1).create();
 }
 
 function scanPixEmails() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return;
+
   try {
     scanPixEmailsLocked_();
   } finally {
@@ -49,26 +56,32 @@ function scanPixEmailsLocked_() {
   const props = PropertiesService.getScriptProperties();
   const url = props.getProperty("PIX_WEBHOOK_URL");
   const secret = props.getProperty("PIX_WEBHOOK_SECRET");
-  if (!url || !secret) throw new Error("URL ou segredo não configurado.");
+
+  if (!url || !secret) {
+    throw new Error("PIX_WEBHOOK_URL ou PIX_WEBHOOK_SECRET não configurado.");
+  }
 
   pruneHandledMessages_(props);
 
-  const processedLabel = GmailApp.getUserLabelByName(CONFIG.LABEL) || GmailApp.createLabel(CONFIG.LABEL);
-  const reviewLabel = GmailApp.getUserLabelByName(CONFIG.REVIEW_LABEL) || GmailApp.createLabel(CONFIG.REVIEW_LABEL);
+  const processedLabel =
+    GmailApp.getUserLabelByName(CONFIG.LABEL) || GmailApp.createLabel(CONFIG.LABEL);
+  const reviewLabel =
+    GmailApp.getUserLabelByName(CONFIG.REVIEW_LABEL) || GmailApp.createLabel(CONFIG.REVIEW_LABEL);
+
   const threads = GmailApp.search(CONFIG.SEARCH, 0, CONFIG.MAX_THREADS);
 
   threads.forEach(thread => {
     let foundCandidate = false;
     let allHandled = true;
     let needsReview = false;
-    const messages = thread.getMessages();
 
-    messages.forEach(message => {
+    thread.getMessages().forEach(message => {
       if (extractEmail(message.getFrom()) !== CONFIG.SENDER) return;
+      if (!isPixNotification_(message)) return;
+
       foundCandidate = true;
 
-      // Nunca use labels da conversa como trava: uma nova mensagem pode chegar
-      // dentro de uma conversa que já recebeu PixProcessado/PixRevisaoManual.
+      // A chave é o ID da mensagem, nunca o ID da conversa.
       const previousOutcome = getMessageOutcome_(props, message.getId());
       if (previousOutcome) {
         if (previousOutcome === "review") needsReview = true;
@@ -77,7 +90,7 @@ function scanPixEmailsLocked_() {
 
       const authResults = message.getHeader("Authentication-Results") || "";
       if (!hasTrustedAuthentication(authResults)) {
-        console.warn("Pix email sem autenticação SPF/DKIM/DMARC válida. ID " + message.getId());
+        console.warn("Autenticação SPF/DKIM/DMARC não validada. ID " + message.getId());
         markMessageHandled_(props, message.getId(), "review");
         needsReview = true;
         return;
@@ -85,7 +98,7 @@ function scanPixEmailsLocked_() {
 
       const parsed = parsePixEmail(message);
       if (!parsed) {
-        console.warn("Pix email marcado para revisão: extração ambígua. ID " + message.getId());
+        console.warn("E-mail Pix com extração ambígua; revisão manual. ID " + message.getId());
         markMessageHandled_(props, message.getId(), "review");
         needsReview = true;
         return;
@@ -117,36 +130,60 @@ function scanPixEmailsLocked_() {
       }
 
       const status = response.getResponseCode();
+
       if (status >= 200 && status < 300) {
-        markMessageHandled_(props, message.getId(), status === 202 ? "review" : "processed");
-        if (status === 202) needsReview = true;
-      } else if (status >= 400 && status < 500 && status !== 401 && status !== 429) {
-        // Erros permanentes de validação/conflito não devem ficar em loop.
-        // A mensagem fica registrada para conferência manual.
+        // 202 significa recebido para revisão; demais 2xx significam aceito.
+        const outcome = status === 202 ? "review" : "processed";
+        markMessageHandled_(props, message.getId(), outcome);
+        if (outcome === "review") needsReview = true;
+        return;
+      }
+
+      if (status >= 400 && status < 500 && status !== 401 && status !== 429) {
+        // Erros permanentes de conteúdo/validação seguem para revisão manual.
         markMessageHandled_(props, message.getId(), "review");
         needsReview = true;
-        console.error("Webhook Pix retornou HTTP " + status + "; mensagem enviada para revisão: " + message.getId());
-      } else {
-        // 401 pode indicar segredo incorreto; 429/5xx são transitórios.
-        // Não marcar: a mensagem será tentada novamente após corrigir a causa.
-        allHandled = false;
-        console.error("Webhook Pix retornou HTTP " + status + " para mensagem " + message.getId());
+        console.error("Webhook HTTP " + status + "; mensagem enviada para revisão: " + message.getId());
+        return;
       }
+
+      // 401, 429, 5xx e falhas temporárias não são marcados como concluídos.
+      // Assim, haverá nova tentativa na próxima execução.
+      allHandled = false;
+      console.error("Webhook Pix retornou HTTP " + status + " para mensagem " + message.getId());
     });
 
-    // Labels são apenas indicadores visuais no nível da conversa. Não impedem
-    // que mensagens novas da mesma conversa sejam processadas em execuções futuras.
+    // O label é apenas visual e nunca é consultado para bloquear processamento.
     if (foundCandidate && allHandled) {
       thread.addLabel(needsReview ? reviewLabel : processedLabel);
     }
   });
 }
 
+function isPixNotification_(message) {
+  const subject = String(message.getSubject() || "");
+  const body = htmlToText(message.getPlainBody() || message.getBody());
+  const searchable = normalizeText_(subject + " " + body);
+
+  return /\bpix\b|transferencia/.test(searchable);
+}
+
+function normalizeText_(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
 function getMessageOutcome_(props, messageId) {
   const value = props.getProperty(CONFIG.HANDLED_PREFIX + messageId);
   if (!value) return "";
-  try { return JSON.parse(value).outcome || "processed"; }
-  catch (_) { return "processed"; }
+
+  try {
+    return JSON.parse(value).outcome || "processed";
+  } catch (_) {
+    return "processed";
+  }
 }
 
 function markMessageHandled_(props, messageId, outcome) {
@@ -163,15 +200,20 @@ function pruneHandledMessages_(props) {
 
   const cutoff = now - CONFIG.HANDLED_RETENTION_DAYS * 24 * 60 * 60 * 1000;
   const all = props.getProperties();
+
   Object.keys(all).forEach(key => {
     if (!key.startsWith(CONFIG.HANDLED_PREFIX)) return;
+
     try {
       const record = JSON.parse(all[key]);
-      if (!record.handledAt || record.handledAt < cutoff) props.deleteProperty(key);
+      if (!record.handledAt || record.handledAt < cutoff) {
+        props.deleteProperty(key);
+      }
     } catch (_) {
       props.deleteProperty(key);
     }
   });
+
   props.setProperty("PIX_LAST_PRUNE_AT", String(now));
 }
 
@@ -182,6 +224,7 @@ function extractEmail(fromHeader) {
 
 function hasTrustedAuthentication(header) {
   const value = String(header || "").trim().toLowerCase();
+
   return value.startsWith("mx.google.com;") &&
     /dkim=pass[^;]*\bheader\.d=nubank\.com\.br\b/.test(value) &&
     /spf=pass[^;]*\bsmtp\.mailfrom=[^;\s]*@nubank\.com\.br\b/.test(value) &&
@@ -191,7 +234,10 @@ function hasTrustedAuthentication(header) {
 function parsePixEmail(message) {
   const text = htmlToText(message.getBody()) + " " + message.getPlainBody();
   const matches = text.match(/R\$\s*\d{1,3}(?:\.\d{3})*(?:,\d{2})|R\$\s*\d+(?:,\d{2})?/gi) || [];
-  const values = Array.from(new Set(matches.map(value => value.replace(/R\$\s*/i, "").trim())));
+  const values = Array.from(new Set(
+    matches.map(value => value.replace(/R\$\s*/i, "").trim())
+  ));
+
   if (values.length !== 1) return null;
 
   const amount = values[0].replace(/\./g, "").replace(",", ".");
@@ -201,6 +247,7 @@ function parsePixEmail(message) {
     /(?:de|por)\s+([A-ZÀ-Ú][A-ZÀ-Ú\s.'-]{3,90})\s+(?:via|atrav[eé]s|no dia|em\s+\d)/i,
     /(?:pagador|quem enviou|transfer[eê]ncia de)\s*:?\s*([A-ZÀ-Ú][A-ZÀ-Ú\s.'-]{3,90})/i
   ];
+
   let payerName = "";
   for (const pattern of payerPatterns) {
     const found = text.match(pattern);
@@ -209,7 +256,11 @@ function parsePixEmail(message) {
       break;
     }
   }
-  return { amount: Number(amount).toFixed(2), payerName: payerName.slice(0, 180) };
+
+  return {
+    amount: Number(amount).toFixed(2),
+    payerName: payerName.slice(0, 180)
+  };
 }
 
 function htmlToText(html) {
@@ -223,4 +274,58 @@ function htmlToText(html) {
     .replace(/&gt;/gi, ">")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/**
+ * Diagnóstico seguro: informa quantas conversas e mensagens do remetente
+ * foram encontradas. Não registra corpo do e-mail nem segredos.
+ */
+function testarLeituraPix() {
+  const threads = GmailApp.search(CONFIG.SEARCH, 0, 10);
+  let messagesFound = 0;
+
+  Logger.log("Consulta: " + CONFIG.SEARCH);
+  Logger.log("Conversas encontradas: " + threads.length);
+
+  threads.forEach((thread, index) => {
+    Logger.log("Conversa " + (index + 1));
+
+    thread.getMessages().forEach(message => {
+      if (extractEmail(message.getFrom()) !== CONFIG.SENDER) return;
+      messagesFound += 1;
+
+      Logger.log(JSON.stringify({
+        id: message.getId(),
+        remetente: message.getFrom(),
+        assunto: message.getSubject(),
+        data: message.getDate(),
+        pixDetectado: isPixNotification_(message)
+      }));
+    });
+  });
+
+  Logger.log("Mensagens do remetente encontradas: " + messagesFound);
+}
+
+/**
+ * Diagnóstico de autenticação sem registrar conteúdo integral da mensagem.
+ */
+function diagnosticarAutenticacaoPix() {
+  const threads = GmailApp.search(CONFIG.SEARCH, 0, 10);
+
+  Logger.log("Conversas encontradas: " + threads.length);
+
+  threads.forEach(thread => {
+    thread.getMessages().forEach(message => {
+      if (extractEmail(message.getFrom()) !== CONFIG.SENDER) return;
+      if (!isPixNotification_(message)) return;
+
+      const authResults = message.getHeader("Authentication-Results") || "";
+      Logger.log("ID: " + message.getId());
+      Logger.log("ASSUNTO: " + message.getSubject());
+      Logger.log("AUTHENTICATION-RESULTS: " + (authResults || "NÃO ENCONTRADO"));
+      Logger.log("AUTENTICAÇÃO ACEITA PELA REGRA ATUAL: " + hasTrustedAuthentication(authResults));
+      Logger.log("DKIM-SIGNATURE: " + (message.getHeader("DKIM-Signature") ? "PRESENTE" : "AUSENTE"));
+    });
+  });
 }
