@@ -780,7 +780,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       const returnTo="/cardapio.html?checkout=1&from=login";
       window.location.assign("/minha-conta.html?returnTo="+encodeURIComponent(returnTo));
     }
-    let storefrontAddresses=[],deliveryFee=0,deliveryFeeConfigured=false,checkoutSubmitting=false;    let storefrontAddresses=[],deliveryFee=0,deliveryFeeConfigured=false,checkoutSubmitting=false;
+    let storefrontAddresses=[],deliveryFee=0,deliveryFeeConfigured=false,checkoutSubmitting=false;
     function checkoutSubtotal(){return cart.reduce((sum,item)=>sum+cartItemSubtotal(item),0);}
     function checkoutDeliveryFee(){return $("sfDelivery")?.value==="retirada"?0:deliveryFee;}
 
@@ -833,10 +833,6 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       if(data.cep.length!==8)throw new Error("Informe um CEP válido com 8 números.");
       if(!data.rua||!data.numero||!data.bairro||!data.cidade||!/^[A-Z]{2}$/.test(data.uf))throw new Error("Preencha CEP, rua, número, bairro, cidade e UF.");
       const formatted=[data.rua,data.numero,data.complemento,data.bairro,data.cidade+"/"+data.uf,data.cep].filter(Boolean).join(", ");
-      if(storefrontAddresses.length===0&&$("sfPrimaryAddress").checked){
-        const saved=await storefrontRequest("/api/storefront/addresses",{method:"POST",body:JSON.stringify({...data,principal:true})});
-        return {endereco:formatted,endereco_id:String(saved.id),endereco_dados:data};
-      }
       return {endereco:formatted,endereco_id:undefined,endereco_dados:data};
     }
 
@@ -889,28 +885,29 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       finally{checkoutSubmitting=false;finishProgress?.();}
     }
     function loadPixQr(value,targetId){const draw=()=>{const host=$(targetId);if(!host||typeof QRCode==="undefined")return;host.replaceChildren();new QRCode(host,{text:value,width:220,height:220,colorDark:"#23140d",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});};if(typeof QRCode!=="undefined"){draw();return;}let script=document.querySelector("script[data-pix-qr]");if(!script){script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";script.dataset.pixQr="1";script.onload=draw;document.head.append(script);}else script.addEventListener("load",draw,{once:true});}
+
     function renderStorefrontPaymentResult(result){
       const payment=result.pagamento||{},order=result.pedido||{};
       const qr=payment.qr_code?'<div class="storefront-qr" id="sfPixQr" role="img" aria-label="QR Code Pix do pedido"></div>':"";
       const pix=payment.qr_code?'<div class="storefront-field"><label for="sfPixCopyValue">Pix copia e cola</label><textarea class="sf-pix-code" id="sfPixCopyValue" readonly>'+esc(payment.qr_code)+'</textarea><button class="storefront-secondary" id="sfCopyPix" type="button">Copiar código Pix</button></div>':"";
       $("storefrontCheckoutForm").hidden=true;
-      $("sfPaymentResult").innerHTML='<div class="storefront-status"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor do pagamento: '+money(order.total)+'<br>+'Status do pagamento: '+esc(payment.status||"aguardando confirmação")+'<br><span id="sfLiveStatus">Aguardando confirmação do pagamento...</span></div>'+qr+pix+(payment.ticket_url?'<div class="storefront-actions"><a class="storefront-primary" href="'+esc(payment.ticket_url)+'" target="_blank" rel="noopener">Abrir pagamento</a></div>':"")+'<section class="sf-payment-steps"><h3>Acompanhe seu pedido</h3><ol><li>Pedido recebido</li><li>Pagamento confirmado</li><li>Em preparação</li><li>Pedido pronto</li><li>Em rota ou disponível para retirada</li><li>Pedido concluído</li></ol></section><div class="storefront-actions"><a class="storefront-primary" href="/minha-conta.html?pedido='+encodeURIComponent(order.codigo)+'">Acompanhar pedido no painel</a></div><p>O status será atualizado no painel conforme cada etapa avançar.</p>';
+      $("sfPaymentResult").innerHTML='<div class="storefront-status"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor: '+money(order.total)+'<br>Status do pagamento: Pendente<br><span id="sfLiveStatus">Aguardando confirmação manual após conferência do crédito no Nubank PJ.</span></div>'+qr+pix+'<section class="sf-payment-steps"><h3>Próximas etapas</h3><ol><li>Pedido recebido</li><li>Cliente realiza o Pix</li><li>Loja confere o crédito no extrato e confirma manualmente</li><li>Pedido segue para preparação</li></ol></section><div class="storefront-actions"><a class="storefront-primary" href="/minha-conta.html?pedido='+encodeURIComponent(order.codigo)+'">Acompanhar pedido no painel</a></div><p>Não envie um novo pagamento se já realizou o Pix. Aguarde a confirmação da loja.</p>';
       if(payment.qr_code)loadPixQr(payment.qr_code,"sfPixQr");
       $("sfCopyPix")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);showToast("Código Pix copiado.");}catch{$("sfPixCopyValue")?.select();showToast("Selecione e copie o código Pix.");}});
       if(order.codigo){
-        let previousStatus=String(payment.status||order.status||"").toLowerCase();
+        let previousStatus="pending";
         if(activeStorefrontEvents)window.clearInterval(activeStorefrontEvents);
         activeStorefrontEvents=window.setInterval(async()=>{
           if(document.hidden)return;
           try{
-            const current=window.ArrudaPerformance?await window.ArrudaPerformance.retryRequest(()=>storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo)),{delaySeconds:5}):await storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo));
-            const nextStatus=String(current.pedido.pagamento_status||current.pedido.status||"").toLowerCase();
-            const liveStatus=$("sfLiveStatus");
-            if(liveStatus)liveStatus.textContent="Pedido: "+current.pedido.status+" · Pagamento: "+(current.pedido.pagamento_status||"aguardando");
-            if(nextStatus&&nextStatus!==previousStatus){previousStatus=nextStatus;window.ArrudaPerformance?.toast("Atualização do pedido "+order.codigo+": "+(current.pedido.pagamento_status||current.pedido.status)+".");}
-            if(["approved","paid","recebido","processed","rejected","cancelled","canceled","failed","concluido","concluído"].includes(nextStatus)){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
+            const current=await storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo));
+            const nextStatus=String(current.pedido.pagamento_status||"pending").toLowerCase();
+            const live=$("sfLiveStatus");
+            if(live)live.textContent=nextStatus==="confirmed"?"Pagamento confirmado pela loja.": "Pagamento: "+(current.pedido.pagamento_status||"pendente")+" · aguardando conferência manual.";
+            if(nextStatus!==previousStatus){previousStatus=nextStatus;window.ArrudaPerformance?.toast("Status do pagamento atualizado: "+nextStatus+".");}
+            if(["confirmed","processed","recebido","rejected","cancelled","expired","failed"].includes(nextStatus)){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
           }catch(error){console.warn("Acompanhamento do pedido:",error.message);}
-        },7000);
+        },8000);
       }
     }
     function checkout(){if(!cart.length)return;openOnlineCheckout();}
