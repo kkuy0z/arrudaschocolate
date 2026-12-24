@@ -336,7 +336,7 @@ const paymentSettings=async()=>({maxInstallments:1,passFeeToCustomer:false,insta
       const [[exchange]] = await pool.execute("SELECT cliente_id FROM storefront_oauth_codes WHERE code_hash=? AND expires_at>UTC_TIMESTAMP() LIMIT 1", [hashCode(code)]);
       if (!exchange) return res.status(401).json({ erro: "A autenticação expirou. Tente novamente." });
       await pool.execute("DELETE FROM storefront_oauth_codes WHERE code_hash=?", [hashCode(code)]);
-      const [[customer]] = await pool.execute("SELECT id,nome,email,telefone,mercado_pago_customer_id FROM clientes WHERE id=? AND ativo=TRUE LIMIT 1", [exchange.cliente_id]);
+      const [[customer]] = await pool.execute("SELECT id,nome,email,telefone FROM clientes WHERE id=? AND ativo=TRUE LIMIT 1", [exchange.cliente_id]);
       if (!customer) return res.status(401).json({ erro: "Conta não encontrada." });
       await setCustomerSession(res, customer);
       res.json({ cliente: customer });
