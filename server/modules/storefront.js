@@ -278,6 +278,7 @@ module.exports = function registerStorefront(app, pool) {
 
   app.get("/api/storefront/addresses", customerAuth, async (req, res, next) => {
     try {
+      await authTablesReady;
       const [rows] = await pool.execute("SELECT id,cep,rua,numero,complemento,bairro,cidade,uf,principal FROM storefront_customer_addresses WHERE cliente_id=? ORDER BY principal DESC,id DESC", [req.customer.id]);
       res.json(rows);
     } catch (error) { next(error); }
@@ -285,6 +286,7 @@ module.exports = function registerStorefront(app, pool) {
 
   app.post("/api/storefront/addresses", customerAuth, async (req, res, next) => {
     try {
+      await authTablesReady;
       const b=req.body||{};
       const values=[String(b.cep||"").replace(/\\D/g,"").slice(0,8),String(b.rua||"").trim().slice(0,180),String(b.numero||"").trim().slice(0,20),String(b.complemento||"").trim().slice(0,100),String(b.bairro||"").trim().slice(0,100),String(b.cidade||"").trim().slice(0,100),String(b.uf||"").trim().toUpperCase().slice(0,2)];
       if(values[0].length!==8||values[1].length<2||!values[2]||values[4].length<2||values[5].length<2||values[6].length!==2) return res.status(400).json({erro:"Confira CEP, rua, número, bairro, cidade e UF."});
@@ -297,6 +299,7 @@ module.exports = function registerStorefront(app, pool) {
 
   app.put("/api/storefront/addresses/:id", customerAuth, async (req,res,next)=>{
     try{
+      await authTablesReady;
       const b=req.body||{};
       const values=[String(b.cep||"").replace(/\\D/g,"").slice(0,8),String(b.rua||"").trim().slice(0,180),String(b.numero||"").trim().slice(0,20),String(b.complemento||"").trim().slice(0,100),String(b.bairro||"").trim().slice(0,100),String(b.cidade||"").trim().slice(0,100),String(b.uf||"").trim().toUpperCase().slice(0,2)];
       if(values[0].length!==8||values[1].length<2||!values[2]||values[4].length<2||values[5].length<2||values[6].length!==2) return res.status(400).json({erro:"Confira os campos obrigatórios do endereço."});
@@ -312,6 +315,7 @@ module.exports = function registerStorefront(app, pool) {
 
   app.delete("/api/storefront/addresses/:id", customerAuth, async (req,res,next)=>{
     try{
+      await authTablesReady;
       const [result]=await pool.execute("DELETE FROM storefront_customer_addresses WHERE id=? AND cliente_id=?",[Number(req.params.id),req.customer.id]);
       if(!result.affectedRows)return res.status(404).json({erro:"Endereço não encontrado."});
       res.json({removido:true});
@@ -320,6 +324,7 @@ module.exports = function registerStorefront(app, pool) {
 
   app.patch("/api/storefront/addresses/:id/primary", customerAuth, async (req,res,next)=>{
     try{
+      await authTablesReady;
       const id=Number(req.params.id);
       const [[owned]]=await pool.execute("SELECT id FROM storefront_customer_addresses WHERE id=? AND cliente_id=? LIMIT 1",[id,req.customer.id]);
       if(!owned)return res.status(404).json({erro:"Endereço não encontrado."});
