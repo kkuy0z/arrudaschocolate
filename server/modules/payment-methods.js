@@ -27,7 +27,7 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
     } catch (error) { next(error); }
   });
 
-  // Consulta administrativa somente leitura; não há cadastro ou edição de gateways.
+  // Consulta administrativa somente leitura; o único método exposto é Pix Nubank PJ.
   app.get("/api/admin/payment-methods", authenticate, adminAllowed, async (_req, res, next) => {
     try {
       const [rows] = await pool.execute("SELECT * FROM payment_methods WHERE name='Pix Nubank PJ' AND provider='nubank_pix' AND category='pix' AND payment_type='ONLINE' ORDER BY id");
