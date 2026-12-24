@@ -728,7 +728,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
     try {
       await pixSchemaReady;
       const [expired] = await pool.execute(
-        "SELECT a.id,p.codigo,p.cliente_nome,p.cliente_email,p.total FROM storefront_payment_attempts a INNER JOIN pedidos p ON p.id=a.pedido_id WHERE a.status='pending' AND a.expires_at IS NOT NULL AND a.expires_at<=UTC_TIMESTAMP() AND a.confirmed_at IS NULL AND a.payment_recorded_at IS NULL ORDER BY a.expires_at ASC LIMIT 100"
+        "SELECT a.id,p.codigo,p.cliente_nome,p.cliente_email,p.total FROM storefront_payment_attempts a INNER JOIN pedidos p ON p.id=a.pedido_id WHERE a.status='pending' AND p.status='pendente' AND a.expires_at IS NOT NULL AND a.expires_at<=UTC_TIMESTAMP() AND a.confirmed_at IS NULL AND a.payment_recorded_at IS NULL ORDER BY a.expires_at ASC LIMIT 100"
       );
       for (const attempt of expired) {
         const [changed] = await pool.execute(
