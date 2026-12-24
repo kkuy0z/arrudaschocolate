@@ -977,7 +977,7 @@ module.exports = function registerStorefront(app, pool) {
             notification_url: (baseUrl() || "https://arrudaschocolates.com.br") + "/api/webhooks/mercadopago"
           })
         }); } catch (error) {
-          if (method === "credito" && installments > 1) throw Object.assign(new Error("O Mercado Pago não aceitou essa quantidade de parcelas. Volte ao checkout e escolha outra opção de parcelamento."), { status: 422 });
+          if (method === "credito" && installments > 1 && /installment|parcel/i.test(JSON.stringify(error.provider || error.message || ""))) throw Object.assign(new Error("O Mercado Pago não aceitou essa quantidade de parcelas. Volte ao checkout e escolha outra opção de parcelamento."), { status: 422 });
           throw error;
         }
         payment = mpPayment;
