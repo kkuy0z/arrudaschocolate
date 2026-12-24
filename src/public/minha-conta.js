@@ -195,7 +195,7 @@
   async function refresh(){
     if(!$("accountArea")||$("accountArea").hidden||!token())return;
     const skeleton='<div class="ac-skeleton ac-skeleton-line"></div><div class="ac-skeleton ac-skeleton-line short"></div><div class="ac-skeleton ac-skeleton-line"></div>';
-    ["dashboardOrders","addressList","paymentsList","trackingContent"].forEach(id=>{const host=$(id);if(host&&!host.childElementCount)host.innerHTML=skeleton;});
+    ["dashboardOrders","addressList","paymentsList","trackingContent"].forEach(id=>{const host=$(id);if(host)host.innerHTML=skeleton;});
     const finish=window.ArrudaPerformance?.startProgress("Carregando sua conta…");
     try{await Promise.all([loadOrders(),loadProfile(),loadAddresses(),loadPayments()]);}
     catch(error){
