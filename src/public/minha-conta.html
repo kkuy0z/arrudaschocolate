@@ -166,6 +166,7 @@
           <div class="field" id="codeWrap" hidden><label for="code">Código de verificação</label><input id="code" name="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Digite o código de 6 dígitos"></div>
           <p class="muted otp-hint" id="otpHint" hidden>Enviamos um código para seu e-mail. Ele expira em 10 minutos.</p>
           <p class="error" id="authError" role="alert" aria-live="polite"></p>
+          <p class="auth-recovery"><a href="mailto:contato@arrudaschocolates.com.br?subject=Recuperar%20acesso%20-%20Arruda%27s%20Chocolates">Não consigo entrar / Recuperar acesso</a></p>
           <button class="primary auth-submit" id="authSubmit" type="submit">Enviar código por e-mail</button>
           <div class="otp-actions" id="otpActions" hidden><button type="button" class="text-button" id="changeEmail">Alterar e-mail</button><button type="button" class="text-button" id="resendCode">Reenviar código</button></div>
         </form>
@@ -217,7 +218,7 @@
             <div class="section-heading"><span class="eyebrow">CADASTRO</span><h2>Meus dados</h2><p class="muted">Mantenha seus dados de contato atualizados.</p></div>
             <form id="profileForm" class="data-card form-grid">
               <label class="form-field"><span>Nome</span><input id="profileName" name="nome" maxlength="160" required></label>
-              <label class="form-field"><span>E-mail</span><input id="profileEmail" name="email" type="email" readonly aria-describedby="emailHelp"><small id="emailHelp">O e-mail vinculado à autenticação não pode ser alterado aqui.</small></label>
+              <label class="form-field"><span>E-mail</span><input id="profileEmail" name="email" type="email" readonly aria-describedby="emailHelp"><small id="emailHelp">Para alterar, acesse a seção Segurança e confirme o novo endereço por código.</small></label>
               <label class="form-field"><span>Telefone</span><input id="profilePhone" name="telefone" type="tel" maxlength="40" autocomplete="tel"></label>
               <div class="form-footer"><p id="profileFeedback" class="feedback" role="status"></p><button class="primary" type="submit">Salvar alterações</button></div>
             </form>
@@ -247,6 +248,7 @@
           <section class="account-section" id="section-security">
             <div class="section-heading"><span class="eyebrow">PROTEÇÃO</span><h2>Segurança</h2><p class="muted">Confira como sua conta está vinculada.</p></div>
             <div class="data-card security-card">
+              <div class="email-change-card"><strong>Alterar e-mail da conta</strong><p class="muted">Informe um novo endereço. Enviaremos um código para confirmar que você tem acesso a ele.</p><form id="changeAccountEmailForm" class="form-grid"><label class="form-field"><span>Novo e-mail</span><input id="newAccountEmail" type="email" autocomplete="email" maxlength="190" required placeholder="novo@email.com"></label><label class="form-field" id="changeEmailCodeWrap" hidden><span>Código enviado ao novo e-mail</span><input id="changeAccountEmailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label><p id="changeAccountEmailFeedback" class="feedback" role="status" aria-live="polite"></p><div class="form-footer"><button class="primary" id="changeAccountEmailSubmit" type="submit">Enviar código</button></div></form></div>
               <div><strong>Métodos de acesso vinculados</strong><p class="muted">Gerencie os provedores associados à sua conta.</p><div id="authMethodsList" class="auth-methods-list"><p class="muted">Carregando métodos de acesso…</p></div><p id="authMethodsFeedback" class="feedback" role="status" aria-live="polite"></p></div>
               <div class="security-note">O acesso por e-mail é necessário para manter a conta. O acesso Google pode ser desvinculado quando estiver registrado.</div>
               <button class="secondary" id="logoutSecurity" type="button">Sair da conta</button>
@@ -498,3 +500,14 @@
   <script src="/performance.js?v=20261224-speed-1" defer></script>
 </body>
 </html>
+<style>
+/* Ajustes pontuais de autenticação e conteúdo vazio. */
+.intro-logo-frame,.intro-logo{border:0!important;outline:0!important;box-shadow:none!important;filter:none!important;animation:none!important;transition:none!important}
+.intro-logo-frame{background:transparent!important;border-radius:0!important}
+.intro-logo{transform:none!important}
+.auth-recovery{margin:12px 0 0;text-align:center;font-size:11px;line-height:1.6}
+.auth-recovery a{color:#5e8b7e;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.email-change-card{grid-column:1/-1;padding:16px;border:1px solid #e5d9cc;border-radius:12px;background:#faf6f2}
+.email-change-card>strong{font-size:14px}.email-change-card .form-grid{margin-top:10px}
+@media(max-width:360px){.email-change-card{padding:12px}.auth-recovery{font-size:10px}}
+</style>
