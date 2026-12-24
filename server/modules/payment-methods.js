@@ -21,14 +21,14 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `).then(async () => {
     const seeds = [
-      ["Pix Online","pix","ONLINE","mercadopago",1],
+      ["Pix Online","pix","ONLINE","manual",1],
       ["Cartão de Crédito Online","credit","ONLINE","mercadopago",0],
       ["Dinheiro na Entrega / Retirada","cash","OFFLINE","manual",1],
       ["Cartão na Entrega / Retirada","debit","OFFLINE","manual",1],
     ];
     for (const [name, category, type, provider, active] of seeds) {
       await pool.execute(
-        "INSERT INTO payment_methods(name,category,payment_type,provider,active,max_installments) VALUES(?,?,?,?,?,1) ON DUPLICATE KEY UPDATE category=VALUES(category),payment_type=VALUES(payment_type),provider=VALUES(provider)",
+        "INSERT INTO payment_methods(name,category,payment_type,provider,active,max_installments) VALUES(?,?,?,?,?,1) ON DUPLICATE KEY UPDATE category=VALUES(category),payment_type=VALUES(payment_type),provider=VALUES(provider),active=VALUES(active)",
         [name, category, type, provider, active],
       );
     }
@@ -51,8 +51,10 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
     const maxInstallments = Number(body?.maxInstallments || 1);
     if (!name || name.length > 120) return "Informe um nome de até 120 caracteres.";
     if (!allowedCategories.has(category) || !allowedTypes.has(paymentType) || !allowedProviders.has(provider)) return "Categoria, tipo ou provedor inválido.";
-    if ((paymentType === "ONLINE") !== (provider === "mercadopago")) return "O provedor deve ser Mercado Pago para formas online e manual para formas offline.";
-    if (category === "pix" && (paymentType !== "ONLINE" || provider !== "mercadopago")) return "Pix deve usar o provedor online Mercado Pago.";
+    if (category === "pix" && (paymentType !== "ONLINE" || provider !== "manual")) return "Pix deve usar a configuração manual da chave Nubank PJ.";
+    if (category === "credit" && (paymentType !== "ONLINE" || provider !== "mercadopago")) return "Cartão online exige Mercado Pago.";
+    if (category !== "pix" && paymentType === "ONLINE" && provider !== "mercadopago") return "Esta forma online exige um provedor compatível.";
+    if (category !== "pix" && paymentType === "OFFLINE" && provider !== "manual") return "Esta forma offline deve usar confirmação manual.";
     if (category === "cash" && paymentType !== "OFFLINE") return "Dinheiro deve ser uma forma offline.";
     if (!Number.isInteger(maxInstallments) || maxInstallments < 1 || maxInstallments > 12) return "Informe de 1 a 12 parcelas.";
     return null;
