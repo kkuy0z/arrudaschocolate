@@ -1,8 +1,11 @@
 USE arrudas_chocolates;
 
 -- Somente métodos online Mercado Pago permanecem ativos.
-UPDATE payment_methods SET name='Pix Online',payment_type='ONLINE',provider='mercadopago',active=1,max_installments=1
-WHERE category='pix' ORDER BY id LIMIT 1;
+UPDATE payment_methods SET payment_type='ONLINE',provider='mercadopago',active=1,max_installments=1
+WHERE name='Pix Online' AND category='pix';
+INSERT INTO payment_methods(name,category,payment_type,provider,active,max_installments)
+SELECT 'Pix Online','pix','ONLINE','mercadopago',1,1
+WHERE NOT EXISTS(SELECT 1 FROM payment_methods WHERE name='Pix Online');
 UPDATE payment_methods SET active=0 WHERE category='pix' AND name<>'Pix Online';
 UPDATE payment_methods SET payment_type='ONLINE',provider='mercadopago',active=1,max_installments=6
 WHERE category='credit' ORDER BY id LIMIT 1;
