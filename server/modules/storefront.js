@@ -640,31 +640,5 @@ module.exports = function registerStorefront(app, pool) {
     } catch (error) { next(error); }
   });
 
-  app.get("/api/storefront/orders/:code/events", async (req, res) => {
-    const token = String(req.query.token || "");
-    let customerId;
-    try {
-      const payload = jwt.verify(token, secret);
-      if (payload.role !== "customer") throw new Error("invalid");
-      customerId = Number(payload.id);
-    } catch { return res.status(401).end(); }
-    const code = String(req.params.code).slice(0, 32);
-    res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache, no-transform");
-    res.setHeader("Connection", "keep-alive");
-    res.flushHeaders?.();
-    let last = "";
-    const send = async () => {
-      const [[row]] = await pool.execute(
-        "SELECT p.codigo,p.status,p.total,a.status pagamento_status FROM pedidos p LEFT JOIN storefront_payment_attempts a ON a.pedido_id=p.id WHERE p.codigo=? AND p.cliente_id=? LIMIT 1",
-        [code, customerId]
-      );
-      if (!row) { res.write("event: error\ndata: {}\n\n"); return; }
-      const state = JSON.stringify(row);
-      if (state !== last) { last = state; res.write("event: update\ndata: " + state + "\n\n"); }
-    };
-    const timer = setInterval(() => send().catch(() => {}), 4000);
-    req.on("close", () => clearInterval(timer));
-    send().catch(() => {});
-  });
+
 };
