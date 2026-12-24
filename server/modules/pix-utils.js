@@ -29,6 +29,13 @@ function normalizeMerchant(value, maxLength) {
     .slice(0, maxLength);
 }
 
+function normalizePixCity(value) {
+  let city = String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+    .toUpperCase().replace(/[^A-Z0-9 ]/g, " ").replace(/\\s+/g, " ").trim();
+  if (city === "SAO BERNARDO DO CAMPO") city = "SAO BERNARDO";
+  return city;
+}
+
 function buildPixPayload({ key, merchantName, merchantCity, amount, txid }) {
   const pixKey = String(key || "").trim();
   const name = normalizeMerchant(merchantName, 25);
@@ -62,4 +69,4 @@ function validatePixPayload(payload) {
   return payload.startsWith("000201") && payload.includes("BR.GOV.BCB.PIX");
 }
 
-module.exports = { buildPixPayload, crc16, validatePixPayload };
+module.exports = { buildPixPayload, crc16, normalizePixCity, validatePixPayload };
