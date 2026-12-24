@@ -378,8 +378,8 @@
     }
     state.payments.forEach(payment=>{
       const row=safeText("article","","payment-row"),left=safeText("div","","payment-row-main"),right=safeText("div","","payment-right");
-      const method=normalize(payment.metodo)==="pix"?"Pix":"Cartão"+(payment.card_last_four?" •••• "+payment.card_last_four:"");
-      left.append(safeText("strong","Pedido "+(payment.codigo||payment.external_reference)),safeText("small",date(payment.criado_em||payment.pedido_criado_em)+" · "+method));
+      const method=normalize(payment.metodo)==="pix"?"Pix":(payment.payment_method_type==="debit_card"?"Débito":"Crédito")+(payment.card_last_four?" •••• "+payment.card_last_four:"");
+      left.append(safeText("strong","Pedido "+(payment.codigo||payment.external_reference)),safeText("small",date(payment.criado_em||payment.pedido_criado_em)+" · "+method+(Number(payment.installments)>1?" · "+payment.installments+"x":"")+(Number(payment.fee_amount)>0?" · Taxa "+money(payment.fee_amount):"")));
       right.append(safeText("strong",money(payment.amount)),safeText("span",paymentStatusLabel(payment),"status-chip "+paymentStatusClass(payment)));
       const receipt=safeText("button","Ver comprovante","inline-action");receipt.type="button";receipt.addEventListener("click",()=>openReceipt(payment));right.append(receipt);
       if(payment.ticket_url){const link=safeText("a","Abrir pagamento","payment-external-link");link.href=payment.ticket_url;link.target="_blank";link.rel="noopener noreferrer";right.append(link);}
@@ -388,7 +388,7 @@
   }
 
   async function loadPaymentPreference(){
-    const preference=await api("/api/storefront/payment-preference");$("preferredPaymentMethod").value=preference.metodo==="credito"?"credito":"pix";
+    const preference=await api("/api/storefront/payment-preference");$("preferredPaymentMethod").value=["credito","debito"].includes(preference.metodo)?preference.metodo:"pix";
   }
   $("preferredPaymentMethod")?.addEventListener("change",async event=>{
     const select=event.currentTarget,feedback=$("paymentPreferenceFeedback"),previous=select.value;select.disabled=true;feedback.textContent="Salvando preferência…";feedback.classList.remove("error");
