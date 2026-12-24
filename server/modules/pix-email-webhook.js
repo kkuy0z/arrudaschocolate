@@ -92,9 +92,10 @@ function registerPixEmailWebhook(app, pool) {
       return res.status(400).json({ erro: "Dados do aviso Pix inválidos ou autenticação do remetente insuficiente." });
     }
 
-    const connection = await pool.getConnection();
+    let connection = null;
     let notification = null;
     try {
+      connection = await pool.getConnection();
       await connection.beginTransaction();
       try {
         await connection.execute(
@@ -193,7 +194,7 @@ function registerPixEmailWebhook(app, pool) {
       console.error("[PixEmail] processing_failed code=" + String(error.code || "unknown"));
       return res.status(500).json({ erro: "Falha ao processar o aviso Pix; tente novamente." });
     } finally {
-      connection.release();
+      if (connection) connection.release();
     }
   });
 }
