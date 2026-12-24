@@ -748,8 +748,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       }catch(error){if(popup)popup.close();showToast(error.message||"Falha ao abrir o aplicativo.");}
     }
 
-    let storefrontCustomer=null,mpCardForm=null,mpInstance=null,mpSavedSecurityField=null,activeStorefrontEvents=null;
-    let savedCards=[],selectedSavedCardId="";
+    let storefrontCustomer=null,activeStorefrontEvents=null;
     const storefrontModal=()=>$("storefrontModal");
     let storefrontOpener=null;
     function storefrontShow(html){
@@ -761,9 +760,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     }
     function storefrontClose(){
       const modal=storefrontModal();modal.hidden=true;modal.replaceChildren();syncBodyLock();
-      if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}
-      if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}
-      if(storefrontOpener?.isConnected)storefrontOpener.focus();
+if(storefrontOpener?.isConnected)storefrontOpener.focus();
       storefrontOpener=null;
     }
     async function storefrontRequest(url,options={}){const response=await fetch(url,{...options,credentials:"include",headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok){const error=new Error(data.erro||"Não foi possível concluir a solicitação.");error.status=response.status;error.url=url;throw error;}return data;}
@@ -897,7 +894,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       const qr=payment.qr_code?'<div class="storefront-qr" id="sfPixQr" role="img" aria-label="QR Code Pix do pedido"></div>':"";
       const pix=payment.qr_code?'<div class="storefront-field"><label for="sfPixCopyValue">Pix copia e cola</label><textarea class="sf-pix-code" id="sfPixCopyValue" readonly>'+esc(payment.qr_code)+'</textarea><button class="storefront-secondary" id="sfCopyPix" type="button">Copiar código Pix</button></div>':"";
       $("storefrontCheckoutForm").hidden=true;
-      $("sfPaymentResult").innerHTML='<div class="storefront-status"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor do pagamento: '+money(order.total)+'<br>'+(Number(payment.installments)>1?("Parcelamento: "+Number(payment.installments)+"x<br>"):"")+(Number(payment.fee_amount)>0?("Taxa de parcelamento: "+money(payment.fee_amount)+"<br>"):"")+(payment.fee_percent>0&&!payment.fee_amount?"Taxa de parcelamento absorvida pela loja<br>":"")+'Status do pagamento: '+esc(payment.status||"aguardando confirmação")+'<br><span id="sfLiveStatus">Aguardando confirmação do pagamento...</span></div>'+qr+pix+(payment.ticket_url?'<div class="storefront-actions"><a class="storefront-primary" href="'+esc(payment.ticket_url)+'" target="_blank" rel="noopener">Abrir pagamento</a></div>':"")+'<section class="sf-payment-steps"><h3>Acompanhe seu pedido</h3><ol><li>Pedido recebido</li><li>Pagamento confirmado</li><li>Em preparação</li><li>Pedido pronto</li><li>Em rota ou disponível para retirada</li><li>Pedido concluído</li></ol></section><div class="storefront-actions"><a class="storefront-primary" href="/minha-conta.html?pedido='+encodeURIComponent(order.codigo)+'">Acompanhar pedido no painel</a></div><p>O status será atualizado no painel conforme cada etapa avançar.</p>';
+      $("sfPaymentResult").innerHTML='<div class="storefront-status"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor do pagamento: '+money(order.total)+'<br>+'Status do pagamento: '+esc(payment.status||"aguardando confirmação")+'<br><span id="sfLiveStatus">Aguardando confirmação do pagamento...</span></div>'+qr+pix+(payment.ticket_url?'<div class="storefront-actions"><a class="storefront-primary" href="'+esc(payment.ticket_url)+'" target="_blank" rel="noopener">Abrir pagamento</a></div>':"")+'<section class="sf-payment-steps"><h3>Acompanhe seu pedido</h3><ol><li>Pedido recebido</li><li>Pagamento confirmado</li><li>Em preparação</li><li>Pedido pronto</li><li>Em rota ou disponível para retirada</li><li>Pedido concluído</li></ol></section><div class="storefront-actions"><a class="storefront-primary" href="/minha-conta.html?pedido='+encodeURIComponent(order.codigo)+'">Acompanhar pedido no painel</a></div><p>O status será atualizado no painel conforme cada etapa avançar.</p>';
       if(payment.qr_code)loadPixQr(payment.qr_code,"sfPixQr");
       $("sfCopyPix")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);showToast("Código Pix copiado.");}catch{$("sfPixCopyValue")?.select();showToast("Selecione e copie o código Pix.");}});
       if(order.codigo){
