@@ -17,6 +17,7 @@ module.exports = function registerStorefront(app, pool) {
   const paymentSettings = async () => {
     const defaults = { maxInstallments: Math.min(12, Math.max(1, Number(process.env.MAX_INSTALLMENTS || 6))), passFeeToCustomer: String(process.env.PASS_FEE_TO_CUSTOMER || "false").toLowerCase() === "true", installmentFeeTable: {} };
     try {
+      if (app.locals.paymentSettingsReady) await app.locals.paymentSettingsReady;
       const [[row]] = await pool.execute("SELECT settings_json FROM payment_settings WHERE id=1");
       const saved = row?.settings_json ? (typeof row.settings_json === "string" ? JSON.parse(row.settings_json) : row.settings_json) : {};
       return { ...defaults, ...saved, installmentFeeTable: { ...defaults.installmentFeeTable, ...(saved.installmentFeeTable || {}) } };
