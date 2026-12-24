@@ -47,6 +47,7 @@ A aplicação inicia em `http://localhost:3000`. O health check é `GET /health`
 | `MERCADO_PAGO_ACCESS_TOKEN` | Sim para cobrança | Token privado do Mercado Pago. |
 | `MERCADO_PAGO_PUBLIC_KEY` | Sim para checkout no navegador | Chave pública do Mercado Pago. |
 | `MERCADO_PAGO_WEBHOOK_SECRET` | Sim para validar webhook | Segredo de assinatura de webhook. |
+| `PAYMENT_MODE` | Não | Use `mock` somente em staging isolado com `NODE_ENV=staging`; nunca em produção. |
 | `DELIVERY_FEE` | Não | Taxa de entrega padrão; padrão zero. |
 | `GATEWAY_PORT` | Não | Porta HTTP adicional opcional, normalmente vazia no Render. |
 | `NODE_ENV` | Não local | Use `development` localmente. |
@@ -63,11 +64,34 @@ npm audit --audit-level=critical
 
 O GitHub Actions executa verificações de sintaxe, testes estáticos de segurança e auditoria de dependências a cada push/PR.
 
-Para smoke tests contra uma instância já iniciada:
+Para smoke tests contra produção:
 
 ```bash
-SMOKE_BASE_URL=https://arrudaschocolates.com.br npm run smoke
+npm run smoke:prod
 ```
+
+Para apontar o smoke test a outro ambiente, informe a URL:
+
+```bash
+npm run smoke -- https://staging.exemplo.com
+```
+
+### Teste integrado de pedidos e pagamentos (staging)
+
+O fluxo de integração usa somente `PAYMENT_MODE=mock`, sem chamadas ao Mercado Pago e sem cobranças. Configure um serviço Render separado, com banco de staging isolado, `NODE_ENV=staging` e `PAYMENT_MODE=mock`. Não copie o banco de produção e não configure credenciais de pagamento reais nesse serviço.
+
+O teste precisa de um token de cliente e um token administrativo de staging, além de ao menos um produto disponível:
+
+```bash
+set INTEGRATION_BASE_URL=https://seu-staging.onrender.com
+set INTEGRATION_CUSTOMER_TOKEN=token-de-cliente-staging
+set INTEGRATION_ADMIN_TOKEN=token-admin-staging
+npm run test:integration
+```
+
+O script cria um pedido de teste com retirada, simula a confirmação do pagamento e percorre os estados `pendente → confirmado → em_producao → pronto → saiu_entrega → concluido`. Ele interrompe a execução se a API não declarar `testMode: true`. Execute apenas em staging: o teste cria um pedido real no banco de teste.
+
+Para voltar à produção, remova `PAYMENT_MODE` (ou deixe-o vazio), defina `NODE_ENV=production` e configure as credenciais reais do Mercado Pago somente no serviço de produção. O servidor recusa iniciar se `PAYMENT_MODE=mock` estiver combinado com `NODE_ENV=production`.
 
 O smoke test valida health check, páginas públicas, sitemap e bloqueio de uma rota privada sem token.
 
@@ -96,5 +120,5 @@ O site deve apontar para o domínio configurado no Render. Não altere MX, SPF, 
 ## Limitações e operações sensíveis
 
 - O login de cliente atual é passwordless (OTP/Google); não existe senha convencional para redefinir.
-- Exclusão de conta/dados precisa de política de retenção e tratamento das referências de pedidos/pagamentos antes de habilitar remoção definitiva.
+- A exclusão da conta exige OTP por e-mail e confirmação textual. A conta é desativada; endereços, métodos de acesso e dados de contato em pedidos históricos são removidos/anonimizados. Pedidos financeiros são preservados. Pedidos em andamento bloqueiam a exclusão até conclusão ou cancelamento. A remoção de dados mantidos pelo processador de pagamento é tentada pela API; falhas externas são sinalizadas para acompanhamento.
 - Alterações de variáveis, DNS, credenciais OAuth/Resend/Mercado Pago e migrações de produção exigem validação no respectivo painel.
