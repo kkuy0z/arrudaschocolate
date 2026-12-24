@@ -21,14 +21,14 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `).then(async () => {
     const seeds = [
-      ["Pix Online","pix","ONLINE","mercadopago",1],
-      ["Cartão de Crédito Online","credit","ONLINE","mercadopago",1],
-      ["Cartão de Débito Online","debit","ONLINE","mercadopago",1],
+      ["Pix Online","pix","ONLINE","mercadopago",1,1],
+      ["Cartão de Crédito Online","credit","ONLINE","mercadopago",1,6],
+      ["Cartão de Débito Online","debit","ONLINE","mercadopago",1,1],
     ];
-    for (const [name, category, type, provider, active] of seeds) {
+    for (const [name, category, type, provider, active, maxInstallments] of seeds) {
       await pool.execute(
-        "INSERT INTO payment_methods(name,category,payment_type,provider,active,max_installments) VALUES(?,?,?,?,?,1) ON DUPLICATE KEY UPDATE category=VALUES(category),payment_type=VALUES(payment_type),provider=VALUES(provider)",
-        [name, category, type, provider, active],
+        "INSERT INTO payment_methods(name,category,payment_type,provider,active,max_installments) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE category=VALUES(category),payment_type=VALUES(payment_type),provider=VALUES(provider)",
+        [name, category, type, provider, active, maxInstallments],
       );
     }
     await pool.execute("UPDATE payment_methods SET active=0 WHERE payment_type='OFFLINE' OR provider='manual'");
