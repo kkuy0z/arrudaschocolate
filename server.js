@@ -471,6 +471,7 @@ require("./server/modules/management")(app, pool, autenticar);
 require("./server/modules/channels")(app, pool, autenticar);
 require("./server/modules/payment-methods")(app, pool, autenticar);
 require("./server/modules/storefront")(app, pool, autenticar);
+require("./server/modules/pix-email-webhook").registerPixEmailWebhook(app, pool);
 
 // Rotas inexistentes: API responde JSON; páginas web recebem uma tela amigável.
 app.use((req, res, next) => {
