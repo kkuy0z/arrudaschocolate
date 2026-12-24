@@ -350,3 +350,66 @@ body.payment-modal-open{overflow:hidden}
  #trackingContent .track-head-main{flex-basis:150px;}
  #trackingContent .track-cancel-button{width:100%;}
 }
+
+
+/* Ajustes pontuais da aba Pagamentos */
+.payment-security-note{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:4px;
+}
+.payment-security-note>strong,
+.payment-security-note>p{
+  display:block;
+  min-width:0;
+  margin:0;
+}
+.payment-security-note>strong{
+  line-height:1.4;
+}
+.payment-overview-card .status-chip,
+.payment-overview-card .summary-caption{
+  display:flex;
+  align-items:center;
+  min-height:30px;
+  margin-top:auto;
+}
+.payment-overview-card .summary-caption{
+  line-height:1.45;
+}
+@media(max-width:480px){
+  .payment-row{
+    align-items:stretch;
+    flex-direction:column;
+    gap:10px;
+  }
+  .payment-row-main{
+    width:100%;
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  .payment-right{
+    display:flex;
+    width:100%;
+    min-width:0;
+    align-items:center;
+    justify-content:flex-start;
+    flex-direction:row;
+    flex-wrap:wrap;
+    gap:8px 12px;
+  }
+  .payment-right>strong,
+  .payment-right>.status-chip,
+  .payment-right>.inline-action{
+    max-width:100%;
+  }
+  .payment-right>strong{
+    flex:0 0 auto;
+  }
+}
+@media(max-width:360px){
+  .payment-row{padding:12px;gap:9px}
+  .payment-right{column-gap:10px;row-gap:8px}
+  .payment-right>.inline-action{white-space:normal;overflow-wrap:anywhere}
+}
