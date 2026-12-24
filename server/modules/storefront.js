@@ -964,6 +964,7 @@ module.exports = function registerStorefront(app, pool) {
           status_detail: payment.status_detail || mpOrder.status_detail || null,
           qr_code: payment.payment_method?.qr_code || null,
           qr_code_base64: payment.payment_method?.qr_code_base64 || null,
+          expires_at: expiresAt,
           ticket_url: payment.payment_method?.ticket_url || null,
         },
       });
@@ -1042,6 +1043,8 @@ module.exports = function registerStorefront(app, pool) {
       );
       if (!attempt) return res.status(200).json({ received: true, ignored: true });
       const status = String(payment.status || "unknown");
+      const receivedAmount = Number(payment.transaction_amount);
+      if (String(payment.external_reference || "") !== reference || !Number.isFinite(receivedAmount) || Math.abs(receivedAmount - Number(attempt.amount)) > 0.009 || String(payment.currency_id || "BRL") !== "BRL") return res.status(200).json({ received: true, ignored: true, reason: "payment_mismatch" });
       if (status === "approved") {
         await pool.execute("UPDATE storefront_payment_attempts SET status=?,status_detail=?,payment_id=?,raw_response=? WHERE external_reference=? AND payment_recorded_at IS NULL", [status, payment.status_detail || null, paymentId, JSON.stringify(payment), reference]);
         await settlePayment(attempt.pedido_id, reference, attempt.metodo, paymentId, Number(attempt.amount));
@@ -1086,7 +1089,10 @@ module.exports = function registerStorefront(app, pool) {
           (SELECT a.status FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS pagamento_status,
           (SELECT a.metodo FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS metodo,
           (SELECT a.ticket_url FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS ticket_url,
-          (SELECT a.qr_code FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS qr_code
+          (SELECT a.qr_code FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS qr_code,
+          (SELECT a.qr_code_base64 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS qr_code_base64,
+          (SELECT a.expires_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS expires_at,
+          (SELECT a.payment_id FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS mp_payment_id
          FROM pedidos p
          WHERE p.codigo=? AND p.cliente_id=? LIMIT 1`,
         [String(req.params.code),req.customer.id]
