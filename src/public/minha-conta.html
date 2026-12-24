@@ -459,13 +459,15 @@
       $("accountArea").hidden=false;
       $("customerName").textContent=data.cliente.nome;
       $("customerEmail").textContent=data.cliente.email;
-      await Promise.all([loadCards(),loadOrders()]);
+      await Promise.allSettled([loadCards(),loadOrders()]);
+      return true;
       if(!window.accountOrdersTimer) window.accountOrdersTimer=window.setInterval(()=>{
         if(!document.hidden) loadOrders().catch(error=>console.warn("Atualização do histórico:",error.message));
       },4000);
     } catch(error) {
       $("authPanel").hidden=false; document.body.classList.add("auth-view"); $("accountArea").hidden=true;
       $("authError").textContent=/sessão|entre ou crie/i.test(error.message) ? "" : error.message;
+      return false;
     }
   }
 
@@ -499,13 +501,31 @@
     return false;
   }
 
-  function redirectAfterAuth(){
-    const params=new URLSearchParams(location.search);
-    if(params.get("return")==="checkout"||params.get("redirect")==="checkout") sessionStorage.setItem("arruda_after_auth","checkout");
-    if(sessionStorage.getItem("arruda_after_auth")==="checkout"){
-      sessionStorage.removeItem("arruda_after_auth");
-      location.replace("/cardapio.html?checkout=1");
+  async function redirectAfterAuth(){
+    try {
+      const session=await request("/api/storefront/me");
+      if(!session?.cliente)return false;
+    } catch(error) {
+      console.warn("[Auth] Retorno pós-login cancelado: sessão não confirmada.",error.message);
+      return false;
     }
+    const params=new URLSearchParams(location.search);
+    const requested=params.get("returnTo");
+    if(requested){
+      try{
+        const target=new URL(requested,location.origin);
+        if(target.origin===location.origin && target.pathname==="/cardapio.html" && target.searchParams.get("checkout")==="1"){
+          location.replace(target.pathname+target.search);
+          return true;
+        }
+      }catch{}
+    }
+    if(params.get("return")==="checkout"||params.get("redirect")==="checkout"||sessionStorage.getItem("arruda_after_auth")==="checkout"){
+      sessionStorage.removeItem("arruda_after_auth");
+      location.replace("/cardapio.html?checkout=1&from=login");
+      return true;
+    }
+    return false;
   }
   const initialParams=new URLSearchParams(location.search);
   if(initialParams.get("return")==="checkout"||initialParams.get("redirect")==="checkout") sessionStorage.setItem("arruda_after_auth","checkout");
