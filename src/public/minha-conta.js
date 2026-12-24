@@ -342,7 +342,7 @@
   function openReceipt(payment){
     const host=$("paymentReceiptContent");host.replaceChildren();
     const title=safeText("h3","Pedido "+(payment.codigo||payment.external_reference||"—"));title.className="receipt-order-code";host.append(title);
-    const rows=[["Data",date(payment.confirmed_at||payment.payment_recorded_at||payment.criado_em||payment.pedido_criado_em)],["Forma de pagamento","Pix Nubank PJ"],["Valor",money(payment.confirmed_amount||payment.amount)],["Situação",paymentStatusLabel(payment)],["Confirmado por",payment.confirmed_by||"Aguardando confirmação"],["Referência",payment.external_reference||"—"]];
+    const rows=[["Data",date(payment.confirmed_at||payment.payment_recorded_at||payment.criado_em||payment.pedido_criado_em)],["Forma de pagamento",payment.payment_provider==="nubank_pix"?"Pix Nubank PJ":normalize(payment.metodo)==="credito"?"Cartão de crédito (histórico)":normalize(payment.metodo)==="debito"?"Cartão de débito (histórico)":"Pix (histórico)"],["Valor",money(payment.confirmed_amount||payment.amount)],["Situação",paymentStatusLabel(payment)],["Confirmado por",payment.confirmed_by||"Aguardando confirmação"],["Referência",payment.external_reference||"—"]];
     const details=safeText("div","","receipt-details");
     rows.forEach(([label,value])=>{const line=safeText("div","","receipt-line");line.append(safeText("span",label),safeText("strong",value));details.append(line);});
     host.append(details);
@@ -354,7 +354,7 @@
   function closePaymentModal(id){const modal=$(id);if(modal)modal.hidden=true;if(!$("paymentReceiptModal")?.hidden)return;document.body.classList.remove("payment-modal-open");}
   async function loadPayments(){
     const rows=await api("/api/storefront/payments");state.payments=Array.isArray(rows)?rows:[];
-    const pending=state.payments.filter(isPendingPayment);
+    const pending=state.payments.filter(p=>isPendingPayment(p)&&p.payment_provider==="nubank_pix");
     const paid=state.payments.filter(isPaidPayment);
     const pendingAmount=pending.reduce((sum,p)=>sum+Number(p.amount||0),0);
     const paidAmount=paid.reduce((sum,p)=>sum+Number(p.amount||0),0);
@@ -378,7 +378,7 @@
     }
     state.payments.forEach(payment=>{
       const row=safeText("article","","payment-row"),left=safeText("div","","payment-row-main"),right=safeText("div","","payment-right");
-      const method="Pix Nubank PJ";
+      const method=payment.payment_provider==="nubank_pix"?"Pix Nubank PJ":normalize(payment.metodo)==="credito"?"Cartão de crédito (histórico)":normalize(payment.metodo)==="debito"?"Cartão de débito (histórico)":"Pix (histórico)";
       left.append(safeText("strong","Pedido "+(payment.codigo||payment.external_reference)),safeText("small",date(payment.criado_em||payment.pedido_criado_em)+" · "+method+(Number(payment.installments)>1?" · "+payment.installments+"x":"")+(Number(payment.fee_amount)>0?" · Taxa "+money(payment.fee_amount):"")));
       right.append(safeText("strong",money(payment.confirmed_amount||payment.amount)),safeText("span",paymentStatusLabel(payment),"status-chip "+paymentStatusClass(payment)));
       const receipt=safeText("button","Ver comprovante","inline-action");receipt.type="button";receipt.addEventListener("click",()=>openReceipt(payment));right.append(receipt);
