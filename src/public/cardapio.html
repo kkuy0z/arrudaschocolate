@@ -843,7 +843,13 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       if(data.numero.toLowerCase()!=="s/n"&&!/\\d/.test(data.numero))throw new Error("Informe o número do imóvel ou S/N.");
       const formatted=[data.rua,data.numero,data.complemento,data.bairro,data.cidade+"/"+data.uf,data.cep].filter(Boolean).join(", ");
       if(storefrontAddresses.length===0&&$("sfPrimaryAddress").checked){
-        const saved=await storefrontRequest("/api/storefront/addresses",{method:"POST",body:JSON.stringify({...data,principal:true})});
+        const saveAddress=confirm=>storefrontRequest("/api/storefront/addresses",{method:"POST",body:JSON.stringify({...data,principal:true,...(confirm?{confirmar_endereco:true}:{})})});
+        let saved;
+        try{saved=await saveAddress(false);}
+        catch(error){
+          if(!/correspondência exata|mapa|confirme/i.test(error.message)||!window.confirm(error.message+"\\n\\nDeseja confirmar e salvar este endereço como principal?"))throw error;
+          saved=await saveAddress(true);
+        }
         return {endereco:formatted,endereco_id:String(saved.id)};
       }
       return {endereco:formatted,endereco_id:undefined};
