@@ -1039,8 +1039,8 @@ module.exports = function registerStorefront(app, pool) {
       const payment = await mpRequest("/v1/payments/" + encodeURIComponent(paymentId));
       const reference = String(payment.external_reference || "");
       const [[attempt]] = await pool.execute(
-        "SELECT pedido_id,metodo,amount,external_reference FROM storefront_payment_attempts WHERE external_reference=? AND (payment_id=? OR provider_order_id=?) LIMIT 1",
-        [reference, paymentId, paymentId]
+        "SELECT pedido_id,metodo,amount,external_reference FROM storefront_payment_attempts WHERE external_reference=? LIMIT 1",
+        [reference]
       );
       if (!attempt) return res.status(200).json({ received: true, ignored: true });
       const status = String(payment.status || "unknown");
