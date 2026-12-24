@@ -66,3 +66,21 @@ body{background-color:#faf6f2}
  :where(.card,.order,.summary-card,.quick-card,.data-card,.panel,.cart-item,.cart-drawer,.sidebar,.modal,.checkout-modal,[role=dialog],button,a){animation:none!important;transition:none!important;scroll-behavior:auto!important}
  :where(.grid,.orders,.order-list,.quick-actions,.summary-grid) > :where(*){animation:none!important}
 }
+
+/* Ajustes de especificidade para os componentes existentes da vitrine e dos modais. */
+.card{transition:transform .2s var(--ac-ease),box-shadow .2s var(--ac-ease),border-color .2s var(--ac-ease)}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(35,20,13,.09)}
+.photo img{transition:transform .32s var(--ac-ease)}
+.card:hover .photo img{transform:scale(1.025)}
+.add-button{min-width:44px;min-height:44px;flex-basis:44px}
+.favorite-button{min-width:44px;min-height:44px;flex-basis:44px}
+.drawer-close,.sidebar-close{min-width:44px;min-height:44px}
+.storefront-modal,.storefront-dialog,.product-option-dialog,.payment-modal,.receipt-modal,.sf-checkout-scroll,.sf-checkout-footer{transition:opacity .2s var(--ac-ease),transform .24s var(--ac-spring)}
+.storefront-dialog,.product-option-dialog,.payment-modal,.receipt-modal{max-width:min(100% - 24px,680px);max-height:min(90dvh,900px);overflow:auto;overscroll-behavior:contain}
+.sf-checkout-header,.sf-checkout-footer{position:sticky;z-index:2;background:var(--ac-paper)}
+.sf-checkout-footer{bottom:0;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+:where(.checkout-button,.sf-checkout-footer button,.payment-modal button){min-height:48px}
+:where(.checkout-button,.sf-checkout-footer button,.payment-modal button){overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){
+ .card,.card:hover,.photo img,.card:hover .photo img,.storefront-modal,.storefront-dialog,.product-option-dialog,.payment-modal,.receipt-modal,.sf-checkout-scroll,.sf-checkout-footer{transition:none!important;transform:none!important;animation:none!important}
+}
