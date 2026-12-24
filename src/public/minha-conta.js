@@ -287,20 +287,15 @@
     const cepValid=await lookupAddressCep();
     if(!cepValid){$("addressCep").focus();return;}
     const body={cep:$("addressCep").value,rua:$("addressStreet").value,numero:$("addressNumber").value,complemento:$("addressComplement").value,bairro:$("addressDistrict").value,cidade:$("addressCity").value,uf:$("addressState").value,principal:$("addressPrimary").checked};
-    if(!body.numero.trim()){ $("addressNumber").focus();$("addressFeedback").textContent="Informe o número ou marque S/N.";return; }
-    button.disabled=true;button.textContent="Validando endereço…";
-    $("addressFeedback").textContent="Validando endereço…";$("addressFeedback").classList.remove("error");
+    const missing=[["rua","addressStreet"],["numero","addressNumber"],["bairro","addressDistrict"],["cidade","addressCity"],["uf","addressState"]].find(([key])=>!String(body[key]||"").trim());
+    if(missing){$(missing[1]).focus();$("addressFeedback").textContent="Preencha rua, número (ou S/N), bairro, cidade e UF.";return;}
+    if(!/^[A-Z]{2}$/.test(String(body.uf).trim().toUpperCase())){$("addressState").focus();$("addressFeedback").textContent="Informe uma UF válida com duas letras.";return;}
+    button.disabled=true;button.textContent="Salvando endereço…";
+    $("addressFeedback").textContent="Validando CEP e salvando…";$("addressFeedback").classList.remove("error");
     try{
-      let saved;
-      try{
-        saved=await api(id?"/api/storefront/addresses/"+id:"/api/storefront/addresses",{method:id?"PUT":"POST",body:JSON.stringify(body)});
-      }catch(validationError){
-        if(validationError.status!==409||!confirm(validationError.message+"\n\nDeseja confirmar que os dados estão corretos e salvar mesmo assim?"))throw validationError;
-        body.confirmar_endereco=true;
-        saved=await api(id?"/api/storefront/addresses/"+id:"/api/storefront/addresses",{method:id?"PUT":"POST",body:JSON.stringify(body)});
-      }
-      $("addressNotice").textContent=saved.geocodificado?"Endereço validado pelo CEP e confirmado no mapa.":"Endereço salvo após sua confirmação. Confira os dados e a disponibilidade da entrega.";
-      $("addressNotice").classList.toggle("error",!saved.geocodificado);
+      const saved=await api(id?"/api/storefront/addresses/"+id:"/api/storefront/addresses",{method:id?"PUT":"POST",body:JSON.stringify(body)});
+      $("addressNotice").textContent=saved.geocodificado?"Endereço salvo e localizado no mapa.":"Não confirmamos o ponto exato no mapa, mas seu CEP é válido — confira o número antes de finalizar.";
+      $("addressNotice").classList.remove("error");
       $("addressForm").hidden=true;await loadAddresses();
     }catch(error){
       $("addressFeedback").textContent=error.message;$("addressFeedback").classList.add("error");
