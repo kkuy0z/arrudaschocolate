@@ -85,7 +85,7 @@
   }
   function renderOrders(){
     const host=$("dashboardOrders");host.replaceChildren();
-    if(!state.orders.length){host.append(safeText("p","Você ainda não fez nenhum pedido pelo site. Visite o cardápio para escolher seus chocolates.","empty-state"));return;}
+    if(!state.orders.length){const empty=safeText("div","","orders-empty-state");empty.append(safeText("p","Você ainda não fez nenhum pedido pelo site. Explore o cardápio e escolha seus doces favoritos.","empty-state"));const link=safeText("a","Ver cardápio","empty-cta");link.href="/cardapio.html";empty.append(link);host.append(empty);return;}
     state.orders.forEach(order=>{
       const row=safeText("article","","order-item"),main=safeText("div","","order-main"),side=safeText("div","","order-side");
       main.append(safeText("strong","Pedido "+order.codigo),safeText("small",date(order.criado_em)+" · "+(order.tipo_entrega==="retirada"?"Retirada":"Entrega")+" · "+statusLabel(order.status)));
@@ -118,6 +118,14 @@
     if(order.ticket_url){const link=safeText("a","Visualizar comprovante / pagamento →","inline-action");link.href=order.ticket_url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);}
     else if(order.pagamentos?.length){host.append(safeText("p","Pagamento registrado. Guarde o comprovante emitido pelo seu banco ou aplicativo.","muted"));}
   }
+  let accountEmailCodeSent=false;
+  $("changeAccountEmailForm")?.addEventListener("submit",async event=>{
+    event.preventDefault();const feedback=$("changeAccountEmailFeedback"),button=$("changeAccountEmailSubmit");
+    const email=$("newAccountEmail").value.trim().toLowerCase();
+    if(!accountEmailCodeSent){button.disabled=true;feedback.textContent="Enviando código…";try{await api("/api/storefront/email-change/send-code",{method:"POST",body:JSON.stringify({email})});accountEmailCodeSent=true;$("changeEmailCodeWrap").hidden=false;$("changeAccountEmailCode").required=true;button.textContent="Confirmar novo e-mail";feedback.textContent="Código enviado ao novo endereço. Ele expira em 10 minutos.";}catch(error){feedback.textContent=error.message;}finally{button.disabled=false;}return;}
+    button.disabled=true;feedback.textContent="Confirmando…";try{const result=await api("/api/storefront/email-change/verify",{method:"POST",body:JSON.stringify({email,codigo:$("changeAccountEmailCode").value})});accountEmailCodeSent=false;$("profileEmail").value=result.cliente.email;$("customerEmail").textContent=result.cliente.email;feedback.textContent="E-mail atualizado com sucesso. Sua sessão foi renovada.";button.textContent="Enviar código";$("changeEmailCodeWrap").hidden=true;$("changeAccountEmailCode").value="";$("newAccountEmail").value=result.cliente.email;}catch(error){feedback.textContent=error.message;}finally{button.disabled=false;}
+  });
+  $("newAccountEmail")?.addEventListener("input",()=>{if(accountEmailCodeSent){accountEmailCodeSent=false;$("changeEmailCodeWrap").hidden=true;$("changeAccountEmailCode").required=false;$("changeAccountEmailSubmit").textContent="Enviar código";$("changeAccountEmailFeedback").textContent="O endereço foi alterado. Solicite um novo código.";}});
   async function loadAuthMethods(){
     const rows=await api("/api/storefront/auth-methods");
     const host=$("authMethodsList");host.replaceChildren();
@@ -186,7 +194,7 @@
   });
   function renderAddresses(){
     const host=$("addressList");host.replaceChildren();
-    if(!state.addresses.length){host.append(safeText("p","Você ainda não salvou nenhum endereço de entrega.","empty-state"));return;}
+    if(!state.addresses.length){const empty=safeText("div","","address-empty-state");empty.append(safeText("p","Você ainda não salvou nenhum endereço de entrega.","empty-state"));host.append(empty);return;}
     state.addresses.forEach(a=>{
       const card=safeText("article","","address-card"),title=safeText("h3","Endereço"+(a.principal?" principal":""));if(a.principal)title.append(safeText("span","Principal","primary-tag"));
       const address=[a.rua+", "+a.numero,a.complemento,a.bairro,a.cidade+" / "+a.uf,"CEP "+a.cep].filter(Boolean).join(" · ");
