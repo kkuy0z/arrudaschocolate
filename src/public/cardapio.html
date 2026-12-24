@@ -772,7 +772,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       }catch(error){if(popup)popup.close();showToast(error.message||"Falha ao abrir o aplicativo.");}
     }
 
-    let storefrontCustomer=null,activeStorefrontEvents=null;
+    let storefrontCustomer=null,activeStorefrontEvents=null,activeStorefrontVisibilityHandler=null;
     const storefrontModal=()=>$("storefrontModal");
     let storefrontOpener=null;
     function storefrontShow(html){
@@ -784,6 +784,8 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     }
     function storefrontClose(){
       const modal=storefrontModal();modal.hidden=true;modal.replaceChildren();syncBodyLock();
+      if(activeStorefrontEvents){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
+      if(activeStorefrontVisibilityHandler){document.removeEventListener("visibilitychange",activeStorefrontVisibilityHandler);activeStorefrontVisibilityHandler=null;}
 if(storefrontOpener?.isConnected)storefrontOpener.focus();
       storefrontOpener=null;
     }
@@ -960,8 +962,10 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       const stopPolling=()=>{
         if(activeStorefrontEvents){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
         if(visibilityHandler){document.removeEventListener("visibilitychange",visibilityHandler);visibilityHandler=null;}
+        activeStorefrontVisibilityHandler=null;
       };
       const updateCountdown=()=>{
+        if(storefrontModal().hidden){if(countdownTimer)window.clearInterval(countdownTimer);return;}
         if(isConfirmed(currentStatus)){if(countdown){countdown.textContent="";countdown.hidden=true;}return;}
         if(!expiryTime){if(countdown){countdown.textContent="";countdown.hidden=true;}return;}
         if(expiryTime<=Date.now()){expirePix();if(countdownTimer)window.clearInterval(countdownTimer);return;}
@@ -989,7 +993,8 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         if(countdownTimer)window.clearInterval(countdownTimer);
       };
       const checkPayment=async(manual=false)=>{
-        if(pollInFlight||document.hidden||storefrontModal().hidden)return;
+        if(storefrontModal().hidden){stopPolling();return;}
+        if(pollInFlight||document.hidden)return;
         pollInFlight=true;
         const refresh=$("sfRefreshPayment");
         if(manual&&refresh){refresh.disabled=true;refresh.textContent="Verificando…";}
@@ -1025,6 +1030,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
           if(document.hidden)return;
           checkPayment(false);
         };
+        activeStorefrontVisibilityHandler=visibilityHandler;
         document.addEventListener("visibilitychange",visibilityHandler);
         checkPayment(false);
         activeStorefrontEvents=window.setInterval(()=>checkPayment(false),4000);
