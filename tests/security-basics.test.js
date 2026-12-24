@@ -19,7 +19,7 @@ test("rotas administrativas principais exigem autenticação", () => {
     const source = read(file);
     const routePattern = /app\.(?:get|post|put|patch|delete)\(\s*(['"`])([^'"`]+)\1([\s\S]*?)(?=\n\s*app\.|\n\s*\}\);|$)/g;
     for (const match of source.matchAll(routePattern)) {
-      if (match[2].startsWith("/api/admin/")) {
+      if (match[2].startsWith("/api/admin/") && match[2] !== "/api/admin/login") {
         assert.match(match[3], /autenticar/, file + " " + match[2] + " deve exigir autenticar");
       }
     }
@@ -42,6 +42,7 @@ test("endpoint de health check e limites de autenticação estão presentes", ()
   const storefront = read("server/modules/storefront.js");
   assert.match(server, /app\.get\(\["\/health", "\/api\/health"\]/);
   assert.match(server, /loginLimiter/);
+  assert.match(server, /app\\.post\\("\/api\/admin\/login", loginLimiter/);
   assert.match(storefront, /customerLoginLimiter/);
   assert.match(storefront, /expires_at>UTC_TIMESTAMP\(\)/);
 });
