@@ -323,10 +323,12 @@
   const paidPaymentStatuses=["processed","approved","recebido","paid","confirmado","confirmed"];
   const isPendingPayment=p=>pendingPaymentStatuses.includes(normalize(p.status));
   const isPaidPayment=p=>paidPaymentStatuses.includes(normalize(p.status));
+  function paymentStatusLabel(payment){const status=normalize(payment.status);if(isPaidPayment(payment))return "Confirmado";if(isPendingPayment(payment))return normalize(payment.metodo)==="pix"?"Aguardando Pix":"Aguardando confirmação";if(["cancelado","cancelada","cancelled","canceled","failed","rejected","recusado"].includes(status))return "Cancelado";if(["refunded","reembolsado","reembolsada"].includes(status))return "Reembolsado";return statusLabel(payment.status);}
+  function paymentStatusClass(payment){const status=normalize(payment.status);if(isPaidPayment(payment))return "good";if(isPendingPayment(payment))return "wait";if(["cancelado","cancelada","cancelled","canceled","failed","rejected","recusado"].includes(status))return "neutral";if(["refunded","reembolsado","reembolsada"].includes(status))return "refund";return "progress";}
   function openReceipt(payment){
     const host=$("paymentReceiptContent");host.replaceChildren();
     const title=safeText("h3","Pedido "+(payment.codigo||payment.external_reference||"—"));title.className="receipt-order-code";host.append(title);
-    const rows=[["Data",date(payment.payment_recorded_at||payment.criado_em||payment.pedido_criado_em)],["Forma de pagamento",payment.metodo==="pix"?"Pix":"Cartão de crédito"],["Valor",money(payment.amount)],["Situação",statusLabel(payment.status)],["Identificador",payment.payment_id||payment.external_reference||"—"]];
+    const rows=[["Data",date(payment.payment_recorded_at||payment.criado_em||payment.pedido_criado_em)],["Forma de pagamento",payment.metodo==="pix"?"Pix":"Cartão de crédito"],["Valor",money(payment.amount)],["Situação",paymentStatusLabel(payment)],["Identificador",payment.payment_id||payment.external_reference||"—"]];
     const details=safeText("div","","receipt-details");
     rows.forEach(([label,value])=>{const line=safeText("div","","receipt-line");line.append(safeText("span",label),safeText("strong",value));details.append(line);});
     host.append(details);
@@ -364,7 +366,7 @@
       const row=safeText("article","","payment-row"),left=safeText("div","","payment-row-main"),right=safeText("div","","payment-right");
       const method=normalize(payment.metodo)==="pix"?"Pix":"Cartão"+(payment.ultimos_quatro?" •••• "+payment.ultimos_quatro:"");
       left.append(safeText("strong","Pedido "+(payment.codigo||payment.external_reference)),safeText("small",date(payment.criado_em||payment.pedido_criado_em)+" · "+method));
-      right.append(safeText("strong",money(payment.amount)),safeText("span",statusLabel(payment.status),"status-chip "+statusClass(payment.status)));
+      right.append(safeText("strong",money(payment.amount)),safeText("span",paymentStatusLabel(payment),"status-chip "+paymentStatusClass(payment)));
       const receipt=safeText("button","Ver comprovante","inline-action");receipt.type="button";receipt.addEventListener("click",()=>openReceipt(payment));right.append(receipt);
       if(payment.ticket_url){const link=safeText("a","Abrir pagamento","payment-external-link");link.href=payment.ticket_url;link.target="_blank";link.rel="noopener noreferrer";right.append(link);}
       row.append(left,right);host.append(row);
@@ -395,7 +397,6 @@
     }catch(error){feedback.textContent=error.message;feedback.classList.add("error");}
   }
   $("addPaymentCard")?.addEventListener("click",openAddCardModal);
-  $("savedCardForm")?.addEventListener("submit",event=>event.preventDefault());
   $("cardsList")?.addEventListener("click",async event=>{
     const button=event.target.closest("[data-card-action]");if(!button)return;const id=button.dataset.cardId;button.disabled=true;$("cardsError").textContent="";
     try{if(button.dataset.cardAction==="primary")await api("/api/storefront/cards/"+encodeURIComponent(id)+"/primary",{method:"PATCH"});else if(button.dataset.cardAction==="delete"){if(!confirm("Excluir este cartão salvo?")){button.disabled=false;return;}await api("/api/storefront/cards/"+encodeURIComponent(id),{method:"DELETE"});}await window.ArrudaReloadSavedCards?.();}
