@@ -863,7 +863,7 @@ module.exports = function registerStorefront(app, pool) {
           throw Object.assign(new Error("Item ou quantidade inválida."), { status: 400 });
         }
         const [[product]] = await connection.execute(
-          "SELECT id,nome,preco,disponivel,opcoes FROM produtos WHERE id=? FOR SHARE",
+          "SELECT id,nome,preco,disponivel,opcoes FROM produtos WHERE id=? FOR UPDATE",
           [productId]
         );
         if (!product || !product.disponivel) throw Object.assign(new Error("Um dos produtos não está mais disponível."), { status: 409 });
