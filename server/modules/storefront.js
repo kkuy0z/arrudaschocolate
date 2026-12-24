@@ -10,9 +10,9 @@ const mpBase = "https://api.mercadopago.com";
 
 module.exports = function registerStorefront(app, pool) {
   const secret = process.env.JWT_SECRET;
-  const accessToken = () => process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
+  const accessToken = () => process.env.MERCADOPAGO_ACCESS_TOKEN || process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
   const publicKey = () => process.env.MERCADO_PAGO_PUBLIC_KEY || "";
-  const webhookSecret = () => process.env.MERCADO_PAGO_WEBHOOK_SECRET || "";
+  const webhookSecret = () => process.env.MERCADOPAGO_WEBHOOK_SECRET || process.env.MERCADO_PAGO_WEBHOOK_SECRET || "";
   const mockPaymentMode = process.env.PAYMENT_MODE === "mock" && process.env.NODE_ENV !== "production";
   if (process.env.PAYMENT_MODE === "mock" && process.env.NODE_ENV === "production") throw new Error("PAYMENT_MODE=mock é proibido em NODE_ENV=production.");
 
@@ -894,34 +894,51 @@ module.exports = function registerStorefront(app, pool) {
       if (method === "credito" && !paymentMethod.id) throw Object.assign(new Error("Bandeira do cartão não identificada pelo formulário seguro."), { status: 400 });
 
       let mpOrder;
+      let payment;
+      let expiresAt = null;
       if (mockPaymentMode) {
         if (method !== "pix") throw Object.assign(new Error("O ambiente de teste aceita apenas Pix simulado."), { status: 400 });
         mpOrder = {
-          id: "mock_" + crypto.randomUUID(),
-          status: "created",
-          status_detail: "mock_waiting_payment",
+          id: "mock_" + crypto.randomUUID(), status: "created", status_detail: "mock_waiting_payment",
           transactions: { payments: [{ id: "mockpay_" + crypto.randomUUID(), status: "pending", status_detail: "mock_waiting_payment", payment_method: { id: "pix", type: "bank_transfer" } }] },
         };
+        payment = mpOrder.transactions.payments[0];
+      } else if (method === "pix") {
+        const pixPayment = await mpRequest("/v1/payments", {
+          method: "POST",
+          headers: { "X-Idempotency-Key": "arruda-pix-" + String(orderId) },
+          body: JSON.stringify({
+            transaction_amount: Number(total.toFixed(2)),
+            description: "Pedido " + orderCode + " — Arruda's Chocolates",
+            payment_method_id: "pix",
+            external_reference: orderCode,
+            payer: { email: req.customer.email, first_name: req.customer.nome },
+            notification_url: (process.env.BASE_URL || "https://arrudaschocolates.com.br").replace(/\\/$/, "") + "/api/webhooks/mercadopago",
+          }),
+        });
+        const transaction = pixPayment.point_of_interaction?.transaction_data || {};
+        expiresAt = pixPayment.date_of_expiration || null;
+        payment = {
+          id: pixPayment.id, status: pixPayment.status, status_detail: pixPayment.status_detail,
+          payment_method: { id: "pix", qr_code: transaction.qr_code || null, qr_code_base64: transaction.qr_code_base64 || null, ticket_url: transaction.ticket_url || null },
+        };
+        mpOrder = { id: pixPayment.id, status: pixPayment.status, status_detail: pixPayment.status_detail, transactions: { payments: [payment] }, date_of_expiration: expiresAt };
       } else {
         mpOrder = await mpRequest("/v1/orders", {
           method: "POST",
-          headers: { "X-Idempotency-Key": crypto.randomUUID() },
+          headers: { "X-Idempotency-Key": "arruda-card-" + String(orderId) },
           body: JSON.stringify({
-            type: "online",
-            external_reference: orderCode,
-            total_amount: total.toFixed(2),
-            processing_mode: "automatic",
-            capture_mode: "automatic",
+            type: "online", external_reference: orderCode, total_amount: total.toFixed(2),
+            processing_mode: "automatic", capture_mode: "automatic",
             transactions: { payments: [{ amount: total.toFixed(2), payment_method: paymentMethod }] },
-            payer,
-            description: "Pedido " + orderCode + " — Arruda's Chocolates",
+            payer, description: "Pedido " + orderCode + " — Arruda's Chocolates",
           }),
         });
+        payment = mpOrder.transactions?.payments?.[0] || {};
       }
-      const payment = mpOrder.transactions?.payments?.[0] || {};
       await pool.execute(
-        "UPDATE storefront_payment_attempts SET provider_order_id=?,status=?,status_detail=?,payment_id=?,qr_code=?,qr_code_base64=?,ticket_url=?,card_last_four=?,raw_response=? WHERE external_reference=?",
-        [mpOrder.id, mpOrder.status || "created", mpOrder.status_detail || payment.status_detail || null, payment.id || null, payment.payment_method?.qr_code || null, payment.payment_method?.qr_code_base64 || null, payment.payment_method?.ticket_url || null, String(payment.card?.last_four_digits || payment.payment_method?.last_four_digits || "").replace(/\\D/g,"").slice(-4) || null, JSON.stringify(mpOrder), orderCode]
+        "UPDATE storefront_payment_attempts SET provider_order_id=?,status=?,status_detail=?,payment_id=?,qr_code=?,qr_code_base64=?,ticket_url=?,card_last_four=?,raw_response=?,expires_at=? WHERE external_reference=?",
+        [String(mpOrder.id), mpOrder.status || "created", mpOrder.status_detail || payment.status_detail || null, payment.id || null, payment.payment_method?.qr_code || null, payment.payment_method?.qr_code_base64 || null, payment.payment_method?.ticket_url || null, String(payment.card?.last_four_digits || payment.payment_method?.last_four_digits || "").replace(/\\D/g,"").slice(-4) || null, JSON.stringify(mpOrder), expiresAt ? new Date(expiresAt) : null, orderCode]
       );
       if (mpOrder.status === "processed" || payment.status === "processed") {
         await settlePayment(orderId, orderCode, method, payment.id || mpOrder.id, total);
@@ -997,6 +1014,34 @@ module.exports = function registerStorefront(app, pool) {
       }
       res.json({ simulated: true, status });
     } catch (error) { next(error); }
+  });
+
+  app.post("/api/webhooks/mercadopago", async (req, res, next) => {
+    try {
+      if (!validWebhookSignature(req)) return res.status(401).json({ erro: "Assinatura de webhook inválida." });
+      const paymentId = String(req.query["data.id"] || req.body?.data?.id || "");
+      if (!/^\\d{5,30}$/.test(paymentId)) return res.status(200).json({ received: true, ignored: true });
+      const payment = await mpRequest("/v1/payments/" + encodeURIComponent(paymentId));
+      const reference = String(payment.external_reference || "");
+      const [[attempt]] = await pool.execute(
+        "SELECT pedido_id,metodo,amount,external_reference FROM storefront_payment_attempts WHERE external_reference=? AND (payment_id=? OR provider_order_id=?) LIMIT 1",
+        [reference, paymentId, paymentId]
+      );
+      if (!attempt) return res.status(200).json({ received: true, ignored: true });
+      const status = String(payment.status || "unknown");
+      if (status === "approved") {
+        await pool.execute("UPDATE storefront_payment_attempts SET status=?,status_detail=?,payment_id=?,raw_response=? WHERE external_reference=? AND payment_recorded_at IS NULL", [status, payment.status_detail || null, paymentId, JSON.stringify(payment), reference]);
+        await settlePayment(attempt.pedido_id, reference, attempt.metodo, paymentId, Number(attempt.amount));
+      } else if (["cancelled","rejected","expired"].includes(status)) {
+        await pool.execute("UPDATE storefront_payment_attempts SET status=?,status_detail=?,payment_id=?,raw_response=? WHERE external_reference=? AND payment_recorded_at IS NULL AND status NOT IN ('processed','approved')", [status, payment.status_detail || null, paymentId, JSON.stringify(payment), reference]);
+      } else {
+        await pool.execute("UPDATE storefront_payment_attempts SET status=?,status_detail=?,payment_id=?,raw_response=? WHERE external_reference=? AND payment_recorded_at IS NULL", [status, payment.status_detail || null, paymentId, JSON.stringify(payment), reference]);
+      }
+      return res.status(200).json({ received: true });
+    } catch (error) {
+      // O Mercado Pago recebe 200 apenas após consulta e persistência; erros ficam disponíveis para retry.
+      next(error);
+    }
   });
 
   app.post("/api/payments/mercado-pago/webhook", async (req, res, next) => {
