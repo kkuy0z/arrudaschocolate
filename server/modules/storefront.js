@@ -769,10 +769,10 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       const result=await confirmPixPayment({connection,reference:req.params.reference,confirmedAmount:req.body?.confirmed_amount,adminEmail:req.admin?.email,observation:req.body?.observation,statementReviewed:req.body?.statement_reviewed===true,reviewExpired:req.body?.review_expired===true});
       if(result.confirmed){
         void (async()=>{
-          const [[order]]=await pool.execute("SELECT p.codigo,p.cliente_nome,p.cliente_email,p.total FROM pedidos p INNER JOIN storefront_payment_attempts a ON a.pedido_id=p.id WHERE a.external_reference=? ORDER BY a.id DESC LIMIT 1",[req.params.reference]);
+          const [[order]]=await pool.execute("SELECT p.id AS pedido_id,p.codigo,p.cliente_nome,p.cliente_email,p.total,a.confirmed_by,a.confirmed_at,a.confirmed_amount FROM pedidos p INNER JOIN storefront_payment_attempts a ON a.pedido_id=p.id WHERE a.external_reference=? ORDER BY a.id DESC LIMIT 1",[req.params.reference]);
           if(!order?.cliente_email)return;
-          const [items]=await pool.execute("SELECT produto_nome,quantidade,total FROM pedido_itens WHERE pedido_id=(SELECT pedido_id FROM storefront_payment_attempts WHERE external_reference=? ORDER BY id DESC LIMIT 1)",[req.params.reference]);
-          notifyPixConfirmed({to:order.cliente_email,customerName:order.cliente_nome,orderCode:order.codigo,total:result.confirmed_amount||order.total,items:items.map(item=>({name:item.produto_nome,quantity:item.quantidade,total:item.total})),accountUrl:baseUrl()+"/minha-conta.html",confirmedBy:result.confirmed_by,confirmedAt:new Date().toISOString()});
+          const [items]=await pool.execute("SELECT produto_nome,quantidade,total FROM pedido_itens WHERE pedido_id=? ORDER BY id",[order.pedido_id]);
+          notifyPixConfirmed({to:order.cliente_email,customerName:order.cliente_nome,orderCode:order.codigo,total:order.confirmed_amount||result.confirmed_amount||order.total,items:items.map(item=>({name:item.produto_nome,quantity:item.quantidade,total:item.total})),accountUrl:baseUrl()+"/minha-conta.html",confirmedBy:order.confirmed_by,confirmedAt:order.confirmed_at});
         })().catch(error=>console.error("[Email] pix_confirmation_lookup_failed",String(error.message||"unknown").slice(0,160)));
       }
       res.json(result);
