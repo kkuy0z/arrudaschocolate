@@ -919,42 +919,40 @@ module.exports = function registerStorefront(app, pool) {
       const payer = { email: req.customer.email, entity_type: "individual", first_name: req.customer.nome, ...(savedCardId ? { id: req.customer.mercado_pago_customer_id } : {}), ...(body.identificationType && body.identificationNumber ? { identification: { type: String(body.identificationType).slice(0,10), number: String(body.identificationNumber).replace(/\D/g, "").slice(0,20) } } : {}) };
       const paymentMethod = method === "pix"
         ? { id: "pix", type: "bank_transfer" }
-        : { id: String(body.paymentMethodId || ""), type: "credit_card", token: String(body.cardToken), installments: Math.max(1, Math.min(Number(configuredMethod.max_installments || 1), Number(body.installments) || 1)), ...(Number(body.issuerId) ? { issuer_id: Number(body.issuerId) } : {}) };
-      if (method === "credito") throw Object.assign(new Error("Pagamento por cartão online desativado."), { status: 409 });
+        : { id: String(body.paymentMethodId || ""), type: method === "debito" ? "debit_card" : "credit_card", token: String(body.cardToken || ""), installments, ...(Number(body.issuerId) ? { issuer_id: Number(body.issuerId) } : {}) };
+      if (method !== "pix" && (!paymentMethod.id || paymentMethod.token.length < 20)) throw Object.assign(new Error("Não foi possível tokenizar o cartão. Confira os dados e tente novamente."), { status: 400 });
 
       let mpOrder;
       let payment;
       let expiresAt = null;
       if (mockPaymentMode) {
         if (method !== "pix") throw Object.assign(new Error("O ambiente de teste aceita apenas Pix simulado."), { status: 400 });
-        mpOrder = {
-          id: "mock_" + crypto.randomUUID(), status: "created", status_detail: "mock_waiting_payment",
-          transactions: { payments: [{ id: "mockpay_" + crypto.randomUUID(), status: "pending", status_detail: "mock_waiting_payment", payment_method: { id: "pix", type: "bank_transfer" } }] },
-        };
+        mpOrder = { id: "mock_" + crypto.randomUUID(), status: "created", status_detail: "mock_waiting_payment", transactions: { payments: [{ id: "mockpay_" + crypto.randomUUID(), status: "pending", status_detail: "mock_waiting_payment", payment_method: { id: "pix", type: "bank_transfer" } }] } };
         payment = mpOrder.transactions.payments[0];
-      } else if (method === "pix") {
-        const pixCode = buildNubankPix(total, orderCode);
-        payment = { id: null, status: "pending", status_detail: "awaiting_manual_pix_confirmation", payment_method: { id: "pix", qr_code: pixCode, qr_code_base64: null, ticket_url: null } };
-        mpOrder = { id: "nubank_pix_" + orderId, status: "pending", status_detail: "awaiting_manual_pix_confirmation", transactions: { payments: [payment] } };
-      } else if (method === "dinheiro" || method === "debito") {
-        mpOrder = { id: null, status: "pending", status_detail: "awaiting_offline_payment" };
-        payment = { id: null, status: "pending", status_detail: "awaiting_offline_payment", payment_method: { id: method } };
       } else {
-        mpOrder = await mpRequest("/v1/orders", {
+        const mpPayment = await mpRequest("/v1/payments", {
           method: "POST",
-          headers: { "X-Idempotency-Key": "arruda-card-" + String(orderId) },
+          headers: { "X-Idempotency-Key": "arruda-" + method + "-" + String(orderId) },
           body: JSON.stringify({
-            type: "online", external_reference: orderCode, total_amount: total.toFixed(2),
-            processing_mode: "automatic", capture_mode: "automatic",
-            transactions: { payments: [{ amount: total.toFixed(2), payment_method: paymentMethod }] },
-            payer, description: "Pedido " + orderCode + " — Arruda's Chocolates",
-          }),
+            transaction_amount: total,
+            description: "Pedido " + orderCode + " - Arruda's Chocolates",
+            payment_method_id: method === "pix" ? "pix" : paymentMethod.id,
+            payment_type_id: paymentMethod.type,
+            ...(method === "pix" ? {} : { token: paymentMethod.token }),
+            installments: method === "credito" ? installments : 1,
+            ...(paymentMethod.issuer_id ? { issuer_id: paymentMethod.issuer_id } : {}),
+            external_reference: orderCode,
+            payer,
+            notification_url: (baseUrl() || "https://arrudaschocolates.com.br") + "/api/webhooks/mercadopago"
+          })
         });
-        payment = mpOrder.transactions?.payments?.[0] || {};
+        payment = mpPayment;
+        mpOrder = { id: mpPayment.id, status: mpPayment.status, status_detail: mpPayment.status_detail, transactions: { payments: [mpPayment] }, date_of_expiration: mpPayment.date_of_expiration };
+        expiresAt = mpPayment.date_of_expiration || null;
       }
       await pool.execute(
         "UPDATE storefront_payment_attempts SET provider_order_id=?,status=?,status_detail=?,payment_id=?,qr_code=?,qr_code_base64=?,ticket_url=?,card_last_four=?,raw_response=?,expires_at=? WHERE external_reference=?",
-        [String(mpOrder.id), mpOrder.status || "created", mpOrder.status_detail || payment.status_detail || null, payment.id || null, payment.payment_method?.qr_code || null, payment.payment_method?.qr_code_base64 || null, payment.payment_method?.ticket_url || null, String(payment.card?.last_four_digits || payment.payment_method?.last_four_digits || "").replace(/\\D/g,"").slice(-4) || null, JSON.stringify(mpOrder), expiresAt ? new Date(expiresAt) : null, orderCode]
+        [String(mpOrder.id), mpOrder.status || "created", mpOrder.status_detail || payment.status_detail || null, payment.id || null, payment.point_of_interaction?.transaction_data?.qr_code || payment.payment_method?.qr_code || null, payment.point_of_interaction?.transaction_data?.qr_code_base64 || payment.payment_method?.qr_code_base64 || null, payment.point_of_interaction?.transaction_data?.ticket_url || payment.payment_method?.ticket_url || null, String(payment.card?.last_four_digits || payment.payment_method?.last_four_digits || "").replace(/\\D/g,"").slice(-4) || null, JSON.stringify(mpOrder), expiresAt ? new Date(expiresAt) : null, orderCode]
       );
       if (mpOrder.status === "processed" || payment.status === "processed" || mpOrder.status === "approved" || payment.status === "approved") {
         await settlePayment(orderId, orderCode, method, payment.id || mpOrder.id, total);
@@ -965,10 +963,11 @@ module.exports = function registerStorefront(app, pool) {
           metodo: method,
           status: payment.status || mpOrder.status || "created",
           status_detail: payment.status_detail || mpOrder.status_detail || null,
-          qr_code: payment.payment_method?.qr_code || null,
-          qr_code_base64: payment.payment_method?.qr_code_base64 || null,
+          qr_code: payment.point_of_interaction?.transaction_data?.qr_code || payment.payment_method?.qr_code || null,
+          qr_code_base64: payment.point_of_interaction?.transaction_data?.qr_code_base64 || payment.payment_method?.qr_code_base64 || null,
           expires_at: expiresAt,
-          ticket_url: payment.payment_method?.ticket_url || null,
+          ticket_url: payment.point_of_interaction?.transaction_data?.ticket_url || payment.payment_method?.ticket_url || null,
+          installments, fee_amount: feeAmount, fee_percent: feePercent, subtotal, delivery_fee: fee, total,
         },
       });
     } catch (error) {
