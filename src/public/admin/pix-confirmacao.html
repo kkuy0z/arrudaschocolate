@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f8f5f1">
+<link rel="icon" type="image/svg+xml" href="/inicio/favicon.svg">
+<title>Conferência Pix | Arruda's Chocolates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#231710;--muted:#88766c;--line:#eadfd8;--paper:#f8f5f1;--white:#fff;--green:#477657;--red:#a43e36;--amber:#8b5b24}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",Arial,sans-serif}button,input,textarea{font:inherit}.shell{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:30px 0 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:22px;border-bottom:1px solid var(--line)}.brand{font:600 25px "Playfair Display",Georgia,serif}.top a{color:var(--ink);font-size:12px;text-decoration:none}.intro{padding:25px 0 18px}.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#9a7667}.intro h1{font:500 clamp(28px,5vw,38px) "Playfair Display",Georgia,serif;margin:8px 0}.intro p{max-width:700px;color:var(--muted);font-size:13px;line-height:1.7;margin:0}.notice{padding:14px 16px;border:1px solid #e3d4c6;background:#fffaf4;border-radius:9px;color:#6c4a2d;font-size:12px;line-height:1.6;margin:18px 0 22px}.toolbar{display:flex;gap:10px;align-items:center;margin:18px 0}.toolbar input{flex:1;min-width:0;height:44px;padding:0 13px;border:1px solid var(--line);border-radius:8px;background:#fff}.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;padding:11px 16px;font-size:12px;font-weight:700;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.grid{display:grid;gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:19px;box-shadow:0 5px 18px #23171008}.card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.code{font-weight:800;font-size:15px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);line-height:1.7;margin-top:5px}.status{flex:none;padding:6px 9px;border-radius:999px;background:#fff2df;color:var(--amber);font-size:10px;font-weight:800}.status.expired{background:#fcebea;color:var(--red)}.amount{font:600 23px "Playfair Display",Georgia,serif;margin:14px 0 3px}.reference{font-size:11px;color:var(--muted);overflow-wrap:anywhere}.confirm-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:17px;padding-top:16px;border-top:1px solid #f0e8e3}.field{display:grid;gap:7px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#6b574b}.field input,.field textarea{width:100%;min-height:42px;border:1px solid var(--line);border-radius:7px;padding:10px 12px;background:#fff;color:var(--ink)}.field textarea{min-height:68px;resize:vertical}.check{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.5;color:#5f5047}.check input{margin:2px 0 0;accent-color:var(--green)}.form-actions{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.feedback{font-size:12px;line-height:1.5;color:var(--red);min-height:18px}.empty,.loading{padding:34px 18px;text-align:center;background:#fff;border:1px dashed #dfcfc5;border-radius:10px;color:var(--muted);font-size:13px}.count{font-size:11px;color:var(--muted);margin-left:auto}@media(max-width:620px){.shell{width:min(100% - 22px,1120px);padding-top:18px}.top{align-items:flex-start}.toolbar{flex-wrap:wrap}.toolbar input{flex-basis:100%}.confirm-form{grid-template-columns:1fr}.field.full,.form-actions{grid-column:1}.card{padding:15px}.card-head{flex-direction:column}.status{align-self:flex-start}.count{margin-left:0}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top"><div class="brand">Arruda's Chocolates</div><a href="/admin/">← Voltar ao painel</a></header>
+<section class="intro"><div class="eyebrow">Financeiro · Nubank PJ</div><h1>Conferência de pagamentos Pix</h1><p>Confira o crédito diretamente no extrato da conta Nubank PJ antes de confirmar o pedido. Esta tela não consulta o banco nem realiza baixa automática.</p></section>
+<div class="notice"><strong>Procedimento obrigatório:</strong> confirme somente depois de localizar no extrato Nubank PJ o crédito correspondente, validando valor e referência. Não use comprovante enviado pelo cliente como única evidência.</div>
+<div class="toolbar"><input id="search" type="search" placeholder="Buscar por pedido, cliente, e-mail ou valor" autocomplete="off"><button class="btn" id="refresh" type="button">Atualizar fila</button><span class="count" id="count"></span></div>
+<section id="payments" class="grid"><div class="loading">Carregando pagamentos…</div></section>
+</main>
+<script>
+"use strict";
+const token=localStorage.getItem("arruda_admin_token")||"";
+const $=id=>document.getElementById(id);
+const money=value=>Number(value||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const date=value=>{if(!value)return "Data não disponível";const d=new Date(value);return Number.isNaN(d.getTime())?"Data não disponível":d.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short",timeZone:"America/Sao_Paulo"});};
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let payments=[];
+if(!token){location.replace("/admin/");}
+async function api(url,options={}){
+ const response=await fetch(url,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+token,...(options.body?{"Content-Type":"application/json"}:{})}});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok){if(response.status===401){localStorage.removeItem("arruda_admin_token");location.replace("/admin/");}const error=new Error(data.erro||"Não foi possível concluir a operação.");error.status=response.status;throw error;}
+ return data;
+}
+function render(){
+ const query=$("search").value.trim().toLocaleLowerCase("pt-BR");
+ const rows=payments.filter(p=>[p.codigo,p.cliente_nome,p.cliente_email,p.external_reference,p.amount].some(v=>String(v??"").toLocaleLowerCase("pt-BR").includes(query)));
+ $("count").textContent=rows.length+" de "+payments.length+" pagamento(s)";
+ if(!rows.length){$("payments").innerHTML='<div class="empty">'+(payments.length?'Nenhum resultado para essa busca.':'Nenhum Pix pendente ou expirado aguardando conferência.')+'</div>';return;}
+ $("payments").innerHTML=rows.map(p=>{
+  const expired=Number(p.is_expired)===1||p.status==="expired";
+  return '<article class="card" data-reference="'+esc(p.external_reference)+'">'+
+   '<div class="card-head"><div><div class="code">Pedido '+esc(p.codigo)+'</div><div class="meta">'+esc(p.cliente_nome||"Cliente")+' · '+esc(p.cliente_email||"E-mail não informado")+'<br>Criado em '+esc(date(p.criado_em))+'</div></div><span class="status '+(expired?'expired':'')+'">'+(expired?'Pix expirado · exige revisão':'Aguardando conferência')+'</span></div>'+
+   '<div class="amount">'+money(p.amount)+'</div><div class="reference">Referência Pix: '+esc(p.external_reference)+'</div>'+
+   '<form class="confirm-form" data-confirm-form>'+
+    '<div class="field"><label>Valor efetivamente recebido (R$)</label><input name="confirmed_amount" type="number" min="0.01" step="0.01" inputmode="decimal" required value="'+Number(p.amount).toFixed(2)+'"></div>'+
+    '<div class="field"><label>Observação interna'+(expired?' · obrigatória':' · opcional')+'</label><input name="observation" maxlength="160" '+(expired?'required':'')+' placeholder="Ex.: crédito localizado no extrato"></div>'+
+    '<label class="check field full"><span><input name="statement_reviewed" type="checkbox" required> Conferi o crédito no extrato da conta Nubank PJ e confirmei o valor e a referência.</span></label>'+
+    (expired?'<label class="check field full"><span><input name="review_expired" type="checkbox" required> Revisei este Pix expirado e confirmei que o crédito entrou mesmo após a expiração.</span></label>':'')+
+    '<div class="form-actions"><button class="btn" type="submit">Confirmar pagamento</button><span class="feedback" aria-live="polite"></span></div>'+
+   '</form></article>';
+ }).join("");
+}
+async function load(){
+ $("refresh").disabled=true;$("payments").innerHTML='<div class="loading">Atualizando fila…</div>';
+ try{payments=await api("/api/admin/storefront/payments/pending");render();}
+ catch(error){$("payments").innerHTML='<div class="empty">'+esc(error.message)+'</div>';}
+ finally{$("refresh").disabled=false;}
+}
+$("payments").addEventListener("submit",async event=>{
+ const form=event.target.closest("[data-confirm-form]");if(!form)return;event.preventDefault();
+ const card=form.closest("[data-reference]");const reference=card?.dataset.reference;if(!reference)return;
+ const button=form.querySelector('button[type="submit"]');const feedback=form.querySelector(".feedback");const data=new FormData(form);
+ const payload={confirmed_amount:data.get("confirmed_amount"),observation:data.get("observation"),statement_reviewed:data.get("statement_reviewed")==="on",review_expired:data.get("review_expired")==="on"};
+ if(!payload.statement_reviewed){feedback.textContent="É obrigatório confirmar a conferência do extrato.";return;}
+ if((payload.review_expired||card.querySelector(".status.expired"))&&!String(payload.observation||"").trim()){feedback.textContent="Registre uma observação para revisar Pix expirado.";return;}
+ button.disabled=true;feedback.style.color="var(--muted)";feedback.textContent="Registrando confirmação…";
+ try{await api("/api/admin/storefront/payments/"+encodeURIComponent(reference)+"/confirm",{method:"POST",body:JSON.stringify(payload)});feedback.style.color="var(--green)";feedback.textContent="Confirmação registrada. Envio do e-mail ao cliente iniciado.";await load();}
+ catch(error){feedback.style.color="var(--red)";feedback.textContent=(error.status===409?"Conflito (409): ":"")+error.message;button.disabled=false;}
+});
+$("refresh").addEventListener("click",load);
+$("search").addEventListener("input",render);
+load();
+</script>
+</body>
+</html>
