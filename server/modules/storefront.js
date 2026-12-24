@@ -211,7 +211,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
   };
 
   const findOrCreateCustomer = async ({ email, nome, telefone }) => {
-    let [[customer]] = await pool.execute("SELECT id,nome,email,telefone,mercado_pago_customer_id,ativo FROM clientes WHERE email=? LIMIT 1", [email]);
+    let [[customer]] = await pool.execute("SELECT id,nome,email,telefone,ativo FROM clientes WHERE email=? LIMIT 1", [email]);
     if (customer) {
       if (!customer.ativo) throw Object.assign(new Error("Esta conta está desativada. Entre em contato com a loja."), { status: 403 });
       return customer;
@@ -220,7 +220,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
     const randomPassword = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
     try {
       const [created] = await pool.execute("INSERT INTO clientes(nome,email,telefone,senha_hash) VALUES(?,?,?,?)", [displayName, email, telefone || null, randomPassword]);
-      return { id: created.insertId, nome: displayName, email, telefone: telefone || null, mercado_pago_customer_id: null, _created: true };
+      return { id: created.insertId, nome: displayName, email, telefone: telefone || null, _created: true };
     } catch (error) {
       if (error.code !== "ER_DUP_ENTRY") throw error;
       [[customer]] = await pool.execute("SELECT id,nome,email,telefone,mercado_pago_customer_id,ativo FROM clientes WHERE email=? LIMIT 1", [email]);
@@ -401,7 +401,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       await connection.execute("DELETE FROM storefront_oauth_codes WHERE cliente_id=?", [req.customer.id]);
       await connection.execute("DELETE FROM storefront_auth_codes WHERE email=?", [customer.email]);
       await connection.execute("DELETE FROM storefront_account_deletion_codes WHERE cliente_id=?", [req.customer.id]);
-      await connection.execute("UPDATE clientes SET nome='Usuário removido',email=?,telefone=NULL,senha_hash=?,mercado_pago_customer_id=NULL,ativo=FALSE WHERE id=?", [removedEmail, randomCredential, req.customer.id]);
+      await connection.execute("UPDATE clientes SET nome='Usuário removido',email=?,telefone=NULL,senha_hash=?,ativo=FALSE WHERE id=?", [removedEmail, randomCredential, req.customer.id]);
       await connection.commit();
       const externalCleanupPending = false;
       clearCustomerCookie(res);
@@ -625,7 +625,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
   app.get("/api/storefront/payments", customerAuth, async (req,res,next)=>{
     try{await pixSchemaReady;}catch(error){return next(error);}
     try{
-      const [rows]=await pool.execute("SELECT a.id,a.pedido_id,a.external_reference,a.metodo,a.amount,a.status,a.status_detail,a.ticket_url,a.qr_code,a.card_last_four,a.payment_id,a.payment_recorded_at,a.confirmed_by,a.confirmed_at,a.confirmed_amount,a.installments,a.fee_amount,a.gross_amount,a.net_amount,a.payment_method_type,a.criado_em,pm.provider AS payment_provider,p.codigo,p.criado_em AS pedido_criado_em FROM storefront_payment_attempts a INNER JOIN pedidos p ON p.id=a.pedido_id AND p.cliente_id=a.cliente_id LEFT JOIN payment_methods pm ON pm.id=a.payment_method_id WHERE a.cliente_id=? ORDER BY a.criado_em DESC,a.id DESC LIMIT 100",[req.customer.id]);
+      const [rows]=await pool.execute("SELECT a.id,a.pedido_id,a.external_reference,a.metodo,a.amount,a.status,a.status_detail,a.qr_code,a.payment_id,a.payment_recorded_at,a.confirmed_by,a.confirmed_at,a.confirmed_amount,a.installments,a.fee_amount,a.gross_amount,a.net_amount,a.payment_method_type,a.criado_em,pm.provider AS payment_provider,p.codigo,p.criado_em AS pedido_criado_em FROM storefront_payment_attempts a INNER JOIN pedidos p ON p.id=a.pedido_id AND p.cliente_id=a.cliente_id LEFT JOIN payment_methods pm ON pm.id=a.payment_method_id WHERE a.cliente_id=? ORDER BY a.criado_em DESC,a.id DESC LIMIT 100",[req.customer.id]);
       res.json(rows);
     }catch(error){next(error);}
   });
@@ -724,10 +724,10 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       await connection.beginTransaction();
       const [[order]] = await connection.execute(
         `SELECT p.id,p.status AS order_status,a.id AS attempt_id,a.status AS payment_status,
-          a.confirmed_at,a.payment_recorded_at,pm.provider
+          a.confirmed_at,a.payment_recorded_at,
+          (SELECT COUNT(*) FROM pagamentos pg WHERE pg.pedido_id=p.id) AS payment_records
          FROM pedidos p
          LEFT JOIN storefront_payment_attempts a ON a.pedido_id=p.id AND a.cliente_id=p.cliente_id
-         LEFT JOIN payment_methods pm ON pm.id=a.payment_method_id
          WHERE p.codigo=? AND p.cliente_id=?
          ORDER BY a.id DESC LIMIT 1 FOR UPDATE`,
         [String(req.params.code), req.customer.id]
@@ -740,10 +740,10 @@ module.exports = function registerStorefront(app, pool, authenticate) {
         await connection.rollback();
         return res.status(409).json({ erro: "Este pedido não pode mais ser cancelado pelo site. Entre em contato com a loja." });
       }
-      if (!order.attempt_id || order.provider !== "nubank_pix" ||
-          String(order.payment_status) !== "pending" || order.confirmed_at || order.payment_recorded_at) {
+      if (!order.attempt_id || String(order.payment_status) !== "pending" ||
+          order.confirmed_at || order.payment_recorded_at || Number(order.payment_records) > 0) {
         await connection.rollback();
-        return res.status(409).json({ erro: "O Pix já foi confirmado ou o pagamento não está mais pendente. Entre em contato com a loja." });
+        return res.status(409).json({ erro: "O pagamento não está comprovadamente pendente ou já possui registro financeiro. Entre em contato com a loja." });
       }
       const [paymentUpdate] = await connection.execute(
         "UPDATE storefront_payment_attempts SET status='cancelled',status_detail='customer_cancelled' WHERE id=? AND status='pending' AND confirmed_at IS NULL AND payment_recorded_at IS NULL",
@@ -778,7 +778,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
         `SELECT p.id,p.codigo,p.status,p.subtotal,p.taxa_entrega,p.total,p.tipo_entrega,p.endereco,p.criado_em,
           (SELECT a.status FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS pagamento_status,
           (SELECT a.metodo FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS metodo,
-          (SELECT a.ticket_url FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS ticket_url,
+          NULL AS ticket_url,
           (SELECT a.qr_code FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS qr_code,
           (SELECT a.qr_code_base64 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS qr_code_base64,
           (SELECT a.expires_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS expires_at,
