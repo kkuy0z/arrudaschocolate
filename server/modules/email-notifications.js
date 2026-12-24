@@ -60,7 +60,9 @@ function buildOrderEmail({ event, customerName, orderCode, total, items = [], st
     : event === "pix_confirmed" ? `Pix confirmado — pedido ${orderCode} | Arruda's Chocolates`
     : event === "expired" ? `Pix expirado — pedido ${orderCode} | Arruda's Chocolates`
     : `Atualização do pedido ${orderCode} | Arruda's Chocolates`;
-  const url = escapeHtml(accountUrl || BRAND.site + "/minha-conta.html");
+  const rawAccountUrl = String(accountUrl || "").trim();
+  const finalAccountUrl = /^https?:\\/\\//i.test(rawAccountUrl) ? rawAccountUrl : BRAND.site + (rawAccountUrl.startsWith("/") ? rawAccountUrl : "/" + rawAccountUrl);
+  const url = escapeHtml(finalAccountUrl);
   const textItems = rows.map((item) => `- ${item.title.replace(/&amp;/g, "&")} x${item.quantity}: ${item.lineTotal}`).join("\n");
   const confirmationLine = event === "pix_confirmed" ? `Confirmação registrada pela equipe em: ${confirmedAt ? new Date(confirmedAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "data registrada no sistema"}.` : "";
   const text = [
@@ -68,7 +70,7 @@ function buildOrderEmail({ event, customerName, orderCode, total, items = [], st
     ...(textItems ? ["", "Itens:", textItems] : []), "", `Total: ${value}`,
     ...(event === "created" ? ["", "Pagamento: Pix aguardando confirmação manual."] : []),
     ...(event === "pix_confirmed" ? ["", "Pagamento: Pix confirmado pela equipe.", confirmationLine] : []),
-    "", `Acompanhe seu pedido: ${accountUrl || BRAND.site + "/minha-conta.html"}`,
+    "", `Acompanhe seu pedido: ${finalAccountUrl}`,
     "", "Arruda's Chocolates", "Feito com carinho.",
   ].join("\n");
   const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(subject)}</title></head>
