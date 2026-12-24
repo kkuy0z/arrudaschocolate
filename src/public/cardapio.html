@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#fffdfa"><meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#faf6f2"><style>html,body{background:#faf6f2}body{margin:0;background-color:#faf6f2;color:#23140d}</style><meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="icon" type="image/svg+xml" href="/inicio/favicon.svg"><link rel="apple-touch-icon" href="/assets/logo.jpg">
   <link rel="preload" as="image" href="/assets/hero.png" fetchpriority="high">
+  <link rel="preload" as="image" href="/assets/logo.jpg">
   <link rel="canonical" href="https://arrudaschocolates.com.br/cardapio.html">
   <meta property="og:url" content="https://arrudaschocolates.com.br/cardapio.html">
   <meta name="description" content="Explore o cardápio da Arruda's Chocolates e escolha seus sabores favoritos.">
@@ -21,6 +22,7 @@
   <meta name="twitter:image" content="https://raw.githubusercontent.com/kkuy0z/arrudaschocolate/main/src/assets/destaques/destaque-1.jpg">
 
   <title>Cardápio | Arruda's Chocolates</title>
+  <link rel="stylesheet" href="/performance.css?v=20261224-speed-1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -552,7 +554,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     function productCard(product){
       const badge = product.destaque ? '<span class="product-badge">Destaque da casa</span>' : "";
       const photo = product.imagem
-        ? '<img src="'+esc(product.imagem)+'" alt="'+esc(product.nome)+'" loading="lazy" decoding="async" fetchpriority="low">'
+        ? '<img src="'+esc(product.imagem)+'" width="640" height="736" alt="'+esc(product.nome)+'" loading="lazy" decoding="async" fetchpriority="low">'
         : '<span class="no-photo">Arruda\'s Chocolates</span>';
       const promoNote=Number(product.preco_promocional)>0&&Number(product.quantidade_minima_promocional)>0?'<small>'+money(product.preco_promocional)+' cada a partir de '+Number(product.quantidade_minima_promocional)+' unidades</small>':'';
       const options=readProductOptions(product);
@@ -837,7 +839,8 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       openOnlineCheckout();
     }
     async function loadCatalog(){
-      $("products").innerHTML = '<div class="empty">Carregando nosso cardápio...</div>';
+      $("products").innerHTML = Array.from({length:6},()=>'<article class="ac-skeleton-card" aria-hidden="true"><div class="ac-skeleton ac-skeleton-photo"></div><div class="ac-skeleton-line"></div><div class="ac-skeleton-line short"></div><div class="ac-skeleton-line"></div></article>').join("");
+      $("resultCount").textContent = "Preparando o cardápio…";
       try{
         const [categoryResponse,productResponse] = await Promise.all([
           fetch("/api/categorias"),
@@ -853,7 +856,12 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       }catch(error){
         console.error("[Cardápio] Não foi possível carregar os produtos:",error);
         $("resultCount").textContent = "Catálogo indisponível";
-        $("products").innerHTML = '<div class="empty"><strong>Não foi possível carregar o cardápio</strong>Verifique sua conexão e tente novamente em instantes.</div>';
+        $("products").innerHTML = '<div class="empty"><strong>Estamos com uma conexão instável</strong><span id="catalogRetryText">Tentando novamente em 5s…</span><br><button type="button" class="filter-open" id="catalogRetryButton">Tentar agora</button></div>';
+        let remaining=5, retryTimer;
+        const label=$("catalogRetryText"),retry=$("catalogRetryButton");
+        const retryNow=()=>{window.clearInterval(retryTimer);retry.disabled=true;retry.textContent="Tentando…";loadCatalog();};
+        retry.addEventListener("click",retryNow,{once:true});
+        retryTimer=window.setInterval(()=>{remaining--;if(label)label.textContent="Tentando novamente em "+remaining+"s…";if(remaining<=0)retryNow();},1000);
       }
     }
 
