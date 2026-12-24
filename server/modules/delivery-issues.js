@@ -1,5 +1,4 @@
 const jwt = require("jsonwebtoken");
-const { sendOrderEmail } = require("./email-notifications");
 
 module.exports = function registerDeliveryIssues(app, pool, authenticate) {
   const customerAuth = async (req, res, next) => {
