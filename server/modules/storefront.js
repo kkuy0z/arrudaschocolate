@@ -13,8 +13,8 @@ module.exports = function registerStorefront(app, pool) {
   const accessToken = () => process.env.MERCADOPAGO_ACCESS_TOKEN || process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
   const publicKey = () => process.env.MERCADO_PAGO_PUBLIC_KEY || "";
   const webhookSecret = () => process.env.MERCADOPAGO_WEBHOOK_SECRET || process.env.MERCADO_PAGO_WEBHOOK_SECRET || "";
-  const pixKey = () => String(process.env.NUBANK_PIX_KEY || "").trim();
-  const pixReady = () => /^\\d{14}$/.test(pixKey()) && Boolean(String(process.env.PIX_MERCHANT_CITY || "").trim());
+  const pixKey = () => String(process.env.NUBANK_PIX_KEY || "").replace(/\D/g, "");
+  const pixReady = () => /^\d{14}$/.test(pixKey()) && Boolean(String(process.env.PIX_MERCHANT_CITY || "").trim());
   const tlv = (id, value) => id + String(value.length).padStart(2, "0") + value;
   const crc16 = value => {
     let crc = 0xFFFF;
@@ -26,7 +26,7 @@ module.exports = function registerStorefront(app, pool) {
   };
   const buildNubankPix = (amount, reference) => {
     if (!pixReady()) throw Object.assign(new Error("Pix Nubank PJ ainda não configurado. Cadastre o CNPJ Pix e a cidade do recebedor nas variáveis privadas do Render."), { status: 503 });
-    const clean = value => String(value).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^A-Za-z0-9 ]/g, "").toUpperCase().trim();
+    const clean = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ]/g, "").toUpperCase().trim();
     const merchant = clean(process.env.PIX_MERCHANT_NAME || "ARRUDAS CHOCOLATES").slice(0, 25);
     const city = clean(process.env.PIX_MERCHANT_CITY).slice(0, 15);
     if (!merchant || !city) throw Object.assign(new Error("Configure o nome e a cidade do recebedor Pix no Render."), { status: 503 });
