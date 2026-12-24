@@ -122,7 +122,19 @@
     [["Subtotal",money(order.subtotal)],["Taxa de entrega",money(order.taxa_entrega)],["Valor total",money(order.total)],["Pagamento",statusLabel(order.metodo||"Não informado")],["Situação do pagamento",statusLabel(order.pagamento_status||"Pendente")]].forEach(([k,v])=>{const line=safeText("div","","detail-line");line.append(safeText("span",k),safeText("strong",v));details.append(line);});
     host.append(details);
     if(order.ticket_url){const link=safeText("a","Visualizar comprovante / pagamento →","inline-action");link.href=order.ticket_url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);}
-    else if(order.pagamentos?.length){host.append(safeText("p","Pagamento registrado. Guarde o comprovante emitido pelo seu banco ou aplicativo.","muted"));}
+    if(order.metodo==="pix"&&order.qr_code&&order.pagamento_status!=="processed"){
+      const expired=order.expires_at&&new Date(order.expires_at).getTime()<=Date.now();
+      if(!expired){
+        const pixBox=safeText("section","","order-pix-payment");
+        pixBox.append(safeText("strong","Pix aguardando pagamento"));
+        if(order.qr_code_base64){const img=document.createElement("img");img.src="data:image/png;base64,"+order.qr_code_base64;img.alt="QR Code Pix do pedido";img.loading="lazy";img.style.cssText="display:block;width:min(220px,100%);height:auto;margin:12px auto;border-radius:8px";pixBox.append(img);}
+        const code=document.createElement("textarea");code.readOnly=true;code.value=order.qr_code;code.setAttribute("aria-label","Código Pix copia e cola");code.style.cssText="box-sizing:border-box;width:100%;min-height:92px;padding:10px;border:1px solid #dfd4c8;border-radius:8px;background:#faf6f2;color:#23140d;overflow-wrap:anywhere";pixBox.append(code);
+        const copy=safeText("button","Copiar código Pix","inline-action");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.qr_code);copy.textContent="Código copiado";}catch{code.select();copy.textContent="Selecione e copie";}});pixBox.append(copy);
+        if(order.expires_at)pixBox.append(safeText("small","Válido até "+date(order.expires_at),"muted"));
+        host.append(pixBox);
+      }else host.append(safeText("p","Este Pix expirou. Entre em contato com a loja para receber uma nova opção de pagamento.","muted"));
+    }
+    if(order.pagamentos?.length){host.append(safeText("p","Pagamento registrado. Guarde o comprovante emitido pelo seu banco ou aplicativo.","muted"));}
   }
   let accountEmailCodeSent=false;
   $("changeAccountEmailForm")?.addEventListener("submit",async event=>{
