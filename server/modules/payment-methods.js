@@ -25,8 +25,8 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
       "INSERT INTO payment_methods(name,category,payment_type,provider,active,max_installments,notes) VALUES('Pix Nubank PJ','pix','ONLINE','nubank_pix',1,1,'Pix com confirmação manual no extrato Nubank PJ') ON DUPLICATE KEY UPDATE category='pix',payment_type='ONLINE',provider='nubank_pix',max_installments=1,notes=VALUES(notes)"
     );
     // Não remove registros: apenas impede métodos legados de participarem do checkout.
-    await pool.execute("UPDATE payment_methods SET active=0 WHERE provider<>'nubank_pix' OR payment_type<>'ONLINE' OR category<>'pix'");
-    await pool.execute("UPDATE payment_methods SET active=1 WHERE provider='nubank_pix' AND category='pix' AND payment_type='ONLINE'");
+    await pool.execute("UPDATE payment_methods SET active=0 WHERE name<>'Pix Nubank PJ' OR provider<>'nubank_pix' OR payment_type<>'ONLINE' OR category<>'pix'");
+    await pool.execute("UPDATE payment_methods SET active=1 WHERE name='Pix Nubank PJ' AND provider='nubank_pix' AND category='pix' AND payment_type='ONLINE'");
   });
 
   const settingsReady = pool.query("CREATE TABLE IF NOT EXISTS payment_settings (id TINYINT UNSIGNED NOT NULL PRIMARY KEY, settings_json JSON NOT NULL, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB")
