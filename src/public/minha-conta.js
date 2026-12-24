@@ -120,6 +120,7 @@
   function startPaymentStatusPolling(code){
     if(paymentStatusPollTimer)window.clearInterval(paymentStatusPollTimer);
     paymentStatusPollTimer=window.setInterval(async()=>{
+      if(document.hidden)return;
       if(!state.selectedOrder||state.selectedOrder.codigo!==code){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;return;}
       try{
         const data=await api("/api/storefront/orders/"+encodeURIComponent(code));
@@ -506,7 +507,14 @@
     const observer=new MutationObserver(()=>{if(!area.hidden){observer.disconnect();refresh();}});
     observer.observe(area,{attributes:true,attributeFilter:["hidden"]});
     if(!area.hidden)refresh();
-    window.setInterval(()=>{if(!area.hidden&&!document.hidden){loadOrders().catch(()=>{});loadPayments().catch(()=>{});}},20000);
+    let accountRefreshTimer=null;
+    const syncAccountRefresh=()=>{
+      if(document.hidden||area.hidden){if(accountRefreshTimer){window.clearInterval(accountRefreshTimer);accountRefreshTimer=null;}return;}
+      if(!accountRefreshTimer)accountRefreshTimer=window.setInterval(()=>{if(!document.hidden&&!area.hidden){loadOrders().catch(()=>{});loadPayments().catch(()=>{});}},20000);
+      if(state.selectedOrder&&!state.realtimeConnected&&!paymentStatusPollTimer)startPaymentStatusPolling(state.selectedOrder.codigo);
+    };
+    document.addEventListener("visibilitychange",syncAccountRefresh);
+    syncAccountRefresh();
     $("addressCep")?.addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,8);if(v.length>5)v=v.slice(0,5)+"-"+v.slice(5);e.target.value=v;});
     $("addressState")?.addEventListener("input",e=>e.target.value=e.target.value.replace(/[^a-z]/gi,"").toUpperCase().slice(0,2));
   }
