@@ -448,6 +448,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     let favorites = readFavorites();
     let toastTimer;
     let marketplaceLinks = {};
+    let storefrontSessionReady = false, cartSyncTimer = 0;
     const sourceParams = Object.fromEntries(new URLSearchParams(location.search));
 
     const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -476,12 +477,21 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
             preco_promocional: Number.isFinite(Number(item.preco_promocional)) && Number(item.preco_promocional) > 0 ? Number(item.preco_promocional) : null,
             quantidade_minima_promocional: Number.isInteger(Number(item.quantidade_minima_promocional)) && Number(item.quantidade_minima_promocional) > 0 ? Number(item.quantidade_minima_promocional) : null,
             tiers: Array.isArray(item.tiers) ? item.tiers.filter(tier=>Number(tier.min)>0&&Number(tier.unitPrice)>=0).map(tier=>({min:Number(tier.min),unitPrice:Number(tier.unitPrice)})) : [],
-            quantity: Math.min(999, Number(item.quantity))
+            quantity: Math.min(999, Number(item.quantity)),
+            optionLabel: String(item.optionLabel || "").slice(0,300)
           };
         });
       } catch { return []; }
     }
-    function persistCart(){ localStorage.setItem(CART_STORAGE_KEY,JSON.stringify(cart)); }
+    function persistCart(sync=true){
+      localStorage.setItem(CART_STORAGE_KEY,JSON.stringify(cart));
+      if(sync && storefrontSessionReady){
+        window.clearTimeout(cartSyncTimer);
+        cartSyncTimer=window.setTimeout(()=>{
+          storefrontRequest("/api/storefront/cart",{method:"PUT",body:JSON.stringify({itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity,selecao:item.optionLabel||""}))})}).catch(error=>console.warn("Sincronização do carrinho:",error.message));
+        },450);
+      }
+    }
     function readFavorites(){try{const values=JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)||"[]");return new Set(Array.isArray(values)?values.map(Number).filter(Number.isSafeInteger):[]);}catch{return new Set();}}
     function persistFavorites(){localStorage.setItem(FAVORITES_STORAGE_KEY,JSON.stringify([...favorites]));}
     function toggleFavorite(id){if(favorites.has(id)){favorites.delete(id);showToast("Produto removido dos favoritos.");}else{favorites.add(id);showToast("Produto salvo nos favoritos neste dispositivo.");}persistFavorites();renderProducts();}
@@ -716,7 +726,6 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       }catch(error){if(popup)popup.close();showToast(error.message||"Falha ao abrir o aplicativo.");}
     }
 
-    let storefrontToken=localStorage.getItem("arruda_customer_token")||"";
     let storefrontCustomer=null,mpCardForm=null,mpInstance=null,mpSavedSecurityField=null,activeStorefrontEvents=null;
     let savedCards=[],selectedSavedCardId="";
     const storefrontModal=()=>$("storefrontModal");
@@ -735,16 +744,10 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       if(storefrontOpener?.isConnected)storefrontOpener.focus();
       storefrontOpener=null;
     }
-    async function storefrontRequest(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(storefrontToken?{Authorization:"Bearer "+storefrontToken}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.erro||"Não foi possível concluir a solicitação.");return data;}
-    function openCustomerAuth(mode="login"){
-      storefrontShow('<button class="storefront-close" type="button" data-store-close aria-label="Fechar">×</button><h2>Entre para continuar</h2><p>O cadastro é obrigatório para fazer pedidos pelo site e acompanhar cada etapa.</p><div class="storefront-tabs"><button type="button" data-auth-mode="login" class="'+(mode==="login"?"active":"")+'">Entrar</button><button type="button" data-auth-mode="register" class="'+(mode==="register"?"active":"")+'">Criar conta</button></div><form id="storefrontAuthForm">'+(mode==="register"?'<div class="storefront-field"><label for="sfName">Nome completo</label><input id="sfName" name="nome" autocomplete="name" required minlength="2"></div><div class="storefront-field"><label for="sfPhone">Telefone</label><input id="sfPhone" name="telefone" autocomplete="tel" inputmode="tel"></div>':'')+'<div class="storefront-field"><label for="sfEmail">E-mail</label><input id="sfEmail" name="email" type="email" autocomplete="email" required></div><div class="storefront-field"><label for="sfPassword">Senha</label><input id="sfPassword" name="senha" type="password" autocomplete="'+(mode==="login"?"current-password":"new-password")+'" minlength="10" required></div><p id="sfAuthError" role="alert"></p><div class="storefront-actions"><button class="storefront-primary" type="submit">'+(mode==="login"?"Entrar e continuar":"Criar conta e continuar")+'</button></div></form>');
-      storefrontModal().querySelector("[data-store-close]").addEventListener("click",storefrontClose);
-      storefrontModal().querySelectorAll("[data-auth-mode]").forEach(button=>button.addEventListener("click",()=>openCustomerAuth(button.dataset.authMode)));
-      $("storefrontAuthForm").addEventListener("submit",async event=>{
-        event.preventDefault();const form=new FormData(event.currentTarget);const payload=Object.fromEntries(form.entries());
-        try{const result=await storefrontRequest("/api/storefront/"+(mode==="login"?"login":"register"),{method:"POST",body:JSON.stringify(payload)});storefrontToken=result.token;storefrontCustomer=result.cliente;localStorage.setItem("arruda_customer_token",storefrontToken);openOnlineCheckout();}
-        catch(error){$("sfAuthError").textContent=error.message;}
-      });
+    async function storefrontRequest(url,options={}){const response=await fetch(url,{...options,credentials:"same-origin",headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.erro||"Não foi possível concluir a solicitação.");return data;}
+    function openCustomerAuth(){
+      storefrontClose();
+      window.location.href="/minha-conta.html?return=checkout";
     }
     async function loadSavedCards(){
       try{savedCards=await storefrontRequest("/api/storefront/cards");if(!Array.isArray(savedCards))savedCards=[];renderSavedCards();}
@@ -769,7 +772,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         $("sfCardMode").addEventListener("change",async()=>{const saved=$("sfCardMode").value==="saved";$("sfSavedCardPanel").hidden=!saved;$("sfNewCardPanel").hidden=saved;if(saved){if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}await initializeMercadoPagoClient();await loadSavedCards();if(savedCards.length)mountSavedCardSecurityCode();}else{if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}const submit=$("form-checkout__submit");if(submit)submit.disabled=false;await initializeMercadoPagoCardForm(total);}});
         $("sfSavedCardPay").addEventListener("click",payWithSavedCard);
         $("sfPixButton").addEventListener("click",async()=>{if($("sfPayment").value==="pix")await submitStorefrontOrder("pix");});
-      }catch(error){storefrontClose();showToast(error.message||"Faça login novamente.");localStorage.removeItem("arruda_customer_token");storefrontToken="";openCustomerAuth("login");}
+      }catch(error){storefrontClose();showToast(error.message||"Faça login novamente.");openCustomerAuth();}
     }
     function unmountMercadoPagoFields(){if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}}
     async function initializeMercadoPagoClient(){
@@ -838,7 +841,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       $("storefrontCheckoutForm").hidden=true;
       $("sfPaymentResult").innerHTML='<div class="storefront-status"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor: '+money(order.total)+'<br>Status do pagamento: '+esc(payment.status||"aguardando confirmação")+'<br><span id="sfLiveStatus">Aguardando confirmação do pagamento...</span></div>'+qr+'<div class="storefront-actions">'+pix+(payment.ticket_url?'<a class="storefront-primary" href="'+esc(payment.ticket_url)+'" target="_blank" rel="noopener">Abrir pagamento</a>':"")+'</div><p>O pedido aparecerá no painel da loja. A confirmação acontece automaticamente após a validação do pagamento.</p>';
       $("sfCopyPix")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);showToast("Código Pix copiado.");}catch{showToast("Não foi possível copiar automaticamente.");}});
-      if(order.codigo&&storefrontToken){
+      if(order.codigo){
         let previousStatus=String(payment.status||order.status||"").toLowerCase();
         activeStorefrontEvents=window.setInterval(async()=>{
           if(document.hidden)return;
@@ -861,15 +864,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         },7000);
       }
     }
-    function checkout(){
-      if(!cart.length)return;
-      if(!storefrontToken){
-        // O carrinho já é persistido localmente; encaminha o cliente para a página oficial de acesso.
-        window.location.href="/minha-conta.html?redirect=checkout";
-        return;
-      }
-      openOnlineCheckout();
-    }
+    function checkout(){if(!cart.length)return;openOnlineCheckout();}
     async function loadCatalog(){
       $("products").innerHTML = Array.from({length:6},()=>'<article class="ac-skeleton-card" aria-hidden="true"><div class="ac-skeleton ac-skeleton-photo"></div><div class="ac-skeleton-line"></div><div class="ac-skeleton-line short"></div><div class="ac-skeleton-line"></div></article>').join("");
       $("resultCount").textContent = "Preparando o cardápio…";
@@ -895,6 +890,34 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         retry.addEventListener("click",retryNow,{once:true});
         retryTimer=window.setInterval(()=>{remaining--;if(label)label.textContent="Tentando novamente em "+remaining+"s…";if(remaining<=0)retryNow();},1000);
       }
+    }
+
+    async function connectStorefrontCart(){
+      try{
+        await storefrontRequest("/api/storefront/me");
+        storefrontSessionReady=true;
+        const remote=await storefrontRequest("/api/storefront/cart");
+        if(cart.length){
+          await storefrontRequest("/api/storefront/cart",{method:"PUT",body:JSON.stringify({itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity,selecao:item.optionLabel||""}))})});
+          return;
+        }
+        const restored=(Array.isArray(remote.itens)?remote.itens:[]).map(item=>{
+          const product=allProducts.find(row=>Number(row.id)===Number(item.produto_id));
+          if(!product||!product.disponivel)return null;
+          let options=product.opcoes;
+          if(typeof options==="string"){try{options=JSON.parse(options)}catch{options={}}}
+          const selection=String(item.selecao||"").slice(0,300);
+          return {
+            id:Number(product.id),cartKey:String(product.id)+"::"+selection,name:String(product.nome||"Produto"),
+            displayName:String(product.nome||"Produto")+(selection?" — "+selection:""),
+            price:Number(product.preco)||0,image:String(product.imagem||""),unitario:Boolean(product.unitario),
+            categoria_slug:String(product.categoria_slug||""),preco_promocional:Number(product.preco_promocional)||null,
+            quantidade_minima_promocional:Number(product.quantidade_minima_promocional)||null,
+            tiers:Array.isArray(options?.tiers)?options.tiers:[],quantity:Math.min(999,Math.max(1,Number(item.quantidade)||1)),optionLabel:selection
+          };
+        }).filter(Boolean);
+        if(restored.length){cart=restored;persistCart(false);renderCart();}
+      }catch{storefrontSessionReady=false;}
     }
 
     $("categories").addEventListener("click",event=>{
@@ -996,7 +1019,11 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     $("currentYear").textContent = new Date().getFullYear();
     syncCartPresentation();
     loadMarketplaceLinks();
-    loadCatalog();
+    loadCatalog().then(async()=>{
+      await connectStorefrontCart();
+      const params=new URLSearchParams(location.search);
+      if(params.get("checkout")==="1"){history.replaceState({},document.title,location.pathname);checkout();}
+    });
   </script>
   <script id="menuHeaderMotion">
 (()=>{const header=document.querySelector(".site-header");if(!header)return;let ticking=false;const update=()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{header.classList.toggle("header-scrolled",window.scrollY>12);header.classList.remove("header-hidden");ticking=false})};window.addEventListener("scroll",update,{passive:true});update()})();
