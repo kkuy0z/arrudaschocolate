@@ -3,6 +3,7 @@
   if (window.ArrudaPerformance) return;
 
   const prefetched = new Set();
+  const inFlightGets = new Map();
   let toastTimer;
   let progressTimer;
   const slowNetwork = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || "");
@@ -68,6 +69,12 @@
       if (img.dataset.acImageBound) return;
       img.dataset.acImageBound = "1";
       img.classList.add("ac-image");
+      if (!img.hasAttribute("decoding")) img.decoding = "async";
+      // Preserve eager/high-priority images; defer only images clearly below the fold.
+      if (!img.hasAttribute("loading") && img.getAttribute("fetchpriority") !== "high") {
+        const bounds = img.getBoundingClientRect();
+        if (bounds.top > window.innerHeight * 1.15) img.loading = "lazy";
+      }
       const ready = () => img.classList.add("ac-image-ready");
       if (img.complete && img.naturalWidth > 0) ready();
       else {
@@ -75,6 +82,18 @@
         img.addEventListener("error", () => img.classList.add("ac-image-error"), { once: true });
       }
     });
+  }
+
+  function dedupeRequest(key, request) {
+    const cacheKey = String(key || "");
+    if (!cacheKey || typeof request !== "function") return request();
+    const existing = inFlightGets.get(cacheKey);
+    if (existing) return existing;
+    const pending = Promise.resolve().then(request).finally(() => {
+      if (inFlightGets.get(cacheKey) === pending) inFlightGets.delete(cacheKey);
+    });
+    inFlightGets.set(cacheKey, pending);
+    return pending;
   }
 
   function startProgress(label) {
@@ -126,7 +145,7 @@
     }
   }
 
-  window.ArrudaPerformance = { toast, prefetch, retryRequest, startProgress, attachPrefetch };
+  window.ArrudaPerformance = { toast, prefetch, retryRequest, startProgress, attachPrefetch, dedupeRequest };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => { attachPrefetch(); enhanceImages(); }, { once: true });
   } else { attachPrefetch(); enhanceImages(); }
