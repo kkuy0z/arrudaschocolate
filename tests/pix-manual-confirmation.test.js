@@ -4,11 +4,11 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { confirmPixPayment, toCents } = require("../server/modules/pix-manual-confirmation");
 
-function createFakeDatabase({ amount = "25.00", expired = false } = {}) {
+function createFakeDatabase({ amount = "25.00", expired = false, status = "pending" } = {}) {
   const state = {
     attempt: {
       id: 7, pedido_id: 31, external_reference: "AC-TEST-001",
-      amount, status: "pending", confirmed_at: null,
+      amount, status, confirmed_at: null,
       payment_recorded_at: null, is_expired: expired ? 1 : 0,
     },
     orderStatus: "pendente",
@@ -34,7 +34,7 @@ function createFakeDatabase({ amount = "25.00", expired = false } = {}) {
           return [{ affectedRows: 1 }];
         }
         if (sql.startsWith("UPDATE storefront_payment_attempts")) {
-          if (state.attempt.confirmed_at || state.attempt.payment_recorded_at || state.attempt.status !== "pending") {
+          if (state.attempt.confirmed_at || state.attempt.payment_recorded_at || !["pending", "expired"].includes(state.attempt.status)) {
             return [{ affectedRows: 0 }];
           }
           state.attempt.status = "confirmed";
@@ -107,7 +107,7 @@ test("valor divergente retorna 422 e não grava pagamento", async () => {
 });
 
 test("Pix expirado exige revisão explícita e observação; após revisão mantém confirmação manual", async () => {
-  const db = createFakeDatabase({ expired: true });
+  const db = createFakeDatabase({ expired: true, status: "expired" });
   await assert.rejects(confirmPixPayment(input(db)), error => error.status === 409);
   assert.equal(db.state.payments.length, 0);
 
