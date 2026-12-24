@@ -16,11 +16,11 @@
 :root {
   --branco: #ffffff;
   --bege: #dfc4b0;
-  --verde: #8b6a52;
+  --verde: #5e8b7e;
   --rosa: #d8c1ad;
-  --marrom: #231710;
+  --marrom: #23140d;
 
-  --fundo-claro: #f8f5f1;
+  --fundo-claro: #faf6f2;
   --fundo-rosa: #f8efed;
 
   --fonte-titulo: "Playfair Display", serif;
@@ -45,7 +45,7 @@ html {
 body {
   font-family: var(--fonte-texto);
   color: var(--marrom);
-  background: var(--branco);
+  background: var(--fundo-claro);
 }
 
 button,
