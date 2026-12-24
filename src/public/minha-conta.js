@@ -164,7 +164,7 @@
     }catch(error){feedback.textContent=error.message;}
     finally{button.disabled=false;button.textContent="Solicitar novo código";}
   });
-  $("deleteAccountCode")?.addEventListener("input",event=>{event.target.value=event.target.value.replace(/\\D/g,"").slice(0,6);});
+  $("deleteAccountCode")?.addEventListener("input",event=>{event.target.value=event.target.value.replace(/\D/g,"").slice(0,6);});
   $("deleteAccountForm")?.addEventListener("submit",async event=>{
     event.preventDefault();
     const button=event.submitter,feedback=$("deleteAccountFeedback");
@@ -218,7 +218,7 @@
   let cepLookupValue="";
   let cepLookupTimer=0;
   async function lookupAddressCep(force=false){
-    const input=$("addressCep"), digits=input.value.replace(/\\D/g,"");
+    const input=$("addressCep"), digits=input.value.replace(/\D/g,"");
     if(digits.length!==8){cepLookupOk=false;return false;}
     if(!force&&cepLookupOk&&cepLookupValue===digits)return true;
     const status=$("addressCepStatus");
@@ -244,7 +244,7 @@
     }finally{input.removeAttribute("aria-busy");}
   }
   $("addressCep")?.addEventListener("input",event=>{
-    const digits=event.target.value.replace(/\\D/g,"").slice(0,8);
+    const digits=event.target.value.replace(/\D/g,"").slice(0,8);
     event.target.value=digits.length>5?digits.slice(0,5)+"-"+digits.slice(5):digits;
     cepLookupOk=false;cepLookupValue="";
     $("addressCepStatus").textContent=digits.length===8?"CEP pronto para consulta.":"Digite os 8 números do CEP.";
