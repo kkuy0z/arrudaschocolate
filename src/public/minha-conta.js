@@ -46,6 +46,7 @@
   $("overviewTrack")?.addEventListener("click",()=>setSection("tracking"));
   $("logoutSecurity")?.addEventListener("click",()=>$("logout")?.click());
 
+  function loadAccountPixQr(value,host){const draw=()=>{if(typeof QRCode==="undefined")return;host.replaceChildren();new QRCode(host,{text:value,width:220,height:220,colorDark:"#23140d",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});};if(typeof QRCode!=="undefined"){draw();return;}let script=document.querySelector("script[data-pix-qr]");if(!script){script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";script.dataset.pixQr="1";script.onload=draw;document.head.append(script);}else script.addEventListener("load",draw,{once:true});}
   function statusLabel(value){return String(value||"Pendente").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());}
   function statusClass(value){
     const s=normalize(value);
@@ -128,7 +129,7 @@
         const pixBox=safeText("section","","order-pix-payment");
         pixBox.append(safeText("strong","Pix aguardando pagamento"));
         if(order.qr_code_base64){const img=document.createElement("img");img.src="data:image/png;base64,"+order.qr_code_base64;img.alt="QR Code Pix do pedido";img.loading="lazy";img.style.cssText="display:block;width:min(220px,100%);height:auto;margin:12px auto;border-radius:8px";pixBox.append(img);}
-        const code=document.createElement("textarea");code.readOnly=true;code.value=order.qr_code;code.setAttribute("aria-label","Código Pix copia e cola");code.style.cssText="box-sizing:border-box;width:100%;min-height:92px;padding:10px;border:1px solid #dfd4c8;border-radius:8px;background:#faf6f2;color:#23140d;overflow-wrap:anywhere";pixBox.append(code);
+        const qr=safeText("div","","account-pix-qr");qr.id="accountPixQr";qr.style.cssText="display:flex;justify-content:center;margin:12px auto";pixBox.append(qr);loadAccountPixQr(order.qr_code,qr);\n        const code=document.createElement("textarea");code.readOnly=true;code.value=order.qr_code;code.setAttribute("aria-label","Código Pix copia e cola");code.style.cssText="box-sizing:border-box;width:100%;min-height:92px;padding:10px;border:1px solid #dfd4c8;border-radius:8px;background:#faf6f2;color:#23140d;overflow-wrap:anywhere";pixBox.append(code);
         const copy=safeText("button","Copiar código Pix","inline-action");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.qr_code);copy.textContent="Código copiado";}catch{code.select();copy.textContent="Selecione e copie";}});pixBox.append(copy);
         if(order.expires_at)pixBox.append(safeText("small","Válido até "+date(order.expires_at),"muted"));
         host.append(pixBox);
