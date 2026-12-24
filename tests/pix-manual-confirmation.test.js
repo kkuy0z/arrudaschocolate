@@ -65,6 +65,7 @@ const input = (db, overrides = {}) => ({
   reference: "AC-TEST-001",
   confirmedAmount: "25.00",
   adminEmail: "admin@example.test",
+  statementReviewed: true,
   ...overrides,
 });
 
@@ -73,6 +74,15 @@ test("toCents compara valores monetários em centavos sem tolerância", () => {
   assert.equal(toCents("25.0"), 2500);
   assert.equal(toCents("25.01"), 2501);
   assert.equal(toCents("25.001"), null);
+});
+
+test("não permite confirmar sem atestar a conferência do extrato", async () => {
+  const db = createFakeDatabase();
+  await assert.rejects(
+    confirmPixPayment(input(db, { statementReviewed: false })),
+    error => error.status === 400,
+  );
+  assert.equal(db.state.payments.length, 0);
 });
 
 test("confirmação concorrente mantém uma única baixa e retorna 409 na segunda", async () => {
