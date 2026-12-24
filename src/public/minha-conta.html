@@ -290,7 +290,6 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  let token = localStorage.getItem("arruda_customer_token") || "";
   let otpSent = false;
   let mode = "login";
   const money = value => Number(value || 0).toLocaleString("pt-BR", {style:"currency",currency:"BRL"});
@@ -298,7 +297,8 @@
   async function request(url, options = {}) {
     const response = await fetch(url, {
       ...options,
-      headers: {"Content-Type":"application/json", ...(token ? {Authorization:"Bearer " + token} : {}), ...(options.headers || {})}
+      credentials: "same-origin",
+      headers: {"Content-Type":"application/json", ...(options.headers || {})}
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.erro || "Não foi possível concluir a solicitação.");
@@ -382,9 +382,8 @@
     try {
       const data = await request("/api/storefront/auth/email/verify", {method:"POST", body:JSON.stringify({...body,codigo:$("code").value})});
       if(data.role==="admin"){localStorage.setItem("arruda_admin_token",data.token);location.href="/admin/";return;}
-      token = data.token;
-      localStorage.setItem("arruda_customer_token", token);
       await loadAccount();
+      redirectAfterAuth();
     } catch (error) {
       $("authError").textContent = error.message;
       submit.textContent = "Confirmar código";
@@ -457,19 +456,19 @@
       $("customerEmail").textContent=data.cliente.email;
       await Promise.all([loadCards(),loadOrders()]);
       if(!window.accountOrdersTimer) window.accountOrdersTimer=window.setInterval(()=>{
-        if(token&&!document.hidden) loadOrders().catch(error=>console.warn("Atualização do histórico:",error.message));
+        if(!document.hidden) loadOrders().catch(error=>console.warn("Atualização do histórico:",error.message));
       },4000);
     } catch(error) {
-      localStorage.removeItem("arruda_customer_token"); token="";
       $("authPanel").hidden=false; document.body.classList.add("auth-view"); $("accountArea").hidden=true;
-      $("authError").textContent=error.message;
+      $("authError").textContent=/sessão|entre ou crie/i.test(error.message) ? "" : error.message;
     }
   }
 
-  $("logout").addEventListener("click",()=>{
-    localStorage.removeItem("arruda_customer_token");token="";
-    $("accountArea").hidden=true;$("authPanel").hidden=false;
-    document.body.classList.add("auth-view");setMode("login");
+  $("logout").addEventListener("click",async()=>{
+    const button=$("logout");button.disabled=true;
+    try { await request("/api/storefront/auth/logout",{method:"POST"}); }
+    catch(error) { console.warn("Logout:",error.message); }
+    location.replace("/minha-conta.html?logout=1");
   });
 
   async function completeGoogleLogin() {
@@ -482,7 +481,8 @@
       try {
         const data=await request("/api/storefront/auth/google/exchange",{method:"POST",body:JSON.stringify({code})});
         if(data.role==="admin"){localStorage.setItem("arruda_admin_token",data.token);location.href="/admin/";return true;}
-        token=data.token;localStorage.setItem("arruda_customer_token",token);await loadAccount();
+        await loadAccount();
+        redirectAfterAuth();
         if(isNewCustomer){const toast=$("googleSuccessToast");if(toast){toast.hidden=false;toast.querySelector(".google-success-close")?.addEventListener("click",()=>toast.hidden=true,{once:true});window.setTimeout(()=>{toast.hidden=true;},6500);}}
         return true;
       } catch(error) { $("authError").textContent=error.message;return false; }
@@ -494,8 +494,12 @@
     return false;
   }
 
+  function redirectAfterAuth(){
+    const params=new URLSearchParams(location.search);
+    if(params.get("return")==="checkout"||params.get("redirect")==="checkout") location.replace("/cardapio.html?checkout=1");
+  }
   setMode("login");
-  completeGoogleLogin().then(completed=>{if(!completed&&token)loadAccount();});
+  completeGoogleLogin().then(completed=>{if(!completed)loadAccount();});
 })();
 </script>
   <script src="/minha-conta.js?v=20261224-speed-1" defer></script>
