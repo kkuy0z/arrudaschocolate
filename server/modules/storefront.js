@@ -465,7 +465,7 @@ module.exports = function registerStorefront(app, pool) {
     try{
       await emailChangeTablesReady;
       const email=String(req.body?.email||"").trim().toLowerCase();
-      const code=String(req.body?.codigo||"").replace(/\\D/g,"").slice(0,6);
+      const code=String(req.body?.codigo||"").replace(/\D/g,"").slice(0,6);
       if(!emailValid(email)||!/^\\d{6}$/.test(code))return res.status(400).json({erro:"Informe o novo e-mail e o código de 6 dígitos."});
       await connection.beginTransaction();
       const [[challenge]]=await connection.execute("SELECT id,new_email,code_hash,tentativas FROM storefront_email_change_codes WHERE cliente_id=? AND new_email=? AND expires_at>UTC_TIMESTAMP() ORDER BY id DESC LIMIT 1 FOR UPDATE",[req.customer.id,email]);
