@@ -375,8 +375,6 @@ const paymentSettings=async()=>({maxInstallments:1,passFeeToCustomer:false,insta
   app.delete("/api/storefront/account", customerLoginLimiter, customerAuth, async (req, res, next) => {
     const connection = await pool.getConnection();
     let removedEmail;
-    let remoteCards = [];
-    const remoteCustomerId = req.customer.mercado_pago_customer_id;
     try {
       await authTablesReady;
       if (String(req.body?.confirmacao || "") !== "EXCLUIR") return res.status(400).json({ erro: "Digite EXCLUIR para confirmar a solicitação." });
@@ -396,13 +394,10 @@ const paymentSettings=async()=>({maxInstallments:1,passFeeToCustomer:false,insta
       }
       const [[openOrder]] = await connection.execute("SELECT codigo,status FROM pedidos WHERE cliente_id=? AND status NOT IN ('concluido','cancelado') LIMIT 1 FOR UPDATE", [req.customer.id]);
       if (openOrder) throw Object.assign(new Error("Sua conta ainda possui pedido em andamento (" + openOrder.codigo + "). Aguarde a conclusão ou o cancelamento para excluir a conta."), { status: 409 });
-      const [cards] = await connection.execute("SELECT mercado_pago_card_id FROM storefront_saved_cards WHERE cliente_id=?", [req.customer.id]);
-      remoteCards = cards.map(row => String(row.mercado_pago_card_id));
       const identifier = crypto.createHash("sha256").update(String(req.customer.id) + ":" + crypto.randomBytes(32).toString("hex")).digest("hex");
       removedEmail = "removido-" + identifier + "@deleted.invalid";
       const randomCredential = await bcrypt.hash(crypto.randomBytes(48).toString("hex"), 12);
       await connection.execute("UPDATE pedidos SET cliente_nome='Usuário removido',cliente_email=?,cliente_telefone=NULL,endereco=NULL,observacoes=NULL,cliente_id=NULL WHERE cliente_id=?", [removedEmail, req.customer.id]);
-      await connection.execute("UPDATE storefront_payment_attempts SET qr_code=NULL,qr_code_base64=NULL,ticket_url=NULL,raw_response=NULL WHERE cliente_id=?", [req.customer.id]);
       await connection.execute("DELETE FROM storefront_customer_addresses WHERE cliente_id=?", [req.customer.id]);
       await connection.execute("DELETE FROM storefront_saved_cards WHERE cliente_id=?", [req.customer.id]);
       await connection.execute("DELETE FROM storefront_customer_auth_methods WHERE cliente_id=?", [req.customer.id]);
@@ -413,15 +408,7 @@ const paymentSettings=async()=>({maxInstallments:1,passFeeToCustomer:false,insta
       await connection.execute("DELETE FROM storefront_account_deletion_codes WHERE cliente_id=?", [req.customer.id]);
       await connection.execute("UPDATE clientes SET nome='Usuário removido',email=?,telefone=NULL,senha_hash=?,mercado_pago_customer_id=NULL,ativo=FALSE WHERE id=?", [removedEmail, randomCredential, req.customer.id]);
       await connection.commit();
-      let externalCleanupPending = false;
-      if (remoteCustomerId && accessToken()) {
-        for (const cardId of remoteCards) {
-          try { await mpRequest("/v1/customers/" + encodeURIComponent(remoteCustomerId) + "/cards/" + encodeURIComponent(cardId), { method: "DELETE" }); }
-          catch { externalCleanupPending = true; }
-        }
-        try { await mpRequest("/v1/customers/" + encodeURIComponent(remoteCustomerId), { method: "DELETE" }); }
-        catch { externalCleanupPending = true; }
-      }
+      const externalCleanupPending = false;
       clearCustomerCookie(res);
       res.json({ removida: true, mensagem: "Conta desativada e dados pessoais anonimizados. O histórico financeiro foi preservado.", externalCleanupPending });
     } catch (error) {
