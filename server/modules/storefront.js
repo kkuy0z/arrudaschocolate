@@ -855,7 +855,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
         return res.status(409).json({ erro: "O pagamento mudou de situação. Atualize o pedido e tente novamente." });
       }
       const [orderUpdate] = await connection.execute(
-        "UPDATE pedidos SET status='cancelado' WHERE id=? AND status='pendente'",
+        "UPDATE pedidos SET status='cancelado',fulfillment_status='cancelado',fulfillment_updated_at=UTC_TIMESTAMP() WHERE id=? AND status='pendente'",
         [order.id]
       );
       if (orderUpdate.affectedRows !== 1) {
@@ -863,6 +863,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
         return res.status(409).json({ erro: "O pedido mudou de situação. Atualize a página." });
       }
       await connection.commit();
+      app.locals.publishOrderUpdate?.({type:"order:updated",customerId:req.customer.id,order:{id:order.id,codigo:order.codigo,fulfillment_status:"cancelado"}});
       notifyOrderStatus({to:order.cliente_email,customerName:order.cliente_nome,orderCode:order.codigo,total:order.total,status:"cancelado",accountUrl:baseUrl()+"/minha-conta.html"});
       return res.json({ cancelled: true, codigo: String(req.params.code), status: "cancelado" });
     } catch (error) {
