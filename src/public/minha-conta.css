@@ -250,3 +250,51 @@ body.payment-modal-open{overflow:hidden}
 }
 
 .status-chip.neutral{background:#efede9;color:#6e675f}
+
+
+/* Polimento visual da aba Pagamentos */
+.payment-overview-card{
+  justify-content:space-between;
+  min-height:174px;
+  gap:12px;
+}
+.payment-overview-head{min-height:38px}
+.payment-overview-card>strong{margin-block:auto}
+.payment-overview-card .status-chip,
+.payment-overview-card .summary-caption,
+.payment-overview-card .pending-payment-action{margin-top:auto}
+.payment-preference-field select{
+  appearance:none;
+  -webkit-appearance:none;
+  padding-right:42px;
+  border-color:#dfd4c8;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23806f62' stroke-width='1.45' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 13px center;
+  background-size:15px 15px;
+}
+.payment-preference-field select:focus{outline:none;box-shadow:none;border-color:#dfd4c8}
+.payment-preference-field select:focus-visible{border-color:#23140d;outline:2px solid rgba(35,20,13,.12);outline-offset:2px}
+.payment-security-note .payment-security-icon{
+  display:grid;
+  place-items:center;
+  width:19px;
+  height:19px;
+  flex:0 0 19px;
+  color:#5e8b7e;
+}
+.payment-security-icon svg{display:block;width:17px;height:17px}
+.saved-cards-heading{align-items:center;flex-direction:row;gap:14px}
+.saved-cards-heading>div{min-width:0}
+.saved-cards-heading .primary{min-height:44px;padding-inline:17px}
+@media(max-width:600px){
+  .saved-cards-heading{align-items:stretch;flex-direction:column}
+  .saved-cards-heading .primary{width:100%;min-height:48px}
+}
+@media(max-width:360px){
+  .payment-overview-card{min-height:164px;padding:14px}
+  .payment-overview-head{gap:8px}
+  .payment-overview-card>strong{font-size:25px}
+  .saved-cards-heading{gap:11px}
+  .saved-cards-heading .primary{min-height:48px;padding-inline:14px}
+}
