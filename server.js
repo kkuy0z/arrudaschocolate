@@ -64,12 +64,12 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://sdk.mercadopago.com"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
         imgSrc: ["'self'", "data:", "https:"],
-        connectSrc: ["'self'", "https://api.mercadopago.com", "https://api.mercadolibre.com"],
-        frameSrc: ["'self'", "https://*.mercadopago.com", "https://*.mercadolibre.com"],
+        connectSrc: ["'self'"],
+        frameSrc: ["'self'"],
       },
     },
   }),
@@ -449,7 +449,7 @@ app.post(
 require("./server/modules/management")(app, pool, autenticar);
 require("./server/modules/channels")(app, pool, autenticar);
 require("./server/modules/payment-methods")(app, pool, autenticar);
-require("./server/modules/storefront")(app, pool);
+require("./server/modules/storefront")(app, pool, autenticar);
 
 // Rotas inexistentes: API responde JSON; páginas web recebem uma tela amigável.
 app.use((req, res, next) => {
