@@ -981,8 +981,6 @@ module.exports = function registerStorefront(app, pool) {
           if (method === "credito" && installments > 1 && /installment|parcel/i.test(JSON.stringify(error.provider || error.message || ""))) throw Object.assign(new Error("O Mercado Pago não aceitou essa quantidade de parcelas. Volte ao checkout e escolha outra opção de parcelamento."), { status: 422 });
           throw error;
         }
-        const actualCardType=String(mpPayment.payment_type_id||"");
-        if(method!=="pix"&&actualCardType&&actualCardType!==paymentMethod.type)throw Object.assign(new Error(actualCardType==="debit_card"?"O cartão informado é de débito. Selecione Débito online.":"O cartão informado é de crédito. Selecione Crédito online."),{status:400});
         payment = mpPayment;
         mpOrder = { id: mpPayment.id, status: mpPayment.status, status_detail: mpPayment.status_detail, transactions: { payments: [mpPayment] }, date_of_expiration: mpPayment.date_of_expiration };
         expiresAt = mpPayment.date_of_expiration || null;
