@@ -250,7 +250,7 @@
               <article class="payment-overview-card pending-card"><div class="payment-overview-head"><span class="payment-icon" aria-hidden="true">↗</span><span class="summary-label">Pagamentos pendentes</span></div><strong id="paymentsPending">R$ 0,00</strong><span id="paymentsPendingBadge" class="status-chip good">Tudo em dia</span><div id="pendingPaymentAction" class="pending-payment-action" hidden></div></article>
               <article class="payment-overview-card paid-card"><div class="payment-overview-head"><span class="payment-icon" aria-hidden="true">▤</span><span class="summary-label">Total já pago</span></div><strong id="paymentsPaid">R$ 0,00</strong><small id="paymentsLast" class="summary-caption">Nenhum pagamento confirmado ainda.</small></article>
             </div>
-            <section class="data-card payment-method-card"><div class="payment-section-heading"><div><h3>Formas de pagamento</h3><p class="muted">Escolha como prefere pagar nos próximos pedidos.</p></div></div><label class="payment-preference-field"><span>Método preferido</span><select id="preferredPaymentMethod"><option value="pix">Pix · aprovação instantânea</option><option value="credito">Cartão de crédito</option><option value="debito">Cartão de débito</option></select></label><p id="paymentPreferenceFeedback" class="feedback" role="status" aria-live="polite"></p><div class="saved-cards-heading"><div><h3>Cartões salvos</h3><p class="muted">Gerenciados com segurança pelo Mercado Pago.</p></div><button class="primary" id="addPaymentCard" type="button">＋ Adicionar cartão</button></div><div id="cardsList"><p class="muted">Carregando cartões…</p></div><p id="cardsError" class="feedback error" role="alert"></p><div class="payment-security-note"><span class="payment-security-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span> Seus dados são protegidos e criptografados pelo processador. A loja não armazena o número completo nem o CVV.</div></section>
+            <section class="data-card payment-method-card"><div class="payment-section-heading"><div><h3>Forma de pagamento</h3><p class="muted">A Arruda's Chocolates aceita exclusivamente Pix Nubank PJ.</p></div></div><div class="payment-security-note"><strong>Pix · Confirmação manual</strong><p>Após pagar, o pedido permanece pendente até a conferência do crédito no extrato pela loja. O comprovante e o status ficam disponíveis no histórico.</p></div></section>
             <section class="data-card payment-history-card"><div class="payment-section-heading"><div><h3>Histórico de transações</h3><p class="muted">Acompanhe os pagamentos e consulte seus comprovantes.</p></div></div><div id="paymentsList"><p class="empty-state">Carregando pagamentos…</p></div></section>
           </section>
           <section class="account-section" id="section-security">
@@ -273,24 +273,6 @@
               </form>
             </div>
           </section>
-    <div class="payment-modal-backdrop" id="addCardModal" hidden>
-      <section class="payment-modal" role="dialog" aria-modal="true" aria-labelledby="addCardTitle">
-        <div class="payment-modal-head"><div><span class="eyebrow">CARTEIRA DIGITAL</span><h2 id="addCardTitle">Adicionar cartão</h2></div><button type="button" class="payment-modal-close" data-close-card-modal aria-label="Fechar">×</button></div>
-        <p class="muted">Os campos do cartão são protegidos pelo Mercado Pago. Os dados completos não passam pelo servidor da loja.</p>
-        <form id="savedCardForm" class="saved-card-form">
-          <label class="form-field"><span>Número do cartão</span><div id="accountCardNumber" class="mp-secure-field" aria-label="Número do cartão"></div></label>
-          <div class="payment-card-fields"><label class="form-field"><span>Validade</span><div id="accountCardExpiry" class="mp-secure-field"></div></label><label class="form-field"><span>CVV</span><div id="accountCardCvv" class="mp-secure-field"></div></label></div>
-          <label class="form-field"><span>Nome do titular</span><input id="accountCardHolder" autocomplete="cc-name" maxlength="100" required placeholder="Como está no cartão"></label>
-          <input id="accountCardEmail" type="hidden" autocomplete="email">
-          <select id="accountCardIssuer" hidden aria-hidden="true"></select><select id="accountCardInstallments" hidden aria-hidden="true"></select>
-          <div class="payment-card-fields"><label class="form-field"><span>Tipo de documento</span><select id="accountCardDocType"></select></label><label class="form-field"><span>CPF</span><input id="accountCardDocNumber" inputmode="numeric" autocomplete="off" maxlength="14" required placeholder="000.000.000-00"></label></div>
-          <label class="check-field"><input id="accountCardPrimary" type="checkbox" checked> Definir como cartão principal</label>
-          <p id="savedCardFeedback" class="feedback" role="status" aria-live="polite"></p>
-          <button class="primary" id="saveAccountCard" type="submit">Salvar cartão com segurança</button>
-        </form>
-        <div class="payment-security-note"><span aria-hidden="true">♧</span> Seus dados são protegidos e criptografados. Número e CVV são capturados em campos seguros do processador.</div>
-      </section>
-    </div>
     <div class="payment-modal-backdrop" id="paymentReceiptModal" hidden>
       <section class="payment-modal receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
         <div class="payment-modal-head"><div><span class="eyebrow">ARRUDA’S CHOCOLATES</span><h2 id="receiptTitle">Comprovante</h2></div><button type="button" class="payment-modal-close" data-close-receipt aria-label="Fechar">×</button></div>
@@ -437,29 +419,6 @@
     finally { button.disabled = false; }
   });
 
-  function renderCards(cards) {
-    const host = $("cardsList");
-    if (!cards.length) { host.innerHTML = '<p class="muted">Nenhum cartão salvo. Adicione um cartão no checkout ou por aqui.</p>'; return; }
-    host.replaceChildren();
-    cards.forEach(card => {
-      const row=document.createElement("div");row.className="card-row payment-saved-card";
-      const copy=document.createElement("div");copy.className="card-copy";
-      const title=document.createElement("strong");title.textContent=(card.bandeira||"Cartão")+"  •••• "+(card.ultimos_quatro||"----");
-      const expiry=document.createElement("small");expiry.textContent="Validade "+(card.validade||"—");
-      copy.append(title,expiry);
-      const actions=document.createElement("div");actions.className="saved-card-actions";
-      if(card.principal){const primary=document.createElement("span");primary.className="primary-tag";primary.textContent="Principal";actions.append(primary);}
-      else {const makePrimary=document.createElement("button");makePrimary.type="button";makePrimary.className="inline-action";makePrimary.textContent="Definir como principal";makePrimary.dataset.cardAction="primary";makePrimary.dataset.cardId=card.id;actions.append(makePrimary);}
-      const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Excluir";remove.dataset.cardAction="delete";remove.dataset.cardId=card.id;actions.append(remove);
-      row.append(copy,actions);host.append(row);
-    });
-  }
-  async function loadCards() {
-    const cards=await request("/api/storefront/cards");
-    renderCards(Array.isArray(cards)?cards:[]);
-  }
-  window.ArrudaReloadSavedCards=loadCards;
-
   async function loadOrders() {
     const orders=await request("/api/storefront/orders");
     const host=$("ordersList");
@@ -484,7 +443,7 @@
       $("accountArea").hidden=false;
       $("customerName").textContent=data.cliente.nome;
       $("customerEmail").textContent=data.cliente.email;
-      await Promise.allSettled([loadCards(),loadOrders()]);
+      await Promise.allSettled([loadOrders()]);
       return true;
       if(!window.accountOrdersTimer) window.accountOrdersTimer=window.setInterval(()=>{
         if(!document.hidden) loadOrders().catch(error=>console.warn("Atualização do histórico:",error.message));
@@ -558,7 +517,6 @@
   completeGoogleLogin().then(completed=>{if(!completed)loadAccount().then(redirectAfterAuth);});
 })();
 </script>
-  <script src="https://sdk.mercadopago.com/js/v2"></script>
   <script src="/minha-conta.js?v=20261224-mp-online-2" defer></script>
   <script src="/performance.js?v=20261224-speed-1" defer></script>
 
