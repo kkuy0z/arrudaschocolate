@@ -48,7 +48,7 @@ const date=value=>{if(!value)return 'Data não informada';const d=new Date(value
 const phone=value=>{let digits=String(value||'').replace(/\D/g,'');if(digits.length===10||digits.length===11)digits='55'+digits;return digits};
 function parseItems(value){if(Array.isArray(value))return value;if(typeof value==='string'){try{const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[]}catch{return []}}return []}
 function currentStatus(order){return order.operational_status||order.fulfillment_status||'em_preparo'}
-function statusLabel(id){return statuses.find(s=>s.id===id)?.label||'Em preparo'}
+function statusLabel(id){return statuses.find(s=>s.id===id)?.label||(id==='cancelado'?'Cancelado':'Em preparo')}
 function addressHtml(order){
  if(order.tipo_entrega==='retirada')return '<div class="address"><strong>Retirada no local</strong><p>O cliente fará a retirada.</p></div>';
  const fields=[['Rua',order.endereco_rua],['Número',order.endereco_numero],['Complemento',order.endereco_complemento],['Bairro',order.endereco_bairro],['CEP',order.endereco_cep],['Referência',order.endereco_referencia]];
