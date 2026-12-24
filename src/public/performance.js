@@ -1,0 +1,159 @@
+(() => {
+  "use strict";
+  if (window.ArrudaPerformance) return;
+
+  const prefetched = new Set();
+  let toastTimer;
+  let progressTimer;
+  const slowNetwork = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || "");
+
+  function toast(message, actionLabel, action) {
+    let host = document.getElementById("ac-performance-toast");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "ac-performance-toast";
+      host.className = "ac-performance-toast";
+      host.setAttribute("role", "status");
+      host.setAttribute("aria-live", "polite");
+      document.body.appendChild(host);
+    }
+    host.replaceChildren();
+    const text = document.createElement("span");
+    text.textContent = message;
+    host.appendChild(text);
+    if (actionLabel && typeof action === "function") {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = actionLabel;
+      button.addEventListener("click", () => {
+        action();
+        host.classList.remove("is-visible");
+      }, { once: true });
+      host.appendChild(button);
+    }
+    host.classList.add("is-visible");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => host.classList.remove("is-visible"), 6500);
+  }
+
+  function prefetch(url) {
+    if (!url || slowNetwork || document.visibilityState === "hidden") return;
+    let parsed;
+    try { parsed = new URL(url, location.href); } catch { return; }
+    if (parsed.origin !== location.origin || parsed.pathname === location.pathname ||
+        /\\.(?:pdf|zip|png|jpe?g|webp|svg|mp4)$/i.test(parsed.pathname) ||
+        prefetched.has(parsed.href)) return;
+    prefetched.add(parsed.href);
+    const link = document.createElement("link");
+    link.rel = "prefetch";
+    link.href = parsed.href;
+    link.as = "document";
+    document.head.appendChild(link);
+
+    if (parsed.pathname === "/cardapio.html") {
+      ["/api/categorias", "/api/produtos"].forEach(path => {
+        fetch(path, { credentials: "same-origin", cache: "force-cache" }).catch(() => {});
+      });
+    }
+  }
+
+  function attachPrefetch(root = document) {
+    root.querySelectorAll("a[href]").forEach(link => {
+      if (link.dataset.acPrefetchBound) return;
+      link.dataset.acPrefetchBound = "1";
+      const run = () => prefetch(link.href);
+      link.addEventListener("pointerenter", run, { passive: true, once: true });
+      link.addEventListener("touchstart", run, { passive: true, once: true });
+      link.addEventListener("focus", run, { once: true });
+    });
+  }
+
+  function enhanceImages(root = document) {
+    root.querySelectorAll("img").forEach(img => {
+      if (img.dataset.acImageBound) return;
+      img.dataset.acImageBound = "1";
+      img.classList.add("ac-image");
+      const ready = () => img.classList.add("ac-image-ready");
+      if (img.complete && img.naturalWidth > 0) ready();
+      else {
+        img.addEventListener("load", ready, { once: true });
+        img.addEventListener("error", () => img.classList.add("ac-image-error"), { once: true });
+      }
+    });
+  }
+
+  function startProgress(label) {
+    let bar = document.getElementById("ac-progress");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "ac-progress";
+      bar.className = "ac-progress";
+      bar.innerHTML = '<span></span><b></b>';
+      document.body.appendChild(bar);
+    }
+    bar.querySelector("b").textContent = label || "Carregando…";
+    bar.classList.add("is-active");
+    bar.classList.remove("is-complete");
+    const fill = bar.querySelector("span");
+    fill.style.width = "18%";
+    window.clearInterval(progressTimer);
+    let width = 18;
+    progressTimer = window.setInterval(() => {
+      width = Math.min(88, width + Math.max(1, (88 - width) * 0.08));
+      fill.style.width = width + "%";
+    }, 220);
+    return () => {
+      window.clearInterval(progressTimer);
+      fill.style.width = "100%";
+      bar.classList.add("is-complete");
+      window.setTimeout(() => {
+        bar.classList.remove("is-active", "is-complete");
+        fill.style.width = "0";
+      }, 260);
+    };
+  }
+
+  async function retryRequest(request, options = {}) {
+    const delaySeconds = Math.max(1, Number(options.delaySeconds) || 5);
+    try { return await request(); }
+    catch (error) {
+      if (options.retry === false) throw error;
+      let remaining = delaySeconds;
+      let retryNow = false;
+      const attempt = () => request();
+      toast("Conexão instável. Tentando novamente em " + remaining + "s…", "Tentar agora", () => { retryNow = true; });
+      while (remaining > 0 && !retryNow) {
+        await new Promise(resolve => window.setTimeout(resolve, 1000));
+        remaining--;
+        if (remaining > 0) toast("Conexão instável. Tentando novamente em " + remaining + "s…", "Tentar agora", () => { retryNow = true; });
+      }
+      return attempt();
+    }
+  }
+
+  window.ArrudaPerformance = { toast, prefetch, retryRequest, startProgress, attachPrefetch };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => { attachPrefetch(); enhanceImages(); }, { once: true });
+  } else { attachPrefetch(); enhanceImages(); }
+
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      record.addedNodes.forEach(node => {
+        if (node.nodeType !== 1) return;
+        if (node.matches?.("img")) enhanceImages(node.parentElement || document);
+        attachPrefetch(node);
+        enhanceImages(node);
+      });
+    }
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[href]");
+    if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || url.pathname === location.pathname && url.hash) return;
+    const finish = startProgress("Abrindo página…");
+    window.setTimeout(finish, 900);
+  }, { capture: true });
+})();
