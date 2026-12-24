@@ -980,13 +980,15 @@ module.exports = function registerStorefront(app, pool) {
           if (method === "credito" && installments > 1 && /installment|parcel/i.test(JSON.stringify(error.provider || error.message || ""))) throw Object.assign(new Error("O Mercado Pago não aceitou essa quantidade de parcelas. Volte ao checkout e escolha outra opção de parcelamento."), { status: 422 });
           throw error;
         }
+        const actualCardType=String(mpPayment.payment_type_id||"");
+        if(method!=="pix"&&actualCardType&&actualCardType!==paymentMethod.type)throw Object.assign(new Error(actualCardType==="debit_card"?"O cartão informado é de débito. Selecione Débito online.":"O cartão informado é de crédito. Selecione Crédito online."),{status:400});
         payment = mpPayment;
         mpOrder = { id: mpPayment.id, status: mpPayment.status, status_detail: mpPayment.status_detail, transactions: { payments: [mpPayment] }, date_of_expiration: mpPayment.date_of_expiration };
         expiresAt = mpPayment.date_of_expiration || null;
       }
       await pool.execute(
-        "UPDATE storefront_payment_attempts SET provider_order_id=?,status=?,status_detail=?,payment_id=?,qr_code=?,qr_code_base64=?,ticket_url=?,card_last_four=?,raw_response=?,expires_at=?,gross_amount=?,net_amount=? WHERE external_reference=?",
-        [String(mpOrder.id), mpOrder.status || "created", mpOrder.status_detail || payment.status_detail || null, payment.id || null, payment.point_of_interaction?.transaction_data?.qr_code || payment.payment_method?.qr_code || null, payment.point_of_interaction?.transaction_data?.qr_code_base64 || payment.payment_method?.qr_code_base64 || null, payment.point_of_interaction?.transaction_data?.ticket_url || payment.payment_method?.ticket_url || null, String(payment.card?.last_four_digits || payment.payment_method?.last_four_digits || "").replace(/\\D/g,"").slice(-4) || null, JSON.stringify(mpOrder), expiresAt ? new Date(expiresAt) : null, Number(payment.transaction_amount||total), Number(payment.transaction_details?.net_received_amount||total), orderCode]
+        "UPDATE storefront_payment_attempts SET provider_order_id=?,status=?,status_detail=?,payment_id=?,qr_code=?,qr_code_base64=?,ticket_url=?,card_last_four=?,raw_response=?,expires_at=?,gross_amount=?,net_amount=?,payment_method_type=? WHERE external_reference=?",
+        [String(mpOrder.id), mpOrder.status || "created", mpOrder.status_detail || payment.status_detail || null, payment.id || null, payment.point_of_interaction?.transaction_data?.qr_code || payment.payment_method?.qr_code || null, payment.point_of_interaction?.transaction_data?.qr_code_base64 || payment.payment_method?.qr_code_base64 || null, payment.point_of_interaction?.transaction_data?.ticket_url || payment.payment_method?.ticket_url || null, String(payment.card?.last_four_digits || payment.payment_method?.last_four_digits || "").replace(/\\D/g,"").slice(-4) || null, JSON.stringify(mpOrder), expiresAt ? new Date(expiresAt) : null, Number(payment.transaction_amount||total), Number(payment.transaction_details?.net_received_amount||total), String(payment.payment_type_id||(method==="pix"?"pix":method==="debito"?"debit_card":"credit_card")), orderCode]
       );
       if (mpOrder.status === "processed" || payment.status === "processed" || mpOrder.status === "approved" || payment.status === "approved") {
         await settlePayment(orderId, orderCode, method, payment.id || mpOrder.id, total);
