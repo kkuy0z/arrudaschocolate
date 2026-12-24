@@ -142,8 +142,8 @@
   async function deleteAddress(id){if(!confirm("Deseja excluir este endereço?"))return;try{await api("/api/storefront/addresses/"+id,{method:"DELETE"});await loadAddresses();}catch(e){alert(e.message);}}
   async function loadPayments(){
     const rows=await api("/api/storefront/payments");state.payments=Array.isArray(rows)?rows:[];
-    const pending=state.payments.filter(p=>!["processed","approved","recebido","paid"].includes(normalize(p.status)));
-    const amount=pending.reduce((sum,p)=>sum+Number(p.amount||0),0);$("paymentsPending").textContent=money(amount);
+    const pending=state.payments.filter(p=>["pending","created","in_process","authorized","waiting","pendente","em_analise"].includes(normalize(p.status)));
+    const amount=pending.reduce((sum,p)=>sum+Number(p.amount||0),0);$("paymentsPending").textContent=money(amount);$("summaryPending").textContent=money(amount);
     const host=$("paymentsList");host.replaceChildren();
     if(!state.payments.length){host.append(safeText("p","Nenhum pagamento registrado até agora.","empty-state"));return;}
     state.payments.forEach(p=>{
@@ -165,6 +165,7 @@
     const observer=new MutationObserver(()=>{if(!area.hidden){observer.disconnect();refresh();}});
     observer.observe(area,{attributes:true,attributeFilter:["hidden"]});
     if(!area.hidden)refresh();
+    window.setInterval(()=>{if(!area.hidden&&!document.hidden&&token()){loadOrders().catch(()=>{});loadPayments().catch(()=>{});}},20000);
     $("addressCep")?.addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,8);if(v.length>5)v=v.slice(0,5)+"-"+v.slice(5);e.target.value=v;});
     $("addressState")?.addEventListener("input",e=>e.target.value=e.target.value.replace(/[^a-z]/gi,"").toUpperCase().slice(0,2));
   }
