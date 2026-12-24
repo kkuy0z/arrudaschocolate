@@ -50,11 +50,6 @@
     link.as = "document";
     document.head.appendChild(link);
 
-    if (parsed.pathname === "/cardapio.html") {
-      ["/api/categorias", "/api/produtos"].forEach(path => {
-        fetch(path, { credentials: "same-origin", cache: "force-cache" }).catch(() => {});
-      });
-    }
   }
 
   function attachPrefetch(root = document) {
