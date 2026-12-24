@@ -127,6 +127,8 @@ module.exports = function registerManagement(app, pool, autenticar) {
    await connection.execute('UPDATE pedidos SET fulfillment_status=?,fulfillment_updated_at=UTC_TIMESTAMP() WHERE id=?',[status,id]);
    const [[updated]]=await connection.execute("SELECT fulfillment_status,DATE_FORMAT(fulfillment_updated_at,'%Y-%m-%dT%H:%i:%sZ') AS fulfillment_updated_at FROM pedidos WHERE id=?",[id]);
    await connection.commit();
+   const [[order]]=await pool.execute('SELECT id,codigo,cliente_id FROM pedidos WHERE id=? LIMIT 1',[id]);
+   app.locals.publishOrderUpdate?.({type:'order:updated',customerId:order?.cliente_id,order:{id,codigo:order?.codigo,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at}});
    res.json({id,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at,unchanged:current.fulfillment_status===status});
   }catch(error){try{await connection.rollback()}catch{}throw error}finally{connection.release()}
  }));
