@@ -274,7 +274,7 @@
     resetAddressForm();
     $("addressId").value=a.id;$("addressCep").value=a.cep;$("addressStreet").value=a.rua;$("addressNumber").value=a.numero;$("addressNoNumber").checked=String(a.numero).toUpperCase()==="S/N";$("addressNumber").readOnly=$("addressNoNumber").checked;$("addressComplement").value=a.complemento||"";$("addressDistrict").value=a.bairro;$("addressCity").value=a.cidade;$("addressState").value=a.uf;$("addressPrimary").checked=Boolean(a.principal);
     $("addressCepStatus").textContent="Endereço salvo. Consulte o CEP novamente se precisar atualizar os dados.";
-    $("addressForm").hidden=false;$("addressForm").scrollIntoView({behavior:"smooth",block:"start"});
+    $("addressForm").hidden=false;$("addressForm").scrollIntoView({behavior:"smooth",block:"start"});lookupAddressCep(true);
   }
   $("addAddress")?.addEventListener("click",()=>{
     resetAddressForm();$("addressForm").hidden=false;$("addressForm").scrollIntoView({behavior:"smooth",block:"start"});$("addressCep").focus();
