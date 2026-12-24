@@ -291,8 +291,8 @@
     button.disabled=true;button.textContent="Validando endereço…";
     $("addressFeedback").textContent="Validando endereço…";$("addressFeedback").classList.remove("error");
     try{
-      await api(id?"/api/storefront/addresses/"+id:"/api/storefront/addresses",{method:id?"PUT":"POST",body:JSON.stringify(body)});
-      $("addressFeedback").textContent="Endereço validado e salvo com sucesso.";
+      const saved=await api(id?"/api/storefront/addresses/"+id:"/api/storefront/addresses",{method:id?"PUT":"POST",body:JSON.stringify(body)});
+      $("addressFeedback").textContent=saved.geocodificado?"Endereço validado e salvo com sucesso.":"CEP confirmado. Não foi possível localizar o ponto exato no mapa; confira o endereço antes de usar na entrega.";
       $("addressForm").hidden=true;await loadAddresses();
     }catch(error){
       $("addressFeedback").textContent=error.message;$("addressFeedback").classList.add("error");
