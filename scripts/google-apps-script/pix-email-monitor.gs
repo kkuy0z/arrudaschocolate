@@ -16,8 +16,8 @@ function setupPixMonitor() {
   if (!props.getProperty("PIX_WEBHOOK_URL") || !props.getProperty("PIX_WEBHOOK_SECRET")) {
     throw new Error("Configure PIX_WEBHOOK_URL e PIX_WEBHOOK_SECRET nas propriedades do script.");
   }
-  let label = GmailApp.getUserLabelByName(CONFIG.LABEL);
-  if (!label) label = GmailApp.createLabel(CONFIG.LABEL);
+  let processedLabel = GmailApp.getUserLabelByName(CONFIG.LABEL);
+  if (!processedLabel) processedLabel = GmailApp.createLabel(CONFIG.LABEL);
   let reviewLabel = GmailApp.getUserLabelByName(CONFIG.REVIEW_LABEL);
   if (!reviewLabel) reviewLabel = GmailApp.createLabel(CONFIG.REVIEW_LABEL);
 
@@ -28,6 +28,16 @@ function setupPixMonitor() {
 }
 
 function scanPixEmails() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    scanPixEmailsLocked_();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function scanPixEmailsLocked_() {
   const props = PropertiesService.getScriptProperties();
   const url = props.getProperty("PIX_WEBHOOK_URL");
   const secret = props.getProperty("PIX_WEBHOOK_SECRET");
@@ -44,23 +54,28 @@ function scanPixEmails() {
     if (labels.includes(CONFIG.LABEL) || labels.includes(CONFIG.REVIEW_LABEL)) return;
 
     const messages = thread.getMessages();
+    let foundCandidate = false;
+    let allHandled = true;
+    let needsReview = false;
+
     for (let index = 0; index < messages.length; index += 1) {
       const message = messages[index];
       const sender = extractEmail(message.getFrom());
       if (sender !== CONFIG.SENDER) continue;
+      foundCandidate = true;
 
       const authResults = message.getHeader("Authentication-Results") || "";
       if (!hasTrustedAuthentication(authResults)) {
         console.warn("Pix email sem autenticação SPF/DKIM/DMARC válida. ID " + message.getId());
-        thread.addLabel(reviewLabel);
-        break;
+        needsReview = true;
+        continue;
       }
 
       const parsed = parsePixEmail(message);
       if (!parsed) {
-        thread.addLabel(reviewLabel);
         console.warn("Pix email marcado para revisão: extração ambígua. ID " + message.getId());
-        break;
+        needsReview = true;
+        continue;
       }
 
       const payload = {
@@ -82,13 +97,16 @@ function scanPixEmails() {
       });
 
       const status = response.getResponseCode();
-      if (status >= 200 && status < 300) {
-        thread.addLabel(processedLabel);
-      } else {
-        // Sem label: o próximo gatilho poderá tentar novamente após falha transitória.
+      if (status < 200 || status >= 300) {
+        allHandled = false;
         console.error("Webhook Pix retornou HTTP " + status + " para mensagem " + message.getId());
       }
-      break;
+    }
+
+    // Labels do Gmail são aplicados à conversa inteira. Só rotulamos depois de
+    // tratar todas as mensagens Nubank encontradas nessa conversa.
+    if (foundCandidate && allHandled) {
+      thread.addLabel(needsReview ? reviewLabel : processedLabel);
     }
   });
 }
@@ -99,8 +117,9 @@ function extractEmail(fromHeader) {
 }
 
 function hasTrustedAuthentication(header) {
-  const value = String(header || "").toLowerCase();
-  return /dkim=pass[^;]*\bheader\.d=nubank\.com\.br\b/.test(value) &&
+  const value = String(header || "").trim().toLowerCase();
+  return value.startsWith("mx.google.com;") &&
+    /dkim=pass[^;]*\bheader\.d=nubank\.com\.br\b/.test(value) &&
     /spf=pass[^;]*\bsmtp\.mailfrom=[^;\s]*@nubank\.com\.br\b/.test(value) &&
     /dmarc=pass[^;]*\bheader\.from=nubank\.com\.br\b/.test(value);
 }
