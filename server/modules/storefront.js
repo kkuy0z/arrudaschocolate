@@ -822,6 +822,34 @@ module.exports = function registerStorefront(app, pool) {
     } catch (error) { next(error); }
   });
 
+  app.post("/api/storefront/quote", customerAuth, async (req,res,next)=>{
+    try{
+      const body=req.body||{},items=Array.isArray(body.itens)?body.itens:[],method=["pix","credito","debito"].includes(String(body.metodo||""))?String(body.metodo):"";
+      if(!items.length||items.length>50||!method)return res.status(400).json({erro:"Itens ou método de pagamento inválidos."});
+      const category=({pix:"pix",credito:"credit",debito:"debit"})[method];
+      const [[configured]]=await pool.execute("SELECT id,max_installments FROM payment_methods WHERE category=? AND payment_type='ONLINE' AND provider='mercadopago' AND active=1 LIMIT 1",[category]);
+      if(!configured)return res.status(409).json({erro:"Esta forma de pagamento não está disponível."});
+      let subtotal=0;
+      for(const item of items){
+        const id=Number(item.produto_id),quantity=Number(item.quantidade);
+        if(!Number.isSafeInteger(id)||id<1||!Number.isInteger(quantity)||quantity<1||quantity>999)return res.status(400).json({erro:"Item ou quantidade inválida."});
+        const [[product]]=await pool.execute("SELECT id,preco,disponivel,opcoes FROM produtos WHERE id=?",[id]);
+        if(!product||!product.disponivel)return res.status(409).json({erro:"Um produto não está mais disponível."});
+        let options=product.opcoes;if(typeof options==="string"){try{options=JSON.parse(options)}catch{options={}}}
+        const tiers=Array.isArray(options?.tiers)?options.tiers:[];
+        const tier=tiers.filter(row=>Number(row.min)<=quantity).sort((a,b)=>Number(a.min)-Number(b.min)).pop();
+        subtotal=money(subtotal+Number(tier?tier.unitPrice:product.preco)*quantity);
+      }
+      const deliveryFee=String(body.tipo_entrega)==="retirada"?0:money(Math.max(0,Number(process.env.DELIVERY_FEE||0)));
+      const settings=await paymentSettings(),installments=method==="credito"?Number(body.installments||1):1;
+      const maxInstallments=Math.min(12,Number(configured.max_installments||settings.maxInstallments||1));
+      if(!Number.isInteger(installments)||installments<1||installments>maxInstallments)return res.status(400).json({erro:"Quantidade de parcelas indisponível. Escolha outra opção.",maxInstallments});
+      const feePercent=method==="credito"?Math.max(0,Math.min(100,Number(settings.installmentFeeTable?.[String(installments)]??process.env.INSTALLMENT_FEE_PERCENT??0))):0;
+      const feeAmount=settings.passFeeToCustomer?money((subtotal+deliveryFee)*feePercent/100):0;
+      res.json({subtotal,deliveryFee,installments,feePercent,feeAmount,total:money(subtotal+deliveryFee+feeAmount),passFeeToCustomer:settings.passFeeToCustomer,maxInstallments});
+    }catch(error){next(error);}
+  });
+
   app.post("/api/storefront/orders", customerAuth, async (req, res, next) => {
     const connection = await pool.getConnection();
     let orderId;
