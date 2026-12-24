@@ -6,8 +6,12 @@ ALTER TABLE payment_methods
   MODIFY COLUMN provider ENUM('mercadopago','manual','nubank_pix') NOT NULL;
 
 ALTER TABLE storefront_payment_attempts
-  ADD COLUMN IF NOT EXISTS confirmed_by VARCHAR(190) NULL,
-  ADD COLUMN IF NOT EXISTS confirmed_at DATETIME NULL,
+  ADD COLUMN IF NOT EXISTS confirmed_by VARCHAR(190) NULL;
+
+ALTER TABLE storefront_payment_attempts
+  ADD COLUMN IF NOT EXISTS confirmed_at DATETIME NULL;
+
+ALTER TABLE storefront_payment_attempts
   ADD COLUMN IF NOT EXISTS confirmed_amount DECIMAL(10,2) NULL;
 
 -- O nome é único no schema atual; ON DUPLICATE KEY torna o seed repetível.
