@@ -974,12 +974,14 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         finishProgress?.();
       }
     }
+    function loadPixQr(value,targetId){const draw=()=>{const host=$(targetId);if(!host||typeof QRCode==="undefined")return;host.replaceChildren();new QRCode(host,{text:value,width:220,height:220,colorDark:"#23140d",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});};if(typeof QRCode!=="undefined"){draw();return;}let script=document.querySelector("script[data-pix-qr]");if(!script){script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";script.dataset.pixQr="1";script.onload=draw;document.head.append(script);}else script.addEventListener("load",draw,{once:true});}
     function renderStorefrontPaymentResult(result){
       const payment=result.pagamento||{},order=result.pedido||{};
-      const qr=payment.qr_code_base64?'<img class="storefront-qr" alt="QR Code Pix" src="data:image/png;base64,'+esc(payment.qr_code_base64)+'">':"";
+      const qr=payment.qr_code?'<div class="storefront-qr" id="sfPixQr" role="img" aria-label="QR Code Pix do pedido"></div>':"";
       const pix=payment.qr_code?'<div class="storefront-field"><label for="sfPixCopyValue">Pix copia e cola</label><textarea class="sf-pix-code" id="sfPixCopyValue" readonly>'+esc(payment.qr_code)+'</textarea><button class="storefront-secondary" id="sfCopyPix" type="button">Copiar código Pix</button></div>':"";
       $("storefrontCheckoutForm").hidden=true;
       $("sfPaymentResult").innerHTML='<div class="storefront-status"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor do pagamento: '+money(order.total)+'<br>Status do pagamento: '+esc(payment.status||"aguardando confirmação")+'<br><span id="sfLiveStatus">Aguardando confirmação do pagamento...</span></div>'+qr+pix+(payment.ticket_url?'<div class="storefront-actions"><a class="storefront-primary" href="'+esc(payment.ticket_url)+'" target="_blank" rel="noopener">Abrir pagamento</a></div>':"")+'<section class="sf-payment-steps"><h3>Acompanhe seu pedido</h3><ol><li>Pedido recebido</li><li>Pagamento confirmado</li><li>Em preparação</li><li>Pedido pronto</li><li>Em rota ou disponível para retirada</li><li>Pedido concluído</li></ol></section><div class="storefront-actions"><a class="storefront-primary" href="/minha-conta.html?pedido='+encodeURIComponent(order.codigo)+'">Acompanhar pedido no painel</a></div><p>O status será atualizado no painel conforme cada etapa avançar.</p>';
+      if(payment.qr_code)loadPixQr(payment.qr_code,"sfPixQr");
       $("sfCopyPix")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);showToast("Código Pix copiado.");}catch{$("sfPixCopyValue")?.select();showToast("Selecione e copie o código Pix.");}});
       if(order.codigo){
         let previousStatus=String(payment.status||order.status||"").toLowerCase();
