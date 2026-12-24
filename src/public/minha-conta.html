@@ -169,29 +169,36 @@
     </section>
     <section id="accountArea" class="account-shell" hidden>
       <header class="account-header">
-        <a class="account-back" href="/cardapio.html">← <span>Voltar ao cardápio</span></a>
-        <div class="account-welcome"><span class="eyebrow">ÁREA DO CLIENTE</span><h1>Olá, <span id="customerName">cliente</span></h1><p id="customerEmail" class="muted"></p></div>
-        <button class="secondary" id="logout" type="button">Sair</button>
+        <a class="account-back" href="/cardapio.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6M9 12h11"/></svg><span>Voltar ao cardápio</span></a>
+        <div class="account-welcome">
+          <span class="customer-avatar" id="customerAvatar" aria-hidden="true">C</span>
+          <div class="account-welcome-copy"><span class="eyebrow">ÁREA DO CLIENTE</span><h1>Olá, <span id="customerName">cliente</span></h1><p id="customerEmail" class="muted"></p></div>
+        </div>
+        <button class="secondary logout-button" id="logout" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sair</span></button>
       </header>
       <div class="account-layout">
         <nav class="account-nav" aria-label="Navegação da conta">
-          <button class="account-nav-item active" data-section="overview">Visão geral</button>
-          <button class="account-nav-item" data-section="orders">Meus pedidos</button>
-          <button class="account-nav-item" data-section="tracking">Acompanhar pedido</button>
-          <button class="account-nav-item" data-section="profile">Meus dados</button>
-          <button class="account-nav-item" data-section="addresses">Endereços</button>
-          <button class="account-nav-item" data-section="payments">Pagamentos</button>
-          <button class="account-nav-item" data-section="security">Segurança</button>
+          <button class="account-nav-item active" data-section="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><g><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></g></svg><span>Visão geral</span></button>
+          <button class="account-nav-item" data-section="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M6 7h12l1 14H5L6 7Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></g></svg><span>Meus pedidos</span></button>
+          <button class="account-nav-item" data-section="tracking"><svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M3 6h11v12H3zM14 10h4l3 3v5h-7z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></g></svg><span>Acompanhar pedido</span></button>
+          <button class="account-nav-item" data-section="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><g><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></g></svg><span>Meus dados</span></button>
+          <button class="account-nav-item" data-section="addresses"><svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></g></svg><span>Endereços</span></button>
+          <button class="account-nav-item" data-section="payments"><svg viewBox="0 0 24 24" aria-hidden="true"><g><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M7 15h3"/></g></svg><span>Pagamentos</span></button>
+          <button class="account-nav-item" data-section="security"><svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></g></svg><span>Segurança</span></button>
         </nav>
         <div class="account-content">
           <section class="account-section active" id="section-overview">
             <div class="section-heading"><span class="eyebrow">SEU ESPAÇO</span><h2>Visão geral</h2><p class="muted">Acompanhe suas compras e mantenha seus dados atualizados.</p></div>
             <div class="summary-grid">
-              <article class="summary-card"><span class="summary-label">Pedidos realizados</span><strong id="summaryOrders">—</strong></article>
-              <article class="summary-card"><span class="summary-label">Valores pendentes</span><strong id="summaryPending">—</strong></article>
-              <article class="summary-card summary-wide"><span class="summary-label">Último pedido</span><strong id="summaryLastOrder">Nenhum pedido ainda</strong><span id="summaryLastStatus" class="status-chip">—</span><button class="inline-action" id="overviewTrack" type="button" hidden>Acompanhar pedido →</button></article>
+              <article class="summary-card"><div class="summary-card-copy"><span class="summary-label">Pedidos realizados</span><strong id="summaryOrders">—</strong><small class="summary-caption">Total de pedidos registrados</small></div><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g><path d="M6 7h12l1 14H5L6 7Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></g></svg></span></article>
+              <article class="summary-card"><div class="summary-card-copy"><span class="summary-label">Valores pendentes</span><strong id="summaryPending">—</strong><small class="summary-caption">Tudo em dia quando estiver zerado</small></div><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M7 15h3"/></g></svg></span></article>
+              <article class="summary-card summary-wide"><span class="summary-label">Último pedido</span><div class="summary-last-empty" id="summaryLastEmpty"><span class="empty-illustration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3M4 8l3-4h10l3 4"/></svg></span><h3>Você ainda não fez nenhum pedido</h3><p>Que tal conhecer nossas produções artesanais de hoje?</p><a class="empty-cta" href="/cardapio.html">Ver cardápio <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div><div class="summary-last-filled" id="summaryLastFilled" hidden><strong id="summaryLastOrder">Nenhum pedido ainda</strong><span id="summaryLastStatus" class="status-chip">—</span><button class="inline-action" id="overviewTrack" type="button" hidden>Acompanhar pedido →</button></div></article>
             </div>
-            <div class="quick-actions"><a class="quick-card" href="/cardapio.html"><span>＋</span><strong>Fazer novo pedido</strong><small>Conheça nossos chocolates</small></a><button class="quick-card" data-go="orders" type="button"><span>↗</span><strong>Acompanhar pedido</strong><small>Veja o andamento da compra</small></button><button class="quick-card" data-go="profile" type="button"><span>♙</span><strong>Meus dados</strong><small>Atualize suas informações</small></button></div>
+            <div class="quick-actions">
+              <a class="quick-card" href="/cardapio.html"><span class="quick-icon"><svg viewBox="0 0 24 24"><path d="M6 7h12l1 14H5L6 7Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><strong>Fazer novo pedido</strong><small>Conheça nossos chocolates</small><i aria-hidden="true">→</i></a>
+              <button class="quick-card" data-go="tracking" type="button"><span class="quick-icon"><svg viewBox="0 0 24 24"><path d="M3 6h11v12H3zM14 10h4l3 3v5h-7z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></svg></span><strong>Acompanhar pedido</strong><small>Veja o andamento da compra</small><i aria-hidden="true">→</i></button>
+              <button class="quick-card" data-go="profile" type="button"><span class="quick-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span><strong>Meus dados</strong><small>Atualize suas informações</small><i aria-hidden="true">→</i></button>
+            </div>
           </section>
           <section class="account-section" id="section-orders">
             <div class="section-heading"><span class="eyebrow">HISTÓRICO</span><h2>Meus pedidos</h2><p class="muted">Todos os pedidos feitos pelo site.</p></div>
