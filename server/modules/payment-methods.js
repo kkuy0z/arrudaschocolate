@@ -104,8 +104,11 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
   app.patch("/api/admin/payment-methods/:id/active", authenticate, adminAllowed, async (req, res, next) => {
     try {
       await ready;
-      const [result] = await pool.execute("UPDATE payment_methods SET active=? WHERE id=?", [req.body?.active ? 1 : 0,Number(req.params.id)]);
-      if (!result.affectedRows) return res.status(404).json({ erro: "Forma de pagamento não encontrada." });
+      const id=Number(req.params.id);
+      const [[method]]=await pool.execute("SELECT category,payment_type,provider FROM payment_methods WHERE id=?",[id]);
+      if(!method)return res.status(404).json({erro:"Forma de pagamento não encontrada."});
+      if(method.payment_type!=="ONLINE"||method.provider!=="mercadopago"||!["pix","credit","debit"].includes(method.category))return res.status(400).json({erro:"Somente métodos online do Mercado Pago podem ser ativados."});
+      const [result] = await pool.execute("UPDATE payment_methods SET active=? WHERE id=?", [req.body?.active ? 1 : 0,id]);
       res.json({ active: Boolean(req.body.active) });
     } catch (error) { next(error); }
   });
