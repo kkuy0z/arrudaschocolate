@@ -136,6 +136,8 @@ module.exports = function registerStorefront(app, pool) {
     .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_carts (cliente_id BIGINT UNSIGNED NOT NULL,itens JSON NOT NULL,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,PRIMARY KEY(cliente_id),CONSTRAINT fk_customer_carts_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB")).then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_payment_preferences (cliente_id BIGINT UNSIGNED NOT NULL,preferred_method VARCHAR(10) NOT NULL DEFAULT 'pix',updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,PRIMARY KEY(cliente_id),CONSTRAINT fk_payment_preferences_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB")).then(async () => {
       const [cardColumns] = await pool.execute("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?", ["storefront_saved_cards", "principal"]);
       if (!cardColumns.length) await pool.query("ALTER TABLE storefront_saved_cards ADD COLUMN principal TINYINT(1) NOT NULL DEFAULT 0");
+      const [expiryColumns] = await pool.execute("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?", ["storefront_saved_cards", "validade"]);
+      if (!expiryColumns.length) await pool.query("ALTER TABLE storefront_saved_cards ADD COLUMN validade VARCHAR(10) NULL");
       const [paymentColumns] = await pool.execute("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?", ["storefront_payment_attempts", "card_last_four"]);
       if (!paymentColumns.length) await pool.query("ALTER TABLE storefront_payment_attempts ADD COLUMN card_last_four CHAR(4) NULL");
     });
@@ -735,8 +737,8 @@ module.exports = function registerStorefront(app, pool) {
   app.get("/api/storefront/cards", customerAuth, async (req, res, next) => {
     try {
       if (!req.customer.mercado_pago_customer_id) return res.json([]);
-      const [ownedRows] = await pool.execute("SELECT mercado_pago_card_id,principal FROM storefront_saved_cards WHERE cliente_id=?",[req.customer.id]);
-      const owned = new Map(ownedRows.map(row => [String(row.mercado_pago_card_id),Boolean(row.principal)]));
+      const [ownedRows] = await pool.execute("SELECT mercado_pago_card_id,principal,validade FROM storefront_saved_cards WHERE cliente_id=?",[req.customer.id]);
+      const owned = new Map(ownedRows.map(row => [String(row.mercado_pago_card_id),{principal:Boolean(row.principal),validade:row.validade||""}]));
       if (!owned.size) return res.json([]);
       const cards = await mpRequest("/v1/customers/" + encodeURIComponent(req.customer.mercado_pago_customer_id) + "/cards");
       res.json((Array.isArray(cards) ? cards : []).filter(card => owned.has(String(card.id))).map(card => ({
@@ -744,8 +746,8 @@ module.exports = function registerStorefront(app, pool) {
         bandeira: card.payment_method?.name || card.payment_method?.id || "Cartão",
         payment_method_id: card.payment_method?.id || "",
         ultimos_quatro: card.last_four_digits || "",
-        validade: card.expiration_month && card.expiration_year ? String(card.expiration_month).padStart(2, "0") + "/" + card.expiration_year : "",
-        principal: owned.get(String(card.id)),
+        validade: owned.get(String(card.id))?.validade || (card.expiration_month && card.expiration_year ? String(card.expiration_month).padStart(2, "0") + "/" + card.expiration_year : ""),
+        principal: owned.get(String(card.id)).principal,
       })));
     } catch (error) { next(error); }
   });
@@ -761,7 +763,7 @@ module.exports = function registerStorefront(app, pool) {
       const [[primaryCount]]=await pool.execute("SELECT COUNT(*) AS total FROM storefront_saved_cards WHERE cliente_id=? AND principal=1",[req.customer.id]);
       const makePrimary=Boolean(req.body?.principal)||Number(primaryCount.total)===0;
       if(makePrimary)await pool.execute("UPDATE storefront_saved_cards SET principal=0 WHERE cliente_id=?",[req.customer.id]);
-      await pool.execute("INSERT INTO storefront_saved_cards(cliente_id,mercado_pago_card_id,bandeira,ultimos_quatro,principal) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE bandeira=VALUES(bandeira),ultimos_quatro=VALUES(ultimos_quatro),principal=IF(VALUES(principal)=1,1,principal)",[req.customer.id,card.id,card.payment_method?.name||card.payment_method?.id||null,card.last_four_digits||null,makePrimary?1:0]);
+      await pool.execute("INSERT INTO storefront_saved_cards(cliente_id,mercado_pago_card_id,bandeira,ultimos_quatro,validade,principal) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE bandeira=VALUES(bandeira),ultimos_quatro=VALUES(ultimos_quatro),validade=VALUES(validade),principal=IF(VALUES(principal)=1,1,principal)",[req.customer.id,card.id,card.payment_method?.name||card.payment_method?.id||null,card.last_four_digits||null,card.expiration_month&&card.expiration_year?String(card.expiration_month).padStart(2,"0")+"/"+card.expiration_year:null,makePrimary?1:0]);
       res.status(201).json({id:card.id,bandeira:card.payment_method?.name||"Cartão",ultimos_quatro:card.last_four_digits||"",principal:makePrimary});
     } catch (error) { next(error); }
   });
