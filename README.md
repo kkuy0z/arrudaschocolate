@@ -41,8 +41,10 @@ A aplicação inicia em `http://localhost:3000`. O health check é `GET /health`
 | `JWT_EXPIRES_IN` | Não | Validade do token administrativo (padrão `8h`). |
 | `CORS_ORIGIN` | Sim em produção | Origens web permitidas, separadas por vírgula; inclua `https://arrudaschocolates.com.br`. |
 | `BASE_URL` | Sim | URL pública canônica, atualmente `https://arrudaschocolates.com.br`. |
-| `RESEND_API_KEY` | Sim para OTP | Chave da API Resend, somente no ambiente do servidor. |
+| `RESEND_API_KEY` | Sim para OTP e notificações | Chave da API Resend, somente no ambiente do servidor/Render. |
 | `RESEND_FROM` | Não | Remetente verificado no Resend; padrão `Arruda's Chocolates <contato@arrudaschocolates.com.br>`. |
+| `RESEND_REPLY_TO` | Não | Endereço para respostas; padrão `contato@arrudaschocolates.com.br`. |
+| `ORDER_EMAILS_ENABLED` | Não | Ativa notificações transacionais; padrão `true`. Use `false` para pausar sem alterar pedidos. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Não | OAuth Google; configure ambos ou deixe ambos vazios. |
 | `MERCADOPAGO_ACCESS_TOKEN` | Sim para cobrança Pix | Token privado do Mercado Pago, somente no backend. O nome legado `MERCADO_PAGO_ACCESS_TOKEN` continua aceito temporariamente. |
 | `MERCADO_PAGO_PUBLIC_KEY` | Sim para checkout no navegador | Chave pública do Mercado Pago. |
@@ -134,3 +136,24 @@ O site deve apontar para o domínio configurado no Render. Não altere MX, SPF, 
 - O login de cliente atual é passwordless (OTP/Google); não existe senha convencional para redefinir.
 - A exclusão da conta exige OTP por e-mail e confirmação textual. A conta é desativada; endereços, métodos de acesso e dados de contato em pedidos históricos são removidos/anonimizados. Pedidos financeiros são preservados. Pedidos em andamento bloqueiam a exclusão até conclusão ou cancelamento. A remoção de dados mantidos pelo processador de pagamento é tentada pela API; falhas externas são sinalizadas para acompanhamento.
 - Alterações de variáveis, DNS, credenciais OAuth/Resend/Mercado Pago e migrações de produção exigem validação no respectivo painel.
+
+
+## E-mails transacionais
+
+O backend envia notificações pelo endpoint HTTPS da Resend, reutilizando a integração de OTP já existente. O envio é assíncrono e best-effort: erros são registrados sem reverter pedidos, cancelamentos ou confirmações Pix já persistidos.
+
+Eventos enviados:
+- Pedido criado: resumo, total e Pix aguardando confirmação manual.
+- Pix confirmado manualmente: valor confirmado, registro de data e link para `/minha-conta.html`.
+- Status alterado, pedido cancelado e Pix expirado.
+
+Configuração no Render:
+- `RESEND_API_KEY`: segredo da API, armazenado somente em Environment.
+- `RESEND_FROM`: remetente verificado, por exemplo `Arruda's Chocolates <contato@arrudaschocolates.com.br>`.
+- `RESEND_REPLY_TO`: `contato@arrudaschocolates.com.br`.
+- `ORDER_EMAILS_ENABLED`: `true` ou `false`.
+- `BASE_URL`: `https://arrudaschocolates.com.br`.
+
+O domínio remetente precisa estar verificado no Resend. Não publique uma segunda entrada SPF: combine os mecanismos de todos os remetentes em um único TXT SPF. Os valores de SPF/DKIM/DMARC da Polpo Mail devem ser copiados literalmente de Admin console → Domain & DNS; os registros adicionais do Resend devem ser copiados do painel de domínio do Resend. Nunca substitua um DKIM ou SPF existente por um valor presumido.
+
+Não há migration nem DDL automático novo para notificações. A rotina de expiração atualiza apenas o status de tentativas Pix já existentes, usando `expires_at`, `confirmed_at` e `payment_recorded_at`.
