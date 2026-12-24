@@ -686,7 +686,8 @@ module.exports = function registerStorefront(app, pool) {
   });
 
   app.get("/api/storefront/config", (_req, res) => {
-    const configuredDeliveryFee = process.env.DELIVERY_FEE !== undefined && Number.isFinite(Number(process.env.DELIVERY_FEE)) && Number(process.env.DELIVERY_FEE) >= 0;\n    res.json({ publicKey: publicKey(), paymentsReady: mockPaymentMode || Boolean(accessToken() && publicKey()), testMode: mockPaymentMode, deliveryFee: configuredDeliveryFee ? Number(process.env.DELIVERY_FEE) : null, deliveryFeeConfigured: configuredDeliveryFee });
+    const configuredDeliveryFee = process.env.DELIVERY_FEE !== undefined && Number.isFinite(Number(process.env.DELIVERY_FEE)) && Number(process.env.DELIVERY_FEE) >= 0;
+    res.json({ publicKey: publicKey(), paymentsReady: mockPaymentMode || Boolean(accessToken() && publicKey()), testMode: mockPaymentMode, deliveryFee: configuredDeliveryFee ? Number(process.env.DELIVERY_FEE) : null, deliveryFeeConfigured: configuredDeliveryFee });
   });
 
   app.get("/api/storefront/cards", customerAuth, async (req, res, next) => {
