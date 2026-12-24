@@ -736,7 +736,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
     const connection=await pool.getConnection();
     try {
       await pixSchemaReady;
-      const result=await confirmPixPayment({connection,reference:req.params.reference,confirmedAmount:req.body?.confirmed_amount,adminEmail:req.admin?.email,observation:req.body?.observation,reviewExpired:req.body?.review_expired===true});
+      const result=await confirmPixPayment({connection,reference:req.params.reference,confirmedAmount:req.body?.confirmed_amount,adminEmail:req.admin?.email,observation:req.body?.observation,statementReviewed:req.body?.statement_reviewed===true,reviewExpired:req.body?.review_expired===true});
       res.json(result);
     } catch(error) {
       if(error.status) return res.status(error.status).json({erro:error.message,...(error.expected_amount!==undefined?{expected_amount:error.expected_amount}:{})});
