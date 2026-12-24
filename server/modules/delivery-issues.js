@@ -1,0 +1,154 @@
+const jwt = require("jsonwebtoken");
+const { sendOrderEmail } = require("./email-notifications");
+
+module.exports = function registerDeliveryIssues(app, pool, authenticate) {
+  const customerAuth = async (req, res, next) => {
+    const cookie = String(req.headers.cookie || "").split(";").map(v => v.trim()).find(v => v.startsWith("arruda_customer_session="));
+    let payload;
+    try {
+      if (!cookie) throw new Error("missing");
+      payload = jwt.verify(decodeURIComponent(cookie.slice("arruda_customer_session=".length)), process.env.JWT_SECRET);
+      if (payload.role !== "customer" || !Number.isSafeInteger(Number(payload.id)) || !payload.jti) throw new Error("invalid");
+      const [[session]] = await pool.execute(
+        "SELECT jti FROM storefront_customer_sessions WHERE jti=? AND cliente_id=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP() LIMIT 1",
+        [String(payload.jti), Number(payload.id)]
+      );
+      if (!session) throw new Error("expired");
+      const [[customer]] = await pool.execute("SELECT id,nome,email,telefone FROM clientes WHERE id=? AND ativo=TRUE LIMIT 1", [Number(payload.id)]);
+      if (!customer) throw new Error("inactive");
+      req.customer = customer;
+      next();
+    } catch {
+      return res.status(401).json({ erro: "Sessão inválida ou expirada. Entre novamente." });
+    }
+  };
+  const adminAllowed = (req, res, next) => {
+    const allowed = new Set(String(process.env.ADMIN_EMAILS || "").split(",").map(v => v.trim().toLowerCase()).filter(Boolean));
+    if (!allowed.size || !allowed.has(String(req.admin?.email || "").toLowerCase())) return res.status(403).json({ erro: "Administrador não autorizado." });
+    next();
+  };
+  const publish = (row, type = "order:updated") => {
+    app.locals.publishOrderUpdate?.({ type, customerId: Number(row.cliente_id), order: { id: Number(row.id), codigo: row.codigo, fulfillment_status: row.fulfillment_status, delivery_status: row.delivery_status } });
+  };
+  const validReasons = new Set(["not_arrived", "wrong_address", "missing_items", "damaged_package", "other"]);
+  const baseUrl = () => String(process.env.BASE_URL || "https://arrudaschocolates.com.br").replace(/\/+$/, "");
+
+  async function sendIssueAlert(order, reason, note) {
+    const recipients = String(process.env.ADMIN_EMAILS || "").split(",").map(v => v.trim()).filter(v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+    if (!recipients.length) { console.warn("[Delivery] issue_alert_skipped reason=no_admin_recipients order=" + order.codigo); return; }
+    const labels = { not_arrived: "Pedido não chegou", wrong_address: "Endereço incorreto", missing_items: "Itens faltando", damaged_package: "Embalagem danificada", other: "Outro problema" };
+    try {
+      await sendOrderEmail({
+        to: recipients[0], event: "delivery_issue", status: "delivery_issue",
+        customerName: order.cliente_nome, orderCode: order.codigo, total: order.total,
+        accountUrl: baseUrl() + "/admin/pedidos.html",
+        issueReason: labels[reason] || reason, issueNote: note || "Sem observação adicional."
+      });
+      for (const recipient of recipients.slice(1)) {
+        await sendOrderEmail({ to: recipient, event: "delivery_issue", status: "delivery_issue", customerName: order.cliente_nome, orderCode: order.codigo, total: order.total, accountUrl: baseUrl() + "/admin/pedidos.html", issueReason: labels[reason] || reason, issueNote: note || "Sem observação adicional." });
+      }
+      console.info("[Delivery] issue_alert_sent order=" + order.codigo);
+    } catch (error) {
+      console.error("[Delivery] issue_alert_failed order=" + order.codigo + " message=" + String(error.message || "unknown").slice(0, 160));
+    }
+  }
+
+  app.get("/api/storefront/orders/:code/delivery", customerAuth, async (req, res, next) => {
+    try {
+      const [[order]] = await pool.execute(
+        "SELECT id,codigo,cliente_id,tipo_entrega,fulfillment_status,delivery_status,delivery_issue_reason,delivery_issue_note,delivered_at,delivery_issue_opened_at,delivery_issue_resolved_at,delivery_issue_resolution,delivery_issue_resolution_note FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' LIMIT 1",
+        [String(req.params.code), req.customer.id]
+      );
+      if (!order) return res.status(404).json({ erro: "Pedido não encontrado." });
+      res.json(order);
+    } catch (error) { next(error); }
+  });
+
+  app.post("/api/storefront/orders/:code/confirm-delivery", customerAuth, async (req, res, next) => {
+    const c = await pool.getConnection();
+    try {
+      await c.beginTransaction();
+      const [[order]] = await c.execute(
+        "SELECT id,codigo,cliente_id,tipo_entrega,fulfillment_status,delivery_status FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' FOR UPDATE",
+        [String(req.params.code), req.customer.id]
+      );
+      if (!order) { await c.rollback(); return res.status(404).json({ erro: "Pedido não encontrado." }); }
+      if (order.tipo_entrega !== "entrega") { await c.rollback(); return res.status(409).json({ erro: "Este pedido não é uma entrega." }); }
+      if (order.delivery_status === "delivered") { await c.commit(); return res.json({ delivery_status: "delivered", idempotent: true }); }
+      if (order.delivery_status !== "out_for_delivery" || order.fulfillment_status !== "saiu_para_entrega") {
+        await c.rollback(); return res.status(409).json({ erro: "A confirmação estará disponível quando o pedido sair para entrega." });
+      }
+      await c.execute("UPDATE pedidos SET delivery_status='delivered',delivered_at=UTC_TIMESTAMP(),fulfillment_status='entregue',fulfillment_updated_at=UTC_TIMESTAMP() WHERE id=? AND delivery_status='out_for_delivery'", [order.id]);
+      await c.commit();
+      publish({ ...order, fulfillment_status: "entregue", delivery_status: "delivered" });
+      res.json({ delivery_status: "delivered", delivered_at: new Date().toISOString() });
+    } catch (error) { try { await c.rollback(); } catch {} next(error); }
+    finally { c.release(); }
+  });
+
+  app.post("/api/storefront/orders/:code/delivery-issue", customerAuth, async (req, res, next) => {
+    const reason = String(req.body?.reason || "").trim();
+    const note = String(req.body?.note || "").trim().slice(0, 1000);
+    if (!validReasons.has(reason)) return res.status(400).json({ erro: "Selecione um motivo válido." });
+    const c = await pool.getConnection();
+    let alertOrder = null;
+    try {
+      await c.beginTransaction();
+      const [[order]] = await c.execute(
+        "SELECT id,codigo,cliente_id,cliente_nome,cliente_email,total,tipo_entrega,fulfillment_status,delivery_status FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' FOR UPDATE",
+        [String(req.params.code), req.customer.id]
+      );
+      if (!order) { await c.rollback(); return res.status(404).json({ erro: "Pedido não encontrado." }); }
+      if (order.delivery_status === "delivery_issue") {
+        await c.commit(); return res.json({ delivery_status: "delivery_issue", already_open: true });
+      }
+      if (order.tipo_entrega !== "entrega" || order.delivery_status !== "out_for_delivery" || order.fulfillment_status !== "saiu_para_entrega") {
+        await c.rollback(); return res.status(409).json({ erro: "Só é possível relatar um problema enquanto o pedido está em rota de entrega." });
+      }
+      await c.execute(
+        "UPDATE pedidos SET delivery_status='delivery_issue',delivery_issue_reason=?,delivery_issue_note=?,delivery_issue_opened_at=UTC_TIMESTAMP(),delivery_issue_resolved_at=NULL,delivery_issue_resolution=NULL,delivery_issue_resolution_note=NULL WHERE id=? AND delivery_status='out_for_delivery'",
+        [reason, note || null, order.id]
+      );
+      await c.commit();
+      alertOrder = order;
+      publish({ ...order, delivery_status: "delivery_issue" });
+      res.status(201).json({ delivery_status: "delivery_issue", message: "Ocorrência registrada. Nossa equipe foi avisada." });
+    } catch (error) { try { await c.rollback(); } catch {} next(error); }
+    finally { c.release(); if (alertOrder) void sendIssueAlert(alertOrder, reason, note); }
+  });
+
+  app.get("/api/admin/orders/delivery-issues", authenticate, adminAllowed, async (req, res, next) => {
+    try {
+      const [rows] = await pool.execute(
+        "SELECT id,codigo,cliente_id,cliente_nome,cliente_telefone,cliente_email,total,tipo_entrega,endereco,fulfillment_status,delivery_status,delivery_issue_reason,delivery_issue_note,delivery_issue_opened_at FROM pedidos WHERE delivery_status='delivery_issue' ORDER BY delivery_issue_opened_at ASC LIMIT 200"
+      );
+      res.json(rows);
+    } catch (error) { next(error); }
+  });
+
+  app.patch("/api/admin/orders/:id/delivery-issue", authenticate, adminAllowed, async (req, res, next) => {
+    const id = Number(req.params.id), action = String(req.body?.action || "");
+    const note = String(req.body?.note || "").trim().slice(0, 1000);
+    if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ erro: "Pedido inválido." });
+    if (!["resume_delivery", "mark_delivered", "manual_resolution"].includes(action)) return res.status(400).json({ erro: "Ação de resolução inválida." });
+    if (action === "manual_resolution" && !note) return res.status(400).json({ erro: "Informe uma observação para a resolução manual." });
+    const c = await pool.getConnection();
+    try {
+      await c.beginTransaction();
+      const [[order]] = await c.execute("SELECT id,codigo,cliente_id,tipo_entrega,fulfillment_status,delivery_status FROM pedidos WHERE id=? FOR UPDATE", [id]);
+      if (!order) { await c.rollback(); return res.status(404).json({ erro: "Pedido não encontrado." }); }
+      if (order.delivery_status !== "delivery_issue") { await c.rollback(); return res.status(409).json({ erro: "A ocorrência não está aberta ou já foi resolvida." }); }
+      let deliveryStatus = "resolved", fulfillment = order.fulfillment_status;
+      if (action === "resume_delivery") { deliveryStatus = "out_for_delivery"; fulfillment = "saiu_para_entrega"; }
+      if (action === "mark_delivered") { deliveryStatus = "delivered"; fulfillment = "entregue"; }
+      await c.execute(
+        "UPDATE pedidos SET delivery_status=?,fulfillment_status=?,fulfillment_updated_at=UTC_TIMESTAMP(),delivered_at=CASE WHEN ?='delivered' THEN UTC_TIMESTAMP() ELSE delivered_at END,delivery_issue_resolved_at=UTC_TIMESTAMP(),delivery_issue_resolution=?,delivery_issue_resolution_note=?,delivery_issue_resolved_by=? WHERE id=? AND delivery_status='delivery_issue'",
+        [deliveryStatus, fulfillment, deliveryStatus, action, note || null, Number(req.admin.id), id]
+      );
+      await c.commit();
+      publish({ ...order, fulfillment_status: fulfillment, delivery_status: deliveryStatus });
+      res.json({ delivery_status: deliveryStatus, fulfillment_status: fulfillment });
+    } catch (error) { try { await c.rollback(); } catch {} next(error); }
+    finally { c.release(); }
+  });
+};
