@@ -2715,3 +2715,9 @@ button,.btn-primary,.btn-secondary,.hero-buttons a{max-width:100%;text-overflow:
   pointer-events: auto;
   cursor: pointer;
 }
+
+
+/* O cartão é apenas visual; somente o link Explorar navega para o cardápio. */
+.catalog-record .record-link { text-decoration: none; cursor: pointer; }
+.catalog-record .record-link:focus-visible { outline: 2px solid #faf6f2; outline-offset: 4px; }
+.contact-icon--tiktok { color: #23140d; }
