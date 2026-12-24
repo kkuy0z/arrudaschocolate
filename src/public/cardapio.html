@@ -846,7 +846,8 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
               ? await window.ArrudaPerformance.retryRequest(()=>storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo)),{delaySeconds:5})
               : await storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo));
             const nextStatus=String(current.pedido.pagamento_status||current.pedido.status||"").toLowerCase();
-            $("sfLiveStatus").textContent="Pedido: "+current.pedido.status+" · Pagamento: "+(current.pedido.pagamento_status||"aguardando");
+            const liveStatus=$("sfLiveStatus");
+            if(liveStatus)liveStatus.textContent="Pedido: "+current.pedido.status+" · Pagamento: "+(current.pedido.pagamento_status||"aguardando");
             if(nextStatus&&nextStatus!==previousStatus){
               previousStatus=nextStatus;
               window.ArrudaPerformance?.toast("Atualização do pedido "+order.codigo+": "+(current.pedido.pagamento_status||current.pedido.status)+".");
