@@ -1,6 +1,5 @@
 const DEFAULT_EMAIL = "lucienejjm@gmail.com";
 const DEFAULT_WHATSAPP = "5511947802179";
-const sentOrders = new Map();
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -42,6 +41,7 @@ function buildOrderMessage(order) {
 }
 
 function createNewOrderNotifier(options = {}) {
+  const sentOrders = new Map();
   const env = options.env || process.env;
   const fetchImpl = options.fetchImpl || globalThis.fetch;
   const logger = options.logger || console;
