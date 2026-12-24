@@ -15,7 +15,7 @@ module.exports=function createRealtimeHub(pool,jwtSecret){
   const wss=new WebSocketServer({noServer:true,maxPayload:1024,handleProtocols:protocols=>protocols.has("arruda-admin")?"arruda-admin":false});servers.add(wss);
   server.on("upgrade",async(req,socket,head)=>{
    let pathname="";try{pathname=new URL(req.url,"http://localhost").pathname}catch{}
-   if(pathname!=="/ws")return;
+   if(pathname!=="/ws"){socket.destroy();return;}
    try{const originUrl=new URL(String(req.headers.origin||""));const allowed=new Set(["arrudaschocolates.com.br","www.arrudaschocolates.com.br","arrudas-chocolates.onrender.com","localhost","127.0.0.1"]);const configured=process.env.BASE_URL?new URL(process.env.BASE_URL).host:"";if(!allowed.has(originUrl.hostname)&&originUrl.host!==configured)throw new Error("origin")}catch{socket.write("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");socket.destroy();return}
    const protocols=new Set(String(req.headers["sec-websocket-protocol"]||"").split(",").map(v=>v.trim()).filter(Boolean));
    const auth=await authenticateSocket(req,protocols).catch(()=>null);
