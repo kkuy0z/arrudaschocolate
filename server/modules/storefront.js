@@ -726,9 +726,10 @@ module.exports = function registerStorefront(app, pool) {
     } catch (error) { next(error); }
   });
 
-  app.get("/api/storefront/config", (_req, res) => {
+  app.get("/api/storefront/config", async (_req, res) => {
     const configuredDeliveryFee = process.env.DELIVERY_FEE !== undefined && Number.isFinite(Number(process.env.DELIVERY_FEE)) && Number(process.env.DELIVERY_FEE) >= 0;
-    res.json({ publicKey: publicKey(), paymentsReady: Boolean(accessToken() && publicKey()), pixReady: false, testMode: mockPaymentMode, deliveryFee: configuredDeliveryFee ? Number(process.env.DELIVERY_FEE) : null, deliveryFeeConfigured: configuredDeliveryFee });
+    const settings = await paymentSettings();
+    res.json({ publicKey: publicKey(), paymentsReady: Boolean(accessToken() && publicKey()), pixReady: false, testMode: mockPaymentMode, deliveryFee: configuredDeliveryFee ? Number(process.env.DELIVERY_FEE) : null, deliveryFeeConfigured: configuredDeliveryFee, maxInstallments: settings.maxInstallments, passFeeToCustomer: settings.passFeeToCustomer, installmentFeeTable: settings.installmentFeeTable });
   });
 
   app.get("/api/storefront/cards", customerAuth, async (req, res, next) => {
@@ -894,7 +895,7 @@ module.exports = function registerStorefront(app, pool) {
       const installments = method === "credito" ? Number(body.installments || 1) : 1;
       const maxInstallments = Math.min(12, Number(configuredMethod.max_installments || settings.maxInstallments || 1));
       if (!Number.isInteger(installments) || installments < 1 || installments > maxInstallments) throw Object.assign(new Error("Quantidade de parcelas indisponível. Escolha outra opção."), { status: 400 });
-      const feePercent = method === "credito" && installments > 1 ? Math.max(0, Math.min(100, Number(settings.installmentFeeTable?.[String(installments)] ?? process.env.INSTALLMENT_FEE_PERCENT ?? 0))) : 0;
+      const feePercent = method === "credito" ? Math.max(0, Math.min(100, Number(settings.installmentFeeTable?.[String(installments)] ?? process.env.INSTALLMENT_FEE_PERCENT ?? 0))) : 0;
       const feeAmount = settings.passFeeToCustomer ? money((subtotal + fee) * feePercent / 100) : 0;
       const total = money(subtotal + fee + feeAmount);
       if (total <= 0) throw Object.assign(new Error("O total do pedido é inválido."), { status: 400 });
