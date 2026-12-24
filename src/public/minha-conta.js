@@ -82,6 +82,12 @@
     $("overviewTrack").hidden=!last;
     if(last){$("overviewTrack").onclick=()=>openOrder(last.codigo);}
     renderOrders();
+    const params=new URLSearchParams(location.search);
+    const requestedOrder=params.get("pedido");
+    if(requestedOrder){
+      history.replaceState({},document.title,location.pathname);
+      openOrder(requestedOrder);
+    }
   }
   function renderOrders(){
     const host=$("dashboardOrders");host.replaceChildren();
