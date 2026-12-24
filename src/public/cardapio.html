@@ -808,7 +808,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       renderCheckoutSummary();
     }
     async function lookupCheckoutCep(){
-      const input=$("sfAddressCep"),cep=String(input.value||"").replace(/\\D/g,"");
+      const input=$("sfAddressCep"),cep=String(input.value||"").replace(/\D/g,"");
       const feedback=$("sfAddressFeedback");
       if(cep.length!==8){feedback.textContent="Digite um CEP com 8 números.";return;}
       feedback.textContent="Consultando CEP…";
@@ -824,7 +824,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     }
     function manualAddressPayload(){
       return {
-        cep:String($("sfAddressCep").value||"").replace(/\\D/g,""),
+        cep:String($("sfAddressCep").value||"").replace(/\D/g,""),
         rua:$("sfAddressStreet").value.trim(),
         numero:$("sfAddressNumber").value.trim(),
         complemento:$("sfAddressComplement").value.trim(),
@@ -867,8 +867,8 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         const primaryAddress=storefrontAddresses.find(address=>Boolean(address.principal));
         if(primaryAddress)savedAddressSelect.value=String(primaryAddress.id);
         $("sfLookupCep").addEventListener("click",lookupCheckoutCep);
-        $("sfAddressCep").addEventListener("input",event=>{event.target.value=event.target.value.replace(/\\D/g,"").slice(0,8).replace(/^(\\d{5})(\\d)/,"$1-$2");});
-        $("sfAddressCep").addEventListener("blur",()=>{if(String($("sfAddressCep").value).replace(/\\D/g,"").length===8)lookupCheckoutCep();});
+        $("sfAddressCep").addEventListener("input",event=>{event.target.value=event.target.value.replace(/\D/g,"").slice(0,8).replace(/^(\\d{5})(\\d)/,"$1-$2");});
+        $("sfAddressCep").addEventListener("blur",()=>{if(String($("sfAddressCep").value).replace(/\D/g,"").length===8)lookupCheckoutCep();});
         savedAddressSelect.addEventListener("change",updateCheckoutAddressMode);
         $("sfDelivery").addEventListener("change",updateCheckoutAddressMode);
         updateCheckoutAddressMode();
