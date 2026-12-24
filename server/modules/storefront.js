@@ -466,7 +466,7 @@ module.exports = function registerStorefront(app, pool) {
       await emailChangeTablesReady;
       const email=String(req.body?.email||"").trim().toLowerCase();
       const code=String(req.body?.codigo||"").replace(/\D/g,"").slice(0,6);
-      if(!emailValid(email)||!/^\\d{6}$/.test(code))return res.status(400).json({erro:"Informe o novo e-mail e o código de 6 dígitos."});
+      if(!emailValid(email)||!/^\d{6}$/.test(code))return res.status(400).json({erro:"Informe o novo e-mail e o código de 6 dígitos."});
       await connection.beginTransaction();
       const [[challenge]]=await connection.execute("SELECT id,new_email,code_hash,tentativas FROM storefront_email_change_codes WHERE cliente_id=? AND new_email=? AND expires_at>UTC_TIMESTAMP() ORDER BY id DESC LIMIT 1 FOR UPDATE",[req.customer.id,email]);
       if(!challenge||Number(challenge.tentativas)>=5){await connection.rollback();return res.status(401).json({erro:"Código inválido ou expirado. Solicite outro."});}
@@ -787,7 +787,7 @@ module.exports = function registerStorefront(app, pool) {
         await validateAddress({ ...savedAddress, confirmar_endereco: true });
         address = [savedAddress.rua, savedAddress.numero, savedAddress.complemento, savedAddress.bairro, savedAddress.cidade + "/" + savedAddress.uf, savedAddress.cep].filter(Boolean).join(", ");
       } else if (delivery === "entrega") {
-        const cepMatch = address.match(/(?:^|\\D)(\\d{5})-?(\\d{3})(?:\\D|$)/);
+        const cepMatch = address.match(/(?:^|\D)(\d{5})-?(\d{3})(?:\D|$)/);
         if (!cepMatch) return res.status(400).json({ erro: "Informe um endereço completo com CEP válido. Para maior segurança, salve o endereço no Painel do Cliente antes de finalizar." });
         const postal = await lookupCep(cepMatch[1] + cepMatch[2]);
         const normalizeText = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
@@ -796,7 +796,7 @@ module.exports = function registerStorefront(app, pool) {
         if (!manualAddress.includes(normalizeText(postal.cidade)) || !new RegExp("(?:^|[^a-z])" + postal.uf.toLowerCase() + "(?:$|[^a-z])").test(manualAddress)) {
           return res.status(400).json({ erro: "A cidade e a UF informadas precisam corresponder ao CEP. Inclua cidade/UF no endereço ou selecione um endereço salvo." });
         }
-        if (!/\\d/.test(withoutCityAndState)) return res.status(400).json({ erro: "Informe também o número do imóvel ou salve o endereço completo no Painel do Cliente." });
+        if (!/\d/.test(withoutCityAndState)) return res.status(400).json({ erro: "Informe também o número do imóvel ou salve o endereço completo no Painel do Cliente." });
       }
       const method = body.metodo === "credito" ? "credito" : body.metodo === "pix" ? "pix" : "";
       if (!items.length || items.length > 50 || !method) return res.status(400).json({ erro: "Confira os itens e escolha Pix ou cartão." });
