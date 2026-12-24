@@ -707,6 +707,59 @@ module.exports = function registerStorefront(app, pool, authenticate) {
   app.get("/api/admin/storefront/payments/pending",authenticate,adminAllowed,async(_req,res,next)=>{try{await pixSchemaReady;const [rows]=await pool.execute("SELECT a.id,a.external_reference,a.amount,a.status,a.qr_code,a.criado_em,p.codigo,p.cliente_nome,p.cliente_email FROM storefront_payment_attempts a INNER JOIN payment_methods pm ON pm.id=a.payment_method_id AND pm.provider='nubank_pix' INNER JOIN pedidos p ON p.id=a.pedido_id WHERE a.metodo='pix' AND a.status='pending' AND a.confirmed_at IS NULL ORDER BY a.criado_em ASC LIMIT 200");res.json(rows)}catch(error){next(error)}});
   app.post("/api/admin/storefront/payments/:reference/confirm",authenticate,adminAllowed,async(req,res,next)=>{const connection=await pool.getConnection();try{await pixSchemaReady;const reference=String(req.params.reference||"").trim(),amount=Number(req.body?.confirmed_amount);if(!reference||!Number.isFinite(amount)||amount<=0)return res.status(400).json({erro:"Informe referência e valor efetivamente recebido."});await connection.beginTransaction();const [[attempt]]=await connection.execute("SELECT a.* FROM storefront_payment_attempts a INNER JOIN payment_methods pm ON pm.id=a.payment_method_id AND pm.provider='nubank_pix' WHERE a.external_reference=? AND a.metodo='pix' FOR UPDATE",[reference]);if(!attempt){await connection.rollback();return res.status(404).json({erro:"Pagamento não encontrado."})}if(attempt.confirmed_at||attempt.payment_recorded_at){await connection.rollback();return res.status(409).json({erro:"Pagamento já confirmado."})}if(String(attempt.status)!=="pending"){await connection.rollback();return res.status(409).json({erro:"Somente pagamentos pendentes podem ser confirmados."})}if(Math.abs(Number(attempt.amount)-amount)>0.009){await connection.rollback();return res.status(422).json({erro:"Valor recebido diferente do valor do pedido.",expected_amount:Number(attempt.amount)})}const adminEmail=String(req.admin?.email||"").trim().toLowerCase();if(!adminEmail){await connection.rollback();return res.status(403).json({erro:"Administrador não identificado."})}const observation=String(req.body?.observation||"").trim().slice(0,160);const confirmationDetail=observation?"manual_confirmed: "+observation:"manual_confirmed";await connection.execute("INSERT INTO pagamentos(pedido_id,valor,metodo,status,referencia) VALUES(?,?,?,?,?)",[attempt.pedido_id,amount,"pix","recebido",reference]);await connection.execute("UPDATE storefront_payment_attempts SET status='confirmed',status_detail=?,confirmed_by=?,confirmed_at=UTC_TIMESTAMP(),confirmed_amount=?,payment_recorded_at=UTC_TIMESTAMP() WHERE id=? AND confirmed_at IS NULL AND payment_recorded_at IS NULL",[confirmationDetail,adminEmail,amount,attempt.id]);await connection.execute("UPDATE pedidos SET status='confirmado' WHERE id=? AND status='pendente'",[attempt.pedido_id]);await connection.commit();res.json({confirmed:true,reference,confirmed_by:adminEmail,confirmed_amount:amount})}catch(error){try{await connection.rollback()}catch{}next(error)}finally{connection.release()}});
   
+  app.post("/api/storefront/orders/:code/cancel", customerAuth, async (req, res, next) => {
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const [[order]] = await connection.execute(
+        `SELECT p.id,p.status AS order_status,a.id AS attempt_id,a.status AS payment_status,
+          a.confirmed_at,a.payment_recorded_at,pm.provider
+         FROM pedidos p
+         LEFT JOIN storefront_payment_attempts a ON a.pedido_id=p.id AND a.cliente_id=p.cliente_id
+         LEFT JOIN payment_methods pm ON pm.id=a.payment_method_id
+         WHERE p.codigo=? AND p.cliente_id=?
+         ORDER BY a.id DESC LIMIT 1 FOR UPDATE`,
+        [String(req.params.code), req.customer.id]
+      );
+      if (!order) {
+        await connection.rollback();
+        return res.status(404).json({ erro: "Pedido não encontrado." });
+      }
+      if (String(order.order_status) !== "pendente") {
+        await connection.rollback();
+        return res.status(409).json({ erro: "Este pedido não pode mais ser cancelado pelo site. Entre em contato com a loja." });
+      }
+      if (!order.attempt_id || order.provider !== "nubank_pix" ||
+          String(order.payment_status) !== "pending" || order.confirmed_at || order.payment_recorded_at) {
+        await connection.rollback();
+        return res.status(409).json({ erro: "O Pix já foi confirmado ou o pagamento não está mais pendente. Entre em contato com a loja." });
+      }
+      const [paymentUpdate] = await connection.execute(
+        "UPDATE storefront_payment_attempts SET status='cancelled',status_detail='customer_cancelled' WHERE id=? AND status='pending' AND confirmed_at IS NULL AND payment_recorded_at IS NULL",
+        [order.attempt_id]
+      );
+      if (paymentUpdate.affectedRows !== 1) {
+        await connection.rollback();
+        return res.status(409).json({ erro: "O pagamento mudou de situação. Atualize o pedido e tente novamente." });
+      }
+      const [orderUpdate] = await connection.execute(
+        "UPDATE pedidos SET status='cancelado' WHERE id=? AND status='pendente'",
+        [order.id]
+      );
+      if (orderUpdate.affectedRows !== 1) {
+        await connection.rollback();
+        return res.status(409).json({ erro: "O pedido mudou de situação. Atualize a página." });
+      }
+      await connection.commit();
+      return res.json({ cancelled: true, codigo: String(req.params.code), status: "cancelado" });
+    } catch (error) {
+      try { await connection.rollback(); } catch {}
+      return next(error);
+    } finally {
+      connection.release();
+    }
+  });
+
   app.get("/api/storefront/orders/:code", customerAuth, async (req, res, next) => {
     try{await pixSchemaReady}catch(error){return next(error)}
     try {
