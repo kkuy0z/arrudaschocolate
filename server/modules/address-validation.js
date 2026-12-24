@@ -76,6 +76,7 @@ async function validateAddress(body) {
 
   // Geocodificação complementar: falhas de cobertura do OpenStreetMap não bloqueiam CEPs válidos.
   let geocodificado = false;
+  if (body.confirmar_endereco) return { ...address, geocodificado: false };
   try {
     const query = new URLSearchParams({
       format: "jsonv2", limit: "1", country: "Brasil", postalcode: address.cep,
