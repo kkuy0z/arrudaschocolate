@@ -381,6 +381,7 @@
     const finishProgress = window.ArrudaPerformance?.startProgress("Verificando seu código…");
     try {
       const data = await request("/api/storefront/auth/email/verify", {method:"POST", body:JSON.stringify({...body,codigo:$("code").value})});
+      if(data.role==="admin"){localStorage.setItem("arruda_admin_token",data.token);location.href="/admin/";return;}
       token = data.token;
       localStorage.setItem("arruda_customer_token", token);
       await loadAccount();
@@ -480,6 +481,7 @@
       history.replaceState({},document.title,location.pathname);
       try {
         const data=await request("/api/storefront/auth/google/exchange",{method:"POST",body:JSON.stringify({code})});
+        if(data.role==="admin"){localStorage.setItem("arruda_admin_token",data.token);location.href="/admin/";return true;}
         token=data.token;localStorage.setItem("arruda_customer_token",token);await loadAccount();
         if(isNewCustomer){const toast=$("googleSuccessToast");if(toast){toast.hidden=false;toast.querySelector(".google-success-close")?.addEventListener("click",()=>toast.hidden=true,{once:true});window.setTimeout(()=>{toast.hidden=true;},6500);}}
         return true;
@@ -498,8 +500,7 @@
 </script>
   <script src="/minha-conta.js?v=20261224-speed-1" defer></script>
   <script src="/performance.js?v=20261224-speed-1" defer></script>
-</body>
-</html>
+
 <style>
 /* Ajustes pontuais de autenticação e conteúdo vazio. */
 .intro-logo-frame,.intro-logo{border:0!important;outline:0!important;box-shadow:none!important;filter:none!important;animation:none!important;transition:none!important}
@@ -511,3 +512,6 @@
 .email-change-card>strong{font-size:14px}.email-change-card .form-grid{margin-top:10px}
 @media(max-width:360px){.email-change-card{padding:12px}.auth-recovery{font-size:10px}}
 </style>
+
+</body>
+</html>
