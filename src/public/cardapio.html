@@ -855,16 +855,10 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       if(data.numero.toLowerCase()!=="s/n"&&!/\d/.test(data.numero))throw new Error("Informe o número do imóvel ou S/N.");
       const formatted=[data.rua,data.numero,data.complemento,data.bairro,data.cidade+"/"+data.uf,data.cep].filter(Boolean).join(", ");
       if(storefrontAddresses.length===0&&$("sfPrimaryAddress").checked){
-        const saveAddress=confirm=>storefrontRequest("/api/storefront/addresses",{method:"POST",body:JSON.stringify({...data,principal:true,...(confirm?{confirmar_endereco:true}:{})})});
-        let saved;
-        try{saved=await saveAddress(false);}
-        catch(error){
-          if(!/correspondência exata|mapa|confirme/i.test(error.message)||!window.confirm(error.message+"\n\nDeseja confirmar e salvar este endereço como principal?"))throw error;
-          saved=await saveAddress(true);
-        }
-        return {endereco:formatted,endereco_id:String(saved.id)};
+        const saved=await storefrontRequest("/api/storefront/addresses",{method:"POST",body:JSON.stringify({...data,principal:true})});
+        return {endereco:formatted,endereco_id:String(saved.id),endereco_dados:data};
       }
-      return {endereco:formatted,endereco_id:undefined};
+      return {endereco:formatted,endereco_id:undefined,endereco_dados:data};
     }
     async function openOnlineCheckout(){
       try{
@@ -948,7 +942,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       if($("sfCheckoutError"))$("sfCheckoutError").textContent="";
       try{
         const address=await resolveCheckoutAddress();
-        const payload={itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity,selecao:item.optionLabel||""})),tipo_entrega:$("sfDelivery").value,endereco:address.endereco,endereco_id:address.endereco_id,metodo:method};
+        const payload={itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity,selecao:item.optionLabel||""})),tipo_entrega:$("sfDelivery").value,endereco:address.endereco,endereco_id:address.endereco_id,endereco_dados:address.endereco_dados,metodo:method};
         if(method==="credito"){payload.cardToken=cardData.token;payload.paymentMethodId=cardData.paymentMethodId;payload.installments=Number(cardData.installments)||1;payload.issuerId=cardData.issuerId;if(cardData.savedCardId)payload.savedCardId=cardData.savedCardId;payload.identificationType=cardData.identificationType;payload.identificationNumber=cardData.identificationNumber;}
         const result=await storefrontRequest("/api/storefront/orders",{method:"POST",body:JSON.stringify(payload)});
         const payment=result.pagamento||{},paymentStatus=String(payment.status||result.pedido?.status||"").toLowerCase();
