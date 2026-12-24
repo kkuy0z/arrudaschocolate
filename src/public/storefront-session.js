@@ -33,6 +33,8 @@
     .storefront-account-button:focus-visible{outline:3px solid rgba(94,139,126,.35);outline-offset:3px}
     .storefront-account-button:active{transform:scale(.97)}
     .header-actions .storefront-account-button{margin-inline:2px}
+    .site-header>.storefront-account-button{margin-left:auto}
+    @media(max-width:650px){.site-header .header-links{display:none}}
     @media(max-width:800px){
       .storefront-account-button{width:42px;height:42px;min-width:42px;padding:0;border-radius:50%}
       .storefront-account-button span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
