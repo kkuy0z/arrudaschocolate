@@ -33,31 +33,58 @@ module.exports = function registerStorefront(app, pool) {
     return data;
   };
 
+  const readCookie = (req, name) => {
+    const prefix = name + "=";
+    const item = String(req.headers.cookie || "").split(";").map(value => value.trim()).find(value => value.startsWith(prefix));
+    if (!item) return "";
+    try { return decodeURIComponent(item.slice(prefix.length)); } catch { return ""; }
+  };
+  const appendCookie = (res, value) => {
+    const current = res.getHeader("Set-Cookie");
+    res.setHeader("Set-Cookie", current ? [...(Array.isArray(current) ? current : [current]), value] : value);
+  };
+  const clearCustomerCookie = res => {
+    const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+    appendCookie(res, "arruda_customer_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0" + secure);
+  };
+  const setCustomerSession = async (res, customer) => {
+    await authTablesReady;
+    const jti = crypto.randomUUID();
+    const token = jwt.sign({ id: Number(customer.id), role: "customer", jti }, secret, { expiresIn: "30d" });
+    await pool.execute(
+      "INSERT INTO storefront_customer_sessions(jti,cliente_id,expires_at) VALUES(?,?,DATE_ADD(UTC_TIMESTAMP(), INTERVAL 30 DAY))",
+      [jti, Number(customer.id)]
+    );
+    const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+    appendCookie(res, "arruda_customer_session=" + encodeURIComponent(token) + "; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000" + secure);
+  };
+
   const customerAuth = async (req, res, next) => {
-    const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+    const token = readCookie(req, "arruda_customer_session");
     if (!token) return res.status(401).json({ erro: "Entre ou crie sua conta para continuar." });
     try {
       const payload = jwt.verify(token, secret);
-      if (payload.role !== "customer" || !Number.isSafeInteger(Number(payload.id))) throw new Error("invalid");
+      if (payload.role !== "customer" || !Number.isSafeInteger(Number(payload.id)) || !payload.jti) throw new Error("invalid");
+      await authTablesReady;
+      const [[session]] = await pool.execute(
+        "SELECT jti FROM storefront_customer_sessions WHERE jti=? AND cliente_id=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP() LIMIT 1",
+        [String(payload.jti), Number(payload.id)]
+      );
+      if (!session) return res.status(401).json({ erro: "Sessão encerrada ou expirada. Entre novamente." });
       const [[customer]] = await pool.execute(
         "SELECT id,nome,email,telefone,mercado_pago_customer_id FROM clientes WHERE id=? AND ativo=TRUE LIMIT 1",
         [Number(payload.id)]
       );
       if (!customer) return res.status(401).json({ erro: "Sessão inválida. Entre novamente." });
       req.customer = customer;
-      next();
+      req.customerSessionJti = String(payload.jti);
+      return next();
     } catch {
       return res.status(401).json({ erro: "Sessão inválida ou expirada. Entre novamente." });
     }
   };
 
   const customerLoginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: "draft-7", legacyHeaders: false, message: { erro: "Muitas tentativas. Aguarde alguns minutos." } });
-
-  const issueCustomerToken = (customer) => jwt.sign(
-    { id: Number(customer.id), role: "customer" },
-    secret,
-    { expiresIn: "30d" }
-  );
 
   const ensureMpCustomer = async (customer) => {
     if (customer.mercado_pago_customer_id) return customer.mercado_pago_customer_id;
@@ -74,7 +101,9 @@ module.exports = function registerStorefront(app, pool) {
     .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_oauth_codes (code_hash CHAR(64) NOT NULL,cliente_id BIGINT UNSIGNED NOT NULL,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY (code_hash),KEY idx_storefront_oauth_expiry (expires_at),CONSTRAINT fk_storefront_oauth_customer FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
     .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_addresses (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,cep CHAR(8) NOT NULL,rua VARCHAR(180) NOT NULL,numero VARCHAR(20) NOT NULL,complemento VARCHAR(100) NULL,bairro VARCHAR(100) NOT NULL,cidade VARCHAR(100) NOT NULL,uf CHAR(2) NOT NULL,principal TINYINT(1) NOT NULL DEFAULT 0,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_storefront_address_customer(cliente_id),CONSTRAINT fk_storefront_address_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
     .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_account_deletion_codes (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,code_hash CHAR(64) NOT NULL,tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_deletion_customer(cliente_id,created_at),CONSTRAINT fk_deletion_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
-    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_auth_methods (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,provider ENUM('email','google') NOT NULL,provider_subject VARCHAR(255) NOT NULL,email VARCHAR(190) NOT NULL,linked_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),UNIQUE KEY uq_auth_provider_subject(provider,provider_subject),UNIQUE KEY uq_customer_auth_provider(cliente_id,provider),CONSTRAINT fk_customer_auth_methods FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"));
+    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_auth_methods (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,provider ENUM('email','google') NOT NULL,provider_subject VARCHAR(255) NOT NULL,email VARCHAR(190) NOT NULL,linked_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),UNIQUE KEY uq_auth_provider_subject(provider,provider_subject),UNIQUE KEY uq_customer_auth_provider(cliente_id,provider),CONSTRAINT fk_customer_auth_methods FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
+    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_sessions (jti CHAR(36) NOT NULL,cliente_id BIGINT UNSIGNED NOT NULL,expires_at DATETIME NOT NULL,revoked_at DATETIME NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(jti),KEY idx_customer_sessions_owner(cliente_id,expires_at),CONSTRAINT fk_customer_sessions_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
+    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_carts (cliente_id BIGINT UNSIGNED NOT NULL,itens JSON NOT NULL,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,PRIMARY KEY(cliente_id),CONSTRAINT fk_customer_carts_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"));
 
   const emailChangeTablesReady = authTablesReady.then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_email_change_codes (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,new_email VARCHAR(190) NOT NULL,code_hash CHAR(64) NOT NULL,tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_email_change_customer(cliente_id,created_at),KEY idx_email_change_address(new_email),CONSTRAINT fk_email_change_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"));
 
@@ -267,7 +296,8 @@ module.exports = function registerStorefront(app, pool) {
       }
       const customer = await findOrCreateCustomer({ email, nome: challenge.nome, telefone: challenge.telefone });
       await pool.execute("INSERT INTO storefront_customer_auth_methods(cliente_id,provider,provider_subject,email) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE email=VALUES(email)", [customer.id, "email", email, email]);
-      res.json({ token: issueCustomerToken(customer), role:"customer", cliente: customer });
+      await setCustomerSession(res, customer);
+      res.json({ role:"customer", cliente: customer });
     } catch (error) { next(error); }
   });
 
@@ -320,7 +350,8 @@ module.exports = function registerStorefront(app, pool) {
       await pool.execute("DELETE FROM storefront_oauth_codes WHERE code_hash=?", [hashCode(code)]);
       const [[customer]] = await pool.execute("SELECT id,nome,email,telefone,mercado_pago_customer_id FROM clientes WHERE id=? AND ativo=TRUE LIMIT 1", [exchange.cliente_id]);
       if (!customer) return res.status(401).json({ erro: "Conta não encontrada." });
-      res.json({ token: issueCustomerToken(customer), cliente: customer });
+      await setCustomerSession(res, customer);
+      res.json({ cliente: customer });
     } catch (error) { next(error); }
   });
 
@@ -387,6 +418,8 @@ module.exports = function registerStorefront(app, pool) {
       await connection.execute("DELETE FROM storefront_customer_addresses WHERE cliente_id=?", [req.customer.id]);
       await connection.execute("DELETE FROM storefront_saved_cards WHERE cliente_id=?", [req.customer.id]);
       await connection.execute("DELETE FROM storefront_customer_auth_methods WHERE cliente_id=?", [req.customer.id]);
+      await connection.execute("DELETE FROM storefront_customer_sessions WHERE cliente_id=?", [req.customer.id]);
+      await connection.execute("DELETE FROM storefront_customer_carts WHERE cliente_id=?", [req.customer.id]);
       await connection.execute("DELETE FROM storefront_oauth_codes WHERE cliente_id=?", [req.customer.id]);
       await connection.execute("DELETE FROM storefront_auth_codes WHERE email=?", [customer.email]);
       await connection.execute("DELETE FROM storefront_account_deletion_codes WHERE cliente_id=?", [req.customer.id]);
@@ -401,6 +434,7 @@ module.exports = function registerStorefront(app, pool) {
         try { await mpRequest("/v1/customers/" + encodeURIComponent(remoteCustomerId), { method: "DELETE" }); }
         catch { externalCleanupPending = true; }
       }
+      clearCustomerCookie(res);
       res.json({ removida: true, mensagem: "Conta desativada e dados pessoais anonimizados. O histórico financeiro foi preservado.", externalCleanupPending });
     } catch (error) {
       try { await connection.rollback(); } catch {}
@@ -447,9 +481,28 @@ module.exports = function registerStorefront(app, pool) {
       await connection.execute("DELETE FROM storefront_email_change_codes WHERE cliente_id=?",[req.customer.id]);
       await connection.commit();
       const customer={...req.customer,email};
-      res.json({token:issueCustomerToken(customer),cliente:customer});
+      await pool.execute("UPDATE storefront_customer_sessions SET revoked_at=UTC_TIMESTAMP() WHERE jti=? AND revoked_at IS NULL", [req.customerSessionJti]);
+      await setCustomerSession(res, customer);
+      res.json({cliente:customer});
     }catch(error){try{await connection.rollback();}catch{}next(error);}
     finally{connection.release();}
+  });
+
+  app.post("/api/storefront/auth/logout", async (req, res, next) => {
+    try {
+      const token = readCookie(req, "arruda_customer_session");
+      if (token) {
+        try {
+          const payload = jwt.verify(token, secret);
+          if (payload.role === "customer" && payload.jti) {
+            await authTablesReady;
+            await pool.execute("UPDATE storefront_customer_sessions SET revoked_at=UTC_TIMESTAMP() WHERE jti=? AND revoked_at IS NULL", [String(payload.jti)]);
+          }
+        } catch {}
+      }
+      clearCustomerCookie(res);
+      res.json({ encerrada: true });
+    } catch (error) { next(error); }
   });
 
   app.get("/api/storefront/me", customerAuth, (req, res) => res.json({ cliente: req.customer }));
@@ -606,6 +659,37 @@ module.exports = function registerStorefront(app, pool) {
     } catch (error) { next(error); }
   });
 
+  app.get("/api/storefront/cart", customerAuth, async (req, res, next) => {
+    try {
+      await authTablesReady;
+      const [[row]] = await pool.execute("SELECT itens FROM storefront_customer_carts WHERE cliente_id=? LIMIT 1", [req.customer.id]);
+      let itens = row?.itens || [];
+      if (typeof itens === "string") { try { itens = JSON.parse(itens); } catch { itens = []; } }
+      res.json({ itens: Array.isArray(itens) ? itens : [] });
+    } catch (error) { next(error); }
+  });
+
+  app.put("/api/storefront/cart", customerAuth, async (req, res, next) => {
+    try {
+      await authTablesReady;
+      const incoming = Array.isArray(req.body?.itens) ? req.body.itens : [];
+      if (incoming.length > 100) return res.status(400).json({ erro: "O carrinho excede o limite de itens." });
+      const itens = incoming.map(item => ({
+        produto_id: Number(item.produto_id),
+        quantidade: Number(item.quantidade),
+        selecao: String(item.selecao || "").trim().slice(0, 300)
+      }));
+      if (itens.some(item => !Number.isSafeInteger(item.produto_id) || item.produto_id < 1 || !Number.isInteger(item.quantidade) || item.quantidade < 1 || item.quantidade > 999)) {
+        return res.status(400).json({ erro: "Há itens ou quantidades inválidas no carrinho." });
+      }
+      await pool.execute(
+        "INSERT INTO storefront_customer_carts(cliente_id,itens) VALUES(?,?) ON DUPLICATE KEY UPDATE itens=VALUES(itens),updated_at=CURRENT_TIMESTAMP",
+        [req.customer.id, JSON.stringify(itens)]
+      );
+      res.json({ sincronizado: true, quantidade: itens.length });
+    } catch (error) { next(error); }
+  });
+
   app.post("/api/storefront/orders", customerAuth, async (req, res, next) => {
     const connection = await pool.getConnection();
     let orderId;
@@ -614,10 +698,20 @@ module.exports = function registerStorefront(app, pool) {
       const body = req.body || {};
       const items = Array.isArray(body.itens) ? body.itens : [];
       const delivery = body.tipo_entrega === "retirada" ? "retirada" : "entrega";
-      const address = String(body.endereco || "").trim().slice(0, 1500);
+      let address = String(body.endereco || "").trim().slice(0, 500);
+      await authTablesReady;
+      const savedAddressId = Number(body.endereco_id || 0);
+      if (delivery === "entrega" && Number.isSafeInteger(savedAddressId) && savedAddressId > 0) {
+        const [[savedAddress]] = await pool.execute(
+          "SELECT cep,rua,numero,complemento,bairro,cidade,uf FROM storefront_customer_addresses WHERE id=? AND cliente_id=? LIMIT 1",
+          [savedAddressId, req.customer.id]
+        );
+        if (!savedAddress) return res.status(400).json({ erro: "O endereço selecionado não pertence à sua conta." });
+        address = [savedAddress.rua, savedAddress.numero, savedAddress.complemento, savedAddress.bairro, savedAddress.cidade + "/" + savedAddress.uf, savedAddress.cep].filter(Boolean).join(", ");
+      }
       const method = body.metodo === "credito" ? "credito" : body.metodo === "pix" ? "pix" : "";
       if (!items.length || items.length > 50 || !method) return res.status(400).json({ erro: "Confira os itens e escolha Pix ou cartão." });
-      if (delivery === "entrega" && address.length < 8) return res.status(400).json({ erro: "Informe o endereço completo para entrega." });
+      if (delivery === "entrega" && (address.length < 12 || !/\d/.test(address))) return res.status(400).json({ erro: "Informe rua, número, bairro, cidade e CEP para a entrega." });
       if (method === "credito" && !String(body.cardToken || "").match(/^[A-Za-z0-9_-]{32,100}$/)) return res.status(400).json({ erro: "Não foi possível tokenizar o cartão." });
       const savedCardId = String(body.savedCardId || "").trim();
       if (savedCardId) {

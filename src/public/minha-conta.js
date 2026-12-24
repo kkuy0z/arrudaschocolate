@@ -1,7 +1,6 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
-  const token = () => localStorage.getItem("arruda_customer_token") || "";
   const money = value => Number(value || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
   const date = value => value ? new Date(value).toLocaleDateString("pt-BR",{dateStyle:"medium"}) : "—";
   const state = {orders:[],addresses:[],payments:[],selectedOrder:null,profile:null};
@@ -14,14 +13,14 @@
     ["Concluído","Pedido finalizado."]
   ];
   const normalize = value => String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replaceAll(" ","_");
-  function authHeaders(){return {"Content-Type":"application/json",...(token()?{Authorization:"Bearer "+token()}:{})};}
+  function authHeaders(){return {"Content-Type":"application/json"};}
   async function api(url,options={}){
     const method=String(options.method||"GET").toUpperCase();
     const execute=async()=>{
       const controller=new AbortController();
       const timeout=window.setTimeout(()=>controller.abort(),12000);
       try{
-        const response=await fetch(url,{...options,signal:options.signal||controller.signal,headers:{...authHeaders(),...(options.headers||{})}});
+        const response=await fetch(url,{...options,credentials:"same-origin",signal:options.signal||controller.signal,headers:{...authHeaders(),...(options.headers||{})}});
         if(method==="GET"&&response.status>=500)throw new Error("Servidor temporariamente indisponível.");
         return response;
       }finally{window.clearTimeout(timeout);}
@@ -83,6 +82,12 @@
     $("overviewTrack").hidden=!last;
     if(last){$("overviewTrack").onclick=()=>openOrder(last.codigo);}
     renderOrders();
+    const params=new URLSearchParams(location.search);
+    const requestedOrder=params.get("pedido");
+    if(requestedOrder){
+      history.replaceState({},document.title,location.pathname);
+      openOrder(requestedOrder);
+    }
   }
   function renderOrders(){
     const host=$("dashboardOrders");host.replaceChildren();
@@ -124,7 +129,7 @@
     event.preventDefault();const feedback=$("changeAccountEmailFeedback"),button=$("changeAccountEmailSubmit");
     const email=$("newAccountEmail").value.trim().toLowerCase();
     if(!accountEmailCodeSent){button.disabled=true;feedback.textContent="Enviando código…";try{await api("/api/storefront/email-change/send-code",{method:"POST",body:JSON.stringify({email})});accountEmailCodeSent=true;$("changeEmailCodeWrap").hidden=false;$("changeAccountEmailCode").required=true;button.textContent="Confirmar novo e-mail";feedback.textContent="Código enviado ao novo endereço. Ele expira em 10 minutos.";}catch(error){feedback.textContent=error.message;}finally{button.disabled=false;}return;}
-    button.disabled=true;feedback.textContent="Confirmando…";try{const result=await api("/api/storefront/email-change/verify",{method:"POST",body:JSON.stringify({email,codigo:$("changeAccountEmailCode").value})});if(result.token)localStorage.setItem("arruda_customer_token",result.token);accountEmailCodeSent=false;$("profileEmail").value=result.cliente.email;$("customerEmail").textContent=result.cliente.email;feedback.textContent="E-mail atualizado com sucesso. Sua sessão foi renovada.";button.textContent="Enviar código";$("changeEmailCodeWrap").hidden=true;$("changeAccountEmailCode").value="";$("newAccountEmail").value=result.cliente.email;}catch(error){feedback.textContent=error.message;}finally{button.disabled=false;}
+    button.disabled=true;feedback.textContent="Confirmando…";try{const result=await api("/api/storefront/email-change/verify",{method:"POST",body:JSON.stringify({email,codigo:$("changeAccountEmailCode").value})});accountEmailCodeSent=false;$("profileEmail").value=result.cliente.email;$("customerEmail").textContent=result.cliente.email;feedback.textContent="E-mail atualizado com sucesso. Sua sessão foi renovada.";button.textContent="Enviar código";$("changeEmailCodeWrap").hidden=true;$("changeAccountEmailCode").value="";$("newAccountEmail").value=result.cliente.email;}catch(error){feedback.textContent=error.message;}finally{button.disabled=false;}
   });
   $("newAccountEmail")?.addEventListener("input",()=>{if(accountEmailCodeSent){accountEmailCodeSent=false;$("changeEmailCodeWrap").hidden=true;$("changeAccountEmailCode").required=false;$("changeAccountEmailSubmit").textContent="Enviar código";$("changeAccountEmailFeedback").textContent="O endereço foi alterado. Solicite um novo código.";}});
   async function loadAuthMethods(){
@@ -169,10 +174,10 @@
     button.disabled=true;button.textContent="Excluindo conta…";
     try{
       const result=await api("/api/storefront/account",{method:"DELETE",body:JSON.stringify({codigo:$("deleteAccountCode").value,confirmacao:confirmText})});
-      localStorage.removeItem("arruda_customer_token");
       localStorage.removeItem("arruda_customer");
       if(result.externalCleanupPending)alert("Sua conta foi desativada. Alguns dados de pagamento no provedor externo precisam de conferência pela loja.");
       alert("Conta excluída e dados pessoais anonimizados. O histórico financeiro foi preservado.");
+      location.replace("/minha-conta.html?account_deleted=1");
       location.href="/minha-conta.html?deleted=1";
     }catch(error){feedback.textContent=error.message;button.disabled=false;button.textContent="Confirmar exclusão permanente";}
   });
@@ -252,7 +257,7 @@
     });
   }
   async function refresh(){
-    if(!$("accountArea")||$("accountArea").hidden||!token())return;
+    if(!$("accountArea")||$("accountArea").hidden)return;
     const skeleton='<div class="ac-skeleton ac-skeleton-line"></div><div class="ac-skeleton ac-skeleton-line short"></div><div class="ac-skeleton ac-skeleton-line"></div>';
     ["dashboardOrders","addressList","paymentsList","trackingContent"].forEach(id=>{const host=$(id);if(host)host.innerHTML=skeleton;});
     const finish=window.ArrudaPerformance?.startProgress("Carregando sua conta…");
@@ -268,7 +273,7 @@
     const observer=new MutationObserver(()=>{if(!area.hidden){observer.disconnect();refresh();}});
     observer.observe(area,{attributes:true,attributeFilter:["hidden"]});
     if(!area.hidden)refresh();
-    window.setInterval(()=>{if(!area.hidden&&!document.hidden&&token()){loadOrders().catch(()=>{});loadPayments().catch(()=>{});}},20000);
+    window.setInterval(()=>{if(!area.hidden&&!document.hidden){loadOrders().catch(()=>{});loadPayments().catch(()=>{});}},20000);
     $("addressCep")?.addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,8);if(v.length>5)v=v.slice(0,5)+"-"+v.slice(5);e.target.value=v;});
     $("addressState")?.addEventListener("input",e=>e.target.value=e.target.value.replace(/[^a-z]/gi,"").toUpperCase().slice(0,2));
   }
