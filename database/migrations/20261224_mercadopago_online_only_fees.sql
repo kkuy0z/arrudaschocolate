@@ -18,6 +18,10 @@ WHERE NOT EXISTS(SELECT 1 FROM payment_methods WHERE category='debit' AND provid
 UPDATE payment_methods SET active=0 WHERE payment_type='OFFLINE' OR provider='manual' OR category='cash';
 
 ALTER TABLE storefront_payment_attempts MODIFY COLUMN metodo ENUM('pix','credito','debito') NOT NULL;
+SET @ddl = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='storefront_saved_cards' AND column_name='validade')=0,
+ 'ALTER TABLE storefront_saved_cards ADD COLUMN validade VARCHAR(10) NULL AFTER ultimos_quatro','SELECT 1');
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
 CREATE TABLE IF NOT EXISTS payment_settings (
   id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
   settings_json JSON NOT NULL,
