@@ -96,7 +96,7 @@ async function validateAddress(body) {
       nominatimLastRequestAt = Date.now();
       const geo = await fetchJson("https://nominatim.openstreetmap.org/search?" + query, 5000, { "User-Agent": "ArrudasChocolates/1.0 (contato@arrudaschocolates.com.br)" });
       const geoAddress = geo?.[0]?.address || {};
-      const geoCep = String(geoAddress.postcode || "").replace(/\\D/g, "");
+      const geoCep = String(geoAddress.postcode || "").replace(/\D/g, "");
       geocodificado = geoAddress.country_code === "br" && geoCep === address.cep;
     } finally { releaseRequest(); }
   } catch {}
