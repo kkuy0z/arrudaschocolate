@@ -44,7 +44,7 @@ function buildPixPayload({ key, merchantName, merchantCity, amount, txid }) {
 
   const merchantAccount = tlv("00", "BR.GOV.BCB.PIX") + tlv("01", pixKey);
   const additional = tlv("05", reference);
-  const body = tlv("00", "01") + tlv("01", "12") + tlv("26", merchantAccount) +
+  const body = tlv("00", "01") + tlv("01", "11") + tlv("26", merchantAccount) +
     tlv("52", "0000") + tlv("53", "986") + tlv("54", numericAmount.toFixed(2)) +
     tlv("58", "BR") + tlv("59", name) + tlv("60", city) + tlv("62", additional) + "6304";
   return body + crc16(body);
