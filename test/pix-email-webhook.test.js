@@ -24,6 +24,17 @@ test("confirma quando há exatamente um pedido pendente com valor e dados compat
   assert.equal(result.candidate.attempt_id, 10);
 });
 
+test("ignora divergência no nome do pagador quando os demais critérios são válidos", () => {
+  const result = evaluateMatch({
+    candidates: [base],
+    amountCents: 6500,
+    receivedAt: "2026-12-24T10:30:00.000Z",
+    payerName: "Nome diferente do cadastro"
+  });
+  assert.equal(result.action, "confirm");
+  assert.equal(result.candidate.attempt_id, 10);
+});
+
 test("não confirma quando dois pedidos possuem o mesmo valor", () => {
   const result = evaluateMatch({
     candidates: [base, { ...base, attempt_id: 11, pedido_id: 21 }],
