@@ -120,11 +120,20 @@ async function changeStatus(button){
   if(failedCard?.querySelector('.feedback'))failedCard.querySelector('.feedback').textContent=error.message;
  }
 }
+function connectOrderRealtime(){
+ const token=localStorage.getItem(tokenKey)||'';if(!token)return;
+ const scheme=location.protocol==='https:'?'wss:':'ws:';
+ const socket=new WebSocket(scheme+'//'+location.host+'/ws',['arruda-admin','auth.'+token]);
+ socket.addEventListener('message',event=>{let message;try{message=JSON.parse(event.data)}catch{return}if(message.type==='order:updated'||message.type==='order:created')load()});
+ socket.addEventListener('close',()=>setTimeout(connectOrderRealtime,3000));
+ socket.addEventListener('error',()=>socket.close());
+}
 $('orders').addEventListener('click',event=>{const button=event.target.closest('[data-next-status]');if(button)changeStatus(button)});
 $('refresh').addEventListener('click',load);
 $('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(load,250)});
 document.querySelectorAll('[data-status]').forEach(button=>button.addEventListener('click',()=>{activeStatus=button.dataset.status||'';document.querySelectorAll('[data-status]').forEach(tab=>tab.setAttribute('aria-pressed',String(tab===button)));load()}));
 if(!localStorage.getItem(tokenKey)){location.replace('/admin/');return}
+connectOrderRealtime();
 load();
 window.setInterval(()=>{if(!document.hidden)load()},30000);
 })();
