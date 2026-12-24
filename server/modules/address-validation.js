@@ -61,7 +61,7 @@ function normalizeAddress(body) {
     uf: clean(body.uf).toUpperCase().slice(0, 2)
   };
   if (!CEP_RE.test(cep)) throw Object.assign(new Error("Informe um CEP válido com 8 dígitos."), { status: 400 });
-  if (values.rua.length < 2 || !values.numero || values.bairro.length < 2 || values.cidade.length < 2 || !/^[A-Z]{2}$/.test(values.uf)) {
+  if (!values.rua || !values.numero || !values.bairro || !values.cidade || !/^[A-Z]{2}$/.test(values.uf)) {
     throw Object.assign(new Error("Preencha logradouro, número (ou S/N), bairro, cidade e UF."), { status: 400 });
   }
   return values;
