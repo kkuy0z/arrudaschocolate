@@ -554,7 +554,6 @@ module.exports = function registerStorefront(app, pool) {
     try {
       await authTablesReady;
       const values = await validateAddress(req.body || {});
-      if (!values.geocodificado && !req.body?.confirmar_endereco) throw Object.assign(new Error("Não encontramos uma correspondência exata deste endereço no mapa. Confira logradouro, número, bairro e cidade. Se estiver tudo correto, confirme para continuar."), { status: 409 });
       connection = await pool.getConnection();
       await connection.beginTransaction();
       await connection.execute("SELECT id FROM clientes WHERE id=? FOR UPDATE", [req.customer.id]);
@@ -586,7 +585,6 @@ module.exports = function registerStorefront(app, pool) {
     try {
       await authTablesReady;
       const values = await validateAddress(req.body || {});
-      if (!values.geocodificado && !req.body?.confirmar_endereco) throw Object.assign(new Error("Não encontramos uma correspondência exata deste endereço no mapa. Confira logradouro, número, bairro e cidade. Se estiver tudo correto, confirme para continuar."), { status: 409 });
       const id = Number(req.params.id);
       if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ erro: "Endereço inválido." });
       connection = await pool.getConnection();
@@ -806,16 +804,10 @@ module.exports = function registerStorefront(app, pool) {
         await validateAddress({ ...savedAddress, confirmar_endereco: true });
         address = [savedAddress.rua, savedAddress.numero, savedAddress.complemento, savedAddress.bairro, savedAddress.cidade + "/" + savedAddress.uf, savedAddress.cep].filter(Boolean).join(", ");
       } else if (delivery === "entrega") {
-        const cepMatch = address.match(/(?:^|\D)(\d{5})-?(\d{3})(?:\D|$)/);
-        if (!cepMatch) return res.status(400).json({ erro: "Informe um endereço completo com CEP válido. Para maior segurança, salve o endereço no Painel do Cliente antes de finalizar." });
-        const postal = await lookupCep(cepMatch[1] + cepMatch[2]);
-        const normalizeText = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
-        const manualAddress = normalizeText(address.replace(cepMatch[0], " "));
-        const withoutCityAndState = manualAddress.replace(normalizeText(postal.cidade), " ").replace(new RegExp("(?:^|[^a-z])" + postal.uf.toLowerCase() + "(?:$|[^a-z])"), " ");
-        if (!manualAddress.includes(normalizeText(postal.cidade)) || !new RegExp("(?:^|[^a-z])" + postal.uf.toLowerCase() + "(?:$|[^a-z])").test(manualAddress)) {
-          return res.status(400).json({ erro: "A cidade e a UF informadas precisam corresponder ao CEP. Inclua cidade/UF no endereço ou selecione um endereço salvo." });
-        }
-        if (!/\d/.test(withoutCityAndState) && !/\bs\/?n\b/i.test(withoutCityAndState)) return res.status(400).json({ erro: "Informe também o número do imóvel (ou S/N) ou salve o endereço completo no Painel do Cliente." });
+        const addressData=body.endereco_dados;
+        if(!addressData||typeof addressData!=="object")return res.status(400).json({erro:"Informe CEP, rua, número, bairro, cidade e UF para entrega."});
+        const validatedAddress=await validateAddress(addressData);
+        address=[validatedAddress.rua,validatedAddress.numero,validatedAddress.complemento,validatedAddress.bairro,validatedAddress.cidade+"/"+validatedAddress.uf,validatedAddress.cep].filter(Boolean).join(", ");
       }
       const method = body.metodo === "credito" ? "credito" : body.metodo === "pix" ? "pix" : "";
       if (!items.length || items.length > 50 || !method) return res.status(400).json({ erro: "Confira os itens e escolha Pix ou cartão." });
