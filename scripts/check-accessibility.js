@@ -26,7 +26,7 @@ for (const file of htmlFiles) {
 }
 const catalog = fs.readFileSync(path.join(root, "cardapio.html"), "utf8");
 if (!/alt="\'+esc\(product\.nome\)\+'"/.test(catalog)) failures.push("cardapio.html: imagem dinâmica de produto sem alt descritivo");
-if (!/data-quantity="[^"]+"[^>]*aria-label="(?:Diminuir|Aumentar) quantidade"/.test(catalog)) failures.push("cardapio.html: controle de quantidade sem aria-label");
+if (!catalog.includes('aria-label="Diminuir quantidade"') || !catalog.includes('aria-label="Aumentar quantidade"')) failures.push("cardapio.html: controle de quantidade sem aria-label");
 if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);
