@@ -85,7 +85,7 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
   if(bucket==='history')where.push("status IN ('completed','cancelled')");
   const clause=where.join(' AND ');
   const [[count]]=await pool.execute('SELECT COUNT(*) total FROM channel_orders WHERE '+clause,args);
-  const [rows]=await pool.execute('SELECT * FROM channel_orders WHERE '+clause+' ORDER BY created_at DESC LIMIT ? OFFSET ?',[...args,limit,offset]);
+  const [rows]=await pool.execute('SELECT * FROM channel_orders WHERE '+clause+' ORDER BY created_at DESC LIMIT ${limit} OFFSET ${offset}',args);
   res.set('X-Total-Count',String(count.total));
   res.set('X-Limit',String(limit));res.set('X-Offset',String(offset));
   res.json(rows.map(r=>({...r,items:typeof r.items==='string'?JSON.parse(r.items):r.items,raw_payload:undefined,source_params:undefined})));
