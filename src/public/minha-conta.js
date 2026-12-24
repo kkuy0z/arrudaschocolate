@@ -112,6 +112,26 @@
     const host=$("trackingContent");host.replaceChildren();
     const head=safeText("div","","track-head"),headText=safeText("div"),h=safeText("h3","Pedido "+order.codigo),sub=safeText("p",date(order.criado_em)+" · "+statusLabel(order.status),"muted");
     headText.append(h,sub);head.append(headText,safeText("span",statusLabel(order.status),"status-chip "+statusClass(order.status)));host.append(head);
+    const canCancelOrder=normalize(order.status)==="pendente"&&normalize(order.pagamento_status)==="pending";
+    if(canCancelOrder){
+      const cancelButton=safeText("button","Cancelar pedido","danger-button");
+      cancelButton.type="button";
+      cancelButton.addEventListener("click",async()=>{
+        if(!confirm("Deseja cancelar este pedido? Esta ação não pode ser desfeita. O cancelamento está disponível somente enquanto o Pix ainda não foi confirmado."))return;
+        cancelButton.disabled=true;
+        cancelButton.textContent="Cancelando…";
+        try{
+          await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/cancel",{method:"POST",body:"{}"});
+          await loadOrders();
+          await openOrder(order.codigo);
+        }catch(error){
+          cancelButton.disabled=false;
+          cancelButton.textContent="Cancelar pedido";
+          alert(error.message);
+        }
+      });
+      host.append(cancelButton);
+    }
     const current=stageFor(order),timeline=safeText("div","","track-timeline");
     steps.forEach((step,i)=>{const row=safeText("div","","track-step "+(i<current?"done":i===current?"current":"")),dot=safeText("span",i<current?"✓":String(i+1),"track-dot"),copy=safeText("div","","track-copy");copy.append(safeText("strong",step[0]),safeText("small",step[1]));row.append(dot,copy);timeline.append(row);});
     host.append(timeline);
