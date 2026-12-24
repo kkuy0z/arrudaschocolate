@@ -24,12 +24,12 @@ function normalizeMerchant(value, maxLength) {
 function buildPixPayload({ key, merchantName, merchantCity, amount, txid }) {
   const pixKey = String(key || "").trim();
   const name = normalizeMerchant(merchantName, 25);
-  const city = normalizeMerchant(merchantCity, 15);
+  const rawCity = String(merchantCity || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, " ").replace(/\\s+/g, " ").trim();\n  const city = rawCity.slice(0, 15);
   const numericAmount = Number(amount);
   const reference = String(txid || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 25) || "***";
   if (!pixKey || Buffer.byteLength(pixKey, "utf8") > 77) throw new Error("NUBANK_PIX_KEY ausente ou inválida.");
   if (!name) throw new Error("PIX_MERCHANT_NAME ausente ou inválido.");
-  if (!city) throw new Error("PIX_MERCHANT_CITY ausente ou inválido.");
+  if (!city) throw new Error("PIX_MERCHANT_CITY ausente ou inválido.");\n  if (rawCity.length > 15) throw new Error("PIX_MERCHANT_CITY deve ter no máximo 15 caracteres no padrão EMV Pix.");
   if (!Number.isFinite(numericAmount) || numericAmount <= 0 || numericAmount > 99999999.99) throw new Error("Valor Pix inválido.");
   const merchantAccount = tlv("00", "BR.GOV.BCB.PIX") + tlv("01", pixKey);
   const additional = tlv("05", reference);
