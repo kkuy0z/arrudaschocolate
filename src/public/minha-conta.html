@@ -57,10 +57,10 @@
     body.auth-view h1{font-size:clamp(25px,4vw,32px)}
     body.auth-view .intro-logo-frame{
       width:clamp(180px,44vw,230px);max-width:100%;aspect-ratio:1.3;
-      margin:0 auto;overflow:hidden;border-radius:12px;
-      filter:drop-shadow(0 5px 12px rgba(44,29,20,.12));
+      margin:0 auto;overflow:visible;border-radius:0;background:transparent;
+      filter:none;box-shadow:none;
     }
-    body.auth-view .intro-logo{display:block;width:100%;height:100%;object-fit:cover;transform:none}
+    body.auth-view .intro-logo{display:block;width:100%;height:100%;object-fit:contain;transform:none;background:transparent;mix-blend-mode:multiply}
     body.auth-view .panel{
       flex:0 0 auto;width:100%;min-width:0;margin:0;
       padding:20px clamp(16px,4vw,24px);
