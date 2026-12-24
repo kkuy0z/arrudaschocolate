@@ -104,38 +104,39 @@ module.exports = function registerStorefront(app, pool) {
   <meta name="color-scheme" content="light">
   <title>Seu código de acesso | Arruda's Chocolates</title>
 </head>
-<body style="margin:0;padding:0;background-color:#f7f3ed;font-family:Arial,Helvetica,sans-serif;color:#39291f;">
+<body style="margin:0;padding:0;background-color:#FFFFFF;font-family:Arial,Helvetica,sans-serif;color:#220B00;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Seu código de acesso está pronto. Ele é válido por 10 minutos.</div>
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#f5f0e8;padding:32px 12px;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#FFFFFF;padding:32px 12px;">
     <tr><td align="center">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background-color:#fffdfa;border:1px solid #e7dbcf;border-radius:16px;overflow:hidden;">
-        <tr><td height="5" style="background-color:#526b43;font-size:0;line-height:0;">&nbsp;</td></tr>
-        <tr><td align="center" style="padding:30px 24px 24px;background-color:#231710;">
-          <div style="font-family:Georgia,'Times New Roman',serif;font-size:25px;line-height:1.25;font-weight:bold;letter-spacing:.3px;color:#fffdfa;">Arruda's Chocolates</div>
-          <div style="margin-top:8px;font-size:10px;line-height:1.5;letter-spacing:3px;text-transform:uppercase;color:#d7c6b4;">Um carinho em cada detalhe</div>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:580px;background-color:#FFFFFF;border:1px solid #DFC4B0;border-radius:16px;overflow:hidden;">
+        <tr><td height="6" style="background-color:#73AA85;font-size:0;line-height:0;">&nbsp;</td></tr>
+        <tr><td align="center" style="padding:32px 24px 26px;background-color:#220B00;">
+          <div style="font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;font-weight:bold;letter-spacing:.3px;color:#FFFFFF;">Arruda's Chocolates</div>
+          <div style="margin-top:9px;font-size:10px;line-height:1.5;letter-spacing:3px;text-transform:uppercase;color:#F1AEA8;">Um carinho em cada detalhe</div>
+          <div style="width:54px;height:2px;margin:18px auto 0;background-color:#DFC4B0;font-size:0;line-height:0;">&nbsp;</div>
         </td></tr>
-        <tr><td style="padding:34px 30px 12px;">
-          <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#70543c;">Olá!</p>
-          <h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:27px;line-height:1.25;font-weight:normal;color:#3b2619;">Seu código de acesso</h1>
-          <p style="margin:0;font-size:15px;line-height:1.7;color:#76634f;">Recebemos uma solicitação para acessar sua conta na Arruda's Chocolates. Use o código abaixo para continuar:</p>
+        <tr><td style="padding:36px 32px 12px;">
+          <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#73AA85;font-weight:bold;">Olá!</p>
+          <h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.25;font-weight:normal;color:#220B00;">Seu código de acesso</h1>
+          <p style="margin:0;font-size:15px;line-height:1.7;color:#220B00;">Recebemos uma solicitação para acessar sua conta na Arruda's Chocolates. Use o código abaixo para continuar:</p>
         </td></tr>
-        <tr><td align="center" style="padding:24px 30px 20px;">
-          <div style="width:100%;max-width:360px;box-sizing:border-box;padding:22px 16px;background-color:#edf0e8;border:1px solid #b28a45;border-radius:12px;">
-            <div style="font-size:10px;line-height:1.5;font-weight:bold;letter-spacing:2px;color:#526b43;">CÓDIGO DE VERIFICAÇÃO</div>
-            <div style="padding-top:10px;font-family:Arial,Helvetica,sans-serif;font-size:36px;line-height:1.4;font-weight:bold;letter-spacing:12px;color:#3b2619;">${code}</div>
-            <div style="padding-top:9px;font-size:12px;line-height:1.5;color:#70543c;">Válido por 10 minutos</div>
+        <tr><td align="center" style="padding:26px 32px 22px;">
+          <div style="width:100%;max-width:370px;box-sizing:border-box;padding:24px 16px;background-color:#DFC4B0;border:1px solid #F1AEA8;border-radius:12px;">
+            <div style="font-size:10px;line-height:1.5;font-weight:bold;letter-spacing:2px;color:#220B00;">CÓDIGO DE VERIFICAÇÃO</div>
+            <div style="padding-top:12px;font-family:Arial,Helvetica,sans-serif;font-size:36px;line-height:1.4;font-weight:bold;letter-spacing:12px;color:#220B00;">${code}</div>
+            <div style="padding-top:10px;font-size:12px;line-height:1.5;color:#220B00;">Válido por 10 minutos</div>
           </div>
         </td></tr>
-        <tr><td style="padding:4px 30px 30px;">
-          <p style="margin:0 0 12px;font-size:13px;line-height:1.7;color:#75665a;">Por segurança, não compartilhe este código com ninguém. Nossa equipe nunca solicitará seu código de verificação.</p>
-          <p style="margin:0;font-size:13px;line-height:1.7;color:#75665a;">Se você não solicitou este código, ignore esta mensagem. Sua conta continuará segura.</p>
+        <tr><td style="padding:4px 32px 32px;">
+          <p style="margin:0 0 12px;font-size:13px;line-height:1.7;color:#220B00;">Por segurança, não compartilhe este código com ninguém. Nossa equipe nunca solicitará seu código de verificação.</p>
+          <p style="margin:0;font-size:13px;line-height:1.7;color:#220B00;">Se você não solicitou este código, ignore esta mensagem. Sua conta continuará segura.</p>
         </td></tr>
-        <tr><td align="center" style="padding:20px 24px;background-color:#edf0e8;border-top:1px solid #d7c6b4;">
-          <div style="font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#493326;">Arruda's Chocolates</div>
-          <div style="padding-top:5px;font-size:11px;line-height:1.5;color:#806f62;">Feito com carinho.</div>
+        <tr><td align="center" style="padding:22px 24px;background-color:#F1AEA8;border-top:1px solid #DFC4B0;">
+          <div style="font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#220B00;">Arruda's Chocolates</div>
+          <div style="padding-top:5px;font-size:11px;line-height:1.5;color:#220B00;">Feito com carinho.</div>
         </td></tr>
       </table>
-      <div style="padding:16px 10px 0;font-size:10px;line-height:1.5;color:#a09182;">Mensagem automática. Por favor, não responda a este e-mail.</div>
+      <div style="padding:16px 10px 0;font-size:10px;line-height:1.5;color:#220B00;">Mensagem automática. Por favor, não responda a este e-mail.</div>
     </td></tr>
   </table>
 </body>
