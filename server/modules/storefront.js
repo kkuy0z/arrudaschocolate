@@ -832,8 +832,18 @@ module.exports = function registerStorefront(app, pool) {
         const validatedAddress=await validateAddress({...addressData,confirmar_endereco:true});
         address=[validatedAddress.rua,validatedAddress.numero,validatedAddress.complemento,validatedAddress.bairro,validatedAddress.cidade+"/"+validatedAddress.uf,validatedAddress.cep].filter(Boolean).join(", ");
       }
-      const method = body.metodo === "credito" ? "credito" : body.metodo === "pix" ? "pix" : "";
-      if (!items.length || items.length > 50 || !method) return res.status(400).json({ erro: "Confira os itens e escolha Pix ou cartão." });
+      const method = ["pix","credito","dinheiro","debito"].includes(String(body.metodo || "")) ? String(body.metodo) : "";
+      if (!items.length || items.length > 50 || !method) return res.status(400).json({ erro: "Confira os itens e escolha uma forma de pagamento ativa." });
+      const categoryForMethod = ({ pix: "pix", credito: "credit", dinheiro: "cash", debito: "debit" })[method];
+      const requestedMethodId = Number(body.paymentMethodId || 0);
+      const [[configuredMethod]] = await pool.execute(
+        "SELECT id,category,payment_type,provider,max_installments FROM payment_methods WHERE " + (requestedMethodId > 0 ? "id=?" : "category=?") + " AND active=1 LIMIT 1",
+        [requestedMethodId > 0 ? requestedMethodId : categoryForMethod]
+      );
+      if (!configuredMethod || configuredMethod.category !== categoryForMethod) return res.status(409).json({ erro: "Esta forma de pagamento não está mais disponível. Atualize o checkout." });
+      if (method === "pix" && (configuredMethod.payment_type !== "ONLINE" || configuredMethod.provider !== "mercadopago")) return res.status(400).json({ erro: "Configuração inválida para Pix online." });
+      if (["dinheiro","debito"].includes(method) && configuredMethod.payment_type !== "OFFLINE") return res.status(400).json({ erro: "Esta forma deve ser paga na entrega ou retirada." });
+      if (method === "credito" && configuredMethod.payment_type !== "ONLINE") return res.status(400).json({ erro: "Cartão online indisponível." });
       if (delivery === "entrega" && (address.length < 12 || !/\d/.test(address))) return res.status(400).json({ erro: "Informe rua, número, bairro, cidade e CEP para a entrega." });
       if (method === "credito" && !String(body.cardToken || "").match(/^[A-Za-z0-9_-]{32,100}$/)) return res.status(400).json({ erro: "Não foi possível tokenizar o cartão." });
       const savedCardId = String(body.savedCardId || "").trim();
@@ -872,7 +882,7 @@ module.exports = function registerStorefront(app, pool) {
       orderCode = "AC-" + crypto.randomUUID().replace(/-/g, "").slice(0, 20).toUpperCase();
       const [created] = await connection.execute(
         "INSERT INTO pedidos(cliente_id,codigo,cliente_nome,cliente_telefone,cliente_email,tipo_entrega,endereco,plataforma,origem,status,subtotal,taxa_entrega,total,observacoes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-        [req.customer.id, orderCode, req.customer.nome, req.customer.telefone, req.customer.email, delivery, delivery === "entrega" ? address : null, "site", "site", "pendente", subtotal, fee, total, String(body.observacoes || "").slice(0, 1000) || null]
+        [req.customer.id, orderCode, req.customer.nome, req.customer.telefone, req.customer.email, delivery, delivery === "entrega" ? address : null, "site", "site", "pendente", subtotal, fee, total, [String(body.observacoes || "").trim(), method === "dinheiro" && body.troco_para ? "Troco para R$ " + String(body.troco_para).slice(0,20) : ""].filter(Boolean).join(" · ").slice(0,1000) || null]
       );
       orderId = created.insertId;
       for (const item of snapshot) {
@@ -882,8 +892,8 @@ module.exports = function registerStorefront(app, pool) {
         );
       }
       await connection.execute(
-        "INSERT INTO storefront_payment_attempts(pedido_id,cliente_id,external_reference,metodo,amount) VALUES(?,?,?,?,?)",
-        [orderId, req.customer.id, orderCode, method, total]
+        "INSERT INTO storefront_payment_attempts(pedido_id,cliente_id,payment_method_id,external_reference,metodo,amount) VALUES(?,?,?,?,?,?)",
+        [orderId, req.customer.id, configuredMethod.id, orderCode, method, total]
       );
       await connection.commit();
 
@@ -923,6 +933,9 @@ module.exports = function registerStorefront(app, pool) {
           payment_method: { id: "pix", qr_code: transaction.qr_code || null, qr_code_base64: transaction.qr_code_base64 || null, ticket_url: transaction.ticket_url || null },
         };
         mpOrder = { id: pixPayment.id, status: pixPayment.status, status_detail: pixPayment.status_detail, transactions: { payments: [payment] }, date_of_expiration: expiresAt };
+      } else if (method === "dinheiro" || method === "debito") {
+        mpOrder = { id: null, status: "pending", status_detail: "awaiting_offline_payment" };
+        payment = { id: null, status: "pending", status_detail: "awaiting_offline_payment", payment_method: { id: method } };
       } else {
         mpOrder = await mpRequest("/v1/orders", {
           method: "POST",
@@ -940,7 +953,7 @@ module.exports = function registerStorefront(app, pool) {
         "UPDATE storefront_payment_attempts SET provider_order_id=?,status=?,status_detail=?,payment_id=?,qr_code=?,qr_code_base64=?,ticket_url=?,card_last_four=?,raw_response=?,expires_at=? WHERE external_reference=?",
         [String(mpOrder.id), mpOrder.status || "created", mpOrder.status_detail || payment.status_detail || null, payment.id || null, payment.payment_method?.qr_code || null, payment.payment_method?.qr_code_base64 || null, payment.payment_method?.ticket_url || null, String(payment.card?.last_four_digits || payment.payment_method?.last_four_digits || "").replace(/\\D/g,"").slice(-4) || null, JSON.stringify(mpOrder), expiresAt ? new Date(expiresAt) : null, orderCode]
       );
-      if (mpOrder.status === "processed" || payment.status === "processed") {
+      if (mpOrder.status === "processed" || payment.status === "processed" || mpOrder.status === "approved" || payment.status === "approved") {
         await settlePayment(orderId, orderCode, method, payment.id || mpOrder.id, total);
       }
       res.status(201).json({
