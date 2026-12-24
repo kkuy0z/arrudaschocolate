@@ -34,6 +34,8 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
     }
   });
 
+  app.locals.paymentMethodsReady = ready;
+
   const adminAllowed = (req, res, next) => {
     const allowed = new Set(String(process.env.ADMIN_EMAILS || "").split(",").map(v => v.trim().toLowerCase()).filter(Boolean));
     if (!allowed.size || !allowed.has(String(req.admin?.email || "").toLowerCase())) {
