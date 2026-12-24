@@ -30,7 +30,7 @@
  <button class="tab" type="button" data-status="entregue" aria-pressed="false">Entregue</button>
 </nav>
 <p class="count" id="count" aria-live="polite">Carregando pedidos…</p>
-<section class="orders" id="orders" aria-live="polite"><div class="loading">Carregando pedidos…</div></section>
+<section class="orders" id="orders" aria-live="polite" aria-busy="true"><div class="admin-skeleton-list" aria-hidden="true"><div class="admin-skeleton-card"><i></i><b></b><span></span><span></span></div><div class="admin-skeleton-card"><i></i><b></b><span></span><span></span></div><div class="admin-skeleton-card"><i></i><b></b><span></span><span></span></div></div></section>
 </main>
 <script>
 (()=>{'use strict';
@@ -92,13 +92,14 @@ function draw(){
  $('count').textContent=orders.length+' pedido(s) encontrado(s)';
 }
 async function load(){
- if(loading)return;loading=true;$('refresh').disabled=true;
+ if(loading)return;loading=true;$('refresh').disabled=true;$('orders').setAttribute('aria-busy','true');
+ if(!orders.length)$('orders').innerHTML='<div class="admin-skeleton-list" aria-hidden="true">'+Array.from({length:3},()=>'<div class="admin-skeleton-card"><i></i><b></b><span></span><span></span></div>').join('')+'</div>';
  const params=new URLSearchParams();params.set('limit','500');
  if(activeStatus)params.set('status',activeStatus);
  if($('search').value.trim())params.set('busca',$('search').value.trim());
  try{const data=await api('/api/admin/orders?'+params.toString());orders=Array.isArray(data)?data:[];draw()}
  catch(error){$('orders').innerHTML='<div class="empty">'+esc(error.message)+'</div>';$('count').textContent='Não foi possível carregar os pedidos.'}
- finally{loading=false;$('refresh').disabled=false}
+ finally{loading=false;$('refresh').disabled=false;$('orders').setAttribute('aria-busy','false')}
 }
 async function changeStatus(button){
  const card=button.closest('[data-order-id]'),id=card?.dataset.orderId,next=button.dataset.nextStatus;
