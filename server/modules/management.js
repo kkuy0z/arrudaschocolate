@@ -329,5 +329,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
   }catch(error){await c.rollback();throw error}finally{c.release()}
  }));
 
+ require('./delivery-issues')(app,pool,autenticar);
+
  app.use((err,req,res,next)=>{if(err.status)return res.status(err.status).json({erro:err.message});next(err)});
 };
