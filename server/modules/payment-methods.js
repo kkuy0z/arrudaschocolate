@@ -72,7 +72,7 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
   app.get("/api/payment-methods/active", async (_req, res, next) => {
     try {
       await ready;
-      const [rows] = await pool.execute("SELECT * FROM payment_methods WHERE active=1 ORDER BY payment_type DESC, id");
+      const [rows] = await pool.execute("SELECT * FROM payment_methods WHERE active=1 AND payment_type='ONLINE' AND provider='mercadopago' AND category IN ('pix','credit','debit') ORDER BY payment_type DESC, id");
       res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
       res.json(rows.map(serialize));
     } catch (error) { next(error); }
