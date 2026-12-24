@@ -13,7 +13,7 @@
   button.href = "/minha-conta.html";
   button.setAttribute("aria-label", "Minha conta");
   button.title = "Minha conta";
-  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.6-3.7 3.2-5.7 7.2-5.7s6.6 2 7.2 5.7"></path></svg><span>Minha conta</span>';
+  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.6-3.7 3.2-5.7 7.2-5.7s6.6 2 7.2 5.7"></path></svg>';
 
   const actions = header.querySelector(".header-actions");
   const menuButton = header.querySelector("#mobileMenuToggle, .menu-toggle, .menu-button");
@@ -31,8 +31,8 @@
   style.textContent = `
     .storefront-account-button{
       display:inline-flex;align-items:center;justify-content:center;gap:8px;
-      min-width:42px;min-height:42px;padding:0 13px;border:1px solid rgba(35,20,13,.18);
-      border-radius:999px;background:#faf6f2;color:#23140d;text-decoration:none;
+      width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border:1px solid rgba(35,20,13,.18);
+      border-radius:50%;background:#faf6f2;color:#23140d;text-decoration:none;
       font:600 12px/1.1 "DM Sans",Arial,sans-serif;white-space:nowrap;
       transition:background .18s,border-color .18s,transform .18s;
       -webkit-tap-highlight-color:transparent
