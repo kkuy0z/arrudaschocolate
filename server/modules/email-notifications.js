@@ -61,7 +61,7 @@ function buildOrderEmail({ event, customerName, orderCode, total, items = [], st
     : event === "expired" ? `Pix expirado — pedido ${orderCode} | Arruda's Chocolates`
     : `Atualização do pedido ${orderCode} | Arruda's Chocolates`;
   const rawAccountUrl = String(accountUrl || "").trim();
-  const finalAccountUrl = /^https?:\\/\\//i.test(rawAccountUrl) ? rawAccountUrl : BRAND.site + (rawAccountUrl.startsWith("/") ? rawAccountUrl : "/" + rawAccountUrl);
+  const finalAccountUrl = rawAccountUrl.startsWith("http://") || rawAccountUrl.startsWith("https://") ? rawAccountUrl : BRAND.site + (rawAccountUrl.startsWith("/") ? rawAccountUrl : "/" + rawAccountUrl);
   const url = escapeHtml(finalAccountUrl);
   const textItems = rows.map((item) => `- ${item.title.replace(/&amp;/g, "&")} x${item.quantity}: ${item.lineTotal}`).join("\n");
   const confirmationLine = event === "pix_confirmed" ? `Confirmação registrada pela equipe em: ${confirmedAt ? new Date(confirmedAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "data registrada no sistema"}.` : "";
