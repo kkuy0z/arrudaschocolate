@@ -8,10 +8,24 @@ const mysql = require("mysql2/promise");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const path = require("path");
+const { randomUUID } = require("crypto");
 const fs = require("fs");
 const multer = require("multer");
 
 const app = express();
+
+// Logs estruturados sem query string, corpo, cookies ou cabeçalhos de autenticação.
+app.use((req, res, next) => {
+  const requestId = randomUUID();
+  const startedAt = process.hrtime.bigint();
+  req.requestId = requestId;
+  res.setHeader("X-Request-Id", requestId);
+  res.on("finish", () => {
+    const durationMs = Number(process.hrtime.bigint() - startedAt) / 1e6;
+    console.log(JSON.stringify({ level: "info", event: "http_request", requestId, method: req.method, path: req.path, status: res.statusCode, durationMs: Math.round(durationMs * 100) / 100 }));
+  });
+  next();
+});
 
 // O Render atua como proxy reverso e encaminha o IP em X-Forwarded-For.
 app.set("trust proxy", 1);
@@ -158,7 +172,7 @@ function validarCategoria(body) {
   return null;
 }
 
-app.get("/api/health", async (_req, res) => {
+app.get(["/health", "/api/health"], async (_req, res) => {
   try {
     await pool.query("SELECT 1");
     res.json({ status: "ok", banco: "conectado" });
@@ -436,8 +450,29 @@ require("./server/modules/management")(app, pool, autenticar);
 require("./server/modules/channels")(app, pool, autenticar);
 require("./server/modules/storefront")(app, pool);
 
-app.use((error, _req, res, _next) => {
-  console.error(error);
+// Rotas inexistentes: API responde JSON; páginas web recebem uma tela amigável.
+app.use((req, res, next) => {
+  if (req.path.startsWith("/api/")) {
+    return res.status(404).json({ erro: "Endpoint não encontrado.", requestId: req.requestId });
+  }
+  if (req.accepts("html")) {
+    return res.status(404).sendFile(path.join(__dirname, "src", "public", "404.html"));
+  }
+  return res.status(404).json({ erro: "Página não encontrada.", requestId: req.requestId });
+});
+
+app.use((error, req, res, _next) => {
+  const status = Number.isInteger(error.status) ? error.status : 500;
+  console.error(JSON.stringify({
+    level: status >= 500 ? "error" : "warn",
+    event: "request_error",
+    requestId: req.requestId,
+    method: req.method,
+    path: req.path,
+    status,
+    code: error.code || "UNHANDLED_ERROR",
+    name: error.name || "Error",
+  }));
   if (error.code === "ER_DUP_ENTRY")
     return res
       .status(409)
@@ -446,7 +481,9 @@ app.use((error, _req, res, _next) => {
     return res.status(400).json({ erro: "Não foi possível enviar a imagem." });
   if (Number.isInteger(error.status) && error.status >= 400 && error.status < 500)
     return res.status(error.status).json({ erro: error.message || "Requisição inválida." });
-  res.status(500).json({ erro: "Erro interno do servidor." });
+  if (req.path.startsWith("/api/")) return res.status(500).json({ erro: "Erro interno do servidor.", requestId: req.requestId });
+  if (req.accepts("html")) return res.status(500).sendFile(path.join(__dirname, "src", "public", "500.html"));
+  return res.status(500).json({ erro: "Erro interno do servidor.", requestId: req.requestId });
 });
 
 function startHttpListener(listenerPort) {
