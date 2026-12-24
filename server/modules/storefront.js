@@ -792,9 +792,11 @@ module.exports = function registerStorefront(app, pool) {
         const postal = await lookupCep(cepMatch[1] + cepMatch[2]);
         const normalizeText = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
         const manualAddress = normalizeText(address.replace(cepMatch[0], " "));
+        const withoutCityAndState = manualAddress.replace(normalizeText(postal.cidade), " ").replace(new RegExp("(?:^|[^a-z])" + postal.uf.toLowerCase() + "(?:$|[^a-z])"), " ");
         if (!manualAddress.includes(normalizeText(postal.cidade)) || !new RegExp("(?:^|[^a-z])" + postal.uf.toLowerCase() + "(?:$|[^a-z])").test(manualAddress)) {
           return res.status(400).json({ erro: "A cidade e a UF informadas precisam corresponder ao CEP. Inclua cidade/UF no endereço ou selecione um endereço salvo." });
         }
+        if (!/\\d/.test(withoutCityAndState)) return res.status(400).json({ erro: "Informe também o número do imóvel ou salve o endereço completo no Painel do Cliente." });
       }
       const method = body.metodo === "credito" ? "credito" : body.metodo === "pix" ? "pix" : "";
       if (!items.length || items.length > 50 || !method) return res.status(400).json({ erro: "Confira os itens e escolha Pix ou cartão." });
