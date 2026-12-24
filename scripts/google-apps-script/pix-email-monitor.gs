@@ -12,7 +12,7 @@ const CONFIG = {
   INPUT_LABEL: "NubankPixEntrada",
   LABEL: "PixProcessado",
   REVIEW_LABEL: "PixRevisaoManual",
-  SEARCH: 'label:NubankPixEntrada from:(todomundo@nubank.com.br) {subject:pix subject:transferência subject:transferencia}',
+  SEARCH: 'newer_than:90d label:NubankPixEntrada from:(todomundo@nubank.com.br) {subject:pix subject:transferência subject:transferencia}',
   MAX_THREADS: 50,
   HANDLED_PREFIX: "PIX_HANDLED_",
   HANDLED_RETENTION_DAYS: 90,
@@ -69,7 +69,11 @@ function scanPixEmailsLocked_() {
 
       // Nunca use labels da conversa como trava: uma nova mensagem pode chegar
       // dentro de uma conversa que já recebeu PixProcessado/PixRevisaoManual.
-      if (isMessageHandled_(props, message.getId())) return;
+      const previousOutcome = getMessageOutcome_(props, message.getId());
+      if (previousOutcome) {
+        if (previousOutcome === "review") needsReview = true;
+        return;
+      }
 
       const authResults = message.getHeader("Authentication-Results") || "";
       if (!hasTrustedAuthentication(authResults)) {
@@ -138,8 +142,11 @@ function scanPixEmailsLocked_() {
   });
 }
 
-function isMessageHandled_(props, messageId) {
-  return Boolean(props.getProperty(CONFIG.HANDLED_PREFIX + messageId));
+function getMessageOutcome_(props, messageId) {
+  const value = props.getProperty(CONFIG.HANDLED_PREFIX + messageId);
+  if (!value) return "";
+  try { return JSON.parse(value).outcome || "processed"; }
+  catch (_) { return "processed"; }
 }
 
 function markMessageHandled_(props, messageId, outcome) {
