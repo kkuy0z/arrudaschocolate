@@ -2,6 +2,8 @@
 
 const CEP_RE = /^\d{8}$/;
 const clean = value => String(value || "").trim();
+let nominatimQueue = Promise.resolve();
+let nominatimLastRequestAt = 0;
 
 async function fetchJson(url, timeoutMs = 4500, extraHeaders = {}) {
   const controller = new AbortController();
@@ -80,11 +82,20 @@ async function validateAddress(body) {
   try {
     const query = new URLSearchParams({
       format: "jsonv2", limit: "1", country: "Brasil", postalcode: address.cep,
-      street: [address.numero, address.rua].filter(Boolean).join(" "),
+      street: [address.rua, address.numero].filter(Boolean).join(" "),
       city: address.cidade, state: address.uf
     });
-    const geo = await fetchJson("https://nominatim.openstreetmap.org/search?" + query, 5000, { "User-Agent": "ArrudasChocolates/1.0 (contato@arrudaschocolates.com.br)" });
-    geocodificado = Array.isArray(geo) && geo.length > 0;
+    const previousRequest = nominatimQueue;
+    let releaseRequest;
+    nominatimQueue = new Promise(resolve => { releaseRequest = resolve; });
+    await previousRequest;
+    try {
+      const wait = Math.max(0, 1100 - (Date.now() - nominatimLastRequestAt));
+      if (wait) await new Promise(resolve => setTimeout(resolve, wait));
+      nominatimLastRequestAt = Date.now();
+      const geo = await fetchJson("https://nominatim.openstreetmap.org/search?" + query, 5000, { "User-Agent": "ArrudasChocolates/1.0 (contato@arrudaschocolates.com.br)" });
+      geocodificado = Array.isArray(geo) && geo.length > 0;
+    } finally { releaseRequest(); }
   } catch {}
   return { ...address, geocodificado };
 }
