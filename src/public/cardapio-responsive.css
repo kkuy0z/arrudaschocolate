@@ -361,3 +361,16 @@ html,body{width:100%;max-width:100%;min-width:320px;overflow-x:clip}
 @media (prefers-reduced-motion: reduce) {
   .menu-button span { transition: none !important; }
 }
+
+
+/* Evita layout e pintura antecipados dos cards fora da viewport. */
+.grid > .card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 490px;
+}
+@media (max-width: 900px) {
+  .grid > .card { contain-intrinsic-size: auto 520px; }
+}
+@media (max-width: 650px) {
+  .grid > .card { contain-intrinsic-size: auto 340px; }
+}
