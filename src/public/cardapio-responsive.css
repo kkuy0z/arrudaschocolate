@@ -363,14 +363,26 @@ html,body{width:100%;max-width:100%;min-width:320px;overflow-x:clip}
 }
 
 
-/* Evita layout e pintura antecipados dos cards fora da viewport. */
+
+
+/* Corte de compositor: mantém a altura intrínseca dos cards sem sombras ou pintura externa. */
+html, body { background: #faf6f2; }
+.catalog-main, .grid { touch-action: pan-y; }
 .grid > .card {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 490px;
+  contain: layout style paint;
+  border: 1px solid #e5d9cc;
+  background: #fffdfa;
+  box-shadow: none;
+  transition: none;
 }
-@media (max-width: 900px) {
-  .grid > .card { contain-intrinsic-size: auto 520px; }
-}
-@media (max-width: 650px) {
-  .grid > .card { contain-intrinsic-size: auto 340px; }
+.grid > .card:hover { transform: none; box-shadow: none; }
+.grid > .card .photo { aspect-ratio: 4 / 4.6; }
+.grid > .card .photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 4.6;
+  object-fit: cover;
+  transform: none;
+  transition: none;
 }
