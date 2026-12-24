@@ -96,7 +96,7 @@ module.exports = function registerStorefront(app, pool) {
           "Ele expira em 10 minutos. Se você não solicitou este código, ignore este e-mail.",
           "",
           "Arruda's Chocolates",
-        ].join("\\n"),
+        ].join("\n"),
       }),
     });
     const result = await response.json().catch(() => ({}));
