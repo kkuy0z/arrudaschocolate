@@ -253,9 +253,15 @@
     if(digits.length===8)cepLookupTimer=window.setTimeout(()=>lookupAddressCep(),350);
   });
   $("addressCep")?.addEventListener("blur",()=>lookupAddressCep());
+  $("addressNoNumber")?.addEventListener("change",event=>{
+    const number=$("addressNumber");
+    if(event.target.checked){number.value="S/N";number.readOnly=true;}
+    else{number.value="";number.readOnly=false;number.focus();}
+  });
+
   function resetAddressForm(){
     $("addressForm").reset();$("addressId").value="";
-    $("addressStreet").readOnly=false;$("addressDistrict").readOnly=false;$("addressCity").readOnly=false;$("addressState").readOnly=false;
+    $("addressStreet").readOnly=false;$("addressDistrict").readOnly=false;$("addressCity").readOnly=false;$("addressState").readOnly=false;$("addressNumber").readOnly=false;$("addressNoNumber").checked=false;
     cepLookupOk=false;cepLookupValue="";
     $("addressCepStatus").textContent="Digite o CEP para preencher o endereço automaticamente.";
     $("addressFeedback").textContent="";$("addressFeedback").classList.remove("error");
@@ -266,7 +272,7 @@
   }
   function editAddress(a){
     resetAddressForm();
-    $("addressId").value=a.id;$("addressCep").value=a.cep;$("addressStreet").value=a.rua;$("addressNumber").value=a.numero;$("addressComplement").value=a.complemento||"";$("addressDistrict").value=a.bairro;$("addressCity").value=a.cidade;$("addressState").value=a.uf;$("addressPrimary").checked=Boolean(a.principal);
+    $("addressId").value=a.id;$("addressCep").value=a.cep;$("addressStreet").value=a.rua;$("addressNumber").value=a.numero;$("addressNoNumber").checked=String(a.numero).toUpperCase()==="S/N";$("addressNumber").readOnly=$("addressNoNumber").checked;$("addressComplement").value=a.complemento||"";$("addressDistrict").value=a.bairro;$("addressCity").value=a.cidade;$("addressState").value=a.uf;$("addressPrimary").checked=Boolean(a.principal);
     $("addressCepStatus").textContent="Endereço salvo. Consulte o CEP novamente se precisar atualizar os dados.";
     $("addressForm").hidden=false;$("addressForm").scrollIntoView({behavior:"smooth",block:"start"});
   }
