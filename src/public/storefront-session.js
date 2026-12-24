@@ -94,23 +94,26 @@
     authenticated: false,
     customer: null,
     checkedAt: 0,
+    httpStatus: 0,
     refresh: checkSession
   };
 
   async function checkSession() {
+    session.httpStatus = 0;
     try {
       const response = await fetch("/api/storefront/me", {
-        credentials: "same-origin",
+        credentials: "include",
         headers: { Accept: "application/json" },
         cache: "no-store"
       });
-      if (response.status === 401 || response.status === 403) {
+      session.httpStatus = response.status;
+      if (response.status === 401) {
         session.status = "anonymous";
         session.authenticated = false;
         session.customer = null;
       } else if (response.ok) {
         const data = await response.json();
-        session.status = data?.cliente ? "authenticated" : "anonymous";
+        session.status = data?.cliente ? "authenticated" : "unknown";
         session.authenticated = Boolean(data?.cliente);
         session.customer = data?.cliente || null;
       } else {
