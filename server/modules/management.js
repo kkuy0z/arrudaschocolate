@@ -106,8 +106,9 @@ module.exports = function registerManagement(app, pool, autenticar) {
    "SELECT p.id,p.codigo,p.criado_em,p.total,p.subtotal,p.taxa_entrega,p.status AS order_status,p.fulfillment_status,"+
    fulfillmentExpression+" AS operational_status,p.fulfillment_updated_at,p.cliente_nome,p.cliente_telefone,p.cliente_email,"+
    "p.tipo_entrega,p.endereco,p.endereco_rua,p.endereco_numero,p.endereco_complemento,p.endereco_bairro,p.endereco_cep,p.endereco_referencia,p.observacoes,"+
-   "COALESCE((SELECT CASE WHEN a.confirmed_at IS NOT NULL OR a.payment_recorded_at IS NOT NULL OR a.status IN ('processed','confirmed') THEN 'confirmed' ELSE 'pending' END FROM storefront_payment_attempts a WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1),"+
-   "CASE WHEN EXISTS(SELECT 1 FROM pagamentos pg WHERE pg.pedido_id=p.id AND pg.status='recebido') OR p.status IN ('confirmado','em_producao','pronto','saiu_entrega','concluido') THEN 'confirmed' ELSE 'pending' END) AS pagamento_status,"+
+   "CASE WHEN EXISTS(SELECT 1 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND (a.confirmed_at IS NOT NULL OR a.payment_recorded_at IS NOT NULL OR a.status IN ('processed','confirmed'))) THEN 'confirmed' "+
+   "WHEN EXISTS(SELECT 1 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id) THEN 'pending' "+
+   "WHEN EXISTS(SELECT 1 FROM pagamentos pg WHERE pg.pedido_id=p.id AND pg.status='recebido') OR p.status IN ('confirmado','em_producao','pronto','saiu_entrega','concluido') THEN 'confirmed' ELSE 'pending' END AS pagamento_status,"+
    "COALESCE((SELECT JSON_ARRAYAGG(JSON_OBJECT('produto_nome',pi.produto_nome,'variacao',pi.variacao,'quantidade',pi.quantidade,'preco_unitario',pi.preco_unitario,'total',pi.total,'observacoes',pi.observacoes)) FROM pedido_itens pi WHERE pi.pedido_id=p.id),JSON_ARRAY()) AS itens "+
    "FROM pedidos p"+clause+" ORDER BY p.criado_em DESC LIMIT "+limit,args
   );
