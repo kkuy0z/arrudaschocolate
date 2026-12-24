@@ -32,7 +32,7 @@
         : await execute();
     }catch(error){throw new Error(error.name==="AbortError"?"A conexão demorou mais que o esperado. Tente novamente.":error.message||"Falha de conexão.");}
     const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(data.erro||"Não foi possível carregar esta informação.");
+    if(!response.ok){const error=new Error(data.erro||"Não foi possível carregar esta informação.");error.status=response.status;throw error;}
     return data;
   }
   function setSection(name){
@@ -291,8 +291,15 @@
     button.disabled=true;button.textContent="Validando endereço…";
     $("addressFeedback").textContent="Validando endereço…";$("addressFeedback").classList.remove("error");
     try{
-      const saved=await api(id?"/api/storefront/addresses/"+id:"/api/storefront/addresses",{method:id?"PUT":"POST",body:JSON.stringify(body)});
-      $("addressNotice").textContent=saved.geocodificado?"Endereço validado e salvo com sucesso.":"CEP confirmado. O mapa não retornou uma correspondência exata; confira o endereço antes de finalizar a entrega.";
+      let saved;
+      try{
+        saved=await api(id?"/api/storefront/addresses/"+id:"/api/storefront/addresses",{method:id?"PUT":"POST",body:JSON.stringify(body)});
+      }catch(validationError){
+        if(validationError.status!==409||!confirm(validationError.message+"\n\nDeseja confirmar que os dados estão corretos e salvar mesmo assim?"))throw validationError;
+        body.confirmar_endereco=true;
+        saved=await api(id?"/api/storefront/addresses/"+id:"/api/storefront/addresses",{method:id?"PUT":"POST",body:JSON.stringify(body)});
+      }
+      $("addressNotice").textContent=saved.geocodificado?"Endereço validado pelo CEP e confirmado no mapa.":"Endereço salvo após sua confirmação. Confira os dados e a disponibilidade da entrega.";
       $("addressNotice").classList.toggle("error",!saved.geocodificado);
       $("addressForm").hidden=true;await loadAddresses();
     }catch(error){
