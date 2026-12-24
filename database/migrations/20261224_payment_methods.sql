@@ -37,3 +37,6 @@ PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 SET @ddl = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema=DATABASE() AND table_name='storefront_payment_attempts' AND constraint_name='fk_storefront_attempt_method')=0,
  'ALTER TABLE storefront_payment_attempts ADD CONSTRAINT fk_storefront_attempt_method FOREIGN KEY (payment_method_id) REFERENCES payment_methods(id) ON DELETE SET NULL','SELECT 1');
 PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @ddl = 'ALTER TABLE storefront_payment_attempts MODIFY metodo ENUM(''pix'',''credito'',''debito'',''dinheiro'') NOT NULL DEFAULT ''pix''';
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
