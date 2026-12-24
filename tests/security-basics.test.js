@@ -42,7 +42,7 @@ test("endpoint de health check e limites de autenticação estão presentes", ()
   const storefront = read("server/modules/storefront.js");
   assert.match(server, /app\.get\(\["\/health", "\/api\/health"\]/);
   assert.match(server, /loginLimiter/);
-  assert.match(server, /app\\.post\\("\/api\/admin\/login", loginLimiter/);
+  assert.ok(server.includes('app.post("/api/admin/login", loginLimiter'));
   assert.match(storefront, /customerLoginLimiter/);
   assert.match(storefront, /expires_at>UTC_TIMESTAMP\(\)/);
 });
