@@ -360,13 +360,13 @@ header nav ul li a.active::after {
 
 .catalog-heading .section-label { margin-bottom: 12px; }
 
-.catalog-heading h1 {
+.catalog-heading h1, .catalog-heading h2 {
   margin-bottom: 10px;
   color: var(--marrom);
   font: 500 clamp(34px, 4.5vw, 50px)/1.12 var(--fonte-titulo);
 }
 
-.catalog-heading h1 em {
+.catalog-heading h1 em, .catalog-heading h2 em {
   color: #a66c68;
   font-weight: 400;
 }
@@ -959,7 +959,7 @@ header nav ul li a.active::after {
   letter-spacing: 2.2px;
 }
 
-.order-copy h1 {
+.order-copy h1, .order-copy h2 {
   max-width: 570px;
   margin-bottom: 20px;
   color: var(--marrom);
@@ -967,7 +967,7 @@ header nav ul li a.active::after {
   letter-spacing: -1.3px;
 }
 
-.order-copy h1 em {
+.order-copy h1 em, .order-copy h2 em {
   color: #a66c68;
   font-weight: 400;
 }
@@ -1426,7 +1426,7 @@ header nav ul li a.active::after {
   text-align: center;
 }
 
-#contato > h1 {
+#contato > h1, #contato > h2 {
   max-width: 750px;
 
   margin: 0 auto 18px;
@@ -1484,7 +1484,7 @@ header nav ul li a.active::after {
   margin-bottom: 15px;
 }
 
-#contato .card h1 {
+#contato .card h1, #contato .card h2 {
   font-family: var(--fonte-titulo);
   font-size: 23px;
   font-weight: 500;
@@ -1953,7 +1953,7 @@ header nav ul li a.active::after {
 @media (max-width: 480px) {
   #encomenda { padding: 68px 5% 62px; }
   .order-intro { gap: 28px; margin-bottom: 65px; }
-  .order-copy h1 { font-size: clamp(36px, 10vw, 46px); }
+  .order-copy h1, .order-copy h2 { font-size: clamp(36px, 10vw, 46px); }
   .order-description { font-size: 14px; }
   #encomendar { width: 100%; margin-top: 24px; }
   .order-notes { padding: 23px 19px; border-radius: 4px 20px 4px 20px; }

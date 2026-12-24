@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Allow: /cardapio.html
+Disallow: /minha-conta
+Disallow: /admin
+Disallow: /api/
 
 Sitemap: https://arrudaschocolates.com.br/sitemap.xml
