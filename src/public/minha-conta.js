@@ -114,8 +114,13 @@
     if(paymentStatusPollTimer){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
     setSection("tracking");
     $("trackingContent").innerHTML='<p class="empty-state">Carregando detalhes do pedido…</p>';
-    try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};renderTracking(state.selectedOrder);if(!state.realtimeConnected)startPaymentStatusPolling(code);}
+    try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};await refreshDeliveryStatus(state.selectedOrder);renderTracking(state.selectedOrder);if(!state.realtimeConnected)startPaymentStatusPolling(code);}
     catch(error){$("trackingContent").replaceChildren(safeText("p",error.message,"empty-state"));}
+  }
+  async function refreshDeliveryStatus(order){
+    if(!order||order.tipo_entrega!=="entrega")return;
+    try{const delivery=await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/delivery");Object.assign(order,delivery);}
+    catch(error){if(error.status!==404)console.warn("[Delivery] status indisponível:",error.message);}
   }
   function startPaymentStatusPolling(code){
     if(paymentStatusPollTimer)window.clearInterval(paymentStatusPollTimer);
@@ -127,6 +132,7 @@
       try{
         const data=await api("/api/storefront/orders/"+encodeURIComponent(code));
         const updated={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};
+        await refreshDeliveryStatus(updated);
         state.selectedOrder=updated;
         const index=state.orders.findIndex(item=>item.codigo===code);
         if(index>=0)state.orders[index]={...state.orders[index],status:updated.status,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at,pagamento_status:updated.pagamento_status,confirmed_at:updated.confirmed_at};
@@ -142,6 +148,31 @@
     const operationalStatus=order.fulfillment_status||order.status;
     const head=safeText("div","","track-head"),headText=safeText("div","","track-head-main"),h=safeText("h3","Pedido "+order.codigo),sub=safeText("p",date(order.criado_em)+" · "+statusLabel(operationalStatus),"muted"),headBadge=safeText("span",statusLabel(operationalStatus),"status-chip track-status-chip "+statusClass(operationalStatus));
     headText.append(h,sub);head.append(headText,headBadge);host.append(head);
+    if(order.tipo_entrega==="entrega"){
+      const deliveryState=String(order.delivery_status||"");
+      const panel=safeText("section","","delivery-confirmation-panel");
+      panel.style.cssText="margin:16px 0;padding:16px;border:1px solid #eadfd7;border-radius:12px;background:#faf6f2;color:#23140d;overflow-wrap:anywhere";
+      if(deliveryState==="out_for_delivery"){
+        panel.append(safeText("strong","Seu pedido está a caminho!"),safeText("p","Quando receber, confirme aqui. Se houver algum problema, avise nossa equipe.","muted"));
+        const primary=safeText("button","Confirmar recebimento","primary");primary.type="button";primary.style.cssText="min-height:46px;width:100%;margin:8px 0";
+        primary.addEventListener("click",async()=>{primary.disabled=true;primary.textContent="Confirmando…";try{await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/confirm-delivery",{method:"POST",body:"{}"});await refreshDeliveryStatus(order);renderTracking(order);}catch(error){primary.disabled=false;primary.textContent="Confirmar recebimento";panel.append(safeText("p",error.message,"feedback error"));}});
+        const secondary=safeText("button","Não recebi / Relatar problema","inline-action");secondary.type="button";secondary.style.cssText="min-height:42px;margin-top:4px";
+        const form=safeText("form","","delivery-issue-form");form.hidden=true;form.style.cssText="display:grid;gap:10px;margin-top:12px";
+        const label=safeText("label","Motivo do problema");label.style.cssText="display:grid;gap:6px;font-size:13px;font-weight:700";
+        const select=document.createElement("select");select.required=true;select.style.cssText="min-height:44px;padding:8px;border:1px solid #d8c9bf;border-radius:8px;background:#fff;color:#23140d";
+        [["","Selecione um motivo"],["not_arrived","O pedido não chegou"],["wrong_address","Endereço incorreto"],["missing_items","Faltam itens"],["damaged_package","Embalagem danificada"],["other","Outro problema"]].forEach(([value,text])=>{const option=document.createElement("option");option.value=value;option.textContent=text;select.append(option);});label.append(select);
+        const noteLabel=safeText("label","Observação (opcional)");noteLabel.style.cssText="display:grid;gap:6px;font-size:13px;font-weight:700";
+        const note=document.createElement("textarea");note.maxLength=1000;note.rows=3;note.placeholder="Conte brevemente o que aconteceu";note.style.cssText="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8c9bf;border-radius:8px;background:#fff;color:#23140d";noteLabel.append(note);
+        const submit=safeText("button","Enviar ocorrência","primary");submit.type="submit";submit.style.cssText="min-height:44px";
+        const whatsapp=safeText("a","Falar pelo WhatsApp sobre o pedido","inline-action");whatsapp.href="https://wa.me/?text="+encodeURIComponent("Olá! Preciso de ajuda com o pedido "+order.codigo+".");whatsapp.target="_blank";whatsapp.rel="noopener noreferrer";
+        form.append(label,noteLabel,submit,whatsapp);
+        form.addEventListener("submit",async event=>{event.preventDefault();if(!select.value){select.focus();return;}submit.disabled=true;submit.textContent="Enviando…";try{await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/delivery-issue",{method:"POST",body:JSON.stringify({reason:select.value,note:note.value.trim()})});await refreshDeliveryStatus(order);renderTracking(order);}catch(error){submit.disabled=false;submit.textContent="Enviar ocorrência";form.append(safeText("p",error.message,"feedback error"));}});
+        secondary.addEventListener("click",()=>{form.hidden=!form.hidden;if(!form.hidden)select.focus();});panel.append(primary,secondary,form);
+      }else if(deliveryState==="delivered")panel.append(safeText("strong","Recebimento confirmado"),safeText("p","Obrigado por confirmar que seu pedido chegou!","muted"));
+      else if(deliveryState==="delivery_issue"){panel.append(safeText("strong","Ocorrência registrada"),safeText("p","Nossa equipe recebeu seu relato e está verificando o que aconteceu.","muted"));const whatsapp=safeText("a","Falar pelo WhatsApp · "+order.codigo,"inline-action");whatsapp.href="https://wa.me/?text="+encodeURIComponent("Olá! Estou entrando em contato sobre a ocorrência do pedido "+order.codigo+".");whatsapp.target="_blank";whatsapp.rel="noopener noreferrer";panel.append(whatsapp);}
+      else if(deliveryState==="resolved")panel.append(safeText("strong","Ocorrência atualizada"),safeText("p",order.delivery_issue_resolution_note||"A equipe atualizou a situação do seu pedido.","muted"));
+      if(panel.childNodes.length)host.append(panel);
+    }
     const canCancelOrder=normalize(order.status)==="pendente"&&normalize(order.pagamento_status)==="pending";
     if(canCancelOrder){
       const cancelButton=safeText("button","Cancelar pedido","danger-button");
