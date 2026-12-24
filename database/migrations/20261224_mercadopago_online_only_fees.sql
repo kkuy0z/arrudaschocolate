@@ -8,7 +8,7 @@ SELECT 'Pix Online','pix','ONLINE','mercadopago',1,1
 WHERE NOT EXISTS(SELECT 1 FROM payment_methods WHERE name='Pix Online');
 UPDATE payment_methods SET active=0 WHERE category='pix' AND name<>'Pix Online';
 UPDATE payment_methods SET payment_type='ONLINE',provider='mercadopago',active=1,max_installments=6
-WHERE category='credit' ORDER BY id LIMIT 1;
+WHERE category='credit';
 INSERT INTO payment_methods(name,category,payment_type,provider,active,max_installments)
 SELECT 'Cartão de Crédito Online','credit','ONLINE','mercadopago',1,6
 WHERE NOT EXISTS(SELECT 1 FROM payment_methods WHERE name='Cartão de Crédito Online');
