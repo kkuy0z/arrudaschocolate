@@ -108,7 +108,8 @@ module.exports = function registerStorefront(app, pool) {
     .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_addresses (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,cep CHAR(8) NOT NULL,rua VARCHAR(180) NOT NULL,numero VARCHAR(20) NOT NULL,complemento VARCHAR(100) NULL,bairro VARCHAR(100) NOT NULL,cidade VARCHAR(100) NOT NULL,uf CHAR(2) NOT NULL,principal TINYINT(1) NOT NULL DEFAULT 0,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_storefront_address_customer(cliente_id),CONSTRAINT fk_storefront_address_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
     .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_account_deletion_codes (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,code_hash CHAR(64) NOT NULL,tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_deletion_customer(cliente_id,created_at),CONSTRAINT fk_deletion_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
     .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_auth_methods (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,provider ENUM('email','google') NOT NULL,provider_subject VARCHAR(255) NOT NULL,email VARCHAR(190) NOT NULL,linked_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),UNIQUE KEY uq_auth_provider_subject(provider,provider_subject),UNIQUE KEY uq_customer_auth_provider(cliente_id,provider),CONSTRAINT fk_customer_auth_methods FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
-    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_sessions (jti CHAR(36) NOT NULL,cliente_id BIGINT UNSIGNED NOT NULL,expires_at DATETIME NOT NULL,revoked_at DATETIME NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(jti),KEY idx_customer_sessions_owner(cliente_id,expires_at),CONSTRAINT fk_customer_sessions_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"));
+    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_sessions (jti CHAR(36) NOT NULL,cliente_id BIGINT UNSIGNED NOT NULL,expires_at DATETIME NOT NULL,revoked_at DATETIME NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(jti),KEY idx_customer_sessions_owner(cliente_id,expires_at),CONSTRAINT fk_customer_sessions_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
+    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_carts (cliente_id BIGINT UNSIGNED NOT NULL,itens JSON NOT NULL,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,PRIMARY KEY(cliente_id),CONSTRAINT fk_customer_carts_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"));
 
   const emailChangeTablesReady = authTablesReady.then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_email_change_codes (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,new_email VARCHAR(190) NOT NULL,code_hash CHAR(64) NOT NULL,tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_email_change_customer(cliente_id,created_at),KEY idx_email_change_address(new_email),CONSTRAINT fk_email_change_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"));
 
@@ -660,6 +661,37 @@ module.exports = function registerStorefront(app, pool) {
       await mpRequest("/v1/customers/" + encodeURIComponent(req.customer.mercado_pago_customer_id) + "/cards/" + encodeURIComponent(saved.mercado_pago_card_id), { method: "DELETE" });
       await pool.execute("DELETE FROM storefront_saved_cards WHERE cliente_id=? AND mercado_pago_card_id=?", [req.customer.id, saved.mercado_pago_card_id]);
       res.json({ removido: true });
+    } catch (error) { next(error); }
+  });
+
+  app.get("/api/storefront/cart", customerAuth, async (req, res, next) => {
+    try {
+      await authTablesReady;
+      const [[row]] = await pool.execute("SELECT itens FROM storefront_customer_carts WHERE cliente_id=? LIMIT 1", [req.customer.id]);
+      let itens = row?.itens || [];
+      if (typeof itens === "string") { try { itens = JSON.parse(itens); } catch { itens = []; } }
+      res.json({ itens: Array.isArray(itens) ? itens : [] });
+    } catch (error) { next(error); }
+  });
+
+  app.put("/api/storefront/cart", customerAuth, async (req, res, next) => {
+    try {
+      await authTablesReady;
+      const incoming = Array.isArray(req.body?.itens) ? req.body.itens : [];
+      if (incoming.length > 100) return res.status(400).json({ erro: "O carrinho excede o limite de itens." });
+      const itens = incoming.map(item => ({
+        produto_id: Number(item.produto_id),
+        quantidade: Number(item.quantidade),
+        selecao: String(item.selecao || "").trim().slice(0, 300)
+      }));
+      if (itens.some(item => !Number.isSafeInteger(item.produto_id) || item.produto_id < 1 || !Number.isInteger(item.quantidade) || item.quantidade < 1 || item.quantidade > 999)) {
+        return res.status(400).json({ erro: "Há itens ou quantidades inválidas no carrinho." });
+      }
+      await pool.execute(
+        "INSERT INTO storefront_customer_carts(cliente_id,itens) VALUES(?,?) ON DUPLICATE KEY UPDATE itens=VALUES(itens),updated_at=CURRENT_TIMESTAMP",
+        [req.customer.id, JSON.stringify(itens)]
+      );
+      res.json({ sincronizado: true, quantidade: itens.length });
     } catch (error) { next(error); }
   });
 
