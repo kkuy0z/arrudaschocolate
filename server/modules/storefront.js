@@ -806,7 +806,7 @@ module.exports = function registerStorefront(app, pool) {
       } else if (delivery === "entrega") {
         const addressData=body.endereco_dados;
         if(!addressData||typeof addressData!=="object")return res.status(400).json({erro:"Informe CEP, rua, número, bairro, cidade e UF para entrega."});
-        const validatedAddress=await validateAddress(addressData);
+        const validatedAddress=await validateAddress({...addressData,confirmar_endereco:true});
         address=[validatedAddress.rua,validatedAddress.numero,validatedAddress.complemento,validatedAddress.bairro,validatedAddress.cidade+"/"+validatedAddress.uf,validatedAddress.cep].filter(Boolean).join(", ");
       }
       const method = body.metodo === "credito" ? "credito" : body.metodo === "pix" ? "pix" : "";
