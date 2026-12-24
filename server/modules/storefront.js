@@ -8,7 +8,7 @@ const money = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 10
 const emailValid = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 const { buildPixPayload } = require("./pix-utils");
-const pixConfiguration=()=>{const missing=[];if(!String(process.env.NUBANK_PIX_KEY||"").trim())missing.push("NUBANK_PIX_KEY");if(!String(process.env.PIX_MERCHANT_NAME||"").trim())missing.push("PIX_MERCHANT_NAME");if(!String(process.env.PIX_MERCHANT_CITY||"").trim())missing.push("PIX_MERCHANT_CITY");return{ready:missing.length===0,missing};};
+const pixConfiguration=()=>{const missing=[];const key=String(process.env.NUBANK_PIX_KEY||"").trim();const name=String(process.env.PIX_MERCHANT_NAME||"").trim();const city=String(process.env.PIX_MERCHANT_CITY||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9 ]/g," ").replace(/\\s+/g," ").trim();if(!key||Buffer.byteLength(key,"utf8")>77)missing.push("NUBANK_PIX_KEY");if(!name||Buffer.byteLength(name,"utf8")>25)missing.push("PIX_MERCHANT_NAME (máximo 25 caracteres)");if(!city||city.length>15)missing.push("PIX_MERCHANT_CITY (máximo 15 caracteres EMV; use SAO BERNARDO)");return{ready:missing.length===0,missing};};
 const paymentSettings=async()=>({maxInstallments:1,passFeeToCustomer:false,installmentFeeTable:{}});
   const readCookie = (req, name) => {
     const prefix = name + "=";
