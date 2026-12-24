@@ -41,11 +41,12 @@ async function confirmPixPayment({
     if (attempt.confirmed_at || attempt.payment_recorded_at) {
       throw httpError(409, "Pagamento já confirmado.");
     }
-    if (String(attempt.status) !== "pending") {
-      throw httpError(409, "Somente pagamentos pendentes podem ser confirmados.");
+    const attemptStatus = String(attempt.status);
+    if (!["pending", "expired"].includes(attemptStatus)) {
+      throw httpError(409, "Somente pagamentos pendentes ou expirados em revisão podem ser confirmados.");
     }
 
-    const expired = Number(attempt.is_expired) === 1;
+    const expired = attemptStatus === "expired" || Number(attempt.is_expired) === 1;
     if (expired && (!reviewExpired || !note)) {
       throw httpError(
         409,
@@ -71,7 +72,7 @@ async function confirmPixPayment({
     );
 
     const [attemptUpdate] = await connection.execute(
-      "UPDATE storefront_payment_attempts SET status='confirmed',status_detail=?,confirmed_by=?,confirmed_at=UTC_TIMESTAMP(),confirmed_amount=?,payment_recorded_at=UTC_TIMESTAMP() WHERE id=? AND confirmed_at IS NULL AND payment_recorded_at IS NULL AND status='pending'",
+      "UPDATE storefront_payment_attempts SET status='confirmed',status_detail=?,confirmed_by=?,confirmed_at=UTC_TIMESTAMP(),confirmed_amount=?,payment_recorded_at=UTC_TIMESTAMP() WHERE id=? AND confirmed_at IS NULL AND payment_recorded_at IS NULL AND status IN ('pending','expired')",
       [confirmationDetail, email, cents / 100, attempt.id],
     );
     if (Number(attemptUpdate.affectedRows) !== 1) {
