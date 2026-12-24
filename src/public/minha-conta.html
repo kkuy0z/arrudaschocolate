@@ -249,6 +249,20 @@
       </div>
     </section>
   </main>
+<div id="googleSuccessToast" class="google-success-toast" role="status" aria-live="polite" hidden>
+    <span class="google-success-icon" aria-hidden="true">✓</span>
+    <span><strong>Cadastro efetuado com sucesso!</strong><small>Sua conta na Arruda's Chocolates foi criada. Boas-vindas!</small></span>
+    <button type="button" class="google-success-close" aria-label="Fechar mensagem">×</button>
+  </div>
+  <style>
+    .google-success-toast{position:fixed;z-index:1000;top:20px;right:20px;display:flex;align-items:center;gap:13px;width:min(420px,calc(100vw - 32px));padding:16px 17px;border:1px solid #d8e2d0;border-radius:15px;background:#fffdfa;color:#23140d;box-shadow:0 14px 38px rgba(35,20,13,.18);animation:googleToastIn .28s ease}
+    .google-success-toast[hidden]{display:none!important}.google-success-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:#eaf0e5;color:#526b43;font-size:20px;font-weight:700}
+    .google-success-toast strong,.google-success-toast small{display:block}.google-success-toast strong{font-size:13px}.google-success-toast small{margin-top:4px;color:#806f62;font-size:11px;line-height:1.45}
+    .google-success-close{margin-left:auto;padding:3px 6px;border:0;background:transparent;color:#806f62;font-size:21px;cursor:pointer}
+    @keyframes googleToastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:480px){.google-success-toast{top:12px;right:12px;width:calc(100vw - 24px);padding:13px}}
+    @media(prefers-reduced-motion:reduce){.google-success-toast{animation:none}}
+  </style>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -434,12 +448,15 @@
   async function completeGoogleLogin() {
     const params=new URLSearchParams(location.search);
     const code=params.get("google_code");
+    const isNewCustomer=params.get("google_new")==="1";
     const authError=params.get("auth_error");
     if(code) {
       history.replaceState({},document.title,location.pathname);
       try {
         const data=await request("/api/storefront/auth/google/exchange",{method:"POST",body:JSON.stringify({code})});
-        token=data.token;localStorage.setItem("arruda_customer_token",token);await loadAccount();return true;
+        token=data.token;localStorage.setItem("arruda_customer_token",token);await loadAccount();
+        if(isNewCustomer){const toast=$("googleSuccessToast");if(toast){toast.hidden=false;toast.querySelector(".google-success-close")?.addEventListener("click",()=>toast.hidden=true,{once:true});window.setTimeout(()=>{toast.hidden=true;},6500);}}
+        return true;
       } catch(error) { $("authError").textContent=error.message;return false; }
     }
     if(authError) {
