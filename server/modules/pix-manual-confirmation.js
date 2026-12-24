@@ -18,6 +18,7 @@ async function confirmPixPayment({
   confirmedAmount,
   adminEmail,
   observation = "",
+  statementReviewed = false,
   reviewExpired = false,
 }) {
   const ref = String(reference || "").trim();
@@ -29,6 +30,7 @@ async function confirmPixPayment({
     throw httpError(400, "Informe referência e valor recebido com até duas casas decimais.");
   }
   if (!email) throw httpError(403, "Administrador não identificado.");
+  if (statementReviewed !== true) throw httpError(400, "Confirme que o crédito foi conferido no extrato Nubank PJ.");
 
   await connection.beginTransaction();
   try {
