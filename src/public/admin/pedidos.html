@@ -28,6 +28,7 @@
  <button class="tab" type="button" data-status="pronto" aria-pressed="false">Pronto</button>
  <button class="tab" type="button" data-status="saiu_para_entrega" aria-pressed="false">Saiu para entrega</button>
  <button class="tab" type="button" data-status="entregue" aria-pressed="false">Entregue</button>
+ <button class="tab" type="button" data-status="delivery_issue" aria-pressed="false">Problemas de entrega</button>
 </nav>
 <p class="count" id="count" aria-live="polite">Carregando pedidos…</p>
 <section class="orders" id="orders" aria-live="polite" aria-busy="true"><div class="admin-skeleton-list" aria-hidden="true"><div class="admin-skeleton-card"><i></i><b></b><span></span><span></span></div><div class="admin-skeleton-card"><i></i><b></b><span></span><span></span></div><div class="admin-skeleton-card"><i></i><b></b><span></span><span></span></div></div></section>
@@ -77,7 +78,8 @@ function orderHtml(order){
  '<section><h2 class="section-title">Itens do pedido</h2><div class="items">'+(items.map(itemHtml).join('')||'<div class="item-meta">Itens não informados.</div>')+'</div></section></div>'+
  addressHtml(order)+
  (order.observacoes?'<div class="note">Observações do pedido: '+esc(order.observacoes)+'</div>':'')+
- '<div class="actions" role="group" aria-label="Atualizar status do pedido">'+statuses.map(s=>'<button class="status-button" type="button" data-next-status="'+s.id+'" aria-pressed="'+String(status===s.id)+'" '+(status===s.id?'disabled':'')+'>'+s.label+'</button>').join('')+'</div>'+
+ (order.delivery_status==='delivery_issue'?'<div class="note">Ocorrência: '+esc(({not_arrived:'Pedido não chegou',wrong_address:'Endereço incorreto',missing_items:'Itens faltando',damaged_package:'Embalagem danificada',other:'Outro problema'})[order.delivery_issue_reason]||order.delivery_issue_reason||'Não informado')+' · '+esc(order.delivery_issue_note||'Sem observação')+'</div>':'')+
+ '<div class="actions" role="group" aria-label="Atualizar status do pedido">'+(order.delivery_status==='delivery_issue'?'<button class="status-button" type="button" data-delivery-action="resume_delivery">Retomar entrega</button><button class="status-button" type="button" data-delivery-action="mark_delivered">Marcar como entregue</button><button class="status-button" type="button" data-delivery-action="manual_resolution">Resolução manual</button>':'')+statuses.map(s=>'<button class="status-button" type="button" data-next-status="'+s.id+'" aria-pressed="'+String(status===s.id)+'" '+(status===s.id?'disabled':'')+'>'+s.label+'</button>').join('')+'</div>'+
  '<div class="feedback" role="status" aria-live="polite"></div></article>';
 }
 async function api(url,options={}){
@@ -97,7 +99,7 @@ async function load(){
  const params=new URLSearchParams();params.set('limit','500');
  if(activeStatus)params.set('status',activeStatus);
  if($('search').value.trim())params.set('busca',$('search').value.trim());
- try{const data=await api('/api/admin/orders?'+params.toString());orders=Array.isArray(data)?data:[];draw()}
+ try{const data=await api(activeStatus==='delivery_issue'?'/api/admin/orders/delivery-issues':'/api/admin/orders?'+params.toString());orders=Array.isArray(data)?data:[];draw()}
  catch(error){$('orders').innerHTML='<div class="empty">'+esc(error.message)+'</div>';$('count').textContent='Não foi possível carregar os pedidos.'}
  finally{loading=false;$('refresh').disabled=false;$('orders').setAttribute('aria-busy','false')}
 }
@@ -130,7 +132,15 @@ function connectOrderRealtime(){
  socket.addEventListener('close',()=>setTimeout(connectOrderRealtime,3000));
  socket.addEventListener('error',()=>socket.close());
 }
-$('orders').addEventListener('click',event=>{const button=event.target.closest('[data-next-status]');if(button)changeStatus(button)});
+async function resolveDeliveryIssue(button){
+ const card=button.closest('[data-order-id]'),id=card?.dataset.orderId,action=button.dataset.deliveryAction;if(!id||!action)return;
+ let note='';if(action==='manual_resolution'){note=window.prompt('Descreva a resolução manual (obrigatório):')||'';if(!note.trim())return;}
+ if(action==='mark_delivered'&&!window.confirm('Confirmar que o pedido foi entregue após contato com o cliente?'))return;
+ button.disabled=true;const feedback=card.querySelector('.feedback');if(feedback)feedback.textContent='Salvando resolução…';
+ try{await api('/api/admin/orders/'+encodeURIComponent(id)+'/delivery-issue',{method:'PATCH',body:JSON.stringify({action,note})});await load();}
+ catch(error){button.disabled=false;if(feedback)feedback.textContent=error.message;}
+}
+$('orders').addEventListener('click',event=>{const issue=event.target.closest('[data-delivery-action]');if(issue){resolveDeliveryIssue(issue);return;}const button=event.target.closest('[data-next-status]');if(button)changeStatus(button)});
 $('refresh').addEventListener('click',load);
 $('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(load,250)});
 document.querySelectorAll('[data-status]').forEach(button=>button.addEventListener('click',()=>{activeStatus=button.dataset.status||'';document.querySelectorAll('[data-status]').forEach(tab=>tab.setAttribute('aria-pressed',String(tab===button)));load()}));
