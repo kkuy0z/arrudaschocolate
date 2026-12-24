@@ -105,7 +105,7 @@
   }
   async function loadProfile(){
     const data=await api("/api/storefront/me");state.profile=data.cliente;
-    const firstName=(data.cliente.nome||"cliente").trim().split(/\\s+/)[0];
+    const firstName=(data.cliente.nome||"cliente").trim().split(/\s+/)[0];
     $("customerName").textContent=firstName;
     $("customerAvatar").textContent=(firstName.charAt(0)||"C").toLocaleUpperCase("pt-BR");
     $("customerEmail").textContent=data.cliente.email||"";
@@ -115,7 +115,7 @@
   }
   $("profileForm")?.addEventListener("submit",async event=>{
     event.preventDefault();const feedback=$("profileFeedback"),button=event.submitter;feedback.textContent="Salvando…";button.disabled=true;
-    try{const data=await api("/api/storefront/me",{method:"PUT",body:JSON.stringify({nome:$("profileName").value.trim(),telefone:$("profilePhone").value.trim()})});state.profile=data.cliente;const firstName=(data.cliente.nome||"cliente").trim().split(/\\s+/)[0];$("customerName").textContent=firstName;$("customerAvatar").textContent=(firstName.charAt(0)||"C").toLocaleUpperCase("pt-BR");feedback.textContent="Seus dados foram atualizados.";}
+    try{const data=await api("/api/storefront/me",{method:"PUT",body:JSON.stringify({nome:$("profileName").value.trim(),telefone:$("profilePhone").value.trim()})});state.profile=data.cliente;const firstName=(data.cliente.nome||"cliente").trim().split(/\s+/)[0];$("customerName").textContent=firstName;$("customerAvatar").textContent=(firstName.charAt(0)||"C").toLocaleUpperCase("pt-BR");feedback.textContent="Seus dados foram atualizados.";}
     catch(error){feedback.textContent=error.message;feedback.classList.add("error");}
     finally{button.disabled=false;}
   });
