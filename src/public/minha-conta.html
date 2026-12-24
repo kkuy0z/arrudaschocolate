@@ -107,7 +107,36 @@
     body.auth-view .security-note span{max-width:100%;min-width:0}
     @media(max-width:480px){body.auth-view main{min-height:calc(100svh - 56px);padding:18px 0 34px}body.auth-view .security-note{font-size:9px}}
     @media(max-width:360px){body.auth-view main{width:calc(100% - 24px);padding:16px 0 32px}body.auth-view .panel{padding:17px 12px}body.auth-view .security-note{font-size:9px;gap:5px}}
-</style>
+
+    /* Autenticação compacta: formulário único em sanfona. */
+    body.auth-view .panel{padding:22px clamp(16px,4vw,24px)}
+    body.auth-view .tabs{margin:0 0 18px}
+    body.auth-view .google-button,body.auth-view .email-toggle{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+    body.auth-view .google-button{border:1px solid #dfd4c9;background:#fff;color:#302219;box-shadow:0 2px 8px rgba(44,29,20,.04)}
+    body.auth-view .google-button:hover{background:#faf7f2;border-color:#bda995}
+    body.auth-view .google-button svg{width:19px;height:19px;flex:0 0 19px}
+    body.auth-view .email-toggle{margin-top:12px;padding:0 16px;border:1px solid #23140d;background:#23140d;color:#fff}
+    body.auth-view .email-toggle:hover{background:#2c1d14}
+    body.auth-view .email-toggle svg{width:17px;height:17px;transition:transform .22s ease}
+    body.auth-view .email-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+    body.auth-view .email-accordion{max-height:0;opacity:0;overflow:hidden;visibility:hidden;transform:translateY(-5px);transition:max-height .35s ease,opacity .25s ease,transform .25s ease,visibility .35s}
+    body.auth-view .email-accordion.is-open{max-height:560px;opacity:1;visibility:visible;transform:translateY(0);padding-top:7px}
+    body.auth-view .email-accordion form{padding-top:8px}
+    body.auth-view .email-accordion .field{margin:10px 0}
+    body.auth-view .email-accordion .auth-submit{width:100%;min-height:48px;height:48px;border-radius:10px;font-size:13px}
+    body.auth-view .email-accordion .otp-hint{margin:0 0 10px;font-size:11px}
+    body.auth-view .security-note{margin-top:17px;padding-top:13px}
+    @media(max-width:360px){
+      body.auth-view main{width:calc(100% - 24px);padding-top:12px}
+      body.auth-view .panel{padding:16px 12px}
+      body.auth-view .tabs{margin-bottom:14px}
+      body.auth-view .google-button,body.auth-view .email-toggle{min-height:48px;font-size:12px}
+      body.auth-view .email-toggle{margin-top:10px}
+      body.auth-view .security-note{font-size:9px;gap:5px}
+    }
+    @media(prefers-reduced-motion:reduce){body.auth-view .email-accordion,body.auth-view .email-toggle svg{transition:none}}
+
+  </style>
   <link rel="stylesheet" href="/responsive.css?v=20261223-a11y-2">
 </head>
 <body class="auth-view">
@@ -115,27 +144,26 @@
   <main>
     <div class="intro"><h1><span class="intro-logo-frame"><img class="intro-logo" src="/assets/93%20Sem%20T%C3%ADtulo_20261223181117.png" alt="Arruda's Chocolates" width="144" height="144" decoding="async"></span></h1></div>
     <section class="panel" id="authPanel">
+      <div class="tabs" role="tablist" aria-label="Tipo de acesso">
+        <button class="active" id="loginTab" type="button" role="tab" aria-selected="true" aria-controls="authForm">Entrar</button>
+        <button id="signupTab" type="button" role="tab" aria-selected="false" aria-controls="authForm">Criar conta</button>
+      </div>
       <a class="google-button" href="/auth/google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.65 5.94c4.46-4.12 7.12-10.2 7.12-17.59Z"/><path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a23.9 23.9 0 0 0 0 21.56l7.98-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.86l-7.65-5.94c-2.13 1.43-4.86 2.28-8.25 2.28-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span>Continuar com Google</span></a>
-      <div class="auth-divider"><span>ou</span></div>
-      <p class="auth-caption">Entre com seu e-mail</p>
-      <form id="authForm">
-        <div class="field"><label for="name">Nome <span class="optional">(opcional)</span></label><input id="name" name="nome" autocomplete="name" maxlength="160" placeholder="Como podemos chamar você?"></div>
-        <div class="field"><label for="phone">Telefone <span class="optional">(opcional)</span></label><input id="phone" name="telefone" autocomplete="tel" inputmode="tel" maxlength="40" placeholder="(00) 00000-0000"></div>
-        <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="190" required placeholder="voce@exemplo.com"></div>
-        <div class="field" id="codeWrap" hidden><label for="code">Código de verificação</label><input id="code" name="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Digite o código de 6 dígitos"></div>
-        <p class="muted" id="otpHint" hidden>Enviamos um código para seu e-mail. Ele expira em 10 minutos.</p>
-        <p class="error" id="authError" role="alert" aria-live="polite"></p>
-        <button class="primary auth-submit" id="authSubmit" type="submit">Enviar código por e-mail</button>
-        <div class="otp-actions" id="otpActions" hidden><button type="button" class="text-button" id="changeEmail">Alterar e-mail</button><button type="button" class="text-button" id="resendCode">Reenviar código</button></div>
-      </form>
-      <form id="authForm">
-        <div class="field" id="nameWrap" hidden><label for="name">Nome completo</label><input id="name" name="nome" autocomplete="name" minlength="2"></div>
-        <div class="field" id="phoneWrap" hidden><label for="phone">Telefone</label><input id="phone" name="telefone" autocomplete="tel" inputmode="tel"></div>
-        <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="password">Senha</label><div class="password-wrap"><input id="password" name="senha" type="password" autocomplete="current-password" minlength="10" required><button class="password-toggle" id="passwordToggle" type="button" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
-        <div class="forgot-row" id="forgotRow"><a class="forgot-link" href="#" id="forgotPassword">Esqueci minha senha</a></div>
-        <p class="error" id="authError" role="alert" aria-live="polite"></p><button class="primary auth-submit" id="authSubmit" type="submit">Entrar</button>
-      </form>
+      <button class="email-toggle" id="emailToggle" type="button" aria-expanded="false" aria-controls="emailAccordion">
+        <span>Continuar com e-mail</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="email-accordion" id="emailAccordion" aria-hidden="true">
+        <form id="authForm" novalidate>
+          <div class="field signup-only" id="nameWrap" hidden><label for="name">Nome</label><input id="name" name="nome" autocomplete="name" maxlength="160" placeholder="Seu nome completo"></div>
+          <div class="field signup-only" id="phoneWrap" hidden><label for="phone">Telefone</label><input id="phone" name="telefone" autocomplete="tel" inputmode="tel" maxlength="40" placeholder="(00) 00000-0000"></div>
+          <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="190" required placeholder="voce@exemplo.com"></div>
+          <div class="field" id="codeWrap" hidden><label for="code">Código de verificação</label><input id="code" name="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Digite o código de 6 dígitos"></div>
+          <p class="muted otp-hint" id="otpHint" hidden>Enviamos um código para seu e-mail. Ele expira em 10 minutos.</p>
+          <p class="error" id="authError" role="alert" aria-live="polite"></p>
+          <button class="primary auth-submit" id="authSubmit" type="submit">Enviar código por e-mail</button>
+          <div class="otp-actions" id="otpActions" hidden><button type="button" class="text-button" id="changeEmail">Alterar e-mail</button><button type="button" class="text-button" id="resendCode">Reenviar código</button></div>
+        </form>
+      </div>
       <div class="security-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span>Pode comprar com tranquilidade. Seus dados estão protegidos.</span></div>
     </section>
     <div id="accountArea" hidden>
@@ -156,32 +184,207 @@
   </main>
 <script>
 (() => {
-  const $=id=>document.getElementById(id);
-  let token=localStorage.getItem("arruda_customer_token")||"",mode="login";
-  const money=value=>Number(value||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-  async function request(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.erro||"Não foi possível concluir a solicitação.");return data;}
-  let otpSent=false;
-  function resetOtp(){otpSent=false;$("codeWrap").hidden=true;$("otpHint").hidden=true;$("otpActions").hidden=true;$("code").required=false;$("code").value="";$("authSubmit").textContent="Enviar código por e-mail";$("authError").textContent="";}
-  $("authForm").addEventListener("submit",async event=>{
-    event.preventDefault();const submit=$("authSubmit");$("authError").textContent="";
-    const email=$("email").value.trim().toLowerCase();const body={email,nome:$("name").value.trim(),telefone:$("phone").value.trim()};
-    if(!otpSent){submit.disabled=true;submit.innerHTML='<span class="spinner" aria-hidden="true"></span>Enviando código…';try{await request("/api/storefront/auth/email/send",{method:"POST",body:JSON.stringify(body)});otpSent=true;$("codeWrap").hidden=false;$("otpHint").hidden=false;$("otpActions").hidden=false;$("code").required=true;$("code").focus();submit.textContent="Confirmar código";}catch(error){$("authError").textContent=error.message;submit.textContent="Enviar código por e-mail";}finally{submit.disabled=false;}return;}
-    submit.disabled=true;submit.innerHTML='<span class="spinner" aria-hidden="true"></span>Verificando…';
-    try{const data=await request("/api/storefront/auth/email/verify",{method:"POST",body:JSON.stringify({...body,codigo:$("code").value})});token=data.token;localStorage.setItem("arruda_customer_token",token);await loadAccount();}
-    catch(error){$("authError").textContent=error.message;submit.textContent="Confirmar código";}finally{submit.disabled=false;}
-  });
-  $("changeEmail").addEventListener("click",resetOtp);
-  $("resendCode").addEventListener("click",async()=>{const button=$("resendCode");button.disabled=true;$("authError").textContent="";try{await request("/api/storefront/auth/email/send",{method:"POST",body:JSON.stringify({email:$("email").value.trim().toLowerCase(),nome:$("name").value.trim(),telefone:$("phone").value.trim()})});$("authError").textContent="Novo código enviado.";}catch(error){$("authError").textContent=error.message;}finally{button.disabled=false;}});
-  function renderCards(cards){const host=$("cardsList");if(!cards.length){host.innerHTML='<p class="muted">Nenhum cartão salvo nesta conta.</p>';return;}host.replaceChildren();cards.forEach(card=>{const row=document.createElement("div");row.className="card-row";const copy=document.createElement("div");copy.className="card-copy";const title=document.createElement("strong");title.textContent=(card.bandeira||"Cartão")+" ···· "+(card.ultimos_quatro||"----");const expiry=document.createElement("small");expiry.textContent="Validade "+(card.validade||"—");copy.append(title,expiry);const remove=document.createElement("button");remove.className="danger";remove.type="button";remove.textContent="Excluir";remove.addEventListener("click",async()=>{if(!confirm("Excluir este cartão salvo?"))return;remove.disabled=true;try{await request("/api/storefront/cards/"+encodeURIComponent(card.id),{method:"DELETE"});await loadCards();}catch(error){$("cardsError").textContent=error.message;remove.disabled=false;}});row.append(copy,remove);host.append(row);});}
-  async function loadCards(){const cards=await request("/api/storefront/cards");renderCards(Array.isArray(cards)?cards:[]);}
-  async function loadOrders(){const orders=await request("/api/storefront/orders");const host=$("ordersList");if(!orders.length){host.innerHTML='<p class="muted">Você ainda não fez pedidos pelo site.</p>';return;}host.replaceChildren();orders.forEach(order=>{const row=document.createElement("div");row.className="order-row";const copy=document.createElement("div");copy.className="order-copy";const title=document.createElement("strong");title.textContent="Pedido "+order.codigo;const detail=document.createElement("small");detail.textContent=new Date(order.criado_em).toLocaleString("pt-BR")+" · "+(order.tipo_entrega==="retirada"?"Retirada":"Entrega")+" · "+money(order.total);copy.append(title,detail);const status=document.createElement("span");status.className="status";status.textContent=String(order.status||"pendente").replaceAll("_"," ");row.append(copy,status);host.append(row);});}
-  async function loadAccount(){try{const data=await request("/api/storefront/me");$("authPanel").hidden=true;document.body.classList.remove("auth-view");$("accountArea").hidden=false;$("customerName").textContent=data.cliente.nome;$("customerEmail").textContent=data.cliente.email;await Promise.all([loadCards(),loadOrders()]);if(!window.accountOrdersTimer)window.accountOrdersTimer=window.setInterval(()=>{if(token&&!document.hidden)loadOrders().catch(error=>console.warn("Atualização do histórico:",error.message));},4000);}catch(error){localStorage.removeItem("arruda_customer_token");token="";$("authPanel").hidden=false;document.body.classList.add("auth-view");$("accountArea").hidden=true;$("authError").textContent=error.message;}}
-  $("logout").addEventListener("click",()=>{localStorage.removeItem("arruda_customer_token");token="";$("accountArea").hidden=true;$("authPanel").hidden=false;setMode("login");});
-  $("logout").addEventListener("click",()=>{localStorage.removeItem("arruda_customer_token");token="";$("accountArea").hidden=true;$("authPanel").hidden=false;document.body.classList.add("auth-view");resetOtp();});
-  async function completeGoogleLogin(){const params=new URLSearchParams(location.search);const code=params.get("google_code");const authError=params.get("auth_error");if(code){history.replaceState({},document.title,location.pathname);try{const data=await request("/api/storefront/auth/google/exchange",{method:"POST",body:JSON.stringify({code})});token=data.token;localStorage.setItem("arruda_customer_token",token);await loadAccount();return true;}catch(error){$("authError").textContent=error.message;return false;}}if(authError){history.replaceState({},document.title,location.pathname);$("authError").textContent="Não foi possível entrar com Google. Tente novamente ou use seu e-mail.";}return false;}
-  completeGoogleLogin().then(completed=>{if(!completed&&token)loadAccount();});
+  const $ = id => document.getElementById(id);
+  let token = localStorage.getItem("arruda_customer_token") || "";
+  let otpSent = false;
+  let mode = "login";
+  const money = value => Number(value || 0).toLocaleString("pt-BR", {style:"currency",currency:"BRL"});
 
+  async function request(url, options = {}) {
+    const response = await fetch(url, {
+      ...options,
+      headers: {"Content-Type":"application/json", ...(token ? {Authorization:"Bearer " + token} : {}), ...(options.headers || {})}
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.erro || "Não foi possível concluir a solicitação.");
+    return data;
+  }
+
+  function resetOtp() {
+    otpSent = false;
+    $("codeWrap").hidden = true;
+    $("otpHint").hidden = true;
+    $("otpActions").hidden = true;
+    $("code").required = false;
+    $("code").value = "";
+    $("authSubmit").textContent = "Enviar código por e-mail";
+    $("authError").textContent = "";
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode;
+    $("loginTab").classList.toggle("active", mode === "login");
+    $("signupTab").classList.toggle("active", mode === "signup");
+    $("loginTab").setAttribute("aria-selected", String(mode === "login"));
+    $("signupTab").setAttribute("aria-selected", String(mode === "signup"));
+    $("nameWrap").hidden = mode !== "signup";
+    $("phoneWrap").hidden = mode !== "signup";
+    $("name").required = false;
+    $("phone").required = false;
+    $("emailToggle").setAttribute("aria-expanded", "false");
+    $("emailAccordion").classList.remove("is-open");
+    $("emailAccordion").setAttribute("aria-hidden", "true");
+    resetOtp();
+  }
+
+  $("loginTab").addEventListener("click", () => setMode("login"));
+  $("signupTab").addEventListener("click", () => setMode("signup"));
+  $("emailToggle").addEventListener("click", () => {
+    const open = $("emailToggle").getAttribute("aria-expanded") !== "true";
+    $("emailToggle").setAttribute("aria-expanded", String(open));
+    $("emailAccordion").classList.toggle("is-open", open);
+    $("emailAccordion").setAttribute("aria-hidden", String(!open));
+    if (open) $("email").focus({preventScroll:true});
+    else resetOtp();
+  });
+
+  $("authForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const submit = $("authSubmit");
+    $("authError").textContent = "";
+    const email = $("email").value.trim().toLowerCase();
+    if (!email) { $("authError").textContent = "Informe seu e-mail."; $("email").focus(); return; }
+    const body = {email};
+    if (mode === "signup") {
+      body.nome = $("name").value.trim();
+      body.telefone = $("phone").value.trim();
+      if (!body.nome) { $("authError").textContent = "Informe seu nome para criar a conta."; $("name").focus(); return; }
+    }
+
+    if (!otpSent) {
+      submit.disabled = true;
+      submit.innerHTML = '<span class="spinner" aria-hidden="true"></span>Enviando código…';
+      try {
+        await request("/api/storefront/auth/email/send", {method:"POST", body:JSON.stringify(body)});
+        otpSent = true;
+        $("codeWrap").hidden = false;
+        $("otpHint").hidden = false;
+        $("otpActions").hidden = false;
+        $("code").required = true;
+        $("code").focus();
+        submit.textContent = "Confirmar código";
+      } catch (error) {
+        $("authError").textContent = error.message;
+        submit.textContent = "Enviar código por e-mail";
+      } finally { submit.disabled = false; }
+      return;
+    }
+
+    submit.disabled = true;
+    submit.innerHTML = '<span class="spinner" aria-hidden="true"></span>Verificando…';
+    try {
+      const data = await request("/api/storefront/auth/email/verify", {method:"POST", body:JSON.stringify({...body,codigo:$("code").value})});
+      token = data.token;
+      localStorage.setItem("arruda_customer_token", token);
+      await loadAccount();
+    } catch (error) {
+      $("authError").textContent = error.message;
+      submit.textContent = "Confirmar código";
+    } finally { submit.disabled = false; }
+  });
+
+  $("changeEmail").addEventListener("click", resetOtp);
+  $("resendCode").addEventListener("click", async () => {
+    const button = $("resendCode");
+    button.disabled = true;
+    $("authError").textContent = "";
+    const body = {email:$("email").value.trim().toLowerCase()};
+    if (mode === "signup") { body.nome=$("name").value.trim(); body.telefone=$("phone").value.trim(); }
+    try {
+      await request("/api/storefront/auth/email/send", {method:"POST",body:JSON.stringify(body)});
+      $("authError").textContent = "Novo código enviado.";
+    } catch (error) { $("authError").textContent = error.message; }
+    finally { button.disabled = false; }
+  });
+
+  function renderCards(cards) {
+    const host = $("cardsList");
+    if (!cards.length) { host.innerHTML = '<p class="muted">Nenhum cartão salvo nesta conta.</p>'; return; }
+    host.replaceChildren();
+    cards.forEach(card => {
+      const row=document.createElement("div"); row.className="card-row";
+      const copy=document.createElement("div"); copy.className="card-copy";
+      const title=document.createElement("strong"); title.textContent=(card.bandeira||"Cartão")+" ···· "+(card.ultimos_quatro||"----");
+      const expiry=document.createElement("small"); expiry.textContent="Validade "+(card.validade||"—");
+      copy.append(title,expiry);
+      const remove=document.createElement("button"); remove.className="danger"; remove.type="button"; remove.textContent="Excluir";
+      remove.addEventListener("click",async()=>{
+        if(!confirm("Excluir este cartão salvo?")) return;
+        remove.disabled=true;
+        try { await request("/api/storefront/cards/"+encodeURIComponent(card.id),{method:"DELETE"}); await loadCards(); }
+        catch(error) { $("cardsError").textContent=error.message; remove.disabled=false; }
+      });
+      row.append(copy,remove); host.append(row);
+    });
+  }
+
+  async function loadCards() {
+    const cards=await request("/api/storefront/cards");
+    renderCards(Array.isArray(cards)?cards:[]);
+  }
+
+  async function loadOrders() {
+    const orders=await request("/api/storefront/orders");
+    const host=$("ordersList");
+    if(!orders.length){host.innerHTML='<p class="muted">Você ainda não fez pedidos pelo site.</p>';return;}
+    host.replaceChildren();
+    orders.forEach(order=>{
+      const row=document.createElement("div");row.className="order-row";
+      const copy=document.createElement("div");copy.className="order-copy";
+      const title=document.createElement("strong");title.textContent="Pedido "+order.codigo;
+      const detail=document.createElement("small");detail.textContent=new Date(order.criado_em).toLocaleString("pt-BR")+" · "+(order.tipo_entrega==="retirada"?"Retirada":"Entrega")+" · "+money(order.total);
+      copy.append(title,detail);
+      const status=document.createElement("span");status.className="status";status.textContent=String(order.status||"pendente").replaceAll("_"," ");
+      row.append(copy,status);host.append(row);
+    });
+  }
+
+  async function loadAccount() {
+    try {
+      const data=await request("/api/storefront/me");
+      $("authPanel").hidden=true;
+      document.body.classList.remove("auth-view");
+      $("accountArea").hidden=false;
+      $("customerName").textContent=data.cliente.nome;
+      $("customerEmail").textContent=data.cliente.email;
+      await Promise.all([loadCards(),loadOrders()]);
+      if(!window.accountOrdersTimer) window.accountOrdersTimer=window.setInterval(()=>{
+        if(token&&!document.hidden) loadOrders().catch(error=>console.warn("Atualização do histórico:",error.message));
+      },4000);
+    } catch(error) {
+      localStorage.removeItem("arruda_customer_token"); token="";
+      $("authPanel").hidden=false; document.body.classList.add("auth-view"); $("accountArea").hidden=true;
+      $("authError").textContent=error.message;
+    }
+  }
+
+  $("logout").addEventListener("click",()=>{
+    localStorage.removeItem("arruda_customer_token");token="";
+    $("accountArea").hidden=true;$("authPanel").hidden=false;
+    document.body.classList.add("auth-view");setMode("login");
+  });
+
+  async function completeGoogleLogin() {
+    const params=new URLSearchParams(location.search);
+    const code=params.get("google_code");
+    const authError=params.get("auth_error");
+    if(code) {
+      history.replaceState({},document.title,location.pathname);
+      try {
+        const data=await request("/api/storefront/auth/google/exchange",{method:"POST",body:JSON.stringify({code})});
+        token=data.token;localStorage.setItem("arruda_customer_token",token);await loadAccount();return true;
+      } catch(error) { $("authError").textContent=error.message;return false; }
+    }
+    if(authError) {
+      history.replaceState({},document.title,location.pathname);
+      $("authError").textContent="Não foi possível entrar com Google. Tente novamente ou use seu e-mail.";
+    }
+    return false;
+  }
+
+  setMode("login");
+  completeGoogleLogin().then(completed=>{if(!completed&&token)loadAccount();});
 })();
-</script>
+</script>>
 </body>
 </html>
