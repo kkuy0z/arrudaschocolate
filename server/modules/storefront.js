@@ -549,10 +549,10 @@ module.exports = function registerStorefront(app, pool) {
       );
       if (duplicate) throw Object.assign(new Error("Este endereço já está cadastrado na sua conta."), { status: 409 });
       const [[countRow]] = await connection.execute(
-        "SELECT COUNT(*) AS total FROM storefront_customer_addresses WHERE cliente_id=? FOR UPDATE",
+        "SELECT COUNT(*) AS total, COALESCE(SUM(principal),0) AS hasPrimary FROM storefront_customer_addresses WHERE cliente_id=? FOR UPDATE",
         [req.customer.id]
       );
-      const principal = Boolean(req.body?.principal) || Number(countRow.total) === 0;
+      const principal = Boolean(req.body?.principal) || Number(countRow.total) === 0 || Number(countRow.hasPrimary) === 0;
       if (principal) await connection.execute("UPDATE storefront_customer_addresses SET principal=0 WHERE cliente_id=?", [req.customer.id]);
       const [created] = await connection.execute(
         "INSERT INTO storefront_customer_addresses(cliente_id,cep,rua,numero,complemento,bairro,cidade,uf,principal) VALUES(?,?,?,?,?,?,?,?,?)",
@@ -578,7 +578,7 @@ module.exports = function registerStorefront(app, pool) {
       await connection.beginTransaction();
       await connection.execute("SELECT id FROM clientes WHERE id=? FOR UPDATE", [req.customer.id]);
       const [[owned]] = await connection.execute(
-        "SELECT id FROM storefront_customer_addresses WHERE id=? AND cliente_id=? FOR UPDATE",
+        "SELECT id,principal FROM storefront_customer_addresses WHERE id=? AND cliente_id=? FOR UPDATE",
         [id, req.customer.id]
       );
       if (!owned) throw Object.assign(new Error("Endereço não encontrado."), { status: 404 });
@@ -587,7 +587,8 @@ module.exports = function registerStorefront(app, pool) {
         [req.customer.id, id, values.cep, values.rua, values.numero]
       );
       if (duplicate) throw Object.assign(new Error("Este endereço já está cadastrado na sua conta."), { status: 409 });
-      const principal = Boolean(req.body?.principal);
+      const [[primaryCount]] = await connection.execute("SELECT COALESCE(SUM(principal),0) AS total FROM storefront_customer_addresses WHERE cliente_id=? AND id<>?", [req.customer.id, id]);
+      const principal = Boolean(req.body?.principal) || Boolean(owned.principal) || Number(primaryCount.total) === 0;
       if (principal) await connection.execute("UPDATE storefront_customer_addresses SET principal=0 WHERE cliente_id=?", [req.customer.id]);
       await connection.execute(
         "UPDATE storefront_customer_addresses SET cep=?,rua=?,numero=?,complemento=?,bairro=?,cidade=?,uf=?,principal=? WHERE id=? AND cliente_id=?",
