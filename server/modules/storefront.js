@@ -937,7 +937,6 @@ module.exports = function registerStorefront(app, pool) {
             transaction_amount: total,
             description: "Pedido " + orderCode + " - Arruda's Chocolates",
             payment_method_id: method === "pix" ? "pix" : paymentMethod.id,
-            payment_type_id: paymentMethod.type,
             ...(method === "pix" ? {} : { token: paymentMethod.token }),
             installments: method === "credito" ? installments : 1,
             ...(paymentMethod.issuer_id ? { issuer_id: paymentMethod.issuer_id } : {}),
