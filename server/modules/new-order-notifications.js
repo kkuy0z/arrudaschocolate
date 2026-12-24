@@ -1,0 +1,145 @@
+const DEFAULT_EMAIL = "lucienejjm@gmail.com";
+const DEFAULT_WHATSAPP = "5511947802179";
+const sentOrders = new Map();
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[char]);
+}
+
+function money(value) {
+  return Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function buildOrderMessage(order) {
+  const items = Array.isArray(order.items) ? order.items : [];
+  const itemLines = items.map((item) => {
+    const name = String(item.name || "Produto").slice(0, 160);
+    const quantity = Math.max(1, Number(item.quantity || 1));
+    const total = money(item.total);
+    const variation = item.variation ? " (" + String(item.variation).slice(0, 120) + ")" : "";
+    const observations = item.observations ? " | Obs.: " + String(item.observations).slice(0, 300) : "";
+    return "- " + name + variation + " x" + quantity + " — " + total + observations;
+  });
+  const address = order.deliveryType === "entrega"
+    ? String(order.address || "Endereço não informado").slice(0, 500)
+    : "Retirada";
+  return [
+    "NOVO PEDIDO — ARRUDA'S CHOCOLATES",
+    "Pedido: " + String(order.orderCode || "—"),
+    "Cliente: " + String(order.customerName || "Não informado").slice(0, 160),
+    "Telefone: " + String(order.phone || "Não informado").slice(0, 40),
+    "Valor: " + money(order.total),
+    "Entrega: " + (order.deliveryType === "entrega" ? "Entrega" : "Retirada"),
+    "Endereço: " + address,
+    "",
+    "ITENS:",
+    ...(itemLines.length ? itemLines : ["- Não informado"]),
+    "",
+    "Observações do pedido: " + String(order.observations || "Nenhuma").slice(0, 1000),
+  ].join("\n");
+}
+
+function createNewOrderNotifier(options = {}) {
+  const env = options.env || process.env;
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const logger = options.logger || console;
+
+  async function sendEmail(order, message) {
+    if (String(env.NEW_ORDER_EMAIL_ENABLED ?? "true").toLowerCase() === "false") {
+      logger.info("[NewOrder] email_skipped reason=disabled order=" + order.orderCode);
+      return { skipped: true, reason: "disabled" };
+    }
+    if (!env.RESEND_API_KEY) {
+      logger.warn("[NewOrder] email_skipped reason=missing_resend_api_key order=" + order.orderCode);
+      return { skipped: true, reason: "missing_api_key" };
+    }
+    const from = env.RESEND_FROM || "Arruda's Chocolates <contato@arrudaschocolates.com.br>";
+    const html = "<!doctype html><html lang=\"pt-BR\"><meta charset=\"utf-8\"><body style=\"font-family:Arial,sans-serif;color:#23140d;background:#faf6f2;padding:24px\"><main style=\"max-width:640px;margin:auto;background:#fff;padding:24px;border-radius:12px\"><h1>Novo pedido recebido</h1><pre style=\"white-space:pre-wrap;font:14px/1.6 Arial,sans-serif\">" + escapeHtml(message) + "</pre></main></body></html>";
+    const response = await fetchImpl("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from,
+        to: [DEFAULT_EMAIL],
+        subject: "Novo pedido " + order.orderCode + " | Arruda's Chocolates",
+        text: message,
+        html,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error("Resend HTTP " + response.status + ": " + String(result.message || "falha no envio").slice(0, 180));
+    logger.info("[NewOrder] email_sent order=" + order.orderCode);
+    return { sent: true };
+  }
+
+  async function sendWhatsApp(order, message) {
+    const enabled = String(env.NEW_ORDER_WHATSAPP_ENABLED || "false").toLowerCase() === "true";
+    const webhookUrl = String(env.NEW_ORDER_WHATSAPP_WEBHOOK_URL || "").trim();
+    const fallbackMessage = "Novo pedido " + order.orderCode + " — " + money(order.total) + ". Consulte o painel da Arruda's Chocolates.";
+    const fallbackLink = "https://wa.me/" + DEFAULT_WHATSAPP + "?text=" + encodeURIComponent(fallbackMessage);
+
+    if (!enabled || !webhookUrl) {
+      logger.info("[NewOrder] whatsapp_fallback order=" + order.orderCode + " reason=" + (!enabled ? "disabled" : "webhook_not_configured") + " link=" + fallbackLink);
+      return { fallback: true, link: fallbackLink };
+    }
+
+    let url;
+    try { url = new URL(webhookUrl); } catch { throw new Error("NEW_ORDER_WHATSAPP_WEBHOOK_URL inválida"); }
+    if (url.protocol !== "https:") throw new Error("Webhook WhatsApp exige HTTPS");
+
+    const headers = { "Content-Type": "application/json" };
+    if (env.NEW_ORDER_WHATSAPP_WEBHOOK_TOKEN) {
+      headers.Authorization = "Bearer " + env.NEW_ORDER_WHATSAPP_WEBHOOK_TOKEN;
+    }
+    const response = await fetchImpl(url.toString(), {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        to: DEFAULT_WHATSAPP,
+        phone: DEFAULT_WHATSAPP,
+        message,
+        orderCode: order.orderCode,
+        event: "new_order",
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw new Error("WhatsApp webhook HTTP " + response.status);
+    logger.info("[NewOrder] whatsapp_sent order=" + order.orderCode);
+    return { sent: true };
+  }
+
+  function notify(order) {
+    const key = String(order?.orderId || order?.orderCode || "").trim();
+    if (!key) return Promise.resolve({ skipped: true, reason: "missing_order_identity" });
+    if (sentOrders.has(key)) return sentOrders.get(key);
+
+    const message = buildOrderMessage(order);
+    const task = Promise.allSettled([
+      sendEmail(order, message),
+      sendWhatsApp(order, message),
+    ]).then((results) => {
+      for (const [index, result] of results.entries()) {
+        if (result.status === "rejected") {
+          logger.error("[NewOrder] channel_failed channel=" + (index === 0 ? "email" : "whatsapp") +
+            " order=" + String(order.orderCode || key).slice(0, 40) +
+            " error=" + String(result.reason?.message || "unknown").slice(0, 180));
+          if (index === 1) {
+            const link = "https://wa.me/" + DEFAULT_WHATSAPP + "?text=" +
+              encodeURIComponent("Novo pedido " + String(order.orderCode || key) + " — " + money(order.total));
+            logger.warn("[NewOrder] whatsapp_manual_fallback order=" + String(order.orderCode || key).slice(0, 40) + " link=" + link);
+          }
+        }
+      }
+      return { orderKey: key, channels: results.map((result) => result.status) };
+    });
+    sentOrders.set(key, task);
+    return task;
+  }
+
+  return { notify, buildOrderMessage };
+}
+
+module.exports = { createNewOrderNotifier, buildOrderMessage };
