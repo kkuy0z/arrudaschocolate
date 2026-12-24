@@ -35,6 +35,8 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
     await pool.execute("UPDATE payment_methods SET active=0 WHERE category='cash'");
   });
 
+  const settingsReady = pool.query("CREATE TABLE IF NOT EXISTS payment_settings (id TINYINT UNSIGNED NOT NULL PRIMARY KEY, settings_json JSON NOT NULL, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB").then(async()=>{await pool.execute("INSERT INTO payment_settings(id,settings_json) VALUES(1,?) ON DUPLICATE KEY UPDATE id=id",[JSON.stringify({maxInstallments:6,passFeeToCustomer:false,installmentFeeTable:{}})]);});
+  app.locals.paymentSettingsReady = settingsReady;
   app.locals.paymentMethodsReady = ready;
 
   const adminAllowed = (req, res, next) => {
@@ -63,6 +65,9 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
     active: Boolean(row.active), maxInstallments: Number(row.max_installments || 1),
     notes: row.notes || "",
   });
+
+  app.get("/api/admin/payment-settings", authenticate, adminAllowed, async (_req,res,next)=>{try{await settingsReady;const [[row]]=await pool.execute("SELECT settings_json FROM payment_settings WHERE id=1");res.json(typeof row.settings_json==="string"?JSON.parse(row.settings_json):row.settings_json);}catch(error){next(error);}});
+  app.put("/api/admin/payment-settings", authenticate, adminAllowed, async(req,res,next)=>{try{await settingsReady;const maxInstallments=Number(req.body?.maxInstallments||1),passFeeToCustomer=req.body?.passFeeToCustomer===true,table=req.body?.installmentFeeTable||{};if(!Number.isInteger(maxInstallments)||maxInstallments<1||maxInstallments>12)return res.status(400).json({erro:"O máximo de parcelas deve ser de 1 a 12."});const safeTable={};for(let i=2;i<=maxInstallments;i++){const value=Number(table[String(i)]??0);if(!Number.isFinite(value)||value<0||value>100)return res.status(400).json({erro:"Informe taxas válidas entre 0% e 100%."});safeTable[String(i)]=value;}const settings={maxInstallments,passFeeToCustomer,installmentFeeTable:safeTable};await pool.execute("UPDATE payment_settings SET settings_json=? WHERE id=1",[JSON.stringify(settings)]);res.json(settings);}catch(error){next(error);}});
 
   app.get("/api/payment-methods/active", async (_req, res, next) => {
     try {
