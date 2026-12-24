@@ -540,6 +540,7 @@ module.exports = function registerStorefront(app, pool) {
       await authTablesReady;
       const values = await validateAddress(req.body || {});
       await connection.beginTransaction();
+      await connection.execute("SELECT id FROM clientes WHERE id=? FOR UPDATE", [req.customer.id]);
       const [[duplicate]] = await connection.execute(
         "SELECT id FROM storefront_customer_addresses WHERE cliente_id=? AND cep=? AND LOWER(rua)=LOWER(?) AND LOWER(numero)=LOWER(?) LIMIT 1 FOR UPDATE",
         [req.customer.id, values.cep, values.rua, values.numero]
@@ -556,7 +557,7 @@ module.exports = function registerStorefront(app, pool) {
         [req.customer.id, values.cep, values.rua, values.numero, values.complemento || null, values.bairro, values.cidade, values.uf, principal ? 1 : 0]
       );
       await connection.commit();
-      res.status(201).json({ id: created.insertId, criado: true, principal });
+      res.status(201).json({ id: created.insertId, criado: true, principal, geocodificado: values.geocodificado });
     } catch (error) {
       try { await connection.rollback(); } catch {}
       next(error);
@@ -571,6 +572,7 @@ module.exports = function registerStorefront(app, pool) {
       const id = Number(req.params.id);
       if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ erro: "Endereço inválido." });
       await connection.beginTransaction();
+      await connection.execute("SELECT id FROM clientes WHERE id=? FOR UPDATE", [req.customer.id]);
       const [[owned]] = await connection.execute(
         "SELECT id FROM storefront_customer_addresses WHERE id=? AND cliente_id=? FOR UPDATE",
         [id, req.customer.id]
@@ -588,7 +590,7 @@ module.exports = function registerStorefront(app, pool) {
         [values.cep, values.rua, values.numero, values.complemento || null, values.bairro, values.cidade, values.uf, principal ? 1 : 0, id, req.customer.id]
       );
       await connection.commit();
-      res.json({ atualizado: true, principal });
+      res.json({ atualizado: true, principal, geocodificado: values.geocodificado });
     } catch (error) {
       try { await connection.rollback(); } catch {}
       next(error);
