@@ -490,7 +490,7 @@ module.exports = function registerStorefront(app, pool) {
   });
 
   app.get("/api/storefront/config", (_req, res) => {
-    res.json({ publicKey: publicKey(), paymentsReady: Boolean(accessToken() && publicKey()) });
+    res.json({ publicKey: publicKey(), paymentsReady: mockPaymentMode || Boolean(accessToken() && publicKey()), testMode: mockPaymentMode });
   });
 
   app.get("/api/storefront/cards", customerAuth, async (req, res, next) => {
@@ -613,20 +613,31 @@ module.exports = function registerStorefront(app, pool) {
         : { id: String(body.paymentMethodId || ""), type: "credit_card", token: String(body.cardToken), installments: Math.max(1, Math.min(12, Number(body.installments) || 1)), ...(Number(body.issuerId) ? { issuer_id: Number(body.issuerId) } : {}) };
       if (method === "credito" && !paymentMethod.id) throw Object.assign(new Error("Bandeira do cartão não identificada pelo formulário seguro."), { status: 400 });
 
-      const mpOrder = await mpRequest("/v1/orders", {
-        method: "POST",
-        headers: { "X-Idempotency-Key": crypto.randomUUID() },
-        body: JSON.stringify({
-          type: "online",
-          external_reference: orderCode,
-          total_amount: total.toFixed(2),
-          processing_mode: "automatic",
-          capture_mode: "automatic",
-          transactions: { payments: [{ amount: total.toFixed(2), payment_method: paymentMethod }] },
-          payer,
-          description: "Pedido " + orderCode + " — Arruda's Chocolates",
-        }),
-      });
+      let mpOrder;
+      if (mockPaymentMode) {
+        if (method !== "pix") throw Object.assign(new Error("O ambiente de teste aceita apenas Pix simulado."), { status: 400 });
+        mpOrder = {
+          id: "mock_" + crypto.randomUUID(),
+          status: "created",
+          status_detail: "mock_waiting_payment",
+          transactions: { payments: [{ id: "mockpay_" + crypto.randomUUID(), status: "pending", status_detail: "mock_waiting_payment", payment_method: { id: "pix", type: "bank_transfer" } }] },
+        };
+      } else {
+        mpOrder = await mpRequest("/v1/orders", {
+          method: "POST",
+          headers: { "X-Idempotency-Key": crypto.randomUUID() },
+          body: JSON.stringify({
+            type: "online",
+            external_reference: orderCode,
+            total_amount: total.toFixed(2),
+            processing_mode: "automatic",
+            capture_mode: "automatic",
+            transactions: { payments: [{ amount: total.toFixed(2), payment_method: paymentMethod }] },
+            payer,
+            description: "Pedido " + orderCode + " — Arruda's Chocolates",
+          }),
+        });
+      }
       const payment = mpOrder.transactions?.payments?.[0] || {};
       await pool.execute(
         "UPDATE storefront_payment_attempts SET provider_order_id=?,status=?,status_detail=?,payment_id=?,qr_code=?,qr_code_base64=?,ticket_url=?,raw_response=? WHERE external_reference=?",
@@ -689,6 +700,23 @@ module.exports = function registerStorefront(app, pool) {
     const b = Buffer.from(parts.v1);
     return a.length === b.length && crypto.timingSafeEqual(a, b);
   };
+
+  app.post("/api/storefront/testing/payments/:code/status", customerAuth, async (req, res, next) => {
+    try {
+      if (!mockPaymentMode) return res.status(404).json({ erro: "Rota disponível somente no ambiente de teste." });
+      const status = String(req.body?.status || "");
+      if (!["processed", "rejected"].includes(status)) return res.status(400).json({ erro: "Use processed ou rejected." });
+      const [[attempt]] = await pool.execute("SELECT a.pedido_id,a.metodo,a.amount,a.payment_id,a.external_reference FROM storefront_payment_attempts a WHERE a.external_reference=? AND a.cliente_id=? AND a.provider_order_id LIKE 'mock_%' LIMIT 1", [String(req.params.code), req.customer.id]);
+      if (!attempt) return res.status(404).json({ erro: "Pedido de teste não encontrado." });
+      if (status === "processed") {
+        await settlePayment(attempt.pedido_id, attempt.external_reference, attempt.metodo, attempt.payment_id || "mock-" + attempt.external_reference, Number(attempt.amount));
+        await pool.execute("UPDATE storefront_payment_attempts SET status='processed',status_detail='mock_approved' WHERE external_reference=? AND cliente_id=?", [attempt.external_reference, req.customer.id]);
+      } else {
+        await pool.execute("UPDATE storefront_payment_attempts SET status='rejected',status_detail='mock_rejected' WHERE external_reference=? AND cliente_id=? AND payment_recorded_at IS NULL", [attempt.external_reference, req.customer.id]);
+      }
+      res.json({ simulated: true, status });
+    } catch (error) { next(error); }
+  });
 
   app.post("/api/payments/mercado-pago/webhook", async (req, res, next) => {
     try {
