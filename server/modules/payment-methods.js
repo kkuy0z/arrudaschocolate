@@ -27,7 +27,7 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
     ];
     for (const [name, category, type, provider, active] of seeds) {
       await pool.execute(
-        "INSERT INTO payment_methods(name,category,payment_type,provider,active,max_installments) VALUES(?,?,?,?,?,1) ON DUPLICATE KEY UPDATE category=VALUES(category),payment_type=VALUES(payment_type),provider=VALUES(provider),active=VALUES(active)",
+        "INSERT INTO payment_methods(name,category,payment_type,provider,active,max_installments) VALUES(?,?,?,?,?,1) ON DUPLICATE KEY UPDATE category=VALUES(category),payment_type=VALUES(payment_type),provider=VALUES(provider)",
         [name, category, type, provider, active],
       );
     }
