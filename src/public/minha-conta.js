@@ -1,0 +1,172 @@
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const token = () => localStorage.getItem("arruda_customer_token") || "";
+  const money = value => Number(value || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  const date = value => value ? new Date(value).toLocaleDateString("pt-BR",{dateStyle:"medium"}) : "—";
+  const state = {orders:[],addresses:[],payments:[],selectedOrder:null,profile:null};
+  const steps = [
+    ["Pedido realizado","Compra registrada no sistema."],
+    ["Pagamento pendente ou confirmado","Conforme a forma de pagamento escolhida."],
+    ["Pedido em preparação","A empresa está preparando os produtos."],
+    ["Pedido pronto","Preparação concluída."],
+    ["Saiu para entrega","Pedido encaminhado para entrega."],
+    ["Concluído","Pedido finalizado."]
+  ];
+  const normalize = value => String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replaceAll(" ","_");
+  function authHeaders(){return {"Content-Type":"application/json",...(token()?{Authorization:"Bearer "+token()}:{})};}
+  async function api(url,options={}){
+    const response=await fetch(url,{...options,headers:{...authHeaders(),...(options.headers||{})}});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.erro||"Não foi possível carregar esta informação.");
+    return data;
+  }
+  function setSection(name){
+    document.querySelectorAll(".account-section").forEach(el=>el.classList.toggle("active",el.id==="section-"+name));
+    document.querySelectorAll(".account-nav-item").forEach(el=>el.classList.toggle("active",el.dataset.section===name));
+    document.querySelector(".account-nav-item.active")?.scrollIntoView({block:"nearest",inline:"nearest"});
+    if(name==="tracking"&&state.selectedOrder)renderTracking(state.selectedOrder);
+  }
+  document.querySelectorAll(".account-nav-item").forEach(btn=>btn.addEventListener("click",()=>setSection(btn.dataset.section)));
+  document.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>setSection(btn.dataset.go)));
+  $("overviewTrack")?.addEventListener("click",()=>setSection("tracking"));
+  $("logoutSecurity")?.addEventListener("click",()=>$("logout")?.click());
+
+  function statusLabel(value){return String(value||"Pendente").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());}
+  function statusClass(value){
+    const s=normalize(value);
+    if(["concluido","concluida","entregue","finalizado","finalizada","recebido","processado","processed","aprovado","approved"].includes(s))return "good";
+    if(["cancelado","cancelada","failed","rejected","recusado"].includes(s))return "bad";
+    if(["pendente","pending","created","em_analise"].includes(s))return "wait";
+    return "progress";
+  }
+  function stageFor(order){
+    const s=normalize(order.status);
+    if(["concluido","concluida","entregue","finalizado","finalizada"].includes(s))return 5;
+    if(["saiu_para_entrega","em_entrega","em_transito","a_caminho"].includes(s))return 4;
+    if(["pronto","pedido_pronto","aguardando_entrega"].includes(s))return 3;
+    if(["em_preparacao","preparando","preparo","em_producao"].includes(s))return 2;
+    if(["confirmado","pago","aprovado","approved"].includes(s))return 2;
+    return 1;
+  }
+  function safeText(tag,text,className){
+    const el=document.createElement(tag);if(className)el.className=className;el.textContent=text??"";return el;
+  }
+  async function loadOrders(){
+    const rows=await api("/api/storefront/orders");
+    state.orders=Array.isArray(rows)?rows:[];
+    $("summaryOrders").textContent=String(state.orders.length);
+    const pending=state.orders.filter(o=>!["concluido","concluida","entregue","cancelado","cancelada"].includes(normalize(o.status)));
+    $("summaryPending").textContent=money(pending.reduce((sum,o)=>sum+Math.max(0,Number(o.total)||0),0));
+    const last=state.orders[0];
+    $("summaryLastOrder").textContent=last?"Pedido "+last.codigo:"Nenhum pedido ainda";
+    $("summaryLastStatus").textContent=last?statusLabel(last.status):"—";
+    $("summaryLastStatus").className="status-chip "+(last?statusClass(last.status):"");
+    $("overviewTrack").hidden=!last;
+    if(last){$("overviewTrack").onclick=()=>openOrder(last.codigo);}
+    renderOrders();
+  }
+  function renderOrders(){
+    const host=$("dashboardOrders");host.replaceChildren();
+    if(!state.orders.length){host.append(safeText("p","Você ainda não fez nenhum pedido pelo site. Visite o cardápio para escolher seus chocolates.","empty-state"));return;}
+    state.orders.forEach(order=>{
+      const row=safeText("article","","order-item"),main=safeText("div","","order-main"),side=safeText("div","","order-side");
+      main.append(safeText("strong","Pedido "+order.codigo),safeText("small",date(order.criado_em)+" · "+(order.tipo_entrega==="retirada"?"Retirada":"Entrega")+" · "+statusLabel(order.status)));
+      side.append(safeText("strong",money(order.total),"order-total"));
+      const badge=safeText("span",statusLabel(order.status),"status-chip "+statusClass(order.status));
+      const button=safeText("button","Ver detalhes / acompanhar","inline-action");button.type="button";button.addEventListener("click",()=>openOrder(order.codigo));
+      side.append(badge,button);row.append(main,side);host.append(row);
+    });
+  }
+  async function openOrder(code){
+    setSection("tracking");
+    $("trackingContent").innerHTML='<p class="empty-state">Carregando detalhes do pedido…</p>';
+    try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};renderTracking(state.selectedOrder);}
+    catch(error){$("trackingContent").replaceChildren(safeText("p",error.message,"empty-state"));}
+  }
+  function renderTracking(order){
+    const host=$("trackingContent");host.replaceChildren();
+    const head=safeText("div","","track-head"),headText=safeText("div"),h=safeText("h3","Pedido "+order.codigo),sub=safeText("p",date(order.criado_em)+" · "+statusLabel(order.status),"muted");
+    headText.append(h,sub);head.append(headText,safeText("span",statusLabel(order.status),"status-chip "+statusClass(order.status)));host.append(head);
+    const current=stageFor(order),timeline=safeText("div","","track-timeline");
+    steps.forEach((step,i)=>{const row=safeText("div","","track-step "+(i<current?"done":i===current?"current":"")),dot=safeText("span",i<current?"✓":String(i+1),"track-dot"),copy=safeText("div","","track-copy");copy.append(safeText("strong",step[0]),safeText("small",step[1]));row.append(dot,copy);timeline.append(row);});
+    host.append(timeline);
+    const details=safeText("div","","order-details"),products=safeText("div","","detail-products");
+    products.append(safeText("strong","Produtos"));
+    if(order.itens.length){order.itens.forEach(item=>{const line=safeText("div"),name=safeText("span",(item.quantidade||1)+"× "+item.nome),price=safeText("strong",money(item.total));line.append(name,price);products.append(line);});}
+    else products.append(safeText("p","Os itens deste pedido não estão disponíveis para consulta.","muted"));
+    details.append(products);
+    [["Subtotal",money(order.subtotal)],["Taxa de entrega",money(order.taxa_entrega)],["Valor total",money(order.total)],["Pagamento",statusLabel(order.metodo||"Não informado")],["Situação do pagamento",statusLabel(order.pagamento_status||"Pendente")]].forEach(([k,v])=>{const line=safeText("div","","detail-line");line.append(safeText("span",k),safeText("strong",v));details.append(line);});
+    host.append(details);
+    if(order.ticket_url){const link=safeText("a","Visualizar comprovante / pagamento →","inline-action");link.href=order.ticket_url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);}
+    else if(order.pagamentos?.length){host.append(safeText("p","Pagamento registrado. Guarde o comprovante emitido pelo seu banco ou aplicativo.","muted"));}
+  }
+  async function loadProfile(){
+    const data=await api("/api/storefront/me");state.profile=data.cliente;
+    $("customerName").textContent=(data.cliente.nome||"cliente").split(" ")[0];
+    $("customerEmail").textContent=data.cliente.email||"";
+    $("profileName").value=data.cliente.nome||"";
+    $("profileEmail").value=data.cliente.email||"";
+    $("profilePhone").value=data.cliente.telefone||"";
+  }
+  $("profileForm")?.addEventListener("submit",async event=>{
+    event.preventDefault();const feedback=$("profileFeedback"),button=event.submitter;feedback.textContent="Salvando…";button.disabled=true;
+    try{const data=await api("/api/storefront/me",{method:"PUT",body:JSON.stringify({nome:$("profileName").value.trim(),telefone:$("profilePhone").value.trim()})});state.profile=data.cliente;$("customerName").textContent=(data.cliente.nome||"cliente").split(" ")[0];feedback.textContent="Seus dados foram atualizados.";}
+    catch(error){feedback.textContent=error.message;feedback.classList.add("error");}
+    finally{button.disabled=false;}
+  });
+  async function loadAddresses(){
+    const rows=await api("/api/storefront/addresses");state.addresses=Array.isArray(rows)?rows:[];
+    const host=$("addressList");host.replaceChildren();
+    if(!state.addresses.length){host.append(safeText("p","Você ainda não salvou nenhum endereço de entrega.","empty-state"));return;}
+    state.addresses.forEach(a=>{
+      const card=safeText("article","","address-card"),title=safeText("h3","Endereço"+(a.principal?" principal":""));if(a.principal)title.append(safeText("span","Principal","primary-tag"));
+      const address=[a.rua+", "+a.numero,a.complemento,a.bairro,a.cidade+" / "+a.uf,"CEP "+a.cep].filter(Boolean).join(" · ");
+      card.append(title,safeText("p",address));
+      const actions=safeText("div","","address-actions");
+      [["Editar",()=>editAddress(a)],["Definir principal",()=>setPrimary(a.id)],["Excluir",()=>deleteAddress(a.id,"delete")]].forEach(([label,fn])=>{const b=safeText("button",label,label==="Excluir"?"delete":"");b.type="button";if(label==="Definir principal"&&a.principal)b.disabled=true;b.addEventListener("click",fn);actions.append(b);});
+      card.append(actions);host.append(card);
+    });
+  }
+  function editAddress(a){
+    $("addressId").value=a.id;$("addressCep").value=a.cep;$("addressStreet").value=a.rua;$("addressNumber").value=a.numero;$("addressComplement").value=a.complemento||"";$("addressDistrict").value=a.bairro;$("addressCity").value=a.cidade;$("addressState").value=a.uf;$("addressPrimary").checked=Boolean(a.principal);$("addressForm").hidden=false;$("addressForm").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  $("addAddress")?.addEventListener("click",()=>{$("addressForm").reset();$("addressId").value="";$("addressForm").hidden=false;$("addressForm").scrollIntoView({behavior:"smooth",block:"start"});});
+  $("cancelAddress")?.addEventListener("click",()=>{$("addressForm").hidden=true;});
+  $("addressForm")?.addEventListener("submit",async event=>{
+    event.preventDefault();const id=$("addressId").value;const body={cep:$("addressCep").value,rua:$("addressStreet").value,numero:$("addressNumber").value,complemento:$("addressComplement").value,bairro:$("addressDistrict").value,cidade:$("addressCity").value,uf:$("addressState").value,principal:$("addressPrimary").checked};
+    try{await api(id?"/api/storefront/addresses/"+id:"/api/storefront/addresses",{method:id?"PUT":"POST",body:JSON.stringify(body)});$("addressFeedback").textContent="Endereço salvo com sucesso.";$("addressForm").hidden=true;await loadAddresses();}
+    catch(error){$("addressFeedback").textContent=error.message;$("addressFeedback").classList.add("error");}
+  });
+  async function setPrimary(id){try{await api("/api/storefront/addresses/"+id+"/primary",{method:"PATCH"});await loadAddresses();}catch(e){alert(e.message);}}
+  async function deleteAddress(id){if(!confirm("Deseja excluir este endereço?"))return;try{await api("/api/storefront/addresses/"+id,{method:"DELETE"});await loadAddresses();}catch(e){alert(e.message);}}
+  async function loadPayments(){
+    const rows=await api("/api/storefront/payments");state.payments=Array.isArray(rows)?rows:[];
+    const pending=state.payments.filter(p=>!["processed","approved","recebido","paid"].includes(normalize(p.status)));
+    const amount=pending.reduce((sum,p)=>sum+Number(p.amount||0),0);$("paymentsPending").textContent=money(amount);
+    const host=$("paymentsList");host.replaceChildren();
+    if(!state.payments.length){host.append(safeText("p","Nenhum pagamento registrado até agora.","empty-state"));return;}
+    state.payments.forEach(p=>{
+      const row=safeText("div","","payment-row"),left=safeText("div"),right=safeText("div","","payment-right");
+      left.append(safeText("strong","Pedido "+(p.codigo||p.external_reference)),safeText("small",date(p.criado_em||p.pedido_criado_em)+" · "+String(p.metodo||"").toUpperCase()+" · "+statusLabel(p.status)));
+      right.append(safeText("strong",money(p.amount)),safeText("span",statusLabel(p.status),"status-chip "+statusClass(p.status)));
+      if(p.ticket_url){const a=safeText("a","Comprovante / pagamento","inline-action");a.href=p.ticket_url;a.target="_blank";a.rel="noopener noreferrer";right.append(a);}
+      else if(!["processed","approved","recebido","paid"].includes(normalize(p.status)))right.append(safeText("small","Aguardando confirmação"));
+      row.append(left,right);host.append(row);
+    });
+  }
+  async function refresh(){
+    if(!$("accountArea")||$("accountArea").hidden||!token())return;
+    try{await Promise.all([loadOrders(),loadProfile(),loadAddresses(),loadPayments()]);}
+    catch(error){console.error("Painel do cliente:",error);if(error.message.toLowerCase().includes("sessão"))$("trackingContent").textContent=error.message;}
+  }
+  function boot(){
+    const area=$("accountArea");if(!area)return;
+    const observer=new MutationObserver(()=>{if(!area.hidden){observer.disconnect();refresh();}});
+    observer.observe(area,{attributes:true,attributeFilter:["hidden"]});
+    if(!area.hidden)refresh();
+    $("addressCep")?.addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,8);if(v.length>5)v=v.slice(0,5)+"-"+v.slice(5);e.target.value=v;});
+    $("addressState")?.addEventListener("input",e=>e.target.value=e.target.value.replace(/[^a-z]/gi,"").toUpperCase().slice(0,2));
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
