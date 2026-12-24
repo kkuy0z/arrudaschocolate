@@ -19,9 +19,8 @@ CREATE TABLE IF NOT EXISTS payment_methods (
 INSERT INTO payment_methods(name,category,payment_type,provider,active,max_installments)
 VALUES
  ('Pix Online','pix','ONLINE','mercadopago',1,1),
- ('Cartão de Crédito Online','credit','ONLINE','mercadopago',0,1),
- ('Dinheiro na Entrega / Retirada','cash','OFFLINE','manual',1,1),
- ('Cartão na Entrega / Retirada','debit','OFFLINE','manual',1,1)
+ ('Cartão de Crédito Online','credit','ONLINE','mercadopago',1,6),
+ ('Cartão de Débito Online','debit','ONLINE','mercadopago',1,1)
 ON DUPLICATE KEY UPDATE
  category=VALUES(category),payment_type=VALUES(payment_type),provider=VALUES(provider);
 
