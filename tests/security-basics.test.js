@@ -80,7 +80,7 @@ test("modo de pagamento simulado não pode iniciar em produção", () => {
   assert.match(storefront, /PAYMENT_MODE === "mock" && process\.env\.NODE_ENV === "production"/);
   assert.match(storefront, /testing\/payments\/:code\/status/);
   assert.match(storefront, /testMode: mockPaymentMode/);
-  assert.ok(fs.existsSync(path.join(root, "scripts/test-storefront-flow.js")));
+  assert.ok(fs.existsSync(path.join(root, "scripts/integration-storefront-flow.js")));
 });
 
 test("comando de smoke test de produção está disponível", () => {
