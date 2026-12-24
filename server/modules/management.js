@@ -121,7 +121,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
    if(terminal.includes(current.status)){await connection.rollback();return res.status(409).json({erro:'Pedido encerrado; o status não pode ser reaberto.'})}
    await connection.execute('UPDATE pedidos SET status=? WHERE id=?',[status,req.params.id]);
    await connection.commit();
-    if(current.cliente_email){const base=String(process.env.BASE_URL||'https://arrudaschocolates.com.br').replace(/\\/+$/,'');notifyOrderStatus({to:current.cliente_email,customerName:current.cliente_nome,orderCode:current.codigo,total:current.total,status,accountUrl:base+'/minha-conta.html'});}
+    if(current.cliente_email){const base=String(process.env.BASE_URL||'https://arrudaschocolates.com.br').replace(/\/+$/,'');notifyOrderStatus({to:current.cliente_email,customerName:current.cliente_nome,orderCode:current.codigo,total:current.total,status,accountUrl:base+'/minha-conta.html'});}
     res.json({mensagem:'Status atualizado.',unchanged:false});
   }catch(error){await connection.rollback();throw error}finally{connection.release()}
  }));
