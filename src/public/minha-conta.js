@@ -16,7 +16,22 @@
   const normalize = value => String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replaceAll(" ","_");
   function authHeaders(){return {"Content-Type":"application/json",...(token()?{Authorization:"Bearer "+token()}:{})};}
   async function api(url,options={}){
-    const response=await fetch(url,{...options,headers:{...authHeaders(),...(options.headers||{})}});
+    const method=String(options.method||"GET").toUpperCase();
+    const execute=async()=>{
+      const controller=new AbortController();
+      const timeout=window.setTimeout(()=>controller.abort(),12000);
+      try{
+        const response=await fetch(url,{...options,signal:options.signal||controller.signal,headers:{...authHeaders(),...(options.headers||{})}});
+        if(method==="GET"&&response.status>=500)throw new Error("Servidor temporariamente indisponível.");
+        return response;
+      }finally{window.clearTimeout(timeout);}
+    };
+    let response;
+    try{
+      response=method==="GET"&&window.ArrudaPerformance
+        ? await window.ArrudaPerformance.retryRequest(execute,{delaySeconds:5})
+        : await execute();
+    }catch(error){throw new Error(error.name==="AbortError"?"A conexão demorou mais que o esperado. Tente novamente.":error.message||"Falha de conexão.");}
     const data=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(data.erro||"Não foi possível carregar esta informação.");
     return data;
@@ -119,8 +134,7 @@
     catch(error){feedback.textContent=error.message;feedback.classList.add("error");}
     finally{button.disabled=false;}
   });
-  async function loadAddresses(){
-    const rows=await api("/api/storefront/addresses");state.addresses=Array.isArray(rows)?rows:[];
+  function renderAddresses(){
     const host=$("addressList");host.replaceChildren();
     if(!state.addresses.length){host.append(safeText("p","Você ainda não salvou nenhum endereço de entrega.","empty-state"));return;}
     state.addresses.forEach(a=>{
@@ -132,6 +146,10 @@
       card.append(actions);host.append(card);
     });
   }
+  async function loadAddresses(){
+    const rows=await api("/api/storefront/addresses");state.addresses=Array.isArray(rows)?rows:[];
+    renderAddresses();
+  }
   function editAddress(a){
     $("addressId").value=a.id;$("addressCep").value=a.cep;$("addressStreet").value=a.rua;$("addressNumber").value=a.numero;$("addressComplement").value=a.complemento||"";$("addressDistrict").value=a.bairro;$("addressCity").value=a.cidade;$("addressState").value=a.uf;$("addressPrimary").checked=Boolean(a.principal);$("addressForm").hidden=false;$("addressForm").scrollIntoView({behavior:"smooth",block:"start"});
   }
@@ -142,7 +160,22 @@
     try{await api(id?"/api/storefront/addresses/"+id:"/api/storefront/addresses",{method:id?"PUT":"POST",body:JSON.stringify(body)});$("addressFeedback").textContent="Endereço salvo com sucesso.";$("addressForm").hidden=true;await loadAddresses();}
     catch(error){$("addressFeedback").textContent=error.message;$("addressFeedback").classList.add("error");}
   });
-  async function setPrimary(id){try{await api("/api/storefront/addresses/"+id+"/primary",{method:"PATCH"});await loadAddresses();}catch(e){alert(e.message);}}
+  async function setPrimary(id){
+    const previous=state.addresses.map(address=>({...address}));
+    if(!state.addresses.some(address=>String(address.id)===String(id)))return;
+    state.addresses=state.addresses.map(address=>({...address,principal:String(address.id)===String(id)}));
+    renderAddresses();
+    const feedback=$("addressFeedback");if(feedback){feedback.textContent="Atualizando endereço principal…";feedback.classList.remove("error");}
+    try{
+      await api("/api/storefront/addresses/"+id+"/primary",{method:"PATCH"});
+      if(feedback)feedback.textContent="Endereço principal atualizado.";
+      window.ArrudaPerformance?.toast("Endereço principal atualizado.");
+    }catch(error){
+      state.addresses=previous;renderAddresses();
+      if(feedback){feedback.textContent="Não foi possível atualizar. A alteração foi revertida.";feedback.classList.add("error");}
+      window.ArrudaPerformance?.toast("Não foi possível salvar. Sua alteração foi revertida.","Tentar agora",()=>setPrimary(id));
+    }
+  }
   async function deleteAddress(id){if(!confirm("Deseja excluir este endereço?"))return;try{await api("/api/storefront/addresses/"+id,{method:"DELETE"});await loadAddresses();}catch(e){alert(e.message);}}
   async function loadPayments(){
     const rows=await api("/api/storefront/payments");state.payments=Array.isArray(rows)?rows:[];
@@ -161,8 +194,15 @@
   }
   async function refresh(){
     if(!$("accountArea")||$("accountArea").hidden||!token())return;
+    const skeleton='<div class="ac-skeleton ac-skeleton-line"></div><div class="ac-skeleton ac-skeleton-line short"></div><div class="ac-skeleton ac-skeleton-line"></div>';
+    ["dashboardOrders","addressList","paymentsList","trackingContent"].forEach(id=>{const host=$(id);if(host&&!host.childElementCount)host.innerHTML=skeleton;});
+    const finish=window.ArrudaPerformance?.startProgress("Carregando sua conta…");
     try{await Promise.all([loadOrders(),loadProfile(),loadAddresses(),loadPayments()]);}
-    catch(error){console.error("Painel do cliente:",error);if(error.message.toLowerCase().includes("sessão"))$("trackingContent").textContent=error.message;}
+    catch(error){
+      console.error("Painel do cliente:",error);
+      if(error.message.toLowerCase().includes("sessão"))$("trackingContent").textContent=error.message;
+      else window.ArrudaPerformance?.toast("Não foi possível atualizar todos os dados. Você pode continuar navegando.");
+    }finally{finish?.();}
   }
   function boot(){
     const area=$("accountArea");if(!area)return;
