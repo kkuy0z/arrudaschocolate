@@ -115,10 +115,8 @@ function registerPixEmailWebhook(app, pool) {
         "INNER JOIN pedidos p ON p.id=a.pedido_id " +
         "WHERE a.metodo='pix' AND a.status='pending' AND a.confirmed_at IS NULL AND a.payment_recorded_at IS NULL " +
         "AND p.status='pendente' AND a.amount=? AND (a.expires_at IS NULL OR a.expires_at>UTC_TIMESTAMP()) " +
-        "AND a.criado_em<=DATE_ADD(?, INTERVAL 5 MINUTE) " +
-        "AND (a.expires_at IS NULL OR a.expires_at>=DATE_SUB(?, INTERVAL 15 MINUTE)) " +
         "ORDER BY a.id FOR UPDATE",
-        [cents / 100, receivedAt, receivedAt],
+        [cents / 100],
       );
 
       const match = evaluateMatch({
