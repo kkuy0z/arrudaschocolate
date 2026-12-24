@@ -1,22 +1,12 @@
 USE arrudas_chocolates;
 
--- Reaproveita o registro legado se o novo ainda não existir (idempotente).
+-- LEGACY MIGRATION DEPRECATED.
+-- The checkout now accepts online payments exclusively through Mercado Pago.
+-- Keep this compatibility file safe if a deployment script still references it.
 UPDATE payment_methods
-SET name='Pix Nubank PJ'
-WHERE category='pix' AND name='Pix Online'
-  AND NOT EXISTS (
-    SELECT 1 FROM (SELECT id FROM payment_methods WHERE name='Pix Nubank PJ') AS existing_pix
-  );
+SET name='Pix Online',payment_type='ONLINE',provider='mercadopago',active=1,max_installments=1
+WHERE name='Pix Nubank PJ' AND category='pix'
+  AND NOT EXISTS(SELECT 1 FROM (SELECT id FROM payment_methods WHERE name='Pix Online') AS existing_pix);
 
--- Apenas Pix Nubank PJ fica ativo; cartões online Mercado Pago ficam desativados.
-UPDATE payment_methods
-SET payment_type='ONLINE', provider='manual', active=0
-WHERE category='pix';
-
-UPDATE payment_methods
-SET payment_type='ONLINE', provider='manual', active=1
-WHERE name='Pix Nubank PJ' AND category='pix';
-
-UPDATE payment_methods
-SET active=0
-WHERE category='credit' AND provider='mercadopago';
+UPDATE payment_methods SET active=0 WHERE category='pix' AND name<>'Pix Online';
+UPDATE payment_methods SET active=0 WHERE payment_type='OFFLINE' OR provider='manual' OR category='cash';
