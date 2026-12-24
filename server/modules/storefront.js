@@ -641,7 +641,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
   app.get("/api/storefront/orders", customerAuth, async (req, res, next) => {
     try {
       const [orders] = await pool.execute(
-        `SELECT p.id,p.codigo,p.status,COALESCE(p.fulfillment_status,CASE WHEN p.status='pronto' THEN 'pronto' WHEN p.status='saiu_entrega' THEN 'saiu_para_entrega' WHEN p.status='concluido' THEN 'entregue' ELSE 'em_preparo' END) AS fulfillment_status,DATE_FORMAT(p.fulfillment_updated_at,'%Y-%m-%dT%H:%i:%sZ') AS fulfillment_updated_at,p.total,p.subtotal,p.taxa_entrega,p.tipo_entrega,p.criado_em,
+        `SELECT p.id,p.codigo,p.status,COALESCE(p.fulfillment_status,CASE WHEN p.status='pronto' THEN 'pronto' WHEN p.status='saiu_entrega' THEN 'saiu_para_entrega' WHEN p.status='concluido' THEN 'entregue' WHEN p.status='cancelado' THEN 'cancelado' ELSE 'em_preparo' END) AS fulfillment_status,DATE_FORMAT(p.fulfillment_updated_at,'%Y-%m-%dT%H:%i:%sZ') AS fulfillment_updated_at,p.total,p.subtotal,p.taxa_entrega,p.tipo_entrega,p.criado_em,
           latest.pagamento_status,latest.metodo
          FROM pedidos p
          LEFT JOIN (
