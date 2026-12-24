@@ -724,10 +724,10 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       await connection.beginTransaction();
       const [[order]] = await connection.execute(
         `SELECT p.id,p.status AS order_status,a.id AS attempt_id,a.status AS payment_status,
-          a.confirmed_at,a.payment_recorded_at,pm.provider
+          a.confirmed_at,a.payment_recorded_at,
+          (SELECT COUNT(*) FROM pagamentos pg WHERE pg.pedido_id=p.id) AS payment_records
          FROM pedidos p
          LEFT JOIN storefront_payment_attempts a ON a.pedido_id=p.id AND a.cliente_id=p.cliente_id
-         LEFT JOIN payment_methods pm ON pm.id=a.payment_method_id
          WHERE p.codigo=? AND p.cliente_id=?
          ORDER BY a.id DESC LIMIT 1 FOR UPDATE`,
         [String(req.params.code), req.customer.id]
@@ -740,10 +740,10 @@ module.exports = function registerStorefront(app, pool, authenticate) {
         await connection.rollback();
         return res.status(409).json({ erro: "Este pedido não pode mais ser cancelado pelo site. Entre em contato com a loja." });
       }
-      if (!order.attempt_id || order.provider !== "nubank_pix" ||
-          String(order.payment_status) !== "pending" || order.confirmed_at || order.payment_recorded_at) {
+      if (!order.attempt_id || String(order.payment_status) !== "pending" ||
+          order.confirmed_at || order.payment_recorded_at || Number(order.payment_records) > 0) {
         await connection.rollback();
-        return res.status(409).json({ erro: "O Pix já foi confirmado ou o pagamento não está mais pendente. Entre em contato com a loja." });
+        return res.status(409).json({ erro: "O pagamento não está comprovadamente pendente ou já possui registro financeiro. Entre em contato com a loja." });
       }
       const [paymentUpdate] = await connection.execute(
         "UPDATE storefront_payment_attempts SET status='cancelled',status_detail='customer_cancelled' WHERE id=? AND status='pending' AND confirmed_at IS NULL AND payment_recorded_at IS NULL",
