@@ -122,7 +122,7 @@ module.exports = function registerDeliveryIssues(app, pool, authenticate) {
   app.get("/api/admin/orders/delivery-issues", authenticate, adminAllowed, async (req, res, next) => {
     try {
       const [rows] = await pool.execute(
-        "SELECT id,codigo,cliente_id,cliente_nome,cliente_telefone,cliente_email,total,tipo_entrega,endereco,fulfillment_status,delivery_status,delivery_issue_reason,delivery_issue_note,delivery_issue_opened_at FROM pedidos WHERE delivery_status='delivery_issue' ORDER BY delivery_issue_opened_at ASC LIMIT 200"
+        "SELECT p.id,p.codigo,p.cliente_id,p.criado_em,p.cliente_nome,p.cliente_telefone,p.cliente_email,p.total,p.subtotal,p.taxa_entrega,p.tipo_entrega,p.endereco,p.endereco_rua,p.endereco_numero,p.endereco_complemento,p.endereco_bairro,p.endereco_cep,p.endereco_referencia,p.observacoes,p.fulfillment_status,p.delivery_status,p.delivery_issue_reason,p.delivery_issue_note,p.delivery_issue_opened_at,CASE WHEN EXISTS(SELECT 1 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND (a.confirmed_at IS NOT NULL OR a.payment_recorded_at IS NOT NULL OR a.status IN ('processed','confirmed'))) THEN 'confirmed' ELSE 'pending' END AS pagamento_status,COALESCE((SELECT JSON_ARRAYAGG(JSON_OBJECT('produto_nome',pi.produto_nome,'variacao',pi.variacao,'quantidade',pi.quantidade,'preco_unitario',pi.preco_unitario,'total',pi.total,'observacoes',pi.observacoes)) FROM pedido_itens pi WHERE pi.pedido_id=p.id),JSON_ARRAY()) AS itens FROM pedidos p WHERE p.delivery_status='delivery_issue' ORDER BY p.delivery_issue_opened_at ASC LIMIT 200"
       );
       res.json(rows);
     } catch (error) { next(error); }
