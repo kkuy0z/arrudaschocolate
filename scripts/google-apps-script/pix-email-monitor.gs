@@ -275,6 +275,7 @@ function parsePixEmail(message) {
   }
 
   payerName = payerName
+    .replace(/^voc[eê]\s+recebeu\s+uma\s+transfer[eê]ncia\s+(?:pelo\s+pix\s+)?de\s+/i, "")
     .replace(/\s+(?:e o valor|valor recebido|j[aá] est[aá] dispon[ií]vel).*$/i, "")
     .replace(/[.,;]+$/, "")
     .trim();
