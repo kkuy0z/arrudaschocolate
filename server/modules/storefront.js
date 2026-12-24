@@ -86,12 +86,6 @@ module.exports = function registerStorefront(app, pool) {
 
   const customerLoginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: "draft-7", legacyHeaders: false, message: { erro: "Muitas tentativas. Aguarde alguns minutos." } });
 
-  const issueCustomerToken = (customer) => jwt.sign(
-    { id: Number(customer.id), role: "customer" },
-    secret,
-    { expiresIn: "30d" }
-  );
-
   const ensureMpCustomer = async (customer) => {
     if (customer.mercado_pago_customer_id) return customer.mercado_pago_customer_id;
     const created = await mpRequest("/v1/customers", {
@@ -425,6 +419,7 @@ module.exports = function registerStorefront(app, pool) {
       await connection.execute("DELETE FROM storefront_saved_cards WHERE cliente_id=?", [req.customer.id]);
       await connection.execute("DELETE FROM storefront_customer_auth_methods WHERE cliente_id=?", [req.customer.id]);
       await connection.execute("DELETE FROM storefront_customer_sessions WHERE cliente_id=?", [req.customer.id]);
+      await connection.execute("DELETE FROM storefront_customer_carts WHERE cliente_id=?", [req.customer.id]);
       await connection.execute("DELETE FROM storefront_oauth_codes WHERE cliente_id=?", [req.customer.id]);
       await connection.execute("DELETE FROM storefront_auth_codes WHERE email=?", [customer.email]);
       await connection.execute("DELETE FROM storefront_account_deletion_codes WHERE cliente_id=?", [req.customer.id]);
@@ -703,10 +698,20 @@ module.exports = function registerStorefront(app, pool) {
       const body = req.body || {};
       const items = Array.isArray(body.itens) ? body.itens : [];
       const delivery = body.tipo_entrega === "retirada" ? "retirada" : "entrega";
-      const address = String(body.endereco || "").trim().slice(0, 1500);
+      let address = String(body.endereco || "").trim().slice(0, 500);
+      await authTablesReady;
+      const savedAddressId = Number(body.endereco_id || 0);
+      if (delivery === "entrega" && Number.isSafeInteger(savedAddressId) && savedAddressId > 0) {
+        const [[savedAddress]] = await pool.execute(
+          "SELECT cep,rua,numero,complemento,bairro,cidade,uf FROM storefront_customer_addresses WHERE id=? AND cliente_id=? LIMIT 1",
+          [savedAddressId, req.customer.id]
+        );
+        if (!savedAddress) return res.status(400).json({ erro: "O endereço selecionado não pertence à sua conta." });
+        address = [savedAddress.rua, savedAddress.numero, savedAddress.complemento, savedAddress.bairro, savedAddress.cidade + "/" + savedAddress.uf, savedAddress.cep].filter(Boolean).join(", ");
+      }
       const method = body.metodo === "credito" ? "credito" : body.metodo === "pix" ? "pix" : "";
       if (!items.length || items.length > 50 || !method) return res.status(400).json({ erro: "Confira os itens e escolha Pix ou cartão." });
-      if (delivery === "entrega" && address.length < 8) return res.status(400).json({ erro: "Informe o endereço completo para entrega." });
+      if (delivery === "entrega" && (address.length < 12 || !/\\d/.test(address))) return res.status(400).json({ erro: "Informe rua, número, bairro, cidade e CEP para a entrega." });
       if (method === "credito" && !String(body.cardToken || "").match(/^[A-Za-z0-9_-]{32,100}$/)) return res.status(400).json({ erro: "Não foi possível tokenizar o cartão." });
       const savedCardId = String(body.savedCardId || "").trim();
       if (savedCardId) {
