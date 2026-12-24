@@ -21,7 +21,7 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `).then(async () => {
     const seeds = [
-      ["Pix Online","pix","ONLINE","manual",1],
+      ["Pix Nubank PJ","pix","ONLINE","manual",1],
       ["Cartão de Crédito Online","credit","ONLINE","mercadopago",0],
       ["Dinheiro na Entrega / Retirada","cash","OFFLINE","manual",1],
       ["Cartão na Entrega / Retirada","debit","OFFLINE","manual",1],
