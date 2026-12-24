@@ -1,3 +1,5 @@
+const { notifyOrderStatus } = require('./email-notifications');
+
 module.exports = function registerManagement(app, pool, autenticar) {
  const asyncRoute = fn => (req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
  const n = v => { const x=Number(v); return Number.isFinite(x)?x:0; };
@@ -112,13 +114,15 @@ module.exports = function registerManagement(app, pool, autenticar) {
   const connection=await pool.getConnection();
   try{
    await connection.beginTransaction();
-   const [[current]]=await connection.execute('SELECT id,status FROM pedidos WHERE id=? FOR UPDATE',[req.params.id]);
+   const [[current]]=await connection.execute('SELECT id,codigo,cliente_nome,cliente_email,total,status FROM pedidos WHERE id=? FOR UPDATE',[req.params.id]);
    if(!current){await connection.rollback();return res.status(404).json({erro:'Pedido não encontrado.'})}
    const terminal=['concluido','cancelado'];
    if(current.status===status){await connection.commit();return res.json({mensagem:'Pedido já estava neste status.',unchanged:true})}
    if(terminal.includes(current.status)){await connection.rollback();return res.status(409).json({erro:'Pedido encerrado; o status não pode ser reaberto.'})}
    await connection.execute('UPDATE pedidos SET status=? WHERE id=?',[status,req.params.id]);
-   await connection.commit();res.json({mensagem:'Status atualizado.',unchanged:false});
+   await connection.commit();
+    if(current.cliente_email){const base=String(process.env.BASE_URL||'https://arrudaschocolates.com.br').replace(/\\/+$/,'');notifyOrderStatus({to:current.cliente_email,customerName:current.cliente_nome,orderCode:current.codigo,total:current.total,status,accountUrl:base+'/minha-conta.html'});}
+    res.json({mensagem:'Status atualizado.',unchanged:false});
   }catch(error){await connection.rollback();throw error}finally{connection.release()}
  }));
   app.post('/api/admin/pedidos/:id/pagamentos',autenticar,asyncRoute(async(req,res)=>{const b=req.body||{},value=Number(b.valor);if(!Number.isFinite(value)||value<=0||value>10000000)return res.status(400).json({erro:'Valor do pagamento inválido.'});const c=await pool.getConnection();try{await c.beginTransaction();const [[order]]=await c.execute('SELECT id,total FROM pedidos WHERE id=? FOR UPDATE',[req.params.id]);if(!order)throw Object.assign(new Error('Pedido não encontrado.'),{status:404});const [[paid]]=await c.execute('SELECT COALESCE(SUM(valor),0) total FROM pagamentos WHERE pedido_id=? AND status="recebido"',[req.params.id]);if(value>Number(order.total)-Number(paid.total)+0.009)throw Object.assign(new Error('O valor informado excede o saldo do pedido.'),{status:400});const [r]=await c.execute('INSERT INTO pagamentos(pedido_id,valor,metodo,referencia) VALUES(?,?,?,?)',[req.params.id,round(value),String(b.metodo||'pix').slice(0,40),String(b.referencia||'').slice(0,190)||null]);await c.commit();res.status(201).json({id:r.insertId})}catch(e){await c.rollback();throw e}finally{c.release()}}));
