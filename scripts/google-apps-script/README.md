@@ -14,8 +14,10 @@ Na conta `lucienejjm@gmail.com`:
 
 1. Abra Gmail → configurações → filtros e endereços bloqueados.
 2. Crie filtro com remetente `todomundo@nubank.com.br`.
-3. Aplique o marcador `NubankPixEntrada`.
+3. Opcionalmente, aplique o marcador `NubankPixEntrada` para organização visual.
 4. Não marque excluir, arquivar ou encaminhar automaticamente.
+
+A busca do Apps Script usa o remetente e a janela dos últimos 90 dias; ela não depende desse marcador nem de palavras específicas no assunto. Isso evita que notificações sejam ignoradas por diferenças no título ou por marcadores aplicados à conversa inteira.
 
 O Apps Script também verifica o remetente e os resultados SPF, DKIM e DMARC. Antes de ativar, confira em uma notificação real que esse é o remetente efetivo. Não amplie a lista para domínios parecidos.
 
@@ -42,6 +44,7 @@ A função cria um gatilho de 1 minuto e substitui gatilhos anteriores de `scanP
 O Gmail aplica marcadores à conversa inteira, não a cada mensagem individual. Portanto:
 
 - `PixProcessado` e `PixRevisaoManual` são apenas indicadores visuais; nunca são usados para excluir uma conversa da busca.
+- A consulta busca mensagens recentes do remetente configurado e verifica no conteúdo se há referência a Pix ou transferência.
 - Cada ID de mensagem é registrado separadamente nas Propriedades do Script.
 - Se uma nova notificação chegar na mesma conversa, ela será examinada mesmo que a conversa já tenha um dos marcadores.
 - Mensagens com falha transitória (401, 429, 5xx ou erro de conexão) não são marcadas como concluídas e serão tentadas novamente.
