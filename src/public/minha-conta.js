@@ -509,7 +509,11 @@
     if(!area.hidden)refresh();
     let accountRefreshTimer=null;
     const syncAccountRefresh=()=>{
-      if(document.hidden||area.hidden){if(accountRefreshTimer){window.clearInterval(accountRefreshTimer);accountRefreshTimer=null;}return;}
+      if(document.hidden||area.hidden){
+        if(accountRefreshTimer){window.clearInterval(accountRefreshTimer);accountRefreshTimer=null;}
+        if(paymentStatusPollTimer){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
+        return;
+      }
       if(!accountRefreshTimer)accountRefreshTimer=window.setInterval(()=>{if(!document.hidden&&!area.hidden){loadOrders().catch(()=>{});loadPayments().catch(()=>{});}},20000);
       if(state.selectedOrder&&!state.realtimeConnected&&!paymentStatusPollTimer)startPaymentStatusPolling(state.selectedOrder.codigo);
     };
