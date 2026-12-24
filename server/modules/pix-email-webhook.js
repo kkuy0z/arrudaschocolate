@@ -165,13 +165,7 @@ function registerPixEmailWebhook(app, pool) {
         error.status = 409;
         throw error;
       }
-      await connection.execute(
-        "UPDATE pix_email_receipts SET status='confirmed',matched_attempt_id=?,processed_at=UTC_TIMESTAMP() WHERE email_message_id=?",
-        [order.attempt_id, messageId],
-      );
-      await connection.commit();
-
-      const [items] = await pool.execute(
+      const [items] = await connection.execute(
         "SELECT produto_nome,quantidade,total FROM pedido_itens WHERE pedido_id=? ORDER BY id",
         [order.pedido_id],
       );
@@ -185,6 +179,11 @@ function registerPixEmailWebhook(app, pool) {
         confirmedBy: "auto:nubank-email",
         confirmedAt: new Date().toISOString(),
       };
+      await connection.execute(
+        "UPDATE pix_email_receipts SET status='confirmed',matched_attempt_id=?,processed_at=UTC_TIMESTAMP() WHERE email_message_id=?",
+        [order.attempt_id, messageId],
+      );
+      await connection.commit();
       if (notification.to) notifyPixConfirmed(notification);
       return res.status(200).json({ processed: true, confirmed: true, order_code: order.codigo });
     } catch (error) {
