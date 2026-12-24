@@ -123,7 +123,7 @@
     [["Subtotal",money(order.subtotal)],["Taxa de entrega",money(order.taxa_entrega)],...(Number(order.fee_amount)>0?[["Taxa de parcelamento",money(order.fee_amount)]]:[]),...(Number(order.installments)>1?[["Parcelas",Number(order.installments)+"x"]]:[]),["Valor total",money(order.total)],["Pagamento",statusLabel(order.metodo||"Não informado")],["Situação do pagamento",statusLabel(order.pagamento_status||"Pendente")]].forEach(([k,v])=>{const line=safeText("div","","detail-line");line.append(safeText("span",k),safeText("strong",v));details.append(line);});
     host.append(details);
     if(order.ticket_url){const link=safeText("a","Visualizar comprovante / pagamento →","inline-action");link.href=order.ticket_url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);}
-    if(order.metodo==="pix"&&order.qr_code&&order.pagamento_status!=="processed"){
+    if(order.metodo==="pix"&&order.qr_code&&!["confirmed","processed","recebido"].includes(normalize(order.pagamento_status))){
       const expired=order.expires_at&&new Date(order.expires_at).getTime()<=Date.now();
       if(!expired){
         const pixBox=safeText("section","","order-pix-payment");
@@ -342,19 +342,19 @@
   function openReceipt(payment){
     const host=$("paymentReceiptContent");host.replaceChildren();
     const title=safeText("h3","Pedido "+(payment.codigo||payment.external_reference||"—"));title.className="receipt-order-code";host.append(title);
-    const rows=[["Data",date(payment.payment_recorded_at||payment.criado_em||payment.pedido_criado_em)],["Forma de pagamento",payment.metodo==="pix"?"Pix":"Cartão de crédito"+(payment.card_last_four?" •••• "+payment.card_last_four:"")],["Valor",money(payment.amount)],["Situação",paymentStatusLabel(payment)],["Identificador",payment.payment_id||payment.external_reference||"—"]];
+    const rows=[["Data",date(payment.confirmed_at||payment.payment_recorded_at||payment.criado_em||payment.pedido_criado_em)],["Forma de pagamento",payment.payment_provider==="nubank_pix"?"Pix Nubank PJ":normalize(payment.metodo)==="credito"?"Cartão de crédito (histórico)":normalize(payment.metodo)==="debito"?"Cartão de débito (histórico)":"Pix (histórico)"],["Valor",money(payment.confirmed_amount||payment.amount)],["Situação",paymentStatusLabel(payment)],["Confirmado por",payment.confirmed_by||"Aguardando confirmação"],["Referência",payment.external_reference||"—"]];
     const details=safeText("div","","receipt-details");
     rows.forEach(([label,value])=>{const line=safeText("div","","receipt-line");line.append(safeText("span",label),safeText("strong",value));details.append(line);});
     host.append(details);
     if(payment.status_detail)host.append(safeText("p","Detalhe: "+statusLabel(payment.status_detail),"muted"));
     if(payment.ticket_url){const link=safeText("a","Abrir comprovante do processador →","inline-action");link.href=payment.ticket_url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);}
-    if(payment.qr_code){const copy=safeText("button","Copiar código Pix","secondary");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);copy.textContent="Código Pix copiado";}catch{copy.textContent="Não foi possível copiar";}});host.append(copy);}
+    if(payment.qr_code&&payment.payment_provider==="nubank_pix"){const qr=safeText("div","","account-pix-qr");qr.style.cssText="display:flex;justify-content:center;margin:14px auto";host.append(qr);loadAccountPixQr(payment.qr_code,qr);const copy=safeText("button","Copiar código Pix","secondary");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);copy.textContent="Código Pix copiado";}catch{copy.textContent="Não foi possível copiar";}});host.append(copy);}
     $("paymentReceiptModal").hidden=false;document.body.classList.add("payment-modal-open");
   }
-  function closePaymentModal(id){const modal=$(id);if(modal)modal.hidden=true;if(!$("addCardModal")?.hidden||!$("paymentReceiptModal")?.hidden) return;document.body.classList.remove("payment-modal-open");}
+  function closePaymentModal(id){const modal=$(id);if(modal)modal.hidden=true;if(!$("paymentReceiptModal")?.hidden)return;document.body.classList.remove("payment-modal-open");}
   async function loadPayments(){
     const rows=await api("/api/storefront/payments");state.payments=Array.isArray(rows)?rows:[];
-    const pending=state.payments.filter(isPendingPayment);
+    const pending=state.payments.filter(p=>isPendingPayment(p)&&p.payment_provider==="nubank_pix");
     const paid=state.payments.filter(isPaidPayment);
     const pendingAmount=pending.reduce((sum,p)=>sum+Number(p.amount||0),0);
     const paidAmount=paid.reduce((sum,p)=>sum+Number(p.amount||0),0);
@@ -373,14 +373,14 @@
     const last=paid[0];$("paymentsLast").textContent=last?"Último pagamento: "+date(last.payment_recorded_at||last.criado_em||last.pedido_criado_em)+" · "+money(last.amount):"Nenhum pagamento confirmado ainda.";
     const host=$("paymentsList");host.replaceChildren();
     if(!state.payments.length){
-      const empty=safeText("div","","payments-empty-state");empty.append(safeText("span","▤","payments-empty-icon"),safeText("strong","Nenhuma movimentação por aqui"),safeText("p","Seus pagamentos via Pix ou cartão e seus comprovantes aparecerão aqui assim que você fizer um pedido."));
+      const empty=safeText("div","","payments-empty-state");empty.append(safeText("span","▤","payments-empty-icon"),safeText("strong","Nenhuma movimentação por aqui"),safeText("p","Seus pagamentos via Pix e comprovantes aparecerão aqui assim que você fizer um pedido."));
       const link=safeText("a","Explorar cardápio","empty-cta");link.href="/cardapio.html";empty.append(link);host.append(empty);return;
     }
     state.payments.forEach(payment=>{
       const row=safeText("article","","payment-row"),left=safeText("div","","payment-row-main"),right=safeText("div","","payment-right");
-      const method=normalize(payment.metodo)==="pix"?"Pix":(payment.payment_method_type==="debit_card"?"Débito":"Crédito")+(payment.card_last_four?" •••• "+payment.card_last_four:"");
+      const method=payment.payment_provider==="nubank_pix"?"Pix Nubank PJ":normalize(payment.metodo)==="credito"?"Cartão de crédito (histórico)":normalize(payment.metodo)==="debito"?"Cartão de débito (histórico)":"Pix (histórico)";
       left.append(safeText("strong","Pedido "+(payment.codigo||payment.external_reference)),safeText("small",date(payment.criado_em||payment.pedido_criado_em)+" · "+method+(Number(payment.installments)>1?" · "+payment.installments+"x":"")+(Number(payment.fee_amount)>0?" · Taxa "+money(payment.fee_amount):"")));
-      right.append(safeText("strong",money(payment.amount)),safeText("span",paymentStatusLabel(payment),"status-chip "+paymentStatusClass(payment)));
+      right.append(safeText("strong",money(payment.confirmed_amount||payment.amount)),safeText("span",paymentStatusLabel(payment),"status-chip "+paymentStatusClass(payment)));
       const receipt=safeText("button","Ver comprovante","inline-action");receipt.type="button";receipt.addEventListener("click",()=>openReceipt(payment));right.append(receipt);
       if(payment.ticket_url){const link=safeText("a","Abrir pagamento","payment-external-link");link.href=payment.ticket_url;link.target="_blank";link.rel="noopener noreferrer";right.append(link);}
       row.append(left,right);host.append(row);
@@ -388,38 +388,15 @@
   }
 
   async function loadPaymentPreference(){
-    const preference=await api("/api/storefront/payment-preference");$("preferredPaymentMethod").value=["credito","debito"].includes(preference.metodo)?preference.metodo:"pix";
+    const select=$("preferredPaymentMethod");
+    if(select){select.value="pix";select.disabled=true;select.closest(".account-card,.settings-card,.payment-preference")?.setAttribute("hidden","");}
+    $("addPaymentCard")?.setAttribute("hidden","");
+    $("cardsList")?.replaceChildren();
+    $("cardsError")?.setAttribute("hidden","");
   }
-  $("preferredPaymentMethod")?.addEventListener("change",async event=>{
-    const select=event.currentTarget,feedback=$("paymentPreferenceFeedback"),previous=select.value;select.disabled=true;feedback.textContent="Salvando preferência…";feedback.classList.remove("error");
-    try{await api("/api/storefront/payment-preference",{method:"PUT",body:JSON.stringify({metodo:select.value})});feedback.textContent="Preferência salva para seus próximos pedidos.";}
-    catch(error){feedback.textContent=error.message;feedback.classList.add("error");select.value=previous==="pix"?"credito":"pix";}
-    finally{select.disabled=false;}
-  });
-
-  let accountMp=null,accountCardForm=null;
-  async function openAddCardModal(){
-    const modal=$("addCardModal"),feedback=$("savedCardFeedback");modal.hidden=false;document.body.classList.add("payment-modal-open");feedback.textContent="Carregando formulário seguro…";
-    try{
-      const config=await api("/api/storefront/config");
-      if(!config.publicKey)throw new Error("Cadastro de cartão ainda não foi habilitado pela loja.");
-      if(typeof MercadoPago==="undefined")throw new Error("O formulário seguro de cartão está indisponível. Atualize a página e tente novamente.");
-      accountMp=accountMp||new MercadoPago(config.publicKey,{locale:"pt-BR"});
-      if(accountCardForm){try{accountCardForm.unmount();}catch{}accountCardForm=null;}
-      $("accountCardEmail").value=state.profile?.email||$("customerEmail").textContent||"";
-      accountCardForm=accountMp.cardForm({amount:"1.00",iframe:true,form:{id:"savedCardForm",cardNumber:{id:"accountCardNumber",placeholder:"Número do cartão"},expirationDate:{id:"accountCardExpiry",placeholder:"MM/AA"},securityCode:{id:"accountCardCvv",placeholder:"CVV"},cardholderName:{id:"accountCardHolder",placeholder:"Nome impresso"},issuer:{id:"accountCardIssuer"},installments:{id:"accountCardInstallments"},identificationType:{id:"accountCardDocType"},identificationNumber:{id:"accountCardDocNumber",placeholder:"CPF"},cardholderEmail:{id:"accountCardEmail"}},callbacks:{onFormMounted:error=>{feedback.textContent=error?"Não foi possível carregar os campos seguros.":"Preencha os dados nos campos protegidos.";},onSubmit:async event=>{event.preventDefault();const button=$("saveAccountCard");button.disabled=true;feedback.textContent="Tokenizando e salvando cartão…";try{const data=accountCardForm.getCardFormData();await api("/api/storefront/cards",{method:"POST",body:JSON.stringify({cardToken:data.token,principal:$("accountCardPrimary").checked})});feedback.textContent="Cartão salvo com segurança.";try{accountCardForm.unmount();}catch{}accountCardForm=null;closePaymentModal("addCardModal");await window.ArrudaReloadSavedCards?.();}catch(error){feedback.textContent=error.message;feedback.classList.add("error");}finally{button.disabled=false;}}}});
-    }catch(error){feedback.textContent=error.message;feedback.classList.add("error");}
-  }
-  $("addPaymentCard")?.addEventListener("click",openAddCardModal);
-  $("cardsList")?.addEventListener("click",async event=>{
-    const button=event.target.closest("[data-card-action]");if(!button)return;const id=button.dataset.cardId;button.disabled=true;$("cardsError").textContent="";
-    try{if(button.dataset.cardAction==="primary")await api("/api/storefront/cards/"+encodeURIComponent(id)+"/primary",{method:"PATCH"});else if(button.dataset.cardAction==="delete"){if(!confirm("Excluir este cartão salvo?")){button.disabled=false;return;}await api("/api/storefront/cards/"+encodeURIComponent(id),{method:"DELETE"});}await window.ArrudaReloadSavedCards?.();}
-    catch(error){$("cardsError").textContent=error.message;button.disabled=false;}
-  });
-  document.querySelectorAll("[data-close-card-modal]").forEach(button=>button.addEventListener("click",()=>{try{accountCardForm?.unmount();}catch{}accountCardForm=null;closePaymentModal("addCardModal");}));
   document.querySelectorAll("[data-close-receipt]").forEach(button=>button.addEventListener("click",()=>closePaymentModal("paymentReceiptModal")));
   $("printPaymentReceipt")?.addEventListener("click",()=>window.print());
-  document.querySelectorAll(".payment-modal-backdrop").forEach(modal=>modal.addEventListener("click",event=>{if(event.target===modal){if(modal.id==="addCardModal"){try{accountCardForm?.unmount();}catch{}accountCardForm=null;}closePaymentModal(modal.id);}}));
+  document.querySelectorAll("#paymentReceiptModal").forEach(modal=>modal.addEventListener("click",event=>{if(event.target===modal)closePaymentModal(modal.id);}));
   async function refresh(){
     if(!$("accountArea")||$("accountArea").hidden)return;
     const skeleton='<div class="ac-skeleton ac-skeleton-line"></div><div class="ac-skeleton ac-skeleton-line short"></div><div class="ac-skeleton ac-skeleton-line"></div>';
