@@ -496,10 +496,16 @@
 
   function redirectAfterAuth(){
     const params=new URLSearchParams(location.search);
-    if(params.get("return")==="checkout"||params.get("redirect")==="checkout") location.replace("/cardapio.html?checkout=1");
+    if(params.get("return")==="checkout"||params.get("redirect")==="checkout") sessionStorage.setItem("arruda_after_auth","checkout");
+    if(sessionStorage.getItem("arruda_after_auth")==="checkout"){
+      sessionStorage.removeItem("arruda_after_auth");
+      location.replace("/cardapio.html?checkout=1");
+    }
   }
+  const initialParams=new URLSearchParams(location.search);
+  if(initialParams.get("return")==="checkout"||initialParams.get("redirect")==="checkout") sessionStorage.setItem("arruda_after_auth","checkout");
   setMode("login");
-  completeGoogleLogin().then(completed=>{if(!completed)loadAccount();});
+  completeGoogleLogin().then(completed=>{if(!completed)loadAccount().then(redirectAfterAuth);});
 })();
 </script>
   <script src="/minha-conta.js?v=20261224-speed-1" defer></script>
