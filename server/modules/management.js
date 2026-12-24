@@ -151,7 +151,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
     }else if(url==='/api/admin/categorias/ordem'&&method==='PUT'){
      if(!Array.isArray(b.ids))throw Object.assign(new Error('Ordem de categorias inválida.'),{status:400});for(let i=0;i<b.ids.length;i++)await c.execute('UPDATE categorias SET ordem=? WHERE id=?',[i,Number(b.ids[i])]);
     }else if(url==='/api/admin/quadro-dados'&&method==='POST'){
-     if(!Array.isArray(b.registros)||b.registros.length>100)throw Object.assign(new Error('Lista de parâmetros inválida.'),{status:400});for(const x of b.registros){if(!/^[a-z0-9_]+$/.test(String(x.chave||''))||x.valor!==null&&!Number.isFinite(Number(x.valor)))throw Object.assign(new Error('Parâmetro inválido.'),{status:400});await c.execute('INSERT INTO quadro_dados(chave,valor) VALUES(?,?) ON DUPLICATE KEY UPDATE valor=VALUES(valor)',[x.chave,x.valor===null?null:Number(x.valor)]);}const [recipeRows]=await c.execute('SELECT id FROM receitas');/* Recálculo consolidado ao final do lote. */
+     if(!Array.isArray(b.registros)||b.registros.length>100)throw Object.assign(new Error('Lista de parâmetros inválida.'),{status:400});for(const x of b.registros){if(!/^[a-z0-9_]+$/.test(String(x.chave||''))||x.valor!==null&&!Number.isFinite(Number(x.valor)))throw Object.assign(new Error('Parâmetro inválido.'),{status:400});await c.execute('INSERT INTO quadro_dados(chave,valor) VALUES(?,?) ON DUPLICATE KEY UPDATE valor=VALUES(valor)',[x.chave,x.valor===null?null:Number(x.valor)]);}/* Recálculo consolidado ao final do lote. */
     }else if((m=url.match(/^\/api\/admin\/insumos\/(\d+)$/))&&method==='DELETE'){
      const [r]=await c.execute('UPDATE insumos SET ativo=0 WHERE id=?',[Number(m[1])]);if(!r.affectedRows)throw Object.assign(new Error('Insumo não encontrado.'),{status:404});
     }else if(url==='/api/admin/insumos'&&method==='POST'){
@@ -197,7 +197,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
    }
    if(needsRecalculation){const [allRecipes]=await c.execute('SELECT id FROM receitas ORDER BY id');for(const recipe of allRecipes)await refreshRecipe(recipe.id,c);
     const [allProducts]=await c.execute('SELECT id FROM produtos');for(const product of allProducts){const pricing=await calculatePricing('produto',product.id,c);await c.execute('UPDATE produtos SET custo_producao=?,preco_sugerido=? WHERE id=?',[pricing.custo_total/Math.max(pricing.rendimento,0.0001),pricing.preco_com_maquineta_imposto,product.id]);}}
-   await c.commit();res.json({mensagem:'Alterações salvas e custos recalculados.',total:results.length,resultados:results});
+   await c.commit();res.json({mensagem:needsRecalculation?'Alterações salvas e custos recalculados.':'Alterações salvas.',total:results.length,resultados:results});
   }catch(error){await c.rollback();throw error}finally{c.release()}
  }));
 
