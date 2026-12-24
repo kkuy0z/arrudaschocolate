@@ -248,3 +248,5 @@ body.payment-modal-open{overflow:hidden}
  #paymentReceiptModal .payment-modal{width:100%!important;max-height:none!important;overflow:visible!important;border:0!important;box-shadow:none!important;padding:18px!important}
  #paymentReceiptModal .payment-modal-close,#paymentReceiptModal .receipt-actions{display:none!important}
 }
+
+.status-chip.neutral{background:#efede9;color:#6e675f}
