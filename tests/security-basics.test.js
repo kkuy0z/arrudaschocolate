@@ -52,3 +52,38 @@ test("páginas de erro e documentos legais estão publicados no frontend", () =>
     assert.ok(fs.existsSync(path.join(root, file)), file + " deve existir");
   }
 });
+
+
+test("exclusão de conta exige autenticação, confirmação OTP e preserva histórico anonimizado", () => {
+  const storefront = read("server/modules/storefront.js");
+  assert.match(storefront, /app\.post\("\/api\/storefront\/account-deletion\/send-code", customerLoginLimiter, customerAuth/);
+  assert.match(storefront, /app\.delete\("\/api\/storefront\/account", customerLoginLimiter, customerAuth/);
+  assert.match(storefront, /confirmacao.*EXCLUIR/);
+  assert.match(storefront, /storefront_account_deletion_codes/);
+  assert.match(storefront, /cliente_nome='Usuário removido'/);
+  assert.match(storefront, /ativo=FALSE/);
+  assert.match(storefront, /status NOT IN \('concluido','cancelado'\)/);
+});
+
+test("métodos de acesso são registrados e podem ser gerenciados", () => {
+  const storefront = read("server/modules/storefront.js");
+  assert.match(storefront, /storefront_customer_auth_methods/);
+  assert.match(storefront, /app\.get\("\/api\/storefront\/auth-methods"/);
+  assert.match(storefront, /app\.delete\("\/api\/storefront\/auth-methods\/:provider"/);
+  const account = read("src/public/minha-conta.html");
+  assert.match(account, /authMethodsList/);
+  assert.doesNotMatch(account, /esqueci minha senha|alterar senha/i);
+});
+
+test("modo de pagamento simulado não pode iniciar em produção", () => {
+  const storefront = read("server/modules/storefront.js");
+  assert.match(storefront, /PAYMENT_MODE === "mock" && process\.env\.NODE_ENV === "production"/);
+  assert.match(storefront, /testing\/payments\/:code\/status/);
+  assert.match(storefront, /testMode: mockPaymentMode/);
+  assert.ok(fs.existsSync(path.join(root, "scripts/test-storefront-flow.js")));
+});
+
+test("comando de smoke test de produção está disponível", () => {
+  const pkg = JSON.parse(read("package.json"));
+  assert.equal(pkg.scripts["smoke:prod"], "node scripts/smoke.js https://arrudaschocolates.com.br");
+});
