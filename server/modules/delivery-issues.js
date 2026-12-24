@@ -34,19 +34,21 @@ module.exports = function registerDeliveryIssues(app, pool, authenticate) {
   const baseUrl = () => String(process.env.BASE_URL || "https://arrudaschocolates.com.br").replace(/\/+$/, "");
 
   async function sendIssueAlert(order, reason, note) {
-    const recipients = String(process.env.ADMIN_EMAILS || "").split(",").map(v => v.trim()).filter(v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
-    if (!recipients.length) { console.warn("[Delivery] issue_alert_skipped reason=no_admin_recipients order=" + order.codigo); return; }
+    const recipients = String(process.env.ADMIN_EMAILS || "").split(",").map(v => v.trim()).filter(v => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v));
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!recipients.length || !apiKey) { console.warn("[Delivery] issue_alert_skipped reason=" + (!recipients.length ? "no_admin_recipients" : "missing_resend_key") + " order=" + order.codigo); return; }
     const labels = { not_arrived: "Pedido não chegou", wrong_address: "Endereço incorreto", missing_items: "Itens faltando", damaged_package: "Embalagem danificada", other: "Outro problema" };
+    const subject = "Ocorrência de entrega · " + order.codigo;
+    const text = ["Uma ocorrência de entrega foi registrada.", "", "Pedido: " + order.codigo, "Cliente: " + String(order.cliente_nome || "Não informado"), "Motivo: " + (labels[reason] || reason), "Observação: " + (note || "Sem observação adicional."), "", "Abra o painel administrativo: " + baseUrl() + "/admin/pedidos.html"].join("\\n");
+    const from = process.env.RESEND_FROM || "Arruda's Chocolates <contato@arrudaschocolates.com.br>";
     try {
-      await sendOrderEmail({
-        to: recipients[0], event: "delivery_issue", status: "delivery_issue",
-        customerName: order.cliente_nome, orderCode: order.codigo, total: order.total,
-        accountUrl: baseUrl() + "/admin/pedidos.html",
-        issueReason: labels[reason] || reason, issueNote: note || "Sem observação adicional."
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST", headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ from, to: recipients, subject, text }),
+        signal: AbortSignal.timeout(10000)
       });
-      for (const recipient of recipients.slice(1)) {
-        await sendOrderEmail({ to: recipient, event: "delivery_issue", status: "delivery_issue", customerName: order.cliente_nome, orderCode: order.codigo, total: order.total, accountUrl: baseUrl() + "/admin/pedidos.html", issueReason: labels[reason] || reason, issueNote: note || "Sem observação adicional." });
-      }
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(String(result.message || result.name || "Resend recusou o alerta.").slice(0, 180));
       console.info("[Delivery] issue_alert_sent order=" + order.codigo);
     } catch (error) {
       console.error("[Delivery] issue_alert_failed order=" + order.codigo + " message=" + String(error.message || "unknown").slice(0, 160));
