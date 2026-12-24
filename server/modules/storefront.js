@@ -2,7 +2,7 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const rateLimit = require("express-rate-limit");
-const { validateAddress } = require("./address-validation");
+const { lookupCep, validateAddress } = require("./address-validation");
 
 const money = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 const emailValid = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -515,6 +515,14 @@ module.exports = function registerStorefront(app, pool) {
       await pool.execute("UPDATE clientes SET nome=?,telefone=? WHERE id=?", [nome, telefone || null, req.customer.id]);
       const [[cliente]] = await pool.execute("SELECT id,nome,email,telefone FROM clientes WHERE id=? LIMIT 1", [req.customer.id]);
       res.json({ cliente });
+    } catch (error) { next(error); }
+  });
+
+  app.get("/api/storefront/cep/:cep", customerAuth, async (req, res, next) => {
+    try {
+      const result = await lookupCep(req.params.cep);
+      res.setHeader("Cache-Control", "private, max-age=3600");
+      res.json(result);
     } catch (error) { next(error); }
   });
 
