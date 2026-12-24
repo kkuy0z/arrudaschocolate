@@ -55,7 +55,14 @@ test("e-mail duplicado é respondido como duplicado sem reprocessar", async () =
   const app = { post: (_path, handler) => { app.handler = handler; } };
   registerPixEmailWebhook(app, { getConnection: async () => connection });
   const req = {
-    body: {},
+    body: {
+      email_message_id: "gmail-message-123",
+      sender_email: "todomundo@nubank.com.br",
+      authentication_results: "mx.google.com; dkim=pass header.d=nubank.com.br; spf=pass smtp.mailfrom=todomundo@nubank.com.br; dmarc=pass header.from=nubank.com.br",
+      amount: "65.00",
+      received_at: "2026-12-24T10:30:00.000Z",
+      payer_name: "Maria Silva"
+    },
     get: name => name === "X-Pix-Email-Secret" ? process.env.PIX_EMAIL_WEBHOOK_SECRET : ""
   };
   const res = {
