@@ -75,11 +75,13 @@ test("métodos de acesso são registrados e podem ser gerenciados", () => {
   assert.doesNotMatch(account, /esqueci minha senha|alterar senha/i);
 });
 
-test("modo de pagamento simulado não pode iniciar em produção", () => {
+test("checkout Pix não expõe liquidação simulada e confirmação manual exige admin", () => {
   const storefront = read("server/modules/storefront.js");
-  assert.match(storefront, /PAYMENT_MODE === "mock" && process\.env\.NODE_ENV === "production"/);
-  assert.match(storefront, /testing\/payments\/:code\/status/);
-  assert.match(storefront, /testMode: mockPaymentMode/);
+  assert.doesNotMatch(storefront, /testing\/payments\/:code\/status/);
+  assert.doesNotMatch(storefront, /mockPaymentMode|PAYMENT_MODE/);
+  assert.match(storefront, /app\.get\("\/api\/admin\/storefront\/payments\/pending",authenticate,adminAllowed/);
+  assert.match(storefront, /app\.post\("\/api\/admin\/storefront\/payments\/:reference\/confirm",authenticate,adminAllowed/);
+  assert.match(storefront, /confirmed_by=\?,confirmed_at=UTC_TIMESTAMP\(\),confirmed_amount=\?/);
   assert.ok(fs.existsSync(path.join(root, "scripts/integration-storefront-flow.js")));
 });
 
