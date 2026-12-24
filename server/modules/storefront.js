@@ -27,7 +27,7 @@ module.exports = function registerStorefront(app, pool) {
     const value = settings.installmentFeeTable?.[String(installments)];
     return Math.max(0, Math.min(100, Number(value === undefined ? process.env.INSTALLMENT_FEE_PERCENT || 0 : value) || 0));
   };
-  const mockPaymentMode = process.env.PAYMENT_MODE === "mock" && process.env.NODE_ENV !== "production";
+
   if (process.env.PAYMENT_MODE === "mock" && process.env.NODE_ENV === "production") throw new Error("PAYMENT_MODE=mock é proibido em NODE_ENV=production.");
 
   const mpRequest = async (url, options = {}) => {
