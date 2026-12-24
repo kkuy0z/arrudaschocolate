@@ -560,7 +560,7 @@ async function loadOrders(){
  deliveryType?.addEventListener('change',syncAddressHint);syncAddressHint();
  ['ordProduct','ordQty','ordFee'].forEach(id=>$(id).addEventListener('input',estimate));$('ordProduct').addEventListener('change',estimate);estimate();
  document.querySelector('[data-open-company-settings]')?.addEventListener('click',e=>{e.preventDefault();open('company');window.setTimeout(()=>document.querySelector('.company-subsection:nth-of-type(3)')?.scrollIntoView({behavior:'smooth',block:'start'}),120)});
- loadChannelSettings().catch(e=>console.warn('Configuração dos canais:',e.message));renderOrders();
+ loadChannelSettings().catch(e=>console.warn('Configuração dos canais:',e.message));renderPixReviewQueue();renderOrders();
 }
 let storefrontOrdersRealtimeTimer=null;
 if(!storefrontOrdersRealtimeTimer){
