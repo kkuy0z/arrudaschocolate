@@ -351,7 +351,7 @@
     if(payment.qr_code){const qr=safeText("div","","account-pix-qr");qr.style.cssText="display:flex;justify-content:center;margin:14px auto";host.append(qr);loadAccountPixQr(payment.qr_code,qr);const copy=safeText("button","Copiar código Pix","secondary");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);copy.textContent="Código Pix copiado";}catch{copy.textContent="Não foi possível copiar";}});host.append(copy);}
     $("paymentReceiptModal").hidden=false;document.body.classList.add("payment-modal-open");
   }
-  function closePaymentModal(id){const modal=$(id);if(modal)modal.hidden=true;if(!$("addCardModal")?.hidden||!$("paymentReceiptModal")?.hidden) return;document.body.classList.remove("payment-modal-open");}
+  function closePaymentModal(id){const modal=$(id);if(modal)modal.hidden=true;if(!$("paymentReceiptModal")?.hidden)return;document.body.classList.remove("payment-modal-open");}
   async function loadPayments(){
     const rows=await api("/api/storefront/payments");state.payments=Array.isArray(rows)?rows:[];
     const pending=state.payments.filter(isPendingPayment);
@@ -373,14 +373,14 @@
     const last=paid[0];$("paymentsLast").textContent=last?"Último pagamento: "+date(last.payment_recorded_at||last.criado_em||last.pedido_criado_em)+" · "+money(last.amount):"Nenhum pagamento confirmado ainda.";
     const host=$("paymentsList");host.replaceChildren();
     if(!state.payments.length){
-      const empty=safeText("div","","payments-empty-state");empty.append(safeText("span","▤","payments-empty-icon"),safeText("strong","Nenhuma movimentação por aqui"),safeText("p","Seus pagamentos via Pix ou cartão e seus comprovantes aparecerão aqui assim que você fizer um pedido."));
+      const empty=safeText("div","","payments-empty-state");empty.append(safeText("span","▤","payments-empty-icon"),safeText("strong","Nenhuma movimentação por aqui"),safeText("p","Seus pagamentos via Pix e comprovantes aparecerão aqui assim que você fizer um pedido."));
       const link=safeText("a","Explorar cardápio","empty-cta");link.href="/cardapio.html";empty.append(link);host.append(empty);return;
     }
     state.payments.forEach(payment=>{
       const row=safeText("article","","payment-row"),left=safeText("div","","payment-row-main"),right=safeText("div","","payment-right");
-      const method=normalize(payment.metodo)==="pix"?"Pix":(payment.payment_method_type==="debit_card"?"Débito":"Crédito")+(payment.card_last_four?" •••• "+payment.card_last_four:"");
+      const method="Pix Nubank PJ";
       left.append(safeText("strong","Pedido "+(payment.codigo||payment.external_reference)),safeText("small",date(payment.criado_em||payment.pedido_criado_em)+" · "+method+(Number(payment.installments)>1?" · "+payment.installments+"x":"")+(Number(payment.fee_amount)>0?" · Taxa "+money(payment.fee_amount):"")));
-      right.append(safeText("strong",money(payment.amount)),safeText("span",paymentStatusLabel(payment),"status-chip "+paymentStatusClass(payment)));
+      right.append(safeText("strong",money(payment.confirmed_amount||payment.amount)),safeText("span",paymentStatusLabel(payment),"status-chip "+paymentStatusClass(payment)));
       const receipt=safeText("button","Ver comprovante","inline-action");receipt.type="button";receipt.addEventListener("click",()=>openReceipt(payment));right.append(receipt);
       if(payment.ticket_url){const link=safeText("a","Abrir pagamento","payment-external-link");link.href=payment.ticket_url;link.target="_blank";link.rel="noopener noreferrer";right.append(link);}
       row.append(left,right);host.append(row);
@@ -396,7 +396,7 @@
   }
   document.querySelectorAll("[data-close-receipt]").forEach(button=>button.addEventListener("click",()=>closePaymentModal("paymentReceiptModal")));
   $("printPaymentReceipt")?.addEventListener("click",()=>window.print());
-  document.querySelectorAll(".payment-modal-backdrop").forEach(modal=>modal.addEventListener("click",event=>{if(event.target===modal){if(modal.id==="addCardModal"){try{accountCardForm?.unmount();}catch{}accountCardForm=null;}closePaymentModal(modal.id);}}));
+  document.querySelectorAll("#paymentReceiptModal").forEach(modal=>modal.addEventListener("click",event=>{if(event.target===modal)closePaymentModal(modal.id);}));
   async function refresh(){
     if(!$("accountArea")||$("accountArea").hidden)return;
     const skeleton='<div class="ac-skeleton ac-skeleton-line"></div><div class="ac-skeleton ac-skeleton-line short"></div><div class="ac-skeleton ac-skeleton-line"></div>';
