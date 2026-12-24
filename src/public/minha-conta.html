@@ -281,6 +281,7 @@
           <label class="form-field"><span>Número do cartão</span><div id="accountCardNumber" class="mp-secure-field" aria-label="Número do cartão"></div></label>
           <div class="payment-card-fields"><label class="form-field"><span>Validade</span><div id="accountCardExpiry" class="mp-secure-field"></div></label><label class="form-field"><span>CVV</span><div id="accountCardCvv" class="mp-secure-field"></div></label></div>
           <label class="form-field"><span>Nome do titular</span><input id="accountCardHolder" autocomplete="cc-name" maxlength="100" required placeholder="Como está no cartão"></label>
+          <input id="accountCardEmail" type="hidden" autocomplete="email">
           <div class="payment-card-fields"><label class="form-field"><span>Tipo de documento</span><select id="accountCardDocType"></select></label><label class="form-field"><span>CPF</span><input id="accountCardDocNumber" inputmode="numeric" autocomplete="off" maxlength="14" required placeholder="000.000.000-00"></label></div>
           <label class="check-field"><input id="accountCardPrimary" type="checkbox" checked> Definir como cartão principal</label>
           <p id="savedCardFeedback" class="feedback" role="status" aria-live="polite"></p>
@@ -437,29 +438,26 @@
 
   function renderCards(cards) {
     const host = $("cardsList");
-    if (!cards.length) { host.innerHTML = '<p class="muted">Nenhum cartão salvo nesta conta.</p>'; return; }
+    if (!cards.length) { host.innerHTML = '<p class="muted">Nenhum cartão salvo. Adicione um cartão no checkout ou por aqui.</p>'; return; }
     host.replaceChildren();
     cards.forEach(card => {
-      const row=document.createElement("div"); row.className="card-row";
-      const copy=document.createElement("div"); copy.className="card-copy";
-      const title=document.createElement("strong"); title.textContent=(card.bandeira||"Cartão")+" ···· "+(card.ultimos_quatro||"----");
-      const expiry=document.createElement("small"); expiry.textContent="Validade "+(card.validade||"—");
+      const row=document.createElement("div");row.className="card-row payment-saved-card";
+      const copy=document.createElement("div");copy.className="card-copy";
+      const title=document.createElement("strong");title.textContent=(card.bandeira||"Cartão")+"  •••• "+(card.ultimos_quatro||"----");
+      const expiry=document.createElement("small");expiry.textContent="Validade "+(card.validade||"—");
       copy.append(title,expiry);
-      const remove=document.createElement("button"); remove.className="danger"; remove.type="button"; remove.textContent="Excluir";
-      remove.addEventListener("click",async()=>{
-        if(!confirm("Excluir este cartão salvo?")) return;
-        remove.disabled=true;
-        try { await request("/api/storefront/cards/"+encodeURIComponent(card.id),{method:"DELETE"}); await loadCards(); }
-        catch(error) { $("cardsError").textContent=error.message; remove.disabled=false; }
-      });
-      row.append(copy,remove); host.append(row);
+      const actions=document.createElement("div");actions.className="saved-card-actions";
+      if(card.principal){const primary=document.createElement("span");primary.className="primary-tag";primary.textContent="Principal";actions.append(primary);}
+      else {const makePrimary=document.createElement("button");makePrimary.type="button";makePrimary.className="inline-action";makePrimary.textContent="Definir como principal";makePrimary.dataset.cardAction="primary";makePrimary.dataset.cardId=card.id;actions.append(makePrimary);}
+      const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Excluir";remove.dataset.cardAction="delete";remove.dataset.cardId=card.id;actions.append(remove);
+      row.append(copy,actions);host.append(row);
     });
   }
-
   async function loadCards() {
     const cards=await request("/api/storefront/cards");
     renderCards(Array.isArray(cards)?cards:[]);
   }
+  window.ArrudaReloadSavedCards=loadCards;
 
   async function loadOrders() {
     const orders=await request("/api/storefront/orders");
