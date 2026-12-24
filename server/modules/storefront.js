@@ -98,8 +98,11 @@ module.exports = function registerStorefront(app, pool) {
   const smtpCommand = async (socket, command, expected) => {
     socket.write(command + "\r\n");
     const response = await smtpRead(socket);
-    const code = Number(response.slice(-5, -2));
-    if (expected && !expected.includes(code)) throw new Error("Resposta SMTP inesperada (" + code + ").");
+    const finalLine = response.trimEnd().split(/\r?\n/).at(-1) || "";
+    const statusMatch = finalLine.match(/^(\\d{3})[ -]/);
+    const code = statusMatch ? Number(statusMatch[1]) : NaN;
+    if (!Number.isFinite(code)) throw new Error("Resposta SMTP inválida.");
+    if (expected && !expected.includes(code)) throw new Error("Servidor SMTP respondeu com código " + code + ".");
     return response;
   };
   const sendOtpEmail = async (email, code) => {
