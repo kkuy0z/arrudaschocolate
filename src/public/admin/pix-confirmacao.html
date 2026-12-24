@@ -40,13 +40,21 @@ async function api(url,options={}){
 }
 function render(){
  const query=$("search").value.trim().toLocaleLowerCase("pt-BR");
- const rows=payments.filter(p=>[p.codigo,p.cliente_nome,p.cliente_email,p.external_reference,p.amount].some(v=>String(v??"").toLocaleLowerCase("pt-BR").includes(query)));
+ const normalized=query.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const amountText=query.replace(/r\$\s*/i,"").replace(/\s/g,"");
+ const amountNormalized=amountText.includes(",")?amountText.replace(/\./g,"").replace(",","."):amountText;
+ const amountCents=/^\d+(?:\.\d{1,2})?$/.test(amountNormalized)?Math.round(Number(amountNormalized)*100):null;
+ const rows=payments.filter(p=>{
+  const fields=[p.codigo,p.cliente_nome,p.cliente_email,p.external_reference].map(value=>String(value??"").toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,""));
+  const amountMatches=amountCents!==null&&Math.round(Number(p.amount)*100)===amountCents;
+  return !normalized||fields.some(value=>value.includes(normalized))||amountMatches;
+ });
  $("count").textContent=rows.length+" de "+payments.length+" pagamento(s)";
  if(!rows.length){$("payments").innerHTML='<div class="empty">'+(payments.length?'Nenhum resultado para essa busca.':'Nenhum Pix pendente ou expirado aguardando conferência.')+'</div>';return;}
  $("payments").innerHTML=rows.map(p=>{
   const expired=Number(p.is_expired)===1||p.status==="expired";
   return '<article class="card" data-reference="'+esc(p.external_reference)+'">'+
-   '<div class="card-head"><div><div class="code">Pedido '+esc(p.codigo)+'</div><div class="meta">'+esc(p.cliente_nome||"Cliente")+' · '+esc(p.cliente_email||"E-mail não informado")+'<br>Criado em '+esc(date(p.criado_em))+'</div></div><span class="status '+(expired?'expired':'')+'">'+(expired?'Pix expirado · exige revisão':'Aguardando conferência')+'</span></div>'+
+   '<div class="card-head"><div><div class="code">Pedido '+esc(p.codigo)+'</div><div class="meta">'+esc(p.cliente_nome||"Cliente")+' · '+esc(p.cliente_email||"E-mail não informado")+'<br>Criado em '+esc(date(p.criado_em))+"<br>Expira em "+esc(date(p.expires_at))+'</div></div><span class="status '+(expired?'expired':'')+'">'+(expired?'Pix expirado · exige revisão':'Aguardando conferência')+'</span></div>'+
    '<div class="amount">'+money(p.amount)+'</div><div class="reference">Referência Pix: '+esc(p.external_reference)+'</div>'+
    '<form class="confirm-form" data-confirm-form>'+
     '<div class="field"><label>Valor efetivamente recebido (R$)</label><input name="confirmed_amount" type="number" min="0.01" step="0.01" inputmode="decimal" required value="'+Number(p.amount).toFixed(2)+'"></div>'+
@@ -70,6 +78,11 @@ $("payments").addEventListener("submit",async event=>{
  const payload={confirmed_amount:data.get("confirmed_amount"),observation:data.get("observation"),statement_reviewed:data.get("statement_reviewed")==="on",review_expired:data.get("review_expired")==="on"};
  if(!payload.statement_reviewed){feedback.textContent="É obrigatório confirmar a conferência do extrato.";return;}
  if((payload.review_expired||card.querySelector(".status.expired"))&&!String(payload.observation||"").trim()){feedback.textContent="Registre uma observação para revisar Pix expirado.";return;}
+ const orderCode=card.querySelector(".code")?.textContent||"Pedido";
+ const customer=card.querySelector(".meta")?.textContent||"Cliente";
+ const expected=card.querySelector(".amount")?.textContent||"Valor do pedido";
+ const reviewText=["REVISÃO FINAL DO PIX",orderCode,customer,"Valor esperado: "+expected,"Valor informado no extrato: "+money(payload.confirmed_amount),"Referência: "+reference,"","Confirma que localizou o crédito no extrato Nubank PJ e que os valores correspondem exatamente?"].join("\n");
+ if(!window.confirm(reviewText))return;
  button.disabled=true;feedback.style.color="var(--muted)";feedback.textContent="Registrando confirmação…";
  try{await api("/api/admin/storefront/payments/"+encodeURIComponent(reference)+"/confirm",{method:"POST",body:JSON.stringify(payload)});feedback.style.color="var(--green)";feedback.textContent="Confirmação registrada. Envio do e-mail ao cliente iniciado.";await load();}
  catch(error){feedback.style.color="var(--red)";feedback.textContent=(error.status===409?"Conflito (409): ":"")+error.message;button.disabled=false;}
