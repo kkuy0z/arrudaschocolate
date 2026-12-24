@@ -91,8 +91,8 @@ module.exports = function registerManagement(app, pool, autenticar) {
  app.delete('/api/admin/produtos/composicao/:itemId',autenticar,asyncRoute(async(req,res)=>{await pool.execute('DELETE FROM produto_composicoes WHERE id=?',[req.params.itemId]);res.json({mensagem:'Componente removido.'})}));
 
  // API operacional independente do estado financeiro.
- const fulfillmentStatuses=['em_preparo','pronto','saiu_para_entrega','entregue'];
- const fulfillmentExpression="COALESCE(p.fulfillment_status,CASE WHEN p.status='pronto' THEN 'pronto' WHEN p.status='saiu_entrega' THEN 'saiu_para_entrega' WHEN p.status='concluido' THEN 'entregue' ELSE 'em_preparo' END)";
+ const fulfillmentStatuses=['em_preparo','pronto','saiu_para_entrega','entregue','cancelado'];
+ const fulfillmentExpression="COALESCE(p.fulfillment_status,CASE WHEN p.status='pronto' THEN 'pronto' WHEN p.status='saiu_entrega' THEN 'saiu_para_entrega' WHEN p.status='concluido' THEN 'entregue' WHEN p.status='cancelado' THEN 'cancelado' ELSE 'em_preparo' END)";
  app.get('/api/admin/orders',autenticar,asyncRoute(async(req,res)=>{
   const search=String(req.query.busca||'').trim().slice(0,100);
   const requestedStatus=String(req.query.status||'').trim();
@@ -124,9 +124,12 @@ module.exports = function registerManagement(app, pool, autenticar) {
    await connection.beginTransaction();
    const [[current]]=await connection.execute('SELECT id,fulfillment_status FROM pedidos WHERE id=? FOR UPDATE',[id]);
    if(!current){await connection.rollback();return res.status(404).json({erro:'Pedido não encontrado.'});}
+   if(['cancelado','entregue'].includes(String(current.fulfillment_status||''))&&current.fulfillment_status!==status){await connection.rollback();return res.status(409).json({erro:'Pedido encerrado; o andamento não pode ser reaberto.'});}
    await connection.execute('UPDATE pedidos SET fulfillment_status=?,fulfillment_updated_at=UTC_TIMESTAMP() WHERE id=?',[status,id]);
    const [[updated]]=await connection.execute("SELECT fulfillment_status,DATE_FORMAT(fulfillment_updated_at,'%Y-%m-%dT%H:%i:%sZ') AS fulfillment_updated_at FROM pedidos WHERE id=?",[id]);
    await connection.commit();
+   const [[order]]=await pool.execute('SELECT id,codigo,cliente_id FROM pedidos WHERE id=? LIMIT 1',[id]);
+   app.locals.publishOrderUpdate?.({type:'order:updated',customerId:order?.cliente_id,order:{id,codigo:order?.codigo,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at}});
    res.json({id,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at,unchanged:current.fulfillment_status===status});
   }catch(error){try{await connection.rollback()}catch{}throw error}finally{connection.release()}
  }));
@@ -155,13 +158,15 @@ module.exports = function registerManagement(app, pool, autenticar) {
   const connection=await pool.getConnection();
   try{
    await connection.beginTransaction();
-   const [[current]]=await connection.execute('SELECT id,codigo,cliente_nome,cliente_email,total,status FROM pedidos WHERE id=? FOR UPDATE',[req.params.id]);
+   const [[current]]=await connection.execute('SELECT id,codigo,cliente_id,cliente_nome,cliente_email,total,status FROM pedidos WHERE id=? FOR UPDATE',[req.params.id]);
    if(!current){await connection.rollback();return res.status(404).json({erro:'Pedido não encontrado.'})}
    const terminal=['concluido','cancelado'];
    if(current.status===status){await connection.commit();return res.json({mensagem:'Pedido já estava neste status.',unchanged:true})}
    if(terminal.includes(current.status)){await connection.rollback();return res.status(409).json({erro:'Pedido encerrado; o status não pode ser reaberto.'})}
-   await connection.execute('UPDATE pedidos SET status=? WHERE id=?',[status,req.params.id]);
+   const fulfillmentStatus=({pendente:'em_preparo',confirmado:'em_preparo',em_producao:'em_preparo',pronto:'pronto',saiu_entrega:'saiu_para_entrega',concluido:'entregue',cancelado:'cancelado'})[status];
+   await connection.execute('UPDATE pedidos SET status=?,fulfillment_status=?,fulfillment_updated_at=UTC_TIMESTAMP() WHERE id=?',[status,fulfillmentStatus,req.params.id]);
    await connection.commit();
+   app.locals.publishOrderUpdate?.({type:'order:updated',customerId:current.cliente_id,order:{id:current.id,codigo:current.codigo,fulfillment_status:fulfillmentStatus}});
     if(current.cliente_email){const base=String(process.env.BASE_URL||'https://arrudaschocolates.com.br').replace(/\/+$/,'');notifyOrderStatus({to:current.cliente_email,customerName:current.cliente_nome,orderCode:current.codigo,total:current.total,status,accountUrl:base+'/minha-conta.html'});}
     res.json({mensagem:'Status atualizado.',unchanged:false});
   }catch(error){await connection.rollback();throw error}finally{connection.release()}

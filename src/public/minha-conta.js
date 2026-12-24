@@ -63,11 +63,11 @@
     return "progress";
   }
   function stageFor(order){
-    const s=normalize(order.status);
+    const s=normalize(order.fulfillment_status||order.status);
     if(["concluido","concluida","entregue","finalizado","finalizada"].includes(s))return 5;
     if(["saiu_para_entrega","em_entrega","em_transito","a_caminho"].includes(s))return 4;
     if(["pronto","pedido_pronto","aguardando_entrega"].includes(s))return 3;
-    if(["em_preparacao","preparando","preparo","em_producao"].includes(s))return 2;
+    if(["em_preparo","em_preparacao","preparando","preparo","em_producao"].includes(s))return 2;
     if(["confirmado","pago","aprovado","approved"].includes(s))return 2;
     return 1;
   }
@@ -78,14 +78,14 @@
     const rows=await api("/api/storefront/orders");
     state.orders=Array.isArray(rows)?rows:[];
     $("summaryOrders").textContent=String(state.orders.length);
-    const pending=state.orders.filter(o=>!["concluido","concluida","entregue","cancelado","cancelada"].includes(normalize(o.status)));
+    const pending=state.orders.filter(o=>!["concluido","concluida","entregue","cancelado","cancelada"].includes(normalize(o.fulfillment_status||o.status)));
     $("summaryPending").textContent=money(pending.reduce((sum,o)=>sum+Math.max(0,Number(o.total)||0),0));
     const last=state.orders[0];
     $("summaryLastEmpty").hidden=Boolean(last);
     $("summaryLastFilled").hidden=!last;
     if(last){$("summaryLastOrder").textContent="Pedido "+last.codigo;}
-    $("summaryLastStatus").textContent=last?statusLabel(last.status):"—";
-    $("summaryLastStatus").className="status-chip "+(last?statusClass(last.status):"");
+    $("summaryLastStatus").textContent=last?statusLabel(last.fulfillment_status||last.status):"—";
+    $("summaryLastStatus").className="status-chip "+(last?statusClass(last.fulfillment_status||last.status):"");
     $("overviewTrack").hidden=!last;
     if(last){$("overviewTrack").onclick=()=>openOrder(last.codigo);}
     renderOrders();
@@ -101,11 +101,11 @@
     if(!state.orders.length){const empty=safeText("div","","orders-empty-state");empty.append(safeText("p","Você ainda não fez nenhum pedido pelo site. Explore o cardápio e escolha seus doces favoritos.","empty-state"));const link=safeText("a","Ver cardápio","empty-cta");link.href="/cardapio.html";empty.append(link);host.append(empty);return;}
     state.orders.forEach(order=>{
       const row=safeText("article","","order-item"),main=safeText("div","","order-main"),side=safeText("div","","order-side");
-      const paid=isPaymentConfirmed(order);
-      main.append(safeText("strong","Pedido "+order.codigo),safeText("small",date(order.criado_em)+" · "+(order.tipo_entrega==="retirada"?"Retirada":"Entrega")+" · "+statusLabel(order.status)));
+      const paid=isPaymentConfirmed(order),operationalStatus=order.fulfillment_status||order.status;
+      main.append(safeText("strong","Pedido "+order.codigo),safeText("small",date(order.criado_em)+" · "+(order.tipo_entrega==="retirada"?"Retirada":"Entrega")+" · "+statusLabel(operationalStatus)));
       main.append(safeText("small",paid?"Pix efetuado — pagamento confirmado": "Pagamento: "+statusLabel(order.pagamento_status||"Pendente"),"muted"));
       side.append(safeText("strong",money(order.total),"order-total"));
-      const badge=safeText("span",statusLabel(order.status),"status-chip "+statusClass(order.status));
+      const badge=safeText("span",statusLabel(operationalStatus),"status-chip "+statusClass(operationalStatus));
       const button=safeText("button","Ver detalhes / acompanhar","inline-action");button.type="button";button.addEventListener("click",()=>openOrder(order.codigo));
       side.append(badge,button);row.append(main,side);host.append(row);
     });
@@ -114,7 +114,7 @@
     if(paymentStatusPollTimer){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
     setSection("tracking");
     $("trackingContent").innerHTML='<p class="empty-state">Carregando detalhes do pedido…</p>';
-    try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};renderTracking(state.selectedOrder);startPaymentStatusPolling(code);}
+    try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};renderTracking(state.selectedOrder);if(!state.realtimeConnected)startPaymentStatusPolling(code);}
     catch(error){$("trackingContent").replaceChildren(safeText("p",error.message,"empty-state"));}
   }
   function startPaymentStatusPolling(code){
@@ -126,17 +126,18 @@
         const updated={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};
         state.selectedOrder=updated;
         const index=state.orders.findIndex(item=>item.codigo===code);
-        if(index>=0)state.orders[index]={...state.orders[index],status:updated.status,pagamento_status:updated.pagamento_status,confirmed_at:updated.confirmed_at};
+        if(index>=0)state.orders[index]={...state.orders[index],status:updated.status,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at,pagamento_status:updated.pagamento_status,confirmed_at:updated.confirmed_at};
         renderOrders();
         renderTracking(updated);
-        if(isPaymentConfirmed(updated)||["cancelled","expired","failed","rejected"].includes(normalize(updated.pagamento_status))){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
+        if(["entregue","cancelado","cancelada"].includes(normalize(updated.fulfillment_status||updated.status))){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
       }catch(error){/* Mantém a tela atual e tenta novamente no próximo ciclo. */}
     },8000);
   }
   function renderTracking(order){
     if(pixCountdownTimer){window.clearInterval(pixCountdownTimer);pixCountdownTimer=null;}
     const host=$("trackingContent");host.replaceChildren();
-    const head=safeText("div","","track-head"),headText=safeText("div","","track-head-main"),h=safeText("h3","Pedido "+order.codigo),sub=safeText("p",date(order.criado_em)+" · "+statusLabel(order.status),"muted"),headBadge=safeText("span",statusLabel(order.status),"status-chip track-status-chip "+statusClass(order.status));
+    const operationalStatus=order.fulfillment_status||order.status;
+    const head=safeText("div","","track-head"),headText=safeText("div","","track-head-main"),h=safeText("h3","Pedido "+order.codigo),sub=safeText("p",date(order.criado_em)+" · "+statusLabel(operationalStatus),"muted"),headBadge=safeText("span",statusLabel(operationalStatus),"status-chip track-status-chip "+statusClass(operationalStatus));
     headText.append(h,sub);head.append(headText,headBadge);host.append(head);
     const canCancelOrder=normalize(order.status)==="pendente"&&normalize(order.pagamento_status)==="pending";
     if(canCancelOrder){
@@ -174,7 +175,7 @@
     const isPaid=isPaymentConfirmed(order);
     const paymentNotice=safeText("section","","order-pix-payment");
     paymentNotice.setAttribute("role","status");paymentNotice.setAttribute("aria-live","polite");
-    if(isPaid){paymentNotice.append(safeText("strong","Pix efetuado — pagamento confirmado!"),safeText("p","Recebemos a confirmação do seu Pix. Seu pedido está confirmado e seguirá para preparação.","muted"));host.append(paymentNotice);}
+    if(isPaid){paymentNotice.append(safeText("strong","Pix efetuado — pagamento confirmado!"),safeText("p","Recebemos a confirmação do seu Pix. Acompanhe abaixo o andamento da preparação e da entrega.","muted"));host.append(paymentNotice);}
     else if(order.metodo==="pix"&&paymentStatus==="pending"){paymentNotice.append(safeText("strong","Pix aguardando confirmação"),safeText("p","Assim que o recebimento for identificado, esta página será atualizada automaticamente.","muted"));host.append(paymentNotice);}
     if(order.metodo==="pix"&&order.qr_code&&!isPaid&&paymentStatus==="pending"){
       const pixBox=safeText("section","","order-pix-payment");pixBox.style.cssText="box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden";
@@ -466,8 +467,30 @@
   document.querySelectorAll("[data-close-receipt]").forEach(button=>button.addEventListener("click",()=>closePaymentModal("paymentReceiptModal")));
   $("printPaymentReceipt")?.addEventListener("click",()=>window.print());
   document.querySelectorAll("#paymentReceiptModal").forEach(modal=>modal.addEventListener("click",event=>{if(event.target===modal)closePaymentModal(modal.id);}));
+  let orderRealtimeSocket=null;
+  function connectOrderRealtime(){
+    const area=$("accountArea");
+    if(!area||area.hidden||orderRealtimeSocket&&[WebSocket.CONNECTING,WebSocket.OPEN].includes(orderRealtimeSocket.readyState))return;
+    const scheme=location.protocol==="https:"?"wss:":"ws:";
+    const socket=new WebSocket(scheme+"//"+location.host+"/ws");
+    orderRealtimeSocket=socket;
+    state.realtimeConnected=false;
+    socket.addEventListener("open",()=>{state.realtimeConnected=true;if(paymentStatusPollTimer){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null}});
+    socket.addEventListener("message",async event=>{
+      let message;try{message=JSON.parse(event.data)}catch{return}
+      if(!["order:updated","order:created"].includes(message.type))return;
+      loadOrders().catch(()=>{});
+      const code=message.order?.codigo;
+      if(state.selectedOrder&&code===state.selectedOrder.codigo){
+        try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};renderTracking(state.selectedOrder)}catch{}
+      }
+    });
+    socket.addEventListener("close",()=>{if(orderRealtimeSocket===socket)orderRealtimeSocket=null;state.realtimeConnected=false;if(state.selectedOrder)startPaymentStatusPolling(state.selectedOrder.codigo);if(!$("accountArea")?.hidden)window.setTimeout(connectOrderRealtime,3000)});
+    socket.addEventListener("error",()=>socket.close());
+  }
   async function refresh(){
     if(!$("accountArea")||$("accountArea").hidden)return;
+    connectOrderRealtime();
     const skeleton='<div class="ac-skeleton ac-skeleton-line"></div><div class="ac-skeleton ac-skeleton-line short"></div><div class="ac-skeleton ac-skeleton-line"></div>';
     ["dashboardOrders","addressList","paymentsList","trackingContent"].forEach(id=>{const host=$(id);if(host)host.innerHTML=skeleton;});
     const finish=window.ArrudaPerformance?.startProgress("Carregando sua conta…");
