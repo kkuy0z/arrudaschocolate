@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { evaluateMatch, secretIsValid, senderIsNubank, authenticationIsValid, toCents } = require("../server/modules/pix-email-webhook");
+const { evaluateMatch, secretIsValid, senderIsNubank, authenticationIsValid, toCents, registerPixEmailWebhook } = require("../server/modules/pix-email-webhook");
 
 const base = {
   attempt_id: 10,
@@ -35,24 +35,52 @@ test("não confirma quando dois pedidos possuem o mesmo valor", () => {
   assert.equal(result.reason, "ambiguous_amount_multiple_orders");
 });
 
-test("e-mail duplicado é protegido pela chave primária email_message_id", async () => {
-  const seen = new Set();
-  const insertReceipt = async id => {
-    if (seen.has(id)) {
-      const error = new Error("duplicate");
-      error.code = "ER_DUP_ENTRY";
-      throw error;
+test("e-mail duplicado é respondido como duplicado sem reprocessar", async () => {
+  process.env.PIX_EMAIL_WEBHOOK_SECRET = "s".repeat(48);
+  let insertAttempts = 0;
+  const connection = {
+    beginTransaction: async () => {},
+    rollback: async () => {},
+    release: () => {},
+    execute: async sql => {
+      if (sql.startsWith("INSERT INTO pix_email_receipts")) {
+        insertAttempts += 1;
+        const error = new Error("duplicate");
+        error.code = "ER_DUP_ENTRY";
+        throw error;
+      }
+      throw new Error("SQL inesperado");
     }
-    seen.add(id);
   };
-  await insertReceipt("gmail-message-123");
-  await assert.rejects(() => insertReceipt("gmail-message-123"), error => error.code === "ER_DUP_ENTRY");
-  assert.equal(seen.size, 1);
+  const app = { post: (_path, handler) => { app.handler = handler; } };
+  registerPixEmailWebhook(app, { getConnection: async () => connection });
+  const req = {
+    body: {},
+    get: name => name === "X-Pix-Email-Secret" ? process.env.PIX_EMAIL_WEBHOOK_SECRET : ""
+  };
+  const res = {
+    statusCode: 200,
+    status(code) { this.statusCode = code; return this; },
+    json(body) { this.body = body; return this; }
+  };
+  await app.handler(req, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.duplicate, true);
+  assert.equal(insertAttempts, 1);
 });
 
-test("secret inválido é recusado", () => {
-  assert.equal(secretIsValid("incorreto", "a".repeat(48)), false);
-  assert.equal(secretIsValid("a".repeat(48), "a".repeat(48)), true);
+test("secret inválido retorna HTTP 401", async () => {
+  process.env.PIX_EMAIL_WEBHOOK_SECRET = "s".repeat(48);
+  const app = { post: (_path, handler) => { app.handler = handler; } };
+  registerPixEmailWebhook(app, { getConnection: async () => { throw new Error("não deveria acessar o banco"); } });
+  const req = { body: {}, get: () => "x".repeat(48) };
+  const res = {
+    statusCode: 200,
+    status(code) { this.statusCode = code; return this; },
+    json(body) { this.body = body; return this; }
+  };
+  await app.handler(req, res);
+  assert.equal(res.statusCode, 401);
 });
 
 test("valida remetente e autenticação alinhados ao domínio Nubank", () => {
