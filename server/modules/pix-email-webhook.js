@@ -25,7 +25,8 @@ function senderIsNubank(sender) {
 }
 
 function authenticationIsValid(results) {
-  const value = String(results || "").toLowerCase();
+  const value = String(results || "").trim().toLowerCase();
+  if (!value.startsWith("mx.google.com;")) return false;
   const dkim = /dkim=pass[^;]*\bheader\.d=nubank\.com\.br\b/.test(value);
   const spf = /spf=pass[^;]*\bsmtp\.mailfrom=[^;\s]*@nubank\.com\.br\b/.test(value);
   const dmarc = /dmarc=pass[^;]*\bheader\.from=nubank\.com\.br\b/.test(value);
