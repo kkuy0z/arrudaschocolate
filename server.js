@@ -325,7 +325,7 @@ app.delete("/api/admin/categorias/:id", autenticar, async (req, res, next) => {
 app.get("/api/admin/produtos", autenticar, async (_req, res, next) => {
   try {
     const [rows] = await pool.execute(
-      `SELECT p.*, c.nome AS categoria_nome FROM produtos p
+      `SELECT p.*, c.nome AS categoria_nome, c.ativa AS categoria_ativa FROM produtos p
        LEFT JOIN categorias c ON c.id = p.categoria_id ORDER BY p.criado_em DESC`,
     );
     res.json(rows);
@@ -356,6 +356,7 @@ app.post("/api/admin/produtos", autenticar, async (req, res, next) => {
         Boolean(req.body.destaque),
         Number(req.body.ordem || 0),
         Boolean(req.body.aceita_encomenda),
+        Boolean(req.body.unitario),
       ],
     );
     res
@@ -386,6 +387,7 @@ app.put("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
         Boolean(req.body.destaque),
         Number(req.body.ordem || 0),
         Boolean(req.body.aceita_encomenda),
+        Boolean(req.body.unitario),
         Number(req.params.id),
       ],
     );
