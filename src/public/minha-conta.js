@@ -348,7 +348,7 @@
     host.append(details);
     if(payment.status_detail)host.append(safeText("p","Detalhe: "+statusLabel(payment.status_detail),"muted"));
     if(payment.ticket_url){const link=safeText("a","Abrir comprovante do processador →","inline-action");link.href=payment.ticket_url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);}
-    if(payment.qr_code){const qr=safeText("div","","account-pix-qr");qr.style.cssText="display:flex;justify-content:center;margin:14px auto";host.append(qr);loadAccountPixQr(payment.qr_code,qr);const copy=safeText("button","Copiar código Pix","secondary");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);copy.textContent="Código Pix copiado";}catch{copy.textContent="Não foi possível copiar";}});host.append(copy);}
+    if(payment.qr_code&&payment.payment_provider==="nubank_pix"&&!isPaidPayment(payment)){const qr=safeText("div","","account-pix-qr");qr.style.cssText="display:flex;justify-content:center;margin:14px auto";host.append(qr);loadAccountPixQr(payment.qr_code,qr);const copy=safeText("button","Copiar código Pix","secondary");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);copy.textContent="Código Pix copiado";}catch{copy.textContent="Não foi possível copiar";}});host.append(copy);}
     $("paymentReceiptModal").hidden=false;document.body.classList.add("payment-modal-open");
   }
   function closePaymentModal(id){const modal=$(id);if(modal)modal.hidden=true;if(!$("paymentReceiptModal")?.hidden)return;document.body.classList.remove("payment-modal-open");}
