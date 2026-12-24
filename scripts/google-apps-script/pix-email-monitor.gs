@@ -255,12 +255,12 @@ function parsePixEmail(message) {
   // No modelo de aviso recebido observado: o nome vem imediatamente antes
   // de "e o valor já está disponível na sua conta Nu Empresas".
   const receivedNotice = normalizedBody.match(
-    /([A-ZÀ-Ú][A-ZÀ-Ú\\s.'-]{2,90}?)\\s+e\\s+o\\s+valor\\s+j[aá]\\s+est[aá]\\s+dispon[ií]vel\\s+na\\s+sua\\s+conta\\s+Nu\\s+Empresas/i
+    /([A-ZÀ-Ú][A-ZÀ-Ú\s.'-]{2,90}?)\s+e\s+o\s+valor\s+j[aá]\s+est[aá]\s+dispon[ií]vel\s+na\s+sua\s+conta\s+Nu\s+Empresas/i
   );
 
   const payerPatterns = [
-    /(?:pagador|quem enviou|transfer[eê]ncia de)\\s*:?\\s*([A-ZÀ-Ú][A-ZÀ-Ú\\s.'-]{3,90}?)(?=\\s+(?:e o valor|valor recebido|no dia|em\\s+\\d)|[.,;]|$)/i,
-    /(?:de|por)\\s+([A-ZÀ-Ú][A-ZÀ-Ú\\s.'-]{3,90}?)\\s+(?:via|atrav[eé]s|no dia|em\\s+\\d)/i
+    /(?:pagador|quem enviou|transfer[eê]ncia de)\s*:?\s*([A-ZÀ-Ú][A-ZÀ-Ú\s.'-]{3,90}?)(?=\s+(?:e o valor|valor recebido|no dia|em\s+\d)|[.,;]|$)/i,
+    /(?:de|por)\s+([A-ZÀ-Ú][A-ZÀ-Ú\s.'-]{3,90}?)\s+(?:via|atrav[eé]s|no dia|em\s+\d)/i
   ];
 
   let payerName = receivedNotice ? receivedNotice[1].trim() : "";
@@ -275,7 +275,7 @@ function parsePixEmail(message) {
   }
 
   payerName = payerName
-    .replace(/\\s+(?:e o valor|valor recebido|j[aá] est[aá] dispon[ií]vel).*$/i, "")
+    .replace(/\s+(?:e o valor|valor recebido|j[aá] est[aá] dispon[ií]vel).*$/i, "")
     .replace(/[.,;]+$/, "")
     .trim();
 
