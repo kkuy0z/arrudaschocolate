@@ -5,55 +5,53 @@
 - O monitor não consulta o Nubank nem substitui o painel manual. Ele lê mensagens já entregues ao Gmail.
 - A automação só confirma quando existe exatamente uma tentativa Pix pendente, não expirada e com o valor idêntico.
 - Empate, divergência de pagador, data fora da janela ou e-mail sem autenticação SPF/DKIM/DMARC válida vai para revisão manual.
-- O código exige a tabela `pix_email_receipts`. O SQL proposto está em `database/proposals/2026-12-24-pix-email-receipts.sql` e **não deve ser executado antes da aprovação explícita**.
-- Não habilite a automação até aprovar e aplicar manualmente o SQL, configurar o segredo no Render e implantar a branch.
+- O código exige a tabela `pix_email_receipts`, já aplicada manualmente no TiDB.
+- Não habilite o monitor até confirmar que o endpoint está implantado no Render e que `PIX_EMAIL_WEBHOOK_SECRET` está configurado.
 
 ## 1. Criar o filtro no Gmail
 
 Na conta `lucienejjm@gmail.com`:
 
-1. Abra o Gmail → engrenagem → **Ver todas as configurações** → **Filtros e endereços bloqueados**.
-2. Clique em **Criar novo filtro**.
-3. No campo **De**, informe exatamente `todomundo@nubank.com.br`.
-4. Clique em **Criar filtro** e marque **Aplicar marcador** → **Novo marcador** → `NubankPixEntrada`.
-5. Não marque excluir, arquivar ou encaminhar automaticamente.
+1. Abra Gmail → configurações → filtros e endereços bloqueados.
+2. Crie filtro com remetente `todomundo@nubank.com.br`.
+3. Aplique o marcador `NubankPixEntrada`.
+4. Não marque excluir, arquivar ou encaminhar automaticamente.
 
-O Apps Script também verifica o remetente e os resultados SPF, DKIM e DMARC. O endereço acima é a configuração inicial observada para notificações de transferência; antes de ativar, confira no Gmail que esse é realmente o remetente das notificações recebidas nessa conta. Não amplie a lista para domínios parecidos.
+O Apps Script também verifica o remetente e os resultados SPF, DKIM e DMARC. Antes de ativar, confira em uma notificação real que esse é o remetente efetivo. Não amplie a lista para domínios parecidos.
 
-## 2. Configurar o segredo no Render
+## 2. Configurar propriedades do Apps Script
 
-1. Gere um segredo aleatório de pelo menos 32 bytes no terminal CMD com Node.js:
+Em Configurações do projeto → Propriedades do script:
 
-   ```cmd
-   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-   ```
+- `PIX_WEBHOOK_URL` = `https://arrudas-chocolates.onrender.com/api/webhooks/pix-email`
+- `PIX_WEBHOOK_SECRET` = o mesmo segredo de `PIX_EMAIL_WEBHOOK_SECRET` no Render.
 
-2. No serviço Render `arrudas-chocolates`, abra **Environment** e crie:
-   - Key: `PIX_EMAIL_WEBHOOK_SECRET`
-   - Value: o segredo gerado.
-3. Salve sem compartilhar ou colocar o valor no GitHub.
+Não coloque o segredo no código ou no GitHub.
 
-O endpoint retorna HTTP 401 se o header `X-Pix-Email-Secret` não corresponder.
+## 3. Instalar o monitor
 
-## 3. Colar o Apps Script
+1. Cole o conteúdo completo de `scripts/google-apps-script/pix-email-monitor.gs` no editor.
+2. Salve.
+3. Selecione `setupPixMonitor` e clique em Executar.
+4. Autorize Gmail e conexões externas quando solicitado.
 
-1. Entre em `https://script.google.com/` usando `lucienejjm@gmail.com`.
-2. Crie um projeto e substitua o conteúdo do editor pelo arquivo `scripts/google-apps-script/pix-email-monitor.gs`.
-3. Abra **Configurações do projeto** → **Propriedades do script** → **Adicionar propriedade**:
-   - `PIX_WEBHOOK_URL` = `https://arrudas-chocolates.onrender.com/api/webhooks/pix-email`
-   - `PIX_WEBHOOK_SECRET` = o mesmo segredo configurado no Render.
-4. Salve. No editor, selecione `setupPixMonitor` e clique em **Executar**.
-5. Autorize acesso ao Gmail e conexões externas quando o Google solicitar.
+A função cria um gatilho de 1 minuto e substitui gatilhos anteriores de `scanPixEmails` para evitar duplicidade.
 
-A função cria um gatilho de tempo de 1 em 1 minuto para `scanPixEmails`. Execute `setupPixMonitor` apenas uma vez; ela substitui gatilhos anteriores da mesma função para evitar duplicidade.
+## 4. Idempotência por mensagem (correção de conversas)
 
-## 4. Labels e comportamento
+O Gmail aplica marcadores à conversa inteira, não a cada mensagem individual. Portanto:
 
-- `PixProcessado`: o backend respondeu com HTTP 2xx. Isso inclui confirmações e casos registrados para revisão manual; o mesmo e-mail não será reenviado pelo monitor.
-- `PixRevisaoManual`: a mensagem não permitiu extrair um valor único ou confiável. Confira manualmente.
-- Falhas HTTP não recebem label de processado, permitindo nova tentativa.
-- A chave primária `email_message_id` no TiDB impede que o mesmo e-mail seja aplicado novamente, mesmo que seja reenviado manualmente.
+- `PixProcessado` e `PixRevisaoManual` são apenas indicadores visuais; nunca são usados para excluir uma conversa da busca.
+- Cada ID de mensagem é registrado separadamente nas Propriedades do Script.
+- Se uma nova notificação chegar na mesma conversa, ela será examinada mesmo que a conversa já tenha um dos marcadores.
+- Mensagens com falha transitória (401, 429, 5xx ou erro de conexão) não são marcadas como concluídas e serão tentadas novamente.
+- Mensagens aceitas pelo backend (2xx) não são reenviadas pelo monitor. O banco também mantém `email_message_id` como chave de idempotência.
+- Registros locais de mensagens processadas são limpos após 90 dias; a tabela do TiDB preserva a idempotência permanente.
 
-## 5. Ativação
+## 5. Cuidados operacionais
 
-A sequência segura é: aprovar o SQL → aplicar a tabela manualmente no TiDB → configurar o segredo no Render → implantar a branch → configurar o Apps Script → fazer um teste controlado com um pedido de baixo valor. Até concluir todas as etapas, mantenha a confirmação manual como procedimento oficial.
+- `PixProcessado`: conversa cujas mensagens elegíveis foram tratadas pelo backend.
+- `PixRevisaoManual`: conversa com pelo menos uma mensagem que exige revisão.
+- HTTP 202 significa que o backend registrou revisão manual, não que o pedido foi pago.
+- O monitor não substitui a conferência do extrato nem a confirmação manual quando houver ambiguidade.
+- Faça primeiro um teste controlado e confira o pedido no painel administrativo. Nunca use um pagamento real de cliente como teste técnico.
