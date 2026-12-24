@@ -2,8 +2,6 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const rateLimit = require("express-rate-limit");
-const net = require("net");
-const tls = require("tls");
 
 const money = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 const emailValid = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -78,84 +76,35 @@ module.exports = function registerStorefront(app, pool) {
   const googleCallbackUrl = () => baseUrl() + "/auth/google/callback";
   const hashCode = value => crypto.createHash("sha256").update(String(value)).digest("hex");
 
-  const smtpRead = socket => new Promise((resolve, reject) => {
-    let buffer = "";
-    const cleanup = () => { socket.off("data", onData); socket.off("error", onError); socket.off("close", onClose); };
-    const onError = error => { cleanup(); reject(error); };
-    const onClose = () => { cleanup(); reject(new Error("Conexão SMTP encerrada inesperadamente.")); };
-    const onData = chunk => {
-      buffer += chunk.toString("utf8");
-      const lines = buffer.split(/\r?\n/);
-      const last = lines.filter(Boolean).at(-1) || "";
-      if (/^\d{3} /.test(last)) {
-        cleanup();
-        const code = Number(last.slice(0, 3));
-        if (code >= 400) reject(new Error("Servidor SMTP recusou a operação (" + code + ")."));
-        else resolve(buffer);
-      }
-    };
-    socket.on("data", onData); socket.on("error", onError); socket.on("close", onClose);
-  });
-  const smtpCommand = async (socket, command, expected) => {
-    socket.write(command + "\r\n");
-    const response = await smtpRead(socket);
-    const finalLine = response.trimEnd().split(/\r?\n/).at(-1) || "";
-    const statusMatch = finalLine.match(/^(\d{3})[ -]/);
-    const code = statusMatch ? Number(statusMatch[1]) : NaN;
-    if (!Number.isFinite(code)) throw new Error("Resposta SMTP inválida.");
-    if (expected && !expected.includes(code)) throw new Error("Servidor SMTP respondeu com código " + code + ".");
-    return response;
-  };
   const sendOtpEmail = async (email, code) => {
-    const host = process.env.SMTP_HOST;
-    const port = Number(process.env.SMTP_PORT || 587);
-    const user = process.env.SMTP_USER;
-    const from = process.env.SMTP_FROM || user;
-    const pass = process.env.SMTP_PASS;
-    if (!host || !port || !user || !pass) throw Object.assign(new Error("O envio de e-mail ainda não está configurado pela loja."), { status: 503 });
-    let socket;
-    try {
-      if (port === 465) {
-        socket = tls.connect({ host, port, servername: host });
-        const greeting = smtpRead(socket);
-        await new Promise((resolve, reject) => { socket.once("secureConnect", resolve); socket.once("error", reject); });
-        await greeting;
-      } else {
-        socket = net.connect({ host, port });
-        const greeting = smtpRead(socket);
-        await new Promise((resolve, reject) => { socket.once("connect", resolve); socket.once("error", reject); });
-        await greeting;
-      }
-      await smtpCommand(socket, "EHLO arrudaschocolates.com.br", [250]);
-      if (port !== 465) {
-        await smtpCommand(socket, "STARTTLS", [220]);
-        socket = await new Promise((resolve, reject) => {
-          const secure = tls.connect({ socket, servername: host }, () => resolve(secure));
-          secure.once("error", reject);
-        });
-        await smtpCommand(socket, "EHLO arrudaschocolates.com.br", [250]);
-      }
-      await smtpCommand(socket, "AUTH PLAIN " + Buffer.from("\0" + user + "\0" + pass).toString("base64"), [235]);
-      await smtpCommand(socket, "MAIL FROM:<" + from + ">", [250]);
-      await smtpCommand(socket, "RCPT TO:<" + email + ">", [250, 251]);
-      await smtpCommand(socket, "DATA", [354]);
-      const message = [
-        "From: Arruda's Chocolates <" + from + ">",
-        "To: <" + email + ">",
-        "Subject: Seu código de acesso - Arruda's Chocolates",
-        "MIME-Version: 1.0",
-        "Content-Type: text/plain; charset=UTF-8",
-        "",
-        "Seu código de acesso é: " + code,
-        "",
-        "Ele expira em 10 minutos. Se você não solicitou este código, ignore este e-mail.",
-        "",
-        "Arruda's Chocolates",
-      ].join("\r\n").replace(/^\./gm, "..");
-      socket.write(message + "\r\n.\r\n");
-      await smtpRead(socket);
-      socket.write("QUIT\r\n");
-    } finally { if (socket && !socket.destroyed) socket.end(); }
+    const apiKey = process.env.RESEND_API_KEY;
+    const from = process.env.RESEND_FROM || "Arruda's Chocolates <contato@arrudaschocolates.com.br>";
+    if (!apiKey) throw Object.assign(new Error("O envio de e-mail ainda não está configurado pela loja."), { status: 503 });
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + apiKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [email],
+        subject: "Seu código de acesso - Arruda's Chocolates",
+        text: [
+          "Seu código de acesso é: " + code,
+          "",
+          "Ele expira em 10 minutos. Se você não solicitou este código, ignore este e-mail.",
+          "",
+          "Arruda's Chocolates",
+        ].join("\\n"),
+      }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail = result.message || result.name || "Falha ao enviar e-mail pelo Resend.";
+      throw Object.assign(new Error(String(detail).slice(0, 300)), { status: response.status === 429 ? 503 : 502 });
+    }
+    return result;
   };
 
   const findOrCreateCustomer = async ({ email, nome, telefone }) => {
