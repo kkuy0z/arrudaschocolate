@@ -488,20 +488,30 @@ app.use((error, req, res, _next) => {
 });
 
 function startHttpListener(listenerPort) {
-  const server = app.listen(listenerPort, async () => {
-    try {
-      await pool.query("SELECT 1");
-      console.log(
-        `API Arruda's Chocolates em http://localhost:${listenerPort} — MySQL conectado.`,
-      );
-    } catch (error) {
-      console.error("API iniciou, mas não conectou ao MySQL:", error.message);
-    }
+  const server = app.listen(listenerPort, () => {
+    console.log(
+      `API Arruda's Chocolates em http://localhost:${listenerPort} — MySQL conectado.`,
+    );
   });
   server.on("error", (error) => {
     console.error(`Falha ao iniciar listener na porta ${listenerPort}:`, error.message);
   });
 }
-startHttpListener(port);
-const gatewayPort = Number(process.env.GATEWAY_PORT || 0);
-if (gatewayPort > 0 && gatewayPort !== port) startHttpListener(gatewayPort);
+
+async function startApplication() {
+  try {
+    // Não aceita tráfego antes de validar o schema Pix em modo somente leitura.
+    await app.locals.storefrontSchemaReady;
+    await pool.query("SELECT 1");
+
+    startHttpListener(port);
+    const gatewayPort = Number(process.env.GATEWAY_PORT || 0);
+    if (gatewayPort > 0 && gatewayPort !== port) startHttpListener(gatewayPort);
+  } catch (error) {
+    console.error("[Startup] Falha na inicialização do backend:", error.message);
+    try { await pool.end(); } catch {}
+    process.exitCode = 1;
+  }
+}
+
+startApplication();
