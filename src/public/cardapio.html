@@ -827,7 +827,11 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     }
     function checkout(){
       if(!cart.length)return;
-      if(!storefrontToken){openCustomerAuth("login");return;}
+      if(!storefrontToken){
+        // O carrinho já é persistido localmente; encaminha o cliente para a página oficial de acesso.
+        window.location.href="/minha-conta.html?redirect=checkout";
+        return;
+      }
       openOnlineCheckout();
     }
     async function loadCatalog(){
