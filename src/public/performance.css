@@ -84,3 +84,14 @@ body{background-color:#faf6f2}
 @media(prefers-reduced-motion:reduce){
  .card,.card:hover,.photo img,.card:hover .photo img,.storefront-modal,.storefront-dialog,.product-option-dialog,.payment-modal,.receipt-modal,.sf-checkout-scroll,.sf-checkout-footer{transition:none!important;transform:none!important;animation:none!important}
 }
+
+.admin-skeleton-list{display:grid;gap:13px}
+.admin-skeleton-card{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;min-height:145px;padding:19px 20px;border:1px solid #eadfd7;border-radius:14px;background:#fff}
+.admin-skeleton-card i,.admin-skeleton-card b,.admin-skeleton-card span{display:block;position:relative;overflow:hidden;border-radius:8px;background:#eee5dc}
+.admin-skeleton-card i{grid-column:1/-1;width:38%;height:16px}
+.admin-skeleton-card b{width:78%;height:13px}
+.admin-skeleton-card span{grid-column:1/-1;width:92%;height:10px}
+.admin-skeleton-card span:last-child{width:62%}
+.admin-skeleton-card :where(i,b,span):after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);animation:ac-shimmer 1.25s ease-in-out infinite}
+@media(max-width:700px){.admin-skeleton-card{min-height:130px;padding:15px}}
+@media(prefers-reduced-motion:reduce){.admin-skeleton-card :where(i,b,span):after{animation:none;background:rgba(255,255,255,.3)}}
