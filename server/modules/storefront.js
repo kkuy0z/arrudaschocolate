@@ -961,7 +961,8 @@ module.exports = function registerStorefront(app, pool) {
         mpOrder = { id: "mock_" + crypto.randomUUID(), status: "created", status_detail: "mock_waiting_payment", transactions: { payments: [{ id: "mockpay_" + crypto.randomUUID(), status: "pending", status_detail: "mock_waiting_payment", payment_method: { id: "pix", type: "bank_transfer" } }] } };
         payment = mpOrder.transactions.payments[0];
       } else {
-        const mpPayment = await mpRequest("/v1/payments", {
+        let mpPayment;
+        try { mpPayment = await mpRequest("/v1/payments", {
           method: "POST",
           headers: { "X-Idempotency-Key": "arruda-" + method + "-" + String(orderId) },
           body: JSON.stringify({
@@ -975,7 +976,10 @@ module.exports = function registerStorefront(app, pool) {
             payer,
             notification_url: (baseUrl() || "https://arrudaschocolates.com.br") + "/api/webhooks/mercadopago"
           })
-        });
+        }); } catch (error) {
+          if (method === "credito" && installments > 1) throw Object.assign(new Error("O Mercado Pago não aceitou essa quantidade de parcelas. Volte ao checkout e escolha outra opção de parcelamento."), { status: 422 });
+          throw error;
+        }
         payment = mpPayment;
         mpOrder = { id: mpPayment.id, status: mpPayment.status, status_detail: mpPayment.status_detail, transactions: { payments: [mpPayment] }, date_of_expiration: mpPayment.date_of_expiration };
         expiresAt = mpPayment.date_of_expiration || null;
