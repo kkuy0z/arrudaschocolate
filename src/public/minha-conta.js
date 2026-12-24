@@ -138,7 +138,7 @@
         if(index>=0)state.orders[index]={...state.orders[index],status:updated.status,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at,pagamento_status:updated.pagamento_status,confirmed_at:updated.confirmed_at};
         renderOrders();
         renderTracking(updated);
-        if(["entregue","cancelado","cancelada"].includes(normalize(updated.fulfillment_status||updated.status))){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
+        if(["entregue","cancelado","cancelada"].includes(normalize(updated.fulfillment_status||updated.status))||["delivered","resolved"].includes(String(updated.delivery_status||""))){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
       }catch(error){/* Mantém a tela atual e tenta novamente no próximo ciclo. */}
     },8000);
   }
@@ -516,7 +516,7 @@
       loadOrders().catch(()=>{});
       const code=message.order?.codigo;
       if(state.selectedOrder&&code===state.selectedOrder.codigo){
-        try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};renderTracking(state.selectedOrder)}catch{}
+        try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};await refreshDeliveryStatus(state.selectedOrder);renderTracking(state.selectedOrder)}catch{}
       }
     });
     socket.addEventListener("close",()=>{if(orderRealtimeSocket===socket)orderRealtimeSocket=null;state.realtimeConnected=false;if(state.selectedOrder)startPaymentStatusPolling(state.selectedOrder.codigo);if(!$("accountArea")?.hidden)window.setTimeout(connectOrderRealtime,3000)});
