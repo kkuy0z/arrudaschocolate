@@ -78,7 +78,7 @@
     const rows=await api("/api/storefront/orders");
     state.orders=Array.isArray(rows)?rows:[];
     $("summaryOrders").textContent=String(state.orders.length);
-    const pending=state.orders.filter(o=>!["concluido","concluida","entregue","cancelado","cancelada"].includes(normalize(o.status)));
+    const pending=state.orders.filter(o=>!["concluido","concluida","entregue","cancelado","cancelada"].includes(normalize(o.fulfillment_status||o.status)));
     $("summaryPending").textContent=money(pending.reduce((sum,o)=>sum+Math.max(0,Number(o.total)||0),0));
     const last=state.orders[0];
     $("summaryLastEmpty").hidden=Boolean(last);
@@ -467,9 +467,13 @@
   document.querySelectorAll("[data-close-receipt]").forEach(button=>button.addEventListener("click",()=>closePaymentModal("paymentReceiptModal")));
   $("printPaymentReceipt")?.addEventListener("click",()=>window.print());
   document.querySelectorAll("#paymentReceiptModal").forEach(modal=>modal.addEventListener("click",event=>{if(event.target===modal)closePaymentModal(modal.id);}));
+  let orderRealtimeSocket=null;
   function connectOrderRealtime(){
+    const area=$("accountArea");
+    if(!area||area.hidden||orderRealtimeSocket&&[WebSocket.CONNECTING,WebSocket.OPEN].includes(orderRealtimeSocket.readyState))return;
     const scheme=location.protocol==="https:"?"wss:":"ws:";
     const socket=new WebSocket(scheme+"//"+location.host+"/ws");
+    orderRealtimeSocket=socket;
     state.realtimeConnected=false;
     socket.addEventListener("open",()=>{state.realtimeConnected=true;if(paymentStatusPollTimer){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null}});
     socket.addEventListener("message",async event=>{
@@ -481,11 +485,12 @@
         try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};renderTracking(state.selectedOrder)}catch{}
       }
     });
-    socket.addEventListener("close",()=>{state.realtimeConnected=false;if(state.selectedOrder)startPaymentStatusPolling(state.selectedOrder.codigo);window.setTimeout(connectOrderRealtime,3000)});
+    socket.addEventListener("close",()=>{if(orderRealtimeSocket===socket)orderRealtimeSocket=null;state.realtimeConnected=false;if(state.selectedOrder)startPaymentStatusPolling(state.selectedOrder.codigo);if(!$("accountArea")?.hidden)window.setTimeout(connectOrderRealtime,3000)});
     socket.addEventListener("error",()=>socket.close());
   }
   async function refresh(){
     if(!$("accountArea")||$("accountArea").hidden)return;
+    connectOrderRealtime();
     const skeleton='<div class="ac-skeleton ac-skeleton-line"></div><div class="ac-skeleton ac-skeleton-line short"></div><div class="ac-skeleton ac-skeleton-line"></div>';
     ["dashboardOrders","addressList","paymentsList","trackingContent"].forEach(id=>{const host=$(id);if(host)host.innerHTML=skeleton;});
     const finish=window.ArrudaPerformance?.startProgress("Carregando sua conta…");
@@ -501,7 +506,6 @@
     const observer=new MutationObserver(()=>{if(!area.hidden){observer.disconnect();refresh();}});
     observer.observe(area,{attributes:true,attributeFilter:["hidden"]});
     if(!area.hidden)refresh();
-    connectOrderRealtime();
     window.setInterval(()=>{if(!area.hidden&&!document.hidden){loadOrders().catch(()=>{});loadPayments().catch(()=>{});}},20000);
     $("addressCep")?.addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,8);if(v.length>5)v=v.slice(0,5)+"-"+v.slice(5);e.target.value=v;});
     $("addressState")?.addEventListener("input",e=>e.target.value=e.target.value.replace(/[^a-z]/gi,"").toUpperCase().slice(0,2));
