@@ -2,6 +2,7 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const rateLimit = require("express-rate-limit");
+const { validateAddress } = require("./address-validation");
 
 const money = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 const emailValid = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -526,32 +527,64 @@ module.exports = function registerStorefront(app, pool) {
   });
 
   app.post("/api/storefront/addresses", customerAuth, async (req, res, next) => {
+    const connection = await pool.getConnection();
     try {
       await authTablesReady;
-      const b=req.body||{};
-      const values=[String(b.cep||"").replace(/\\D/g,"").slice(0,8),String(b.rua||"").trim().slice(0,180),String(b.numero||"").trim().slice(0,20),String(b.complemento||"").trim().slice(0,100),String(b.bairro||"").trim().slice(0,100),String(b.cidade||"").trim().slice(0,100),String(b.uf||"").trim().toUpperCase().slice(0,2)];
-      if(values[0].length!==8||values[1].length<2||!values[2]||values[4].length<2||values[5].length<2||values[6].length!==2) return res.status(400).json({erro:"Confira CEP, rua, número, bairro, cidade e UF."});
-      const principal=Boolean(b.principal);
-      if(principal) await pool.execute("UPDATE storefront_customer_addresses SET principal=0 WHERE cliente_id=?",[req.customer.id]);
-      const [created]=await pool.execute("INSERT INTO storefront_customer_addresses(cliente_id,cep,rua,numero,complemento,bairro,cidade,uf,principal) VALUES(?,?,?,?,?,?,?,?,?)",[req.customer.id,...values,principal?1:0]);
-      res.status(201).json({id:created.insertId,criado:true});
-    } catch(error){next(error);}
+      const values = await validateAddress(req.body || {});
+      await connection.beginTransaction();
+      const [[duplicate]] = await connection.execute(
+        "SELECT id FROM storefront_customer_addresses WHERE cliente_id=? AND cep=? AND LOWER(rua)=LOWER(?) AND LOWER(numero)=LOWER(?) LIMIT 1 FOR UPDATE",
+        [req.customer.id, values.cep, values.rua, values.numero]
+      );
+      if (duplicate) throw Object.assign(new Error("Este endereço já está cadastrado na sua conta."), { status: 409 });
+      const [[countRow]] = await connection.execute(
+        "SELECT COUNT(*) AS total FROM storefront_customer_addresses WHERE cliente_id=? FOR UPDATE",
+        [req.customer.id]
+      );
+      const principal = Boolean(req.body?.principal) || Number(countRow.total) === 0;
+      if (principal) await connection.execute("UPDATE storefront_customer_addresses SET principal=0 WHERE cliente_id=?", [req.customer.id]);
+      const [created] = await connection.execute(
+        "INSERT INTO storefront_customer_addresses(cliente_id,cep,rua,numero,complemento,bairro,cidade,uf,principal) VALUES(?,?,?,?,?,?,?,?,?)",
+        [req.customer.id, values.cep, values.rua, values.numero, values.complemento || null, values.bairro, values.cidade, values.uf, principal ? 1 : 0]
+      );
+      await connection.commit();
+      res.status(201).json({ id: created.insertId, criado: true, principal });
+    } catch (error) {
+      try { await connection.rollback(); } catch {}
+      next(error);
+    } finally { connection.release(); }
   });
 
-  app.put("/api/storefront/addresses/:id", customerAuth, async (req,res,next)=>{
-    try{
+  app.put("/api/storefront/addresses/:id", customerAuth, async (req, res, next) => {
+    const connection = await pool.getConnection();
+    try {
       await authTablesReady;
-      const b=req.body||{};
-      const values=[String(b.cep||"").replace(/\\D/g,"").slice(0,8),String(b.rua||"").trim().slice(0,180),String(b.numero||"").trim().slice(0,20),String(b.complemento||"").trim().slice(0,100),String(b.bairro||"").trim().slice(0,100),String(b.cidade||"").trim().slice(0,100),String(b.uf||"").trim().toUpperCase().slice(0,2)];
-      if(values[0].length!==8||values[1].length<2||!values[2]||values[4].length<2||values[5].length<2||values[6].length!==2) return res.status(400).json({erro:"Confira os campos obrigatórios do endereço."});
-      const id=Number(req.params.id);
-      const [[owned]]=await pool.execute("SELECT id FROM storefront_customer_addresses WHERE id=? AND cliente_id=? LIMIT 1",[id,req.customer.id]);
-      if(!owned)return res.status(404).json({erro:"Endereço não encontrado."});
-      const principal=Boolean(b.principal);
-      if(principal)await pool.execute("UPDATE storefront_customer_addresses SET principal=0 WHERE cliente_id=?",[req.customer.id]);
-      await pool.execute("UPDATE storefront_customer_addresses SET cep=?,rua=?,numero=?,complemento=?,bairro=?,cidade=?,uf=?,principal=? WHERE id=? AND cliente_id=?",[...values,principal?1:0,id,req.customer.id]);
-      res.json({atualizado:true});
-    }catch(error){next(error);}
+      const values = await validateAddress(req.body || {});
+      const id = Number(req.params.id);
+      if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ erro: "Endereço inválido." });
+      await connection.beginTransaction();
+      const [[owned]] = await connection.execute(
+        "SELECT id FROM storefront_customer_addresses WHERE id=? AND cliente_id=? FOR UPDATE",
+        [id, req.customer.id]
+      );
+      if (!owned) throw Object.assign(new Error("Endereço não encontrado."), { status: 404 });
+      const [[duplicate]] = await connection.execute(
+        "SELECT id FROM storefront_customer_addresses WHERE cliente_id=? AND id<>? AND cep=? AND LOWER(rua)=LOWER(?) AND LOWER(numero)=LOWER(?) LIMIT 1",
+        [req.customer.id, id, values.cep, values.rua, values.numero]
+      );
+      if (duplicate) throw Object.assign(new Error("Este endereço já está cadastrado na sua conta."), { status: 409 });
+      const principal = Boolean(req.body?.principal);
+      if (principal) await connection.execute("UPDATE storefront_customer_addresses SET principal=0 WHERE cliente_id=?", [req.customer.id]);
+      await connection.execute(
+        "UPDATE storefront_customer_addresses SET cep=?,rua=?,numero=?,complemento=?,bairro=?,cidade=?,uf=?,principal=? WHERE id=? AND cliente_id=?",
+        [values.cep, values.rua, values.numero, values.complemento || null, values.bairro, values.cidade, values.uf, principal ? 1 : 0, id, req.customer.id]
+      );
+      await connection.commit();
+      res.json({ atualizado: true, principal });
+    } catch (error) {
+      try { await connection.rollback(); } catch {}
+      next(error);
+    } finally { connection.release(); }
   });
 
   app.delete("/api/storefront/addresses/:id", customerAuth, async (req,res,next)=>{
@@ -563,16 +596,26 @@ module.exports = function registerStorefront(app, pool) {
     }catch(error){next(error);}
   });
 
-  app.patch("/api/storefront/addresses/:id/primary", customerAuth, async (req,res,next)=>{
-    try{
+  app.patch("/api/storefront/addresses/:id/primary", customerAuth, async (req, res, next) => {
+    const connection = await pool.getConnection();
+    try {
       await authTablesReady;
-      const id=Number(req.params.id);
-      const [[owned]]=await pool.execute("SELECT id FROM storefront_customer_addresses WHERE id=? AND cliente_id=? LIMIT 1",[id,req.customer.id]);
-      if(!owned)return res.status(404).json({erro:"Endereço não encontrado."});
-      await pool.execute("UPDATE storefront_customer_addresses SET principal=0 WHERE cliente_id=?",[req.customer.id]);
-      await pool.execute("UPDATE storefront_customer_addresses SET principal=1 WHERE id=? AND cliente_id=?",[id,req.customer.id]);
-      res.json({principal:true});
-    }catch(error){next(error);}
+      const id = Number(req.params.id);
+      if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ erro: "Endereço inválido." });
+      await connection.beginTransaction();
+      const [[owned]] = await connection.execute(
+        "SELECT id FROM storefront_customer_addresses WHERE id=? AND cliente_id=? FOR UPDATE",
+        [id, req.customer.id]
+      );
+      if (!owned) throw Object.assign(new Error("Endereço não encontrado."), { status: 404 });
+      await connection.execute("UPDATE storefront_customer_addresses SET principal=0 WHERE cliente_id=?", [req.customer.id]);
+      await connection.execute("UPDATE storefront_customer_addresses SET principal=1 WHERE id=? AND cliente_id=?", [id, req.customer.id]);
+      await connection.commit();
+      res.json({ principal: true });
+    } catch (error) {
+      try { await connection.rollback(); } catch {}
+      next(error);
+    } finally { connection.release(); }
   });
 
   app.get("/api/storefront/payments", customerAuth, async (req,res,next)=>{
