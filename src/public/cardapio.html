@@ -869,6 +869,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         storefrontCustomer=session.customer;
         if(new URLSearchParams(location.search).get("from")==="login")history.replaceState({},document.title,location.pathname);
         const config=await storefrontRequest("/api/storefront/config").catch(error=>{console.warn("[Checkout] Configuração temporariamente indisponível:",error.message);return {};});
+        const paymentPreference=await storefrontRequest("/api/storefront/payment-preference").catch(()=>({metodo:"pix"}));
         deliveryFeeConfigured=Number.isFinite(Number(config.deliveryFee))&&config.deliveryFeeConfigured===true;
         deliveryFee=deliveryFeeConfigured?Math.max(0,Number(config.deliveryFee)||0):0;
         storefrontAddresses=await storefrontRequest("/api/storefront/addresses").catch(error=>{console.warn("[Checkout] Endereços temporariamente indisponíveis:",error.message);return [];});
@@ -890,6 +891,8 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         $("sfDelivery").addEventListener("change",updateCheckoutAddressMode);
         updateCheckoutAddressMode();
         $("sfPayment").addEventListener("change",async()=>{const card=$("sfPayment").value==="credito";$("sfCardFields").hidden=!card;$("sfCheckoutActions").hidden=card;if(card){await initializeMercadoPagoClient();await loadSavedCards();if($("sfCardMode").value==="new")await initializeMercadoPagoCardForm(checkoutSubtotal()+checkoutDeliveryFee());}else{unmountMercadoPagoFields();}});
+        $("sfPayment").value=paymentPreference.metodo==="credito"?"credito":"pix";
+        $("sfPayment").dispatchEvent(new Event("change"));
         $("sfCardMode").addEventListener("change",async()=>{const saved=$("sfCardMode").value==="saved";$("sfSavedCardPanel").hidden=!saved;$("sfNewCardPanel").hidden=saved;if(saved){if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}await initializeMercadoPagoClient();await loadSavedCards();if(savedCards.length)mountSavedCardSecurityCode();}else{if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}const submit=$("form-checkout__submit");if(submit)submit.disabled=false;await initializeMercadoPagoCardForm(checkoutSubtotal()+checkoutDeliveryFee());}});
         $("sfSavedCardPay").addEventListener("click",payWithSavedCard);
         $("sfPixButton").addEventListener("click",async()=>{if($("sfPayment").value==="pix")await submitStorefrontOrder("pix");});
