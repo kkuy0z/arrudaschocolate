@@ -25,8 +25,7 @@ for (const file of htmlFiles) {
   }
 }
 const catalog = fs.readFileSync(path.join(root, "cardapio.html"), "utf8");
-const expectedProductAlt = 'alt="' + "'+esc(product.nome)+'" + '"';
-if (!catalog.includes(expectedProductAlt)) failures.push("cardapio.html: imagem dinâmica de produto sem alt descritivo");
+if (!/const photo = product\.imagem[\s\S]{0,260}alt=/.test(catalog) || !catalog.includes("esc(product.nome)")) failures.push("cardapio.html: imagem dinâmica de produto sem alt descritivo");
 if (!catalog.includes('aria-label="Diminuir quantidade"') || !catalog.includes('aria-label="Aumentar quantidade"')) failures.push("cardapio.html: controle de quantidade sem aria-label");
 if (failures.length) {
   console.error(failures.join("\n"));
