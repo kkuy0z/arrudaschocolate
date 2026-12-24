@@ -15,8 +15,6 @@ const CONFIG = {
   SENDER: "todomundo@nubank.com.br",
   LABEL: "PixProcessado",
   REVIEW_LABEL: "PixRevisaoManual",
-  // Busca somente pelo remetente. Não depende de label nem de palavras
-  // no assunto, evitando perder avisos por diferenças no título do e-mail.
   SEARCH: "newer_than:90d from:(todomundo@nubank.com.br)",
   MAX_THREADS: 50,
   HANDLED_PREFIX: "PIX_HANDLED_",
@@ -81,7 +79,6 @@ function scanPixEmailsLocked_() {
 
       foundCandidate = true;
 
-      // A chave é o ID da mensagem, nunca o ID da conversa.
       const previousOutcome = getMessageOutcome_(props, message.getId());
       if (previousOutcome) {
         if (previousOutcome === "review") needsReview = true;
@@ -132,7 +129,6 @@ function scanPixEmailsLocked_() {
       const status = response.getResponseCode();
 
       if (status >= 200 && status < 300) {
-        // 202 significa recebido para revisão; demais 2xx significam aceito.
         const outcome = status === 202 ? "review" : "processed";
         markMessageHandled_(props, message.getId(), outcome);
         if (outcome === "review") needsReview = true;
@@ -140,20 +136,16 @@ function scanPixEmailsLocked_() {
       }
 
       if (status >= 400 && status < 500 && status !== 401 && status !== 429) {
-        // Erros permanentes de conteúdo/validação seguem para revisão manual.
         markMessageHandled_(props, message.getId(), "review");
         needsReview = true;
         console.error("Webhook HTTP " + status + "; mensagem enviada para revisão: " + message.getId());
         return;
       }
 
-      // 401, 429, 5xx e falhas temporárias não são marcados como concluídos.
-      // Assim, haverá nova tentativa na próxima execução.
       allHandled = false;
       console.error("Webhook Pix retornou HTTP " + status + " para mensagem " + message.getId());
     });
 
-    // O label é apenas visual e nunca é consultado para bloquear processamento.
     if (foundCandidate && allHandled) {
       thread.addLabel(needsReview ? reviewLabel : processedLabel);
     }
@@ -222,13 +214,29 @@ function extractEmail(fromHeader) {
   return (match ? match[1] : fromHeader).trim().toLowerCase();
 }
 
+/**
+ * Aceita alinhamento DMARC relaxado para nubank.com.br:
+ * - DKIM precisa ter ao menos uma assinatura pass com header.i em nubank.com.br.
+ * - SPF precisa passar com envelope-from em nubank.com.br ou subdomínio.
+ * - DMARC precisa passar com header.from exatamente nubank.com.br.
+ *
+ * Não confia no segundo DKIM (sendgrid.info) isoladamente.
+ */
 function hasTrustedAuthentication(header) {
-  const value = String(header || "").trim().toLowerCase();
+  const value = String(header || "").toLowerCase();
 
-  return value.startsWith("mx.google.com;") &&
-    /dkim=pass[^;]*\bheader\.d=nubank\.com\.br\b/.test(value) &&
-    /spf=pass[^;]*\bsmtp\.mailfrom=[^;\s]*@nubank\.com\.br\b/.test(value) &&
-    /dmarc=pass[^;]*\bheader\.from=nubank\.com\.br\b/.test(value);
+  if (!/^\s*mx\.google\.com\s*;/.test(value)) return false;
+
+  const dkimTrusted =
+    /dkim=pass\b[^;]*\bheader\.i=@nubank\.com\.br(?:\s|;|$)/.test(value);
+
+  const spfTrusted =
+    /spf=pass\b[^;]*\bsmtp\.mailfrom=(?:"?[^"\s;]+@(?:[a-z0-9-]+\.)*nubank\.com\.br"?)(?:\s|;|$)/.test(value);
+
+  const dmarcTrusted =
+    /dmarc=pass\b[^;]*\bheader\.from=nubank\.com\.br(?:\s|;|$)/.test(value);
+
+  return dkimTrusted && spfTrusted && dmarcTrusted;
 }
 
 function parsePixEmail(message) {
@@ -276,10 +284,6 @@ function htmlToText(html) {
     .trim();
 }
 
-/**
- * Diagnóstico seguro: informa quantas conversas e mensagens do remetente
- * foram encontradas. Não registra corpo do e-mail nem segredos.
- */
 function testarLeituraPix() {
   const threads = GmailApp.search(CONFIG.SEARCH, 0, 10);
   let messagesFound = 0;
@@ -307,9 +311,6 @@ function testarLeituraPix() {
   Logger.log("Mensagens do remetente encontradas: " + messagesFound);
 }
 
-/**
- * Diagnóstico de autenticação sem registrar conteúdo integral da mensagem.
- */
 function diagnosticarAutenticacaoPix() {
   const threads = GmailApp.search(CONFIG.SEARCH, 0, 10);
 
