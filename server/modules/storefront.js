@@ -890,7 +890,13 @@ module.exports = function registerStorefront(app, pool) {
         snapshot.push({ id: product.id, name: product.nome + (selection ? " — " + selection : ""), quantity, unitPrice, total: lineTotal });
       }
       const fee = delivery === "entrega" ? money(Math.max(0, Number(process.env.DELIVERY_FEE || 0))) : 0;
-      const total = money(subtotal + fee);
+      const settings = await paymentSettings();
+      const installments = method === "credito" ? Number(body.installments || 1) : 1;
+      const maxInstallments = Math.min(12, Number(configuredMethod.max_installments || settings.maxInstallments || 1));
+      if (!Number.isInteger(installments) || installments < 1 || installments > maxInstallments) throw Object.assign(new Error("Quantidade de parcelas indisponível. Escolha outra opção."), { status: 400 });
+      const feePercent = method === "credito" && installments > 1 ? Math.max(0, Math.min(100, Number(settings.installmentFeeTable?.[String(installments)] ?? process.env.INSTALLMENT_FEE_PERCENT ?? 0))) : 0;
+      const feeAmount = settings.passFeeToCustomer ? money((subtotal + fee) * feePercent / 100) : 0;
+      const total = money(subtotal + fee + feeAmount);
       if (total <= 0) throw Object.assign(new Error("O total do pedido é inválido."), { status: 400 });
       orderCode = "AC-" + crypto.randomUUID().replace(/-/g, "").slice(0, 20).toUpperCase();
       const [created] = await connection.execute(
@@ -905,8 +911,8 @@ module.exports = function registerStorefront(app, pool) {
         );
       }
       await connection.execute(
-        "INSERT INTO storefront_payment_attempts(pedido_id,cliente_id,payment_method_id,external_reference,metodo,amount) VALUES(?,?,?,?,?,?)",
-        [orderId, req.customer.id, configuredMethod.id, orderCode, method, total]
+        "INSERT INTO storefront_payment_attempts(pedido_id,cliente_id,payment_method_id,external_reference,metodo,amount,installments,fee_amount,gross_amount,net_amount,payment_method_type) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+        [orderId, req.customer.id, configuredMethod.id, orderCode, method, total, installments, feeAmount, total, money(total - feeAmount), method === "pix" ? "pix" : method === "debito" ? "debit_card" : "credit_card"]
       );
       await connection.commit();
 
