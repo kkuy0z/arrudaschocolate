@@ -632,7 +632,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
   app.get("/api/storefront/payments", customerAuth, async (req,res,next)=>{
     try{await pixSchemaReady;}catch(error){return next(error);}
     try{
-      const [rows]=await pool.execute("SELECT a.id,a.pedido_id,a.external_reference,a.metodo,a.amount,a.status,a.status_detail,a.ticket_url,a.qr_code,a.card_last_four,a.payment_id,a.payment_recorded_at,a.confirmed_by,a.confirmed_at,a.confirmed_amount,a.installments,a.fee_amount,a.gross_amount,a.net_amount,a.payment_method_type,a.criado_em,p.codigo,p.criado_em AS pedido_criado_em FROM storefront_payment_attempts a INNER JOIN pedidos p ON p.id=a.pedido_id AND p.cliente_id=a.cliente_id WHERE a.cliente_id=? ORDER BY a.criado_em DESC,a.id DESC LIMIT 100",[req.customer.id]);
+      const [rows]=await pool.execute("SELECT a.id,a.pedido_id,a.external_reference,a.metodo,a.amount,a.status,a.status_detail,a.ticket_url,a.qr_code,a.card_last_four,a.payment_id,a.payment_recorded_at,a.confirmed_by,a.confirmed_at,a.confirmed_amount,a.installments,a.fee_amount,a.gross_amount,a.net_amount,a.payment_method_type,a.criado_em,pm.provider AS payment_provider,p.codigo,p.criado_em AS pedido_criado_em FROM storefront_payment_attempts a INNER JOIN pedidos p ON p.id=a.pedido_id AND p.cliente_id=a.cliente_id LEFT JOIN payment_methods pm ON pm.id=a.payment_method_id WHERE a.cliente_id=? ORDER BY a.criado_em DESC,a.id DESC LIMIT 100",[req.customer.id]);
       res.json(rows);
     }catch(error){next(error);}
   });
