@@ -62,26 +62,41 @@ module.exports = function registerStorefront(app, pool) {
 
   const customerAuth = async (req, res, next) => {
     const token = readCookie(req, "arruda_customer_session");
-    if (!token) return res.status(401).json({ erro: "Entre ou crie sua conta para continuar." });
+    if (!token) {
+      console.warn("[Auth 401] " + req.method + " " + req.originalUrl + " reason=missing_cookie");
+      return res.status(401).json({ erro: "Entre ou crie sua conta para continuar." });
+    }
+    let payload;
     try {
-      const payload = jwt.verify(token, secret);
+      payload = jwt.verify(token, secret);
       if (payload.role !== "customer" || !Number.isSafeInteger(Number(payload.id)) || !payload.jti) throw new Error("invalid");
+    } catch {
+      console.warn("[Auth 401] " + req.method + " " + req.originalUrl + " reason=invalid_token");
+      return res.status(401).json({ erro: "Sessão inválida ou expirada. Entre novamente." });
+    }
+    try {
       await authTablesReady;
       const [[session]] = await pool.execute(
         "SELECT jti FROM storefront_customer_sessions WHERE jti=? AND cliente_id=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP() LIMIT 1",
         [String(payload.jti), Number(payload.id)]
       );
-      if (!session) return res.status(401).json({ erro: "Sessão encerrada ou expirada. Entre novamente." });
+      if (!session) {
+        console.warn("[Auth 401] " + req.method + " " + req.originalUrl + " reason=session_missing_or_expired");
+        return res.status(401).json({ erro: "Sessão encerrada ou expirada. Entre novamente." });
+      }
       const [[customer]] = await pool.execute(
         "SELECT id,nome,email,telefone,mercado_pago_customer_id FROM clientes WHERE id=? AND ativo=TRUE LIMIT 1",
         [Number(payload.id)]
       );
-      if (!customer) return res.status(401).json({ erro: "Sessão inválida. Entre novamente." });
+      if (!customer) {
+        console.warn("[Auth 401] " + req.method + " " + req.originalUrl + " reason=customer_inactive_or_missing");
+        return res.status(401).json({ erro: "Sessão inválida. Entre novamente." });
+      }
       req.customer = customer;
       req.customerSessionJti = String(payload.jti);
       return next();
-    } catch {
-      return res.status(401).json({ erro: "Sessão inválida ou expirada. Entre novamente." });
+    } catch (error) {
+      return next(error);
     }
   };
 
