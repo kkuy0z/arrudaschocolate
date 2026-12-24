@@ -264,7 +264,7 @@
     $("addressStreet").readOnly=false;$("addressDistrict").readOnly=false;$("addressCity").readOnly=false;$("addressState").readOnly=false;$("addressNumber").readOnly=false;$("addressNoNumber").checked=false;
     cepLookupOk=false;cepLookupValue="";
     $("addressCepStatus").textContent="Digite o CEP para preencher o endereço automaticamente.";
-    $("addressFeedback").textContent="";$("addressFeedback").classList.remove("error");
+    $("addressFeedback").textContent="";$("addressFeedback").classList.remove("error");$("addressNotice").textContent="";$("addressNotice").classList.remove("error");
     $("addressPrimary").checked=state.addresses.length===0;
     $("addressPrimaryHelp").textContent=state.addresses.length===0
       ?"Este será seu primeiro endereço e será usado primeiro no checkout."
@@ -292,7 +292,8 @@
     $("addressFeedback").textContent="Validando endereço…";$("addressFeedback").classList.remove("error");
     try{
       const saved=await api(id?"/api/storefront/addresses/"+id:"/api/storefront/addresses",{method:id?"PUT":"POST",body:JSON.stringify(body)});
-      $("addressFeedback").textContent=saved.geocodificado?"Endereço validado e salvo com sucesso.":"CEP confirmado. Não foi possível localizar o ponto exato no mapa; confira o endereço antes de usar na entrega.";
+      $("addressNotice").textContent=saved.geocodificado?"Endereço validado e salvo com sucesso.":"CEP confirmado. O mapa não retornou uma correspondência exata; confira o endereço antes de finalizar a entrega.";
+      $("addressNotice").classList.toggle("error",!saved.geocodificado);
       $("addressForm").hidden=true;await loadAddresses();
     }catch(error){
       $("addressFeedback").textContent=error.message;$("addressFeedback").classList.add("error");
