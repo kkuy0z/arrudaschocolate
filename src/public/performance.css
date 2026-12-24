@@ -32,3 +32,37 @@ body{background-color:#faf6f2}
 /* Reduz trabalho de layout/pintura em cards fora da área visível do catálogo. */
 #products>.card{content-visibility:auto;contain-intrinsic-size:auto 390px}
 @media(prefers-reduced-motion:reduce){#products>.card{content-visibility:visible}}
+
+
+/* Arruda's Chocolates — camada transversal dos 10 princípios de UI/UX. */
+:root{--ac-ink:#23140d;--ac-paper:#faf6f2;--ac-ease:cubic-bezier(.2,.75,.25,1);--ac-spring:cubic-bezier(.2,.82,.25,1.12)}
+:where(button,[role=button],.primary,.secondary,.inline-action,.checkout-button,.add-button,.bag-button,.menu-button,.filter-open,.status-button,.tab){min-height:44px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+:where(button,[role=button],a,input,select,textarea):focus-visible{outline:3px solid #8a604b;outline-offset:3px;box-shadow:0 0 0 2px var(--ac-paper)}
+:where(button,a){-webkit-tap-highlight-color:rgba(35,20,13,.12)}
+:where(.card,.order-item,.order,.summary-card,.quick-card,.data-card,.panel,.cart-item){transition:transform .18s var(--ac-ease),box-shadow .18s var(--ac-ease),border-color .18s var(--ac-ease)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ :where(.card,.order,.summary-card,.quick-card):hover{transform:translateY(-2px);box-shadow:0 9px 24px rgba(35,20,13,.075)}
+ :where(button,.primary,.secondary,.checkout-button,.status-button,.tab,.inline-action):not(:disabled):hover{filter:brightness(1.045)}
+}
+:where(button,.primary,.secondary,.checkout-button,.status-button,.tab,.inline-action):not(:disabled):active{transform:scale(.985)}
+:where(.add-button,.favorite-button){min-width:44px;min-height:44px}
+:where(.cart-drawer,.sidebar,.modal,.checkout-modal,[role=dialog]){overscroll-behavior:contain}
+:where(.cart-drawer,.sidebar,.modal,.checkout-modal,[role=dialog]){transition:transform .26s var(--ac-spring),opacity .2s var(--ac-ease)}
+:where(.grid,.orders,.order-list,.quick-actions,.summary-grid) > :where(*):nth-child(1){--ac-stagger:0ms}
+:where(.grid,.orders,.order-list,.quick-actions,.summary-grid) > :where(*):nth-child(2){--ac-stagger:35ms}
+:where(.grid,.orders,.order-list,.quick-actions,.summary-grid) > :where(*):nth-child(3){--ac-stagger:70ms}
+:where(.grid,.orders,.order-list,.quick-actions,.summary-grid) > :where(*):nth-child(4){--ac-stagger:105ms}
+:where(.grid,.orders,.order-list,.quick-actions,.summary-grid) > :where(*):nth-child(5){--ac-stagger:140ms}
+:where(.grid,.orders,.order-list,.quick-actions,.summary-grid) > :where(*):nth-child(6){--ac-stagger:175ms}
+@media(prefers-reduced-motion:no-preference){
+ :where(.grid,.orders,.order-list,.quick-actions,.summary-grid) > :where(*){animation:ac-ui-enter .22s var(--ac-ease) both;animation-delay:var(--ac-stagger,0ms)}
+ @keyframes ac-ui-enter{from{opacity:.72;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+}
+:where(.ac-skeleton,.loading,.empty-state){min-height:1em}
+:where(.checkout-button,.auth-submit,.status-button,[data-next-status]){transition:background-color .16s ease,border-color .16s ease,opacity .16s ease,transform .16s ease}
+:where(.status-chip,.badge,.status){font-variant-numeric:tabular-nums}
+@media(max-width:650px){:where(.drawer-close,.sidebar-close,.quantity button,.favorite-button,.add-button){min-width:44px;min-height:44px}:where(.cart-drawer){padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){
+ :where(.card,.order,.summary-card,.quick-card,.data-card,.panel,.cart-item,.cart-drawer,.sidebar,.modal,.checkout-modal,[role=dialog],button,a){animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ :where(.grid,.orders,.order-list,.quick-actions,.summary-grid) > :where(*){animation:none!important}
+}
