@@ -28,9 +28,12 @@
     };
     let response;
     try{
+      const run=method==="GET"&&window.ArrudaPerformance?.dedupeRequest
+        ? ()=>window.ArrudaPerformance.dedupeRequest(url,execute)
+        : execute;
       response=method==="GET"&&window.ArrudaPerformance
-        ? await window.ArrudaPerformance.retryRequest(execute,{delaySeconds:5})
-        : await execute();
+        ? await window.ArrudaPerformance.retryRequest(run,{delaySeconds:5})
+        : await run();
     }catch(error){throw new Error(error.name==="AbortError"?"A conexão demorou mais que o esperado. Tente novamente.":error.message||"Falha de conexão.");}
     const data=await response.json().catch(()=>({}));
     if(!response.ok){const error=new Error(data.erro||"Não foi possível carregar esta informação.");error.status=response.status;throw error;}

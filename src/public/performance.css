@@ -28,3 +28,7 @@ body{background-color:#faf6f2}
 @media(prefers-reduced-motion:reduce){.ac-progress{display:none}}
 :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #5e8b7e;outline-offset:3px;box-shadow:0 0 0 2px #faf6f2}
 :where(button,a):disabled{cursor:not-allowed}
+
+/* Reduz trabalho de layout/pintura em cards fora da área visível do catálogo. */
+#products>.card{content-visibility:auto;contain-intrinsic-size:auto 390px}
+@media(prefers-reduced-motion:reduce){#products>.card{content-visibility:visible}}

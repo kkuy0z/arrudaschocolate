@@ -642,12 +642,24 @@ module.exports = function registerStorefront(app, pool, authenticate) {
     try {
       const [orders] = await pool.execute(
         `SELECT p.id,p.codigo,p.status,p.total,p.subtotal,p.taxa_entrega,p.tipo_entrega,p.criado_em,
-          (SELECT a.status FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS pagamento_status,
-          (SELECT a.metodo FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS metodo
+          latest.pagamento_status,latest.metodo
          FROM pedidos p
+         LEFT JOIN (
+           SELECT ranked.pedido_id,ranked.cliente_id,ranked.pagamento_status,ranked.metodo
+           FROM (
+             SELECT a.pedido_id,a.cliente_id,a.status AS pagamento_status,a.metodo,
+               ROW_NUMBER() OVER (
+                 PARTITION BY a.pedido_id,a.cliente_id
+                 ORDER BY a.criado_em DESC,a.id DESC
+               ) AS rn
+             FROM storefront_payment_attempts a
+             WHERE a.cliente_id=?
+           ) ranked
+           WHERE ranked.rn=1
+         ) latest ON latest.pedido_id=p.id AND latest.cliente_id=p.cliente_id
          WHERE p.cliente_id=? AND p.origem='site'
          ORDER BY p.criado_em DESC LIMIT 50`,
-        [req.customer.id]
+        [req.customer.id,req.customer.id]
       );
       res.json(orders);
     } catch (error) { next(error); }
