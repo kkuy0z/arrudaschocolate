@@ -168,7 +168,7 @@ module.exports = function registerStorefront(app, pool) {
     const randomPassword = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
     try {
       const [created] = await pool.execute("INSERT INTO clientes(nome,email,telefone,senha_hash) VALUES(?,?,?,?)", [displayName, email, telefone || null, randomPassword]);
-      return { id: created.insertId, nome: displayName, email, telefone: telefone || null, mercado_pago_customer_id: null };
+      return { id: created.insertId, nome: displayName, email, telefone: telefone || null, mercado_pago_customer_id: null, _created: true };
     } catch (error) {
       if (error.code !== "ER_DUP_ENTRY") throw error;
       [[customer]] = await pool.execute("SELECT id,nome,email,telefone,mercado_pago_customer_id,ativo FROM clientes WHERE email=? LIMIT 1", [email]);
@@ -246,7 +246,7 @@ module.exports = function registerStorefront(app, pool) {
       await pool.execute("INSERT INTO storefront_oauth_codes(code_hash,cliente_id,expires_at) VALUES(?,?,DATE_ADD(UTC_TIMESTAMP(), INTERVAL 2 MINUTE))", [hashCode(exchangeCode), customer.id]);
       const secure = baseUrl().startsWith("https://") ? "; Secure" : "";
       res.setHeader("Set-Cookie", "arruda_google_state=; HttpOnly; SameSite=Lax; Path=/auth/google/callback; Max-Age=0" + secure);
-      res.redirect(baseUrl() + "/minha-conta.html?google_code=" + encodeURIComponent(exchangeCode));
+      res.redirect(baseUrl() + "/minha-conta.html?google_code=" + encodeURIComponent(exchangeCode) + (customer._created ? "&google_new=1" : ""));
     } catch { redirectError(); }
   });
 
