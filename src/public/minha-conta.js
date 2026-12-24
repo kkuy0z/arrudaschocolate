@@ -50,7 +50,8 @@
   function statusLabel(value){return String(value||"Pendente").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());}
   function statusClass(value){
     const s=normalize(value);
-    if(["concluido","concluida","entregue","finalizado","finalizada","recebido","processado","processed","aprovado","approved"].includes(s))return "good";
+    if(["concluido","concluida","entregue","finalizado","finalizada","recebido","processado","processed","aprovado","approved","confirmado"].includes(s))return "good";
+    if(["reembolsado","reembolsada","refunded"].includes(s))return "refund";
     if(["cancelado","cancelada","failed","rejected","recusado"].includes(s))return "bad";
     if(["pendente","pending","created","em_analise"].includes(s))return "wait";
     return "progress";
