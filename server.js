@@ -356,6 +356,7 @@ app.post("/api/admin/produtos", autenticar, async (req, res, next) => {
         Boolean(req.body.destaque),
         Number(req.body.ordem || 0),
         Boolean(req.body.aceita_encomenda),
+        req.body.unitario !== false,
       ],
     );
     res
@@ -386,6 +387,7 @@ app.put("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
         Boolean(req.body.destaque),
         Number(req.body.ordem || 0),
         Boolean(req.body.aceita_encomenda),
+        req.body.unitario !== false,
         Number(req.params.id),
       ],
     );
