@@ -59,6 +59,7 @@ function scanPixEmailsLocked_() {
     throw new Error("PIX_WEBHOOK_URL ou PIX_WEBHOOK_SECRET não configurado.");
   }
 
+  Logger.log("[PIX] Início da varredura.");
   pruneHandledMessages_(props);
 
   const processedLabel =
@@ -67,6 +68,8 @@ function scanPixEmailsLocked_() {
     GmailApp.getUserLabelByName(CONFIG.REVIEW_LABEL) || GmailApp.createLabel(CONFIG.REVIEW_LABEL);
 
   const threads = GmailApp.search(CONFIG.SEARCH, 0, CONFIG.MAX_THREADS);
+  let stats = { threads: threads.length, messages: 0, senderMatches: 0, pixCandidates: 0, alreadyHandled: 0, authRejected: 0, parseRejected: 0, webhookAttempts: 0, http2xx: 0, http202: 0, httpErrors: 0, connectionErrors: 0 };
+  Logger.log("[PIX] Conversas encontradas: " + threads.length);
 
   threads.forEach(thread => {
     let foundCandidate = false;
@@ -74,19 +77,24 @@ function scanPixEmailsLocked_() {
     let needsReview = false;
 
     thread.getMessages().forEach(message => {
+      stats.messages += 1;
       if (extractEmail(message.getFrom()) !== CONFIG.SENDER) return;
+      stats.senderMatches += 1;
       if (!isPixNotification_(message)) return;
 
+      stats.pixCandidates += 1;
       foundCandidate = true;
 
       const previousOutcome = getMessageOutcome_(props, message.getId());
       if (previousOutcome) {
+        stats.alreadyHandled += 1;
         if (previousOutcome === "review") needsReview = true;
         return;
       }
 
       const authResults = message.getHeader("Authentication-Results") || "";
       if (!hasTrustedAuthentication(authResults)) {
+        stats.authRejected += 1;
         console.warn("Autenticação SPF/DKIM/DMARC não validada. ID " + message.getId());
         markMessageHandled_(props, message.getId(), "review");
         needsReview = true;
@@ -95,6 +103,7 @@ function scanPixEmailsLocked_() {
 
       const parsed = parsePixEmail(message);
       if (!parsed) {
+        stats.parseRejected += 1;
         console.warn("E-mail Pix com extração ambígua; revisão manual. ID " + message.getId());
         markMessageHandled_(props, message.getId(), "review");
         needsReview = true;
@@ -113,6 +122,8 @@ function scanPixEmailsLocked_() {
 
       let response;
       try {
+        stats.webhookAttempts += 1;
+        Logger.log("[PIX] Enviando notificação ao servidor.");
         response = UrlFetchApp.fetch(url, {
           method: "post",
           contentType: "application/json",
@@ -121,14 +132,18 @@ function scanPixEmailsLocked_() {
           muteHttpExceptions: true
         });
       } catch (error) {
+        stats.connectionErrors += 1;
         allHandled = false;
-        console.error("Falha de conexão com webhook para mensagem " + message.getId() + ": " + error);
+        console.error("[PIX] Falha de conexão com webhook: " + String(error).slice(0, 240));
         return;
       }
 
       const status = response.getResponseCode();
+      Logger.log("[PIX] Resposta HTTP do servidor: " + status);
 
       if (status >= 200 && status < 300) {
+        stats.http2xx += 1;
+        if (status === 202) stats.http202 += 1;
         const outcome = status === 202 ? "review" : "processed";
         markMessageHandled_(props, message.getId(), outcome);
         if (outcome === "review") needsReview = true;
@@ -136,20 +151,25 @@ function scanPixEmailsLocked_() {
       }
 
       if (status >= 400 && status < 500 && status !== 401 && status !== 429) {
+        stats.httpErrors += 1;
         markMessageHandled_(props, message.getId(), "review");
         needsReview = true;
         console.error("Webhook HTTP " + status + "; mensagem enviada para revisão: " + message.getId());
         return;
       }
 
+      stats.httpErrors += 1;
       allHandled = false;
-      console.error("Webhook Pix retornou HTTP " + status + " para mensagem " + message.getId());
+      console.error("[PIX] Webhook retornou HTTP " + status + ".");
     });
 
     if (foundCandidate && allHandled) {
       thread.addLabel(needsReview ? reviewLabel : processedLabel);
     }
   });
+
+  Logger.log("[PIX] Resultado da varredura: " + JSON.stringify(stats));
+  Logger.log("[PIX] Fim da varredura.");
 }
 
 function isPixNotification_(message) {
