@@ -112,8 +112,8 @@
   function renderTracking(order){
     if(pixCountdownTimer){window.clearInterval(pixCountdownTimer);pixCountdownTimer=null;}
     const host=$("trackingContent");host.replaceChildren();
-    const head=safeText("div","","track-head"),headText=safeText("div"),h=safeText("h3","Pedido "+order.codigo),sub=safeText("p",date(order.criado_em)+" · "+statusLabel(order.status),"muted");
-    headText.append(h,sub);head.append(headText,safeText("span",statusLabel(order.status),"status-chip "+statusClass(order.status)));host.append(head);
+    const head=safeText("div","","track-head"),headText=safeText("div","","track-head-main"),h=safeText("h3","Pedido "+order.codigo),sub=safeText("p",date(order.criado_em)+" · "+statusLabel(order.status),"muted"),headBadge=safeText("span",statusLabel(order.status),"status-chip track-status-chip "+statusClass(order.status));
+    headText.append(h,sub);head.append(headText,headBadge);host.append(head);
     const canCancelOrder=normalize(order.status)==="pendente"&&normalize(order.pagamento_status)==="pending";
     if(canCancelOrder){
       const cancelButton=safeText("button","Cancelar pedido","danger-button");
@@ -132,6 +132,7 @@
           alert(error.message);
         }
       });
+      cancelButton.classList.add("track-cancel-button");
       host.append(cancelButton);
     }
     const current=stageFor(order),timeline=safeText("div","","track-timeline");
@@ -142,9 +143,9 @@
     if(order.itens.length){order.itens.forEach(item=>{const line=safeText("div"),name=safeText("span",(item.quantidade||1)+"× "+item.nome),price=safeText("strong",money(item.total));line.append(name,price);products.append(line);});}
     else products.append(safeText("p","Os itens deste pedido não estão disponíveis para consulta.","muted"));
     details.append(products);
-    [["Subtotal",money(order.subtotal)],["Taxa de entrega",money(order.taxa_entrega)],...(Number(order.fee_amount)>0?[["Taxa de parcelamento",money(order.fee_amount)]]:[]),...(Number(order.installments)>1?[["Parcelas",Number(order.installments)+"x"]]:[]),["Valor total",money(order.total)],["Pagamento",statusLabel(order.metodo||"Não informado")],["Situação do pagamento",statusLabel(order.pagamento_status||"Pendente")]].forEach(([k,v])=>{const line=safeText("div","","detail-line");line.append(safeText("span",k),safeText("strong",v));details.append(line);});
+    [["Subtotal",money(order.subtotal)],["Taxa de entrega",money(order.taxa_entrega)],...(Number(order.fee_amount)>0?[["Taxa de parcelamento",money(order.fee_amount)]]:[]),...(Number(order.installments)>1?[["Parcelas",Number(order.installments)+"x"]]:[]),["Valor total",money(order.total)],["Pagamento",statusLabel(order.metodo||"Não informado")],["Situação do pagamento",statusLabel(order.pagamento_status||"Pendente")]].forEach(([k,v])=>{const line=safeText("div","","detail-line "+(k==="Valor total"?"detail-line-total":""));line.append(safeText("span",k),safeText("strong",v));details.append(line);});
     host.append(details);
-    if(order.ticket_url){const link=safeText("a","Visualizar comprovante / pagamento →","inline-action");link.href=order.ticket_url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);}
+    if(order.ticket_url){const link=safeText("a","Visualizar comprovante / pagamento →","inline-action track-receipt-link");link.href=order.ticket_url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);}
     const paymentStatus=normalize(order.pagamento_status);
     const isPaid=["confirmed","processed","recebido","paid","confirmado"].includes(paymentStatus)||Boolean(order.confirmed_at)||Boolean(order.pagamentos?.length);
     if(order.metodo==="pix"&&order.qr_code&&!isPaid&&paymentStatus==="pending"){
@@ -169,9 +170,8 @@
         }else{
           const qr=safeText("div","","account-pix-qr");qr.id="accountPixQr";qr.style.cssText="display:flex;justify-content:center;margin:12px auto";pixBox.append(qr);loadAccountPixQr(order.qr_code,qr);
         }
-        const code=document.createElement("textarea");code.readOnly=true;code.value=order.qr_code;code.setAttribute("aria-label","Código Pix copia e cola");code.style.cssText="box-sizing:border-box;width:100%;max-width:100%;min-height:92px;padding:10px;border:1px solid #dfd4c8;border-radius:8px;background:#faf6f2;color:#23140d;overflow-wrap:anywhere";pixBox.append(code);
-        const copy=safeText("button","Copiar código Pix","inline-action");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.qr_code);copy.textContent="Código copiado";}catch{code.select();copy.textContent="Selecione e copie";}});pixBox.append(copy);
-        const countdown=safeText("small","","muted");countdown.setAttribute("aria-live","polite");pixBox.append(countdown);
+        const code=document.createElement("textarea");code.readOnly=true;code.value=order.qr_code;code.className="order-pix-code";code.setAttribute("aria-label","Código Pix copia e cola");code.style.cssText="box-sizing:border-box;width:100%;max-width:100%;min-height:92px;border:1px solid #dfd4c8;border-radius:10px;background:#faf6f2;color:#23140d;overflow-wrap:anywhere";pixBox.append(code);
+        const pixActions=safeText("div","","order-pix-actions"),copy=safeText("button","Copiar código Pix","inline-action order-pix-copy");copy.type="button";copy.insertAdjacentHTML("afterbegin",'<span aria-hidden="true">▣</span> ');copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.qr_code);copy.textContent="✓ Código copiado";}catch{code.select();copy.textContent="Selecione e copie";}});const countdown=safeText("small","","muted order-pix-expiry");countdown.setAttribute("aria-live","polite");pixActions.append(copy,countdown);pixBox.append(pixActions);
         host.append(pixBox);
         const tick=()=>{const remaining=Math.max(0,Math.ceil((expiryTime-Date.now())/1000));if(remaining<=0){showExpired();return;}const minutes=Math.floor(remaining/60),seconds=remaining%60;countdown.textContent="Pix válido por mais "+minutes+":"+String(seconds).padStart(2,"0");};
         if(pixCountdownTimer)window.clearInterval(pixCountdownTimer);tick();if(expiryTime>Date.now())pixCountdownTimer=window.setInterval(tick,1000);

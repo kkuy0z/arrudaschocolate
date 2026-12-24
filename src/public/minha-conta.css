@@ -298,3 +298,55 @@ body.payment-modal-open{overflow:hidden}
   .saved-cards-heading{gap:11px}
   .saved-cards-heading .primary{min-height:48px;padding-inline:14px}
 }
+
+
+/* Acompanhar pedido — hierarquia visual, leitura e responsividade */
+#trackingContent{min-width:0;}
+#trackingContent .track-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;padding:0 0 18px;margin-bottom:4px;}
+#trackingContent .track-head-main{flex:1 1 180px;min-width:0;}
+#trackingContent .track-head h3{font-size:clamp(16px,2vw,19px);line-height:1.35;overflow-wrap:anywhere;}
+#trackingContent .track-status-chip{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:auto;max-width:100%;min-height:32px;padding:7px 13px;border-radius:999px;white-space:nowrap;}
+#trackingContent .track-cancel-button{display:inline-flex;width:auto;max-width:100%;margin:2px 0 22px;white-space:normal;}
+#trackingContent .track-timeline{min-width:0;padding:18px 0 22px;}
+#trackingContent .track-step{grid-template-columns:28px minmax(0,1fr);gap:14px;min-width:0;}
+#trackingContent .track-dot{flex:0 0 26px;}
+#trackingContent .track-copy{min-width:0;padding-right:4px;overflow-wrap:anywhere;}
+#trackingContent .track-copy strong{font-size:13px;line-height:1.45;overflow-wrap:anywhere;}
+#trackingContent .track-copy small{font-size:11px;line-height:1.55;overflow-wrap:anywhere;}
+#trackingContent .order-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;min-width:0;padding:18px 0 4px;}
+#trackingContent .detail-products{grid-column:1/-1;min-width:0;padding-bottom:12px;}
+#trackingContent .detail-products div{min-width:0;align-items:flex-start;gap:12px;padding:9px 0;line-height:1.5;}
+#trackingContent .detail-products div span{min-width:0;overflow-wrap:anywhere;}
+#trackingContent .detail-products div strong{flex:0 0 auto;white-space:nowrap;}
+#trackingContent .detail-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;min-width:0;padding:12px 0;border-bottom:1px solid var(--ac-line);font-size:12px;line-height:1.45;}
+#trackingContent .detail-line span{min-width:0;overflow-wrap:anywhere;}
+#trackingContent .detail-line strong{min-width:0;text-align:right;overflow-wrap:anywhere;}
+#trackingContent .detail-line-total{border-top:1px solid var(--ac-line);border-bottom:0;color:var(--ac-ink);font-size:14px;font-weight:700;}
+#trackingContent .detail-line-total strong{color:var(--ac-green);font-size:16px;}
+#trackingContent .track-receipt-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:12px 0 18px;padding:11px 17px;border:1px solid rgba(94,139,126,.35);border-radius:999px;background:#edf3ef;color:#315e51;font-weight:700;text-decoration:none;}
+#trackingContent .order-pix-payment{margin-top:16px;padding:20px;border:1px solid #e8dfd5;border-radius:16px;background:#fffdfa;}
+#trackingContent .order-pix-payment>strong{display:block;margin-bottom:12px;color:var(--ac-ink);font-size:16px;}
+#trackingContent .account-pix-qr{display:flex;align-items:center;justify-content:center;width:min(220px,100%);max-width:220px;min-height:220px;margin:14px auto;padding:10px;border:1px solid #e8dfd5;border-radius:14px;background:#fff;}
+#trackingContent .account-pix-qr img{display:block;width:100%;height:auto;}
+#trackingContent .order-pix-code{display:block;resize:none;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;line-height:1.6;overflow-wrap:anywhere;word-break:break-all;}
+#trackingContent .order-pix-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin-top:12px;}
+#trackingContent .order-pix-copy{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:10px 16px;border:0;border-radius:999px;background:var(--ac-green);color:#fff;font-weight:700;white-space:nowrap;}
+#trackingContent .order-pix-expiry{min-width:0;overflow-wrap:anywhere;}
+@media(max-width:420px){
+ #trackingContent .track-head{gap:9px;}
+ #trackingContent .track-status-chip{min-height:30px;padding:6px 10px;font-size:10px;}
+ #trackingContent .track-step{grid-template-columns:26px minmax(0,1fr);gap:12px;}
+ #trackingContent .track-dot{width:24px;height:24px;}
+ #trackingContent .track-step:not(:last-child):before{left:11px;}
+ #trackingContent .order-details{grid-template-columns:minmax(0,1fr);}
+ #trackingContent .detail-products{grid-column:1;}
+ #trackingContent .detail-line{grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:14px;font-size:12px;}
+ #trackingContent .order-pix-payment{padding:15px 12px;}
+ #trackingContent .order-pix-actions{align-items:flex-start;flex-direction:column;}
+ #trackingContent .order-pix-copy{max-width:100%;}
+}
+@media(max-width:340px){
+ #trackingContent .track-status-chip{font-size:9px;padding-inline:8px;}
+ #trackingContent .track-head-main{flex-basis:150px;}
+ #trackingContent .track-cancel-button{width:100%;}
+}
