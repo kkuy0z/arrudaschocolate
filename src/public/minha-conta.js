@@ -120,7 +120,7 @@
     if(order.itens.length){order.itens.forEach(item=>{const line=safeText("div"),name=safeText("span",(item.quantidade||1)+"× "+item.nome),price=safeText("strong",money(item.total));line.append(name,price);products.append(line);});}
     else products.append(safeText("p","Os itens deste pedido não estão disponíveis para consulta.","muted"));
     details.append(products);
-    [["Subtotal",money(order.subtotal)],["Taxa de entrega",money(order.taxa_entrega)],["Valor total",money(order.total)],["Pagamento",statusLabel(order.metodo||"Não informado")],["Situação do pagamento",statusLabel(order.pagamento_status||"Pendente")]].forEach(([k,v])=>{const line=safeText("div","","detail-line");line.append(safeText("span",k),safeText("strong",v));details.append(line);});
+    [["Subtotal",money(order.subtotal)],["Taxa de entrega",money(order.taxa_entrega)],...(Number(order.fee_amount)>0?[["Taxa de parcelamento",money(order.fee_amount)]]:[]),...(Number(order.installments)>1?[["Parcelas",Number(order.installments)+"x"]]:[]),["Valor total",money(order.total)],["Pagamento",statusLabel(order.metodo||"Não informado")],["Situação do pagamento",statusLabel(order.pagamento_status||"Pendente")]].forEach(([k,v])=>{const line=safeText("div","","detail-line");line.append(safeText("span",k),safeText("strong",v));details.append(line);});
     host.append(details);
     if(order.ticket_url){const link=safeText("a","Visualizar comprovante / pagamento →","inline-action");link.href=order.ticket_url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);}
     if(order.metodo==="pix"&&order.qr_code&&order.pagamento_status!=="processed"){
