@@ -731,7 +731,6 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       const modal=storefrontModal();modal.hidden=true;modal.replaceChildren();syncBodyLock();
       if(mpCardForm){try{mpCardForm.unmount()}catch{}mpCardForm=null;}
       if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}
-      if(activeStorefrontEvents){clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
       if(storefrontOpener?.isConnected)storefrontOpener.focus();
       storefrontOpener=null;
     }
@@ -841,8 +840,11 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       if(order.codigo&&storefrontToken){
         let previousStatus=String(payment.status||order.status||"").toLowerCase();
         activeStorefrontEvents=window.setInterval(async()=>{
+          if(document.hidden)return;
           try{
-            const current=await storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo));
+            const current=window.ArrudaPerformance
+              ? await window.ArrudaPerformance.retryRequest(()=>storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo)),{delaySeconds:5})
+              : await storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo));
             const nextStatus=String(current.pedido.pagamento_status||current.pedido.status||"").toLowerCase();
             $("sfLiveStatus").textContent="Pedido: "+current.pedido.status+" · Pagamento: "+(current.pedido.pagamento_status||"aguardando");
             if(nextStatus&&nextStatus!==previousStatus){
