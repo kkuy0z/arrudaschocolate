@@ -76,6 +76,8 @@ module.exports = function registerStorefront(app, pool) {
     .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_account_deletion_codes (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,code_hash CHAR(64) NOT NULL,tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_deletion_customer(cliente_id,created_at),CONSTRAINT fk_deletion_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
     .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_auth_methods (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,provider ENUM('email','google') NOT NULL,provider_subject VARCHAR(255) NOT NULL,email VARCHAR(190) NOT NULL,linked_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),UNIQUE KEY uq_auth_provider_subject(provider,provider_subject),UNIQUE KEY uq_customer_auth_provider(cliente_id,provider),CONSTRAINT fk_customer_auth_methods FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"));
 
+  const emailChangeTablesReady = authTablesReady.then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_email_change_codes (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,new_email VARCHAR(190) NOT NULL,code_hash CHAR(64) NOT NULL,tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_email_change_customer(cliente_id,created_at),KEY idx_email_change_address(new_email),CONSTRAINT fk_email_change_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"));
+
   const baseUrl = () => String(process.env.BASE_URL || "").trim().replace(/\/+$/, "");
   const googleCallbackUrl = () => baseUrl() + "/auth/google/callback";
   const hashCode = value => crypto.createHash("sha256").update(String(value)).digest("hex");
@@ -246,9 +248,26 @@ module.exports = function registerStorefront(app, pool) {
         return res.status(401).json({ erro: "Código inválido ou expirado." });
       }
       await pool.execute("DELETE FROM storefront_auth_codes WHERE id=?", [challenge.id]);
+      const adminEmails = new Set(String(process.env.ADMIN_EMAILS || "").split(",").map(value => value.trim().toLowerCase()).filter(Boolean));
+      if (adminEmails.has(email)) {
+        let [[admin]] = await pool.execute("SELECT id,nome,email,ativo FROM administradores WHERE email=? LIMIT 1", [email]);
+        if (!admin) {
+          const passwordHash = await bcrypt.hash(crypto.randomBytes(48).toString("hex"), 12);
+          try {
+            const [created] = await pool.execute("INSERT INTO administradores(nome,email,senha_hash,ativo) VALUES(?,?,?,TRUE)", [String(challenge.nome || email.split("@")[0]).slice(0,120), email, passwordHash]);
+            admin = {id:created.insertId,nome:String(challenge.nome || email.split("@")[0]).slice(0,120),email,ativo:1};
+          } catch (error) {
+            if (error.code !== "ER_DUP_ENTRY") throw error;
+            [[admin]] = await pool.execute("SELECT id,nome,email,ativo FROM administradores WHERE email=? LIMIT 1", [email]);
+          }
+        }
+        if (!admin || !admin.ativo) return res.status(403).json({ erro: "A conta administrativa está desativada. Procure o responsável pelo sistema." });
+        const adminToken = jwt.sign({id:Number(admin.id),nome:admin.nome,email:admin.email,role:"admin"}, secret, {expiresIn:process.env.JWT_EXPIRES_IN || "8h"});
+        return res.json({token:adminToken,role:"admin",administrador:{id:admin.id,nome:admin.nome,email:admin.email}});
+      }
       const customer = await findOrCreateCustomer({ email, nome: challenge.nome, telefone: challenge.telefone });
       await pool.execute("INSERT INTO storefront_customer_auth_methods(cliente_id,provider,provider_subject,email) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE email=VALUES(email)", [customer.id, "email", email, email]);
-      res.json({ token: issueCustomerToken(customer), cliente: customer });
+      res.json({ token: issueCustomerToken(customer), role:"customer", cliente: customer });
     } catch (error) { next(error); }
   });
 
@@ -387,6 +406,50 @@ module.exports = function registerStorefront(app, pool) {
       try { await connection.rollback(); } catch {}
       next(error);
     } finally { connection.release(); }
+  });
+
+
+  app.post("/api/storefront/email-change/send-code", customerLoginLimiter, customerAuth, async (req,res,next) => {
+    try {
+      await emailChangeTablesReady;
+      const email=String(req.body?.email||"").trim().toLowerCase();
+      if(!emailValid(email)||email.length>190)return res.status(400).json({erro:"Informe um novo e-mail válido."});
+      if(email===String(req.customer.email).toLowerCase())return res.status(400).json({erro:"Este já é o e-mail atual da sua conta."});
+      const [[used]]=await pool.execute("SELECT id FROM clientes WHERE email=? AND id<>? LIMIT 1",[email,req.customer.id]);
+      if(used)return res.status(409).json({erro:"Este e-mail já está vinculado a outra conta."});
+      const code=String(crypto.randomInt(0,1000000)).padStart(6,"0");
+      await pool.execute("DELETE FROM storefront_email_change_codes WHERE cliente_id=?",[req.customer.id]);
+      await pool.execute("INSERT INTO storefront_email_change_codes(cliente_id,new_email,code_hash,expires_at) VALUES(?,?,?,DATE_ADD(UTC_TIMESTAMP(), INTERVAL 10 MINUTE))",[req.customer.id,email,hashCode(code+secret)]);
+      try{await sendOtpEmail(email,code);}catch(mailError){await pool.execute("DELETE FROM storefront_email_change_codes WHERE cliente_id=?",[req.customer.id]);throw mailError;}
+      res.json({enviado:true,mensagem:"Código enviado ao novo endereço."});
+    }catch(error){next(error);}
+  });
+
+  app.post("/api/storefront/email-change/verify", customerLoginLimiter, customerAuth, async (req,res,next) => {
+    const connection=await pool.getConnection();
+    try{
+      await emailChangeTablesReady;
+      const email=String(req.body?.email||"").trim().toLowerCase();
+      const code=String(req.body?.codigo||"").replace(/\\D/g,"").slice(0,6);
+      if(!emailValid(email)||!/^\\d{6}$/.test(code))return res.status(400).json({erro:"Informe o novo e-mail e o código de 6 dígitos."});
+      await connection.beginTransaction();
+      const [[challenge]]=await connection.execute("SELECT id,new_email,code_hash,tentativas FROM storefront_email_change_codes WHERE cliente_id=? AND new_email=? AND expires_at>UTC_TIMESTAMP() ORDER BY id DESC LIMIT 1 FOR UPDATE",[req.customer.id,email]);
+      if(!challenge||Number(challenge.tentativas)>=5){await connection.rollback();return res.status(401).json({erro:"Código inválido ou expirado. Solicite outro."});}
+      const submitted=Buffer.from(hashCode(code+secret),"hex"),expected=Buffer.from(challenge.code_hash,"hex");
+      if(submitted.length!==expected.length||!crypto.timingSafeEqual(submitted,expected)){
+        await connection.execute("UPDATE storefront_email_change_codes SET tentativas=tentativas+1 WHERE id=?",[challenge.id]);
+        await connection.commit();return res.status(401).json({erro:"Código inválido ou expirado."});
+      }
+      const [[existing]]=await connection.execute("SELECT id FROM clientes WHERE email=? AND id<>? LIMIT 1 FOR UPDATE",[email,req.customer.id]);
+      if(existing){await connection.rollback();return res.status(409).json({erro:"Este e-mail já está vinculado a outra conta."});}
+      await connection.execute("UPDATE clientes SET email=? WHERE id=?",[email,req.customer.id]);
+      await connection.execute("INSERT INTO storefront_customer_auth_methods(cliente_id,provider,provider_subject,email) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE provider_subject=VALUES(provider_subject),email=VALUES(email)",[req.customer.id,"email",email,email]);
+      await connection.execute("DELETE FROM storefront_email_change_codes WHERE cliente_id=?",[req.customer.id]);
+      await connection.commit();
+      const customer={...req.customer,email};
+      res.json({token:issueCustomerToken(customer),cliente:customer});
+    }catch(error){try{await connection.rollback();}catch{}next(error);}
+    finally{connection.release();}
   });
 
   app.get("/api/storefront/me", customerAuth, (req, res) => res.json({ cliente: req.customer }));
