@@ -95,12 +95,31 @@ app.use(
 );
 
 app.use(express.json({ limit: "10mb", verify: (req, _res, buffer) => { req.rawBody = Buffer.from(buffer); } }));
+// Recursos com query de versão podem ser armazenados por longo prazo.
+// HTML e arquivos sem versão continuam revalidáveis para evitar conteúdo obsoleto.
+app.use((req, res, next) => {
+  res.locals.acVersionedAsset = Boolean(
+    req.query?.v && /^[a-zA-Z0-9._-]{6,80}$/.test(String(req.query.v)),
+  );
+  next();
+});
 const staticOptions = {
   etag: true,
   lastModified: true,
-  setHeaders(res) {
-    // Arquivos sem hash no nome precisam ser revalidados após cada deploy.
-    res.setHeader("Cache-Control", "no-cache, must-revalidate");
+  setHeaders(res, filePath) {
+    const extension = path.extname(filePath).toLowerCase();
+    const versionedAsset = res.locals.acVersionedAsset &&
+      [".js", ".mjs", ".css", ".svg", ".woff", ".woff2"].includes(extension);
+    const uploadedOrBrandImage =
+      filePath.includes(path.join("src", "assets")) ||
+      filePath.includes(path.join("uploads"));
+    if (versionedAsset) {
+      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    } else if (uploadedOrBrandImage && /\\.(?:avif|webp|png|jpe?g|svg)$/i.test(filePath)) {
+      res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+    } else {
+      res.setHeader("Cache-Control", "no-cache, must-revalidate");
+    }
   },
 };
 app.use("/assets", express.static(path.join(__dirname, "src", "assets"), staticOptions));
