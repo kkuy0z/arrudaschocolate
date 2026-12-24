@@ -59,7 +59,7 @@ function evaluateMatch({ candidates, amountCents, receivedAt, payerName }) {
 
   const payer = normalizeName(payerName);
   const customer = normalizeName(candidate.customer_name);
-  if (payer && customer && payer !== customer) {
+  if (payer && (!customer || payer !== customer)) {
     return { action: "review", reason: "payer_name_mismatch" };
   }
   return { action: "confirm", candidate };
@@ -117,6 +117,7 @@ function registerPixEmailWebhook(app, pool) {
         "INNER JOIN pedidos p ON p.id=a.pedido_id " +
         "WHERE a.metodo='pix' AND a.status='pending' AND a.confirmed_at IS NULL AND a.payment_recorded_at IS NULL " +
         "AND p.status='pendente' AND a.amount=? AND (a.expires_at IS NULL OR a.expires_at>UTC_TIMESTAMP()) " +
+        "AND NOT EXISTS (SELECT 1 FROM pagamentos pg WHERE pg.pedido_id=p.id AND pg.metodo='pix' AND pg.status='recebido') " +
         "ORDER BY a.id FOR UPDATE",
         [cents / 100],
       );
