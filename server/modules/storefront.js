@@ -597,13 +597,35 @@ module.exports = function registerStorefront(app, pool) {
     } finally { connection.release(); }
   });
 
-  app.delete("/api/storefront/addresses/:id", customerAuth, async (req,res,next)=>{
-    try{
+  app.delete("/api/storefront/addresses/:id", customerAuth, async (req, res, next) => {
+    const connection = await pool.getConnection();
+    try {
       await authTablesReady;
-      const [result]=await pool.execute("DELETE FROM storefront_customer_addresses WHERE id=? AND cliente_id=?",[Number(req.params.id),req.customer.id]);
-      if(!result.affectedRows)return res.status(404).json({erro:"Endereço não encontrado."});
-      res.json({removido:true});
-    }catch(error){next(error);}
+      const id = Number(req.params.id);
+      if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ erro: "Endereço inválido." });
+      await connection.beginTransaction();
+      const [[owned]] = await connection.execute(
+        "SELECT id,principal FROM storefront_customer_addresses WHERE id=? AND cliente_id=? FOR UPDATE",
+        [id, req.customer.id]
+      );
+      if (!owned) throw Object.assign(new Error("Endereço não encontrado."), { status: 404 });
+      await connection.execute("DELETE FROM storefront_customer_addresses WHERE id=? AND cliente_id=?", [id, req.customer.id]);
+      if (owned.principal) {
+        const [[nextAddress]] = await connection.execute(
+          "SELECT id FROM storefront_customer_addresses WHERE cliente_id=? ORDER BY id DESC LIMIT 1 FOR UPDATE",
+          [req.customer.id]
+        );
+        if (nextAddress) await connection.execute(
+          "UPDATE storefront_customer_addresses SET principal=1 WHERE id=? AND cliente_id=?",
+          [nextAddress.id, req.customer.id]
+        );
+      }
+      await connection.commit();
+      res.json({ removido: true });
+    } catch (error) {
+      try { await connection.rollback(); } catch {}
+      next(error);
+    } finally { connection.release(); }
   });
 
   app.patch("/api/storefront/addresses/:id/primary", customerAuth, async (req, res, next) => {
