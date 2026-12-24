@@ -1,8 +1,8 @@
 const base = String(process.env.INTEGRATION_BASE_URL || "").replace(/\/+$/, "");
-const customerToken = process.env.INTEGRATION_CUSTOMER_TOKEN || "";
+const customerSession = process.env.INTEGRATION_CUSTOMER_SESSION_COOKIE || "";
 const adminToken = process.env.INTEGRATION_ADMIN_TOKEN || "";
-if (!base || !customerToken || !adminToken) {
-  console.error("Defina INTEGRATION_BASE_URL, INTEGRATION_CUSTOMER_TOKEN e INTEGRATION_ADMIN_TOKEN para um staging isolado.");
+if (!base || !customerSession || !adminToken) {
+  console.error("Defina INTEGRATION_BASE_URL, INTEGRATION_CUSTOMER_SESSION_COOKIE (valor do cookie HttpOnly arruda_customer_session) e INTEGRATION_ADMIN_TOKEN para um staging isolado.");
   process.exit(2);
 }
 const host = new URL(base).hostname.toLowerCase();
@@ -10,10 +10,10 @@ if (host === "arrudaschocolates.com.br" || host === "www.arrudaschocolates.com.b
   console.error("O teste integrado não pode executar no domínio de produção.");
   process.exit(2);
 }
-async function request(route, { token, method = "GET", body } = {}) {
+async function request(route, { token, customer = false, method = "GET", body } = {}) {
   const response = await fetch(base + route, {
     method,
-    headers: { ...(token ? { Authorization: "Bearer " + token } : {}), ...(body ? { "Content-Type": "application/json" } : {}) },
+    headers: { ...(token ? { Authorization: "Bearer " + token } : {}), ...(customer ? { Cookie: "arruda_customer_session=" + encodeURIComponent(customerSession) } : {}), ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await response.json().catch(() => ({}));
@@ -27,14 +27,14 @@ async function request(route, { token, method = "GET", body } = {}) {
   if (!Array.isArray(products) || !products.length) throw new Error("Staging não possui produto disponível para o teste.");
   const productId = Number(process.env.INTEGRATION_TEST_PRODUCT_ID || products[0].id);
   const orderResult = await request("/api/storefront/orders", {
-    token: customerToken, method: "POST",
+    customer: true, method: "POST",
     body: { itens: [{ produto_id: productId, quantidade: 1 }], tipo_entrega: "retirada", metodo: "pix", observacoes: "TESTE AUTOMATIZADO — ambiente mock, sem cobrança real." },
   });
   const order = orderResult.pedido;
   if (!order?.id || !order?.codigo) throw new Error("A API não retornou os dados do pedido de teste.");
   console.log("1/6 pedido criado:", order.codigo, "status:", order.status);
   const payment = await request("/api/storefront/testing/payments/" + encodeURIComponent(order.codigo) + "/status", {
-    token: customerToken, method: "POST", body: { status: "processed" },
+    customer: true, method: "POST", body: { status: "processed" },
   });
   if (payment.simulated !== true) throw new Error("A confirmação de pagamento não foi simulada.");
   console.log("2/6 pagamento mock confirmado.");
@@ -43,7 +43,7 @@ async function request(route, { token, method = "GET", body } = {}) {
     await request("/api/admin/pedidos/" + order.id + "/status", {
       token: adminToken, method: "PATCH", body: { status: stages[i] },
     });
-    const current = await request("/api/storefront/orders/" + encodeURIComponent(order.codigo), { token: customerToken });
+    const current = await request("/api/storefront/orders/" + encodeURIComponent(order.codigo), { customer: true });
     if (current.pedido?.status !== stages[i]) throw new Error("Status divergente: esperado " + stages[i] + ", recebido " + current.pedido?.status);
     console.log((i + 3) + "/6 status validado:", stages[i]);
   }
