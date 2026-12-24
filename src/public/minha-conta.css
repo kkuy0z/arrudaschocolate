@@ -134,3 +134,22 @@ body:has(#accountArea:not([hidden])) > .top{display:none!important}
 @media(max-width:360px){.payment-row{grid-template-columns:minmax(0,1fr);gap:10px}.payment-right{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}.address-empty-state{min-height:160px}}
 
 .status-chip.refund{background:#eee9f5;color:#654c83}
+
+
+/* Validação de endereços: legível e utilizável em telas estreitas. */
+#addressForm{min-width:0;max-width:100%;overflow:hidden}
+#addressForm .form-field,#addressForm input{min-width:0;max-width:100%;box-sizing:border-box}
+#addressForm input[readonly]{background:#f1ece7;color:#51443c;border-color:#d8cec5;opacity:1}
+#addressCepStatus{grid-column:1/-1;margin:-8px 0 4px;color:#5e8b7e;font-size:.875rem;overflow-wrap:anywhere}
+#addressCepStatus.error,#addressFeedback.error{color:#a33225}
+#addressPrimaryHelp{display:block;grid-column:1/-1;margin-top:-8px;overflow-wrap:anywhere}
+#addressForm .check-field{min-height:44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#addressForm .check-field input{width:20px;height:20px;flex:0 0 20px;accent-color:#5e8b7e}
+#addressForm .form-footer{min-width:0;grid-column:1/-1}
+#addressForm .button-row{display:flex;gap:10px;flex-wrap:wrap}
+#addressForm .button-row button{min-height:44px;flex:1 1 120px}
+@media(max-width:360px){
+  #addressForm{padding:14px}
+  #addressForm .button-row{flex-direction:column}
+  #addressForm .button-row button{width:100%;min-height:46px}
+}
