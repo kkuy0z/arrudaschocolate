@@ -12,6 +12,8 @@ module.exports = function registerStorefront(app, pool) {
   const accessToken = () => process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
   const publicKey = () => process.env.MERCADO_PAGO_PUBLIC_KEY || "";
   const webhookSecret = () => process.env.MERCADO_PAGO_WEBHOOK_SECRET || "";
+  const mockPaymentMode = process.env.PAYMENT_MODE === "mock" && process.env.NODE_ENV !== "production";
+  if (process.env.PAYMENT_MODE === "mock" && process.env.NODE_ENV === "production") throw new Error("PAYMENT_MODE=mock é proibido em NODE_ENV=production.");
 
   const mpRequest = async (url, options = {}) => {
     if (!accessToken()) throw Object.assign(new Error("Pagamento online ainda não configurado pela loja."), { status: 503 });
@@ -70,7 +72,9 @@ module.exports = function registerStorefront(app, pool) {
 
   const authTablesReady = pool.query("CREATE TABLE IF NOT EXISTS storefront_auth_codes (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,email VARCHAR(190) NOT NULL,code_hash CHAR(64) NOT NULL,nome VARCHAR(160) NULL,telefone VARCHAR(40) NULL,tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY (id),KEY idx_storefront_auth_email (email, created_at)) ENGINE=InnoDB")
     .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_oauth_codes (code_hash CHAR(64) NOT NULL,cliente_id BIGINT UNSIGNED NOT NULL,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY (code_hash),KEY idx_storefront_oauth_expiry (expires_at),CONSTRAINT fk_storefront_oauth_customer FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
-    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_addresses (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,cep CHAR(8) NOT NULL,rua VARCHAR(180) NOT NULL,numero VARCHAR(20) NOT NULL,complemento VARCHAR(100) NULL,bairro VARCHAR(100) NOT NULL,cidade VARCHAR(100) NOT NULL,uf CHAR(2) NOT NULL,principal TINYINT(1) NOT NULL DEFAULT 0,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_storefront_address_customer(cliente_id),CONSTRAINT fk_storefront_address_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"));
+    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_addresses (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,cep CHAR(8) NOT NULL,rua VARCHAR(180) NOT NULL,numero VARCHAR(20) NOT NULL,complemento VARCHAR(100) NULL,bairro VARCHAR(100) NOT NULL,cidade VARCHAR(100) NOT NULL,uf CHAR(2) NOT NULL,principal TINYINT(1) NOT NULL DEFAULT 0,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_storefront_address_customer(cliente_id),CONSTRAINT fk_storefront_address_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
+    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_account_deletion_codes (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,code_hash CHAR(64) NOT NULL,tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_deletion_customer(cliente_id,created_at),CONSTRAINT fk_deletion_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
+    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_auth_methods (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,provider ENUM('email','google') NOT NULL,provider_subject VARCHAR(255) NOT NULL,email VARCHAR(190) NOT NULL,linked_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),UNIQUE KEY uq_auth_provider_subject(provider,provider_subject),UNIQUE KEY uq_customer_auth_provider(cliente_id,provider),CONSTRAINT fk_customer_auth_methods FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"));
 
   const baseUrl = () => String(process.env.BASE_URL || "").trim().replace(/\/+$/, "");
   const googleCallbackUrl = () => baseUrl() + "/auth/google/callback";
@@ -243,6 +247,7 @@ module.exports = function registerStorefront(app, pool) {
       }
       await pool.execute("DELETE FROM storefront_auth_codes WHERE id=?", [challenge.id]);
       const customer = await findOrCreateCustomer({ email, nome: challenge.nome, telefone: challenge.telefone });
+      await pool.execute("INSERT INTO storefront_customer_auth_methods(cliente_id,provider,provider_subject,email) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE email=VALUES(email)", [customer.id, "email", email, email]);
       res.json({ token: issueCustomerToken(customer), cliente: customer });
     } catch (error) { next(error); }
   });
@@ -276,6 +281,8 @@ module.exports = function registerStorefront(app, pool) {
       if (!verifyResponse.ok || identity.aud !== process.env.GOOGLE_CLIENT_ID || identity.email_verified !== "true" || !emailValid(identity.email || "")) return redirectError();
       const customer = await findOrCreateCustomer({ email: String(identity.email).toLowerCase(), nome: identity.name || identity.given_name || "" });
       await authTablesReady;
+      if (!identity.sub) return redirectError();
+      await pool.execute("INSERT INTO storefront_customer_auth_methods(cliente_id,provider,provider_subject,email) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE provider_subject=VALUES(provider_subject),email=VALUES(email)", [customer.id, "google", String(identity.sub), String(identity.email).toLowerCase()]);
       const exchangeCode = crypto.randomBytes(32).toString("hex");
       await pool.execute("INSERT INTO storefront_oauth_codes(code_hash,cliente_id,expires_at) VALUES(?,?,DATE_ADD(UTC_TIMESTAMP(), INTERVAL 2 MINUTE))", [hashCode(exchangeCode), customer.id]);
       const secure = baseUrl().startsWith("https://") ? "; Secure" : "";
@@ -296,6 +303,90 @@ module.exports = function registerStorefront(app, pool) {
       if (!customer) return res.status(401).json({ erro: "Conta não encontrada." });
       res.json({ token: issueCustomerToken(customer), cliente: customer });
     } catch (error) { next(error); }
+  });
+
+  app.get("/api/storefront/auth-methods", customerAuth, async (req, res, next) => {
+    try {
+      await authTablesReady;
+      await pool.execute("INSERT INTO storefront_customer_auth_methods(cliente_id,provider,provider_subject,email) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE email=VALUES(email)", [req.customer.id, "email", req.customer.email, req.customer.email]);
+      const [rows] = await pool.execute("SELECT provider,email,linked_at FROM storefront_customer_auth_methods WHERE cliente_id=? ORDER BY provider", [req.customer.id]);
+      res.json(rows.map(row => ({ provider: row.provider, email: row.email, linked_at: row.linked_at })));
+    } catch (error) { next(error); }
+  });
+
+  app.delete("/api/storefront/auth-methods/:provider", customerAuth, async (req, res, next) => {
+    try {
+      if (req.params.provider !== "google") return res.status(400).json({ erro: "O acesso por e-mail é necessário para manter sua conta." });
+      const [result] = await pool.execute("DELETE FROM storefront_customer_auth_methods WHERE cliente_id=? AND provider='google'", [req.customer.id]);
+      res.json({ removido: Boolean(result.affectedRows) });
+    } catch (error) { next(error); }
+  });
+
+  app.post("/api/storefront/account-deletion/send-code", customerLoginLimiter, customerAuth, async (req, res, next) => {
+    try {
+      await authTablesReady;
+      const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+      await pool.execute("DELETE FROM storefront_account_deletion_codes WHERE cliente_id=?", [req.customer.id]);
+      await pool.execute("INSERT INTO storefront_account_deletion_codes(cliente_id,code_hash,expires_at) VALUES(?,?,DATE_ADD(UTC_TIMESTAMP(), INTERVAL 10 MINUTE))", [req.customer.id, hashCode(code + secret)]);
+      try { await sendOtpEmail(req.customer.email, code); }
+      catch (mailError) { await pool.execute("DELETE FROM storefront_account_deletion_codes WHERE cliente_id=?", [req.customer.id]); throw mailError; }
+      res.json({ enviado: true, mensagem: "Enviamos um código de confirmação para o e-mail da sua conta. Ele vale por 10 minutos." });
+    } catch (error) { next(error); }
+  });
+
+  app.delete("/api/storefront/account", customerLoginLimiter, customerAuth, async (req, res, next) => {
+    const connection = await pool.getConnection();
+    let removedEmail;
+    let remoteCards = [];
+    const remoteCustomerId = req.customer.mercado_pago_customer_id;
+    try {
+      await authTablesReady;
+      if (String(req.body?.confirmacao || "") !== "EXCLUIR") return res.status(400).json({ erro: "Digite EXCLUIR para confirmar a solicitação." });
+      const code = String(req.body?.codigo || "").replace(/\D/g, "").slice(0, 6);
+      if (!/^\d{6}$/.test(code)) return res.status(400).json({ erro: "Informe o código de confirmação de 6 dígitos." });
+      await connection.beginTransaction();
+      const [[customer]] = await connection.execute("SELECT id,email,ativo FROM clientes WHERE id=? FOR UPDATE", [req.customer.id]);
+      if (!customer || !customer.ativo) throw Object.assign(new Error("Esta conta já está desativada."), { status: 401 });
+      const [[challenge]] = await connection.execute("SELECT id,code_hash,tentativas FROM storefront_account_deletion_codes WHERE cliente_id=? AND expires_at>UTC_TIMESTAMP() ORDER BY id DESC LIMIT 1 FOR UPDATE", [req.customer.id]);
+      if (!challenge || Number(challenge.tentativas) >= 5) throw Object.assign(new Error("Código inválido ou expirado. Solicite outro."), { status: 401 });
+      const submitted = Buffer.from(hashCode(code + secret), "hex");
+      const expected = Buffer.from(challenge.code_hash, "hex");
+      if (submitted.length !== expected.length || !crypto.timingSafeEqual(submitted, expected)) {
+        await connection.execute("UPDATE storefront_account_deletion_codes SET tentativas=tentativas+1 WHERE id=?", [challenge.id]);
+        await connection.commit();
+        return res.status(401).json({ erro: "Código inválido ou expirado." });
+      }
+      const [[openOrder]] = await connection.execute("SELECT codigo,status FROM pedidos WHERE cliente_id=? AND status NOT IN ('concluido','cancelado') LIMIT 1 FOR UPDATE", [req.customer.id]);
+      if (openOrder) throw Object.assign(new Error("Sua conta ainda possui pedido em andamento (" + openOrder.codigo + "). Aguarde a conclusão ou o cancelamento para excluir a conta."), { status: 409 });
+      const [cards] = await connection.execute("SELECT mercado_pago_card_id FROM storefront_saved_cards WHERE cliente_id=?", [req.customer.id]);
+      remoteCards = cards.map(row => String(row.mercado_pago_card_id));
+      const identifier = crypto.createHash("sha256").update(String(req.customer.id) + ":" + crypto.randomBytes(32).toString("hex")).digest("hex");
+      removedEmail = "removido-" + identifier + "@deleted.invalid";
+      const randomCredential = await bcrypt.hash(crypto.randomBytes(48).toString("hex"), 12);
+      await connection.execute("UPDATE pedidos SET cliente_nome='Usuário removido',cliente_email=?,cliente_telefone=NULL,endereco=NULL,observacoes=NULL,cliente_id=NULL WHERE cliente_id=?", [removedEmail, req.customer.id]);
+      await connection.execute("UPDATE storefront_payment_attempts SET qr_code=NULL,qr_code_base64=NULL,ticket_url=NULL,raw_response=NULL WHERE cliente_id=?", [req.customer.id]);
+      await connection.execute("DELETE FROM storefront_customer_addresses WHERE cliente_id=?", [req.customer.id]);
+      await connection.execute("DELETE FROM storefront_saved_cards WHERE cliente_id=?", [req.customer.id]);
+      await connection.execute("DELETE FROM storefront_customer_auth_methods WHERE cliente_id=?", [req.customer.id]);
+      await connection.execute("DELETE FROM storefront_oauth_codes WHERE cliente_id=?", [req.customer.id]);
+      await connection.execute("DELETE FROM storefront_auth_codes WHERE email=?", [customer.email]);
+      await connection.execute("DELETE FROM storefront_account_deletion_codes WHERE cliente_id=?", [req.customer.id]);
+      await connection.execute("UPDATE clientes SET nome='Usuário removido',email=?,telefone=NULL,senha_hash=?,mercado_pago_customer_id=NULL,ativo=FALSE WHERE id=?", [removedEmail, randomCredential, req.customer.id]);
+      await connection.commit();
+      let externalCleanupPending = false;
+      if (remoteCustomerId && accessToken()) {
+        for (const cardId of remoteCards) {
+          try { await mpRequest("/v1/customers/" + encodeURIComponent(remoteCustomerId) + "/cards/" + encodeURIComponent(cardId), { method: "DELETE" }); }
+          catch { externalCleanupPending = true; }
+        }
+        try { await mpRequest("/v1/customers/" + encodeURIComponent(remoteCustomerId), { method: "DELETE" }); }
+        catch { externalCleanupPending = true; }
+      }
+      res.json({ removida: true, mensagem: "Conta desativada e dados pessoais anonimizados. O histórico financeiro foi preservado.", externalCleanupPending });
+    } catch (error) {
+      try { await connection.rollback(); } catch {}
+      next(error);
+    } finally { connection.release(); }
   });
 
   app.get("/api/storefront/me", customerAuth, (req, res) => res.json({ cliente: req.customer }));
