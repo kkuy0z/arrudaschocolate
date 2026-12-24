@@ -14,7 +14,19 @@ module.exports = function registerStorefront(app, pool) {
   const publicKey = () => process.env.MERCADO_PAGO_PUBLIC_KEY || "";
   const webhookSecret = () => process.env.MERCADOPAGO_WEBHOOK_SECRET || process.env.MERCADO_PAGO_WEBHOOK_SECRET || "";
   const pixKey = () => String(process.env.NUBANK_PIX_KEY || "").replace(/\D/g, "");
-  const pixReady = () => /^\d{14}$/.test(pixKey()) && Boolean(String(process.env.PIX_MERCHANT_CITY || "").trim());
+  const validCnpj = value => {
+    const digits = String(value || "");
+    if (!/^\d{14}$/.test(digits) || /^([0-9])\1{13}$/.test(digits)) return false;
+    const digit = (base, weights) => {
+      const sum = weights.reduce((total, weight, index) => total + Number(base[index]) * weight, 0);
+      const remainder = sum % 11;
+      return remainder < 2 ? 0 : 11 - remainder;
+    };
+    const first = digit(digits.slice(0, 12), [5,4,3,2,9,8,7,6,5,4,3,2]);
+    const second = digit(digits.slice(0, 12) + first, [6,5,4,3,2,9,8,7,6,5,4,3,2]);
+    return Number(digits[12]) === first && Number(digits[13]) === second;
+  };
+  const pixReady = () => validCnpj(pixKey()) && Boolean(String(process.env.PIX_MERCHANT_CITY || "").trim());
   const tlv = (id, value) => id + String(value.length).padStart(2, "0") + value;
   const crc16 = value => {
     let crc = 0xFFFF;
