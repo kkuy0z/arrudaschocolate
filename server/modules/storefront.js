@@ -111,6 +111,7 @@ module.exports = function registerStorefront(app, pool) {
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:580px;background-color:#FFFFFF;border:1px solid #DFC4B0;border-radius:16px;overflow:hidden;">
         <tr><td height="6" style="background-color:#73AA85;font-size:0;line-height:0;">&nbsp;</td></tr>
         <tr><td align="center" style="padding:32px 24px 26px;background-color:#220B00;">
+          <img src="https://arrudaschocolates.com.br/inicio/favicon.svg" width="88" height="88" alt="Logo Arruda's Chocolates" style="display:block;width:88px;height:88px;margin:0 auto 16px;border:0;border-radius:50%;outline:none;text-decoration:none;">
           <div style="font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;font-weight:bold;letter-spacing:.3px;color:#FFFFFF;">Arruda's Chocolates</div>
           <div style="margin-top:9px;font-size:10px;line-height:1.5;letter-spacing:3px;text-transform:uppercase;color:#F1AEA8;">Um carinho em cada detalhe</div>
           <div style="width:54px;height:2px;margin:18px auto 0;background-color:#DFC4B0;font-size:0;line-height:0;">&nbsp;</div>
