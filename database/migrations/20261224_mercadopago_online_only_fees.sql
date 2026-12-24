@@ -17,6 +17,7 @@ SELECT 'Cartão de Débito Online','debit','ONLINE','mercadopago',1,1
 WHERE NOT EXISTS(SELECT 1 FROM payment_methods WHERE category='debit' AND provider='mercadopago');
 UPDATE payment_methods SET active=0 WHERE payment_type='OFFLINE' OR provider='manual' OR category='cash';
 
+ALTER TABLE storefront_payment_attempts MODIFY COLUMN metodo ENUM('pix','credito','debito') NOT NULL;
 CREATE TABLE IF NOT EXISTS payment_settings (
   id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
   settings_json JSON NOT NULL,
