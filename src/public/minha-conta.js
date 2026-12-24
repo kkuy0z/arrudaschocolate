@@ -4,6 +4,7 @@
   const money = value => Number(value || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
   const date = value => value ? new Date(value).toLocaleDateString("pt-BR",{dateStyle:"medium"}) : "—";
   const state = {orders:[],addresses:[],payments:[],selectedOrder:null,profile:null};
+  let pixCountdownTimer=null;
   const steps = [
     ["Pedido realizado","Compra registrada no sistema."],
     ["Pagamento pendente ou confirmado","Conforme a forma de pagamento escolhida."],
@@ -143,30 +144,37 @@
     [["Subtotal",money(order.subtotal)],["Taxa de entrega",money(order.taxa_entrega)],...(Number(order.fee_amount)>0?[["Taxa de parcelamento",money(order.fee_amount)]]:[]),...(Number(order.installments)>1?[["Parcelas",Number(order.installments)+"x"]]:[]),["Valor total",money(order.total)],["Pagamento",statusLabel(order.metodo||"Não informado")],["Situação do pagamento",statusLabel(order.pagamento_status||"Pendente")]].forEach(([k,v])=>{const line=safeText("div","","detail-line");line.append(safeText("span",k),safeText("strong",v));details.append(line);});
     host.append(details);
     if(order.ticket_url){const link=safeText("a","Visualizar comprovante / pagamento →","inline-action");link.href=order.ticket_url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);}
-    if(order.metodo==="pix"&&order.qr_code&&!["confirmed","processed","recebido"].includes(normalize(order.pagamento_status))){
-      const expired=order.expires_at&&new Date(order.expires_at).getTime()<=Date.now();
-      if(!expired){
-        const pixBox=safeText("section","","order-pix-payment");
+    const paymentStatus=normalize(order.pagamento_status);
+    const isPaid=["confirmed","processed","recebido","paid","confirmado"].includes(paymentStatus)||Boolean(order.confirmed_at)||Boolean(order.pagamentos?.length);
+    if(order.metodo==="pix"&&order.qr_code&&!isPaid){
+      const pixBox=safeText("section","","order-pix-payment");
+      const expiryValue=order.pix_expires_at||order.expires_at;
+      const expiryTime=expiryValue?new Date(expiryValue).getTime():0;
+      const expired=Boolean(order.is_pix_expired)||!expiryTime||expiryTime<=Date.now();
+      const showExpired=()=>{
+        if(pixCountdownTimer){window.clearInterval(pixCountdownTimer);pixCountdownTimer=null;}
+        pixBox.replaceChildren(safeText("strong","Pix expirado"),safeText("p","O prazo para pagamento terminou. Solicite um novo Pix para continuar. Não utilize o QR Code ou código anterior.","muted"));
+        if(normalize(order.status)==="pendente"){
+          const renew=safeText("button","Gerar novo Pix","inline-action");renew.type="button";
+          renew.addEventListener("click",async()=>{renew.disabled=true;renew.textContent="Gerando…";try{await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/pix/renew",{method:"POST",body:"{}"});await openOrder(order.codigo);}catch(error){renew.disabled=false;renew.textContent="Gerar novo Pix";alert(error.message);}});
+          pixBox.append(renew);
+        }
+      };
+      if(expired){showExpired();host.append(pixBox);}
+      else{
         pixBox.append(safeText("strong","Pix aguardando pagamento"));
         if(order.qr_code_base64){
-          const img=document.createElement("img");
-          img.src="data:image/png;base64,"+order.qr_code_base64;
-          img.alt="QR Code Pix do pedido";
-          img.loading="lazy";
-          img.style.cssText="display:block;width:min(220px,100%);height:auto;margin:12px auto;border-radius:8px";
-          pixBox.append(img);
+          const img=document.createElement("img");img.src="data:image/png;base64,"+order.qr_code_base64;img.alt="QR Code Pix do pedido";img.loading="lazy";img.style.cssText="display:block;width:min(220px,100%);max-width:100%;height:auto;margin:12px auto;border-radius:8px";pixBox.append(img);
         }else{
-          const qr=safeText("div","","account-pix-qr");
-          qr.id="accountPixQr";
-          qr.style.cssText="display:flex;justify-content:center;margin:12px auto";
-          pixBox.append(qr);
-          loadAccountPixQr(order.qr_code,qr);
+          const qr=safeText("div","","account-pix-qr");qr.id="accountPixQr";qr.style.cssText="display:flex;justify-content:center;margin:12px auto";pixBox.append(qr);loadAccountPixQr(order.qr_code,qr);
         }
-        const code=document.createElement("textarea");code.readOnly=true;code.value=order.qr_code;code.setAttribute("aria-label","Código Pix copia e cola");code.style.cssText="box-sizing:border-box;width:100%;min-height:92px;padding:10px;border:1px solid #dfd4c8;border-radius:8px;background:#faf6f2;color:#23140d;overflow-wrap:anywhere";pixBox.append(code);
+        const code=document.createElement("textarea");code.readOnly=true;code.value=order.qr_code;code.setAttribute("aria-label","Código Pix copia e cola");code.style.cssText="box-sizing:border-box;width:100%;max-width:100%;min-height:92px;padding:10px;border:1px solid #dfd4c8;border-radius:8px;background:#faf6f2;color:#23140d;overflow-wrap:anywhere";pixBox.append(code);
         const copy=safeText("button","Copiar código Pix","inline-action");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.qr_code);copy.textContent="Código copiado";}catch{code.select();copy.textContent="Selecione e copie";}});pixBox.append(copy);
-        if(order.expires_at)pixBox.append(safeText("small","Válido até "+date(order.expires_at),"muted"));
+        const countdown=safeText("small","","muted");countdown.setAttribute("aria-live","polite");pixBox.append(countdown);
         host.append(pixBox);
-      }else host.append(safeText("p","Este Pix expirou. Entre em contato com a loja para receber uma nova opção de pagamento.","muted"));
+        const tick=()=>{const remaining=Math.max(0,Math.ceil((expiryTime-Date.now())/1000));if(remaining<=0){showExpired();return;}const minutes=Math.floor(remaining/60),seconds=remaining%60;countdown.textContent="Pix válido por mais "+minutes+":"+String(seconds).padStart(2,"0");};
+        if(pixCountdownTimer)window.clearInterval(pixCountdownTimer);tick();if(expiryTime>Date.now())pixCountdownTimer=window.setInterval(tick,1000);
+      }
     }
     if(order.pagamentos?.length){host.append(safeText("p","Pagamento registrado. Guarde o comprovante emitido pelo seu banco ou aplicativo.","muted"));}
   }
@@ -380,7 +388,7 @@
     host.append(details);
     if(payment.status_detail)host.append(safeText("p","Detalhe: "+statusLabel(payment.status_detail),"muted"));
     if(payment.ticket_url){const link=safeText("a","Abrir comprovante do processador →","inline-action");link.href=payment.ticket_url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);}
-    if(payment.qr_code&&payment.payment_provider==="nubank_pix"){const qr=safeText("div","","account-pix-qr");qr.style.cssText="display:flex;justify-content:center;margin:14px auto";host.append(qr);loadAccountPixQr(payment.qr_code,qr);const copy=safeText("button","Copiar código Pix","secondary");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);copy.textContent="Código Pix copiado";}catch{copy.textContent="Não foi possível copiar";}});host.append(copy);}
+    if(payment.qr_code&&payment.payment_provider==="nubank_pix"&&(!payment.expires_at||new Date(payment.expires_at).getTime()>Date.now())&&!isPaidPayment(payment)){const qr=safeText("div","","account-pix-qr");qr.style.cssText="display:flex;justify-content:center;margin:14px auto";host.append(qr);loadAccountPixQr(payment.qr_code,qr);const copy=safeText("button","Copiar código Pix","secondary");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);copy.textContent="Código Pix copiado";}catch{copy.textContent="Não foi possível copiar";}});host.append(copy);}
     $("paymentReceiptModal").hidden=false;document.body.classList.add("payment-modal-open");
   }
   function closePaymentModal(id){const modal=$(id);if(modal)modal.hidden=true;if(!$("paymentReceiptModal")?.hidden)return;document.body.classList.remove("payment-modal-open");}
