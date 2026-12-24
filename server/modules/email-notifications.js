@@ -29,7 +29,7 @@ function statusLabel(status) {
   return labels[String(status || "").toLowerCase()] || "Status atualizado";
 }
 
-function buildOrderEmail({ event, customerName, orderCode, total, items = [], status, accountUrl }) {
+function buildOrderEmail({ event, customerName, orderCode, total, items = [], status, accountUrl, confirmedBy, confirmedAt }) {
   const name = escapeHtml(customerName || "cliente");
   const code = escapeHtml(orderCode || "—");
   const value = money(total);
@@ -62,11 +62,12 @@ function buildOrderEmail({ event, customerName, orderCode, total, items = [], st
     : `Atualização do pedido ${orderCode} | Arruda's Chocolates`;
   const url = escapeHtml(accountUrl || BRAND.site + "/minha-conta.html");
   const textItems = rows.map((item) => `- ${item.title.replace(/&amp;/g, "&")} x${item.quantity}: ${item.lineTotal}`).join("\n");
+  const confirmationLine = event === "pix_confirmed" ? `Confirmação registrada pela equipe em: ${confirmedAt ? new Date(confirmedAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "data registrada no sistema"}.` : "";
   const text = [
     `Olá, ${customerName || "cliente"}!`, "", intro, "", `Pedido: ${orderCode}`,
     ...(textItems ? ["", "Itens:", textItems] : []), "", `Total: ${value}`,
     ...(event === "created" ? ["", "Pagamento: Pix aguardando confirmação manual."] : []),
-    ...(event === "pix_confirmed" ? ["", "Pagamento: Pix confirmado pela equipe."] : []),
+    ...(event === "pix_confirmed" ? ["", "Pagamento: Pix confirmado pela equipe.", confirmationLine] : []),
     "", `Acompanhe seu pedido: ${accountUrl || BRAND.site + "/minha-conta.html"}`,
     "", "Arruda's Chocolates", "Feito com carinho.",
   ].join("\n");
@@ -78,7 +79,7 @@ function buildOrderEmail({ event, customerName, orderCode, total, items = [], st
 <tr><td style="padding:28px 24px 12px;"><p style="margin:0 0 8px;color:${BRAND.sage};font-size:14px;font-weight:bold;">Olá, ${name}!</p><h1 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:normal;line-height:1.25;color:${BRAND.dark};">${escapeHtml(heading)}</h1><p style="margin:0;color:#5c4d44;font-size:14px;line-height:1.7;">${escapeHtml(intro)}</p></td></tr>
 <tr><td style="padding:14px 24px 8px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="padding:0 0 10px;color:#75665c;font-size:12px;">NÚMERO DO PEDIDO</td><td align="right" style="padding:0 0 10px;color:${BRAND.dark};font-size:13px;font-weight:bold;">${code}</td></tr>${itemHtml}<tr><td style="padding:16px 0;color:${BRAND.dark};font-size:15px;font-weight:bold;">Total do pedido</td><td align="right" style="padding:16px 0;color:${BRAND.dark};font-size:17px;font-weight:bold;white-space:nowrap;">${value}</td></tr></table></td></tr>
 ${event === "created" ? `<tr><td style="padding:0 24px 18px;"><div style="padding:13px 15px;border-radius:9px;background:#f5ebe2;color:${BRAND.dark};font-size:13px;line-height:1.6;"><strong>Pagamento via Pix:</strong> aguardando confirmação manual da loja. Guarde o comprovante até a atualização do pedido.</div></td></tr>` : ""}
-${event === "pix_confirmed" ? `<tr><td style="padding:0 24px 18px;"><div style="padding:13px 15px;border-radius:9px;background:#edf4f1;color:${BRAND.dark};font-size:13px;line-height:1.6;"><strong>Pix confirmado.</strong> A confirmação foi registrada pela equipe da loja.</div></td></tr>` : ""}
+${event === "pix_confirmed" ? `<tr><td style="padding:0 24px 18px;"><div style="padding:13px 15px;border-radius:9px;background:#edf4f1;color:${BRAND.dark};font-size:13px;line-height:1.6;"><strong>Pix confirmado.</strong> A confirmação foi registrada pela equipe da loja.${confirmedAt ? `<br><span style="font-size:12px;">Data: ${escapeHtml(new Date(confirmedAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }))}</span>` : ""}${confirmedBy ? `<br><span style="font-size:12px;">Registro interno: ${escapeHtml(confirmedBy)}</span>` : ""}</div></td></tr>` : ""}
 <tr><td align="center" style="padding:8px 24px 28px;"><a href="${url}" style="display:inline-block;padding:13px 22px;border-radius:8px;background:${BRAND.sage};color:#fff;text-decoration:none;font-size:14px;font-weight:bold;">Acompanhar pedido</a></td></tr>
 <tr><td align="center" bgcolor="${BRAND.cream}" style="padding:18px 20px;background:${BRAND.cream};border-top:1px solid #eadfd5;"><div style="font-family:Georgia,'Times New Roman',serif;color:${BRAND.dark};font-size:15px;">Arruda's Chocolates</div><div style="padding-top:5px;color:${BRAND.sage};font-size:11px;">Feito com carinho.</div><div style="padding-top:8px;font-size:11px;color:#74665c;"><a href="mailto:contato@arrudaschocolates.com.br" style="color:${BRAND.sage};">contato@arrudaschocolates.com.br</a></div></td></tr>
 </table><div style="padding:14px 8px 0;color:#88796e;font-size:10px;text-align:center;">Mensagem automática sobre seu pedido. Não envie dados de pagamento por resposta a este e-mail.</div>
