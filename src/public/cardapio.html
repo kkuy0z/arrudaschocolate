@@ -1005,3 +1005,13 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
   <link rel="stylesheet" href="/cardapio-responsive.css?v=20261223-cart-sticky-2">
 </body>
 </html>
+
+<style>
+/* Drawer de compra abaixo do header fixo, sem conteúdo escondido sob a navegação. */
+:root{--store-header-height:78px;--store-safe-top:env(safe-area-inset-top,0px)}
+.drawer-backdrop{z-index:90;top:var(--store-safe-top)}
+.cart-drawer{z-index:91;top:calc(var(--store-header-height) + var(--store-safe-top));height:calc(100dvh - var(--store-header-height) - var(--store-safe-top));padding-top:22px;overflow:hidden}
+.cart-items{min-height:0}
+@media(max-width:650px){:root{--store-header-height:68px}.cart-drawer{padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:360px){.cart-drawer{width:100%;padding-inline:14px}.drawer-head h2{font-size:22px}}
+</style>
