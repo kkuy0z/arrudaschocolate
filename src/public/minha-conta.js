@@ -214,15 +214,84 @@
     const rows=await api("/api/storefront/addresses");state.addresses=Array.isArray(rows)?rows:[];
     renderAddresses();
   }
-  function editAddress(a){
-    $("addressId").value=a.id;$("addressCep").value=a.cep;$("addressStreet").value=a.rua;$("addressNumber").value=a.numero;$("addressComplement").value=a.complemento||"";$("addressDistrict").value=a.bairro;$("addressCity").value=a.cidade;$("addressState").value=a.uf;$("addressPrimary").checked=Boolean(a.principal);$("addressForm").hidden=false;$("addressForm").scrollIntoView({behavior:"smooth",block:"start"});
+  let cepLookupOk=false;
+  let cepLookupValue="";
+  let cepLookupTimer=0;
+  async function lookupAddressCep(force=false){
+    const input=$("addressCep"), digits=input.value.replace(/\\D/g,"");
+    if(digits.length!==8){cepLookupOk=false;return false;}
+    if(!force&&cepLookupOk&&cepLookupValue===digits)return true;
+    const status=$("addressCepStatus");
+    status.textContent="Buscando CEP…";status.classList.remove("error");
+    input.setAttribute("aria-busy","true");
+    try{
+      const data=await api("/api/storefront/cep/"+digits);
+      input.value=digits.slice(0,5)+"-"+digits.slice(5);
+      $("addressStreet").value=data.rua||"";
+      $("addressDistrict").value=data.bairro||"";
+      $("addressCity").value=data.cidade||"";
+      $("addressState").value=data.uf||"";
+      $("addressStreet").readOnly=Boolean(data.rua);
+      $("addressDistrict").readOnly=Boolean(data.bairro);
+      $("addressCity").readOnly=Boolean(data.cidade);
+      $("addressState").readOnly=Boolean(data.uf);
+      cepLookupOk=true;cepLookupValue=digits;
+      status.textContent=data.rua?"CEP localizado. Confira o número e complemento.":"CEP localizado. Informe o logradouro e bairro, se necessário.";
+      return true;
+    }catch(error){
+      cepLookupOk=false;status.textContent=error.message;status.classList.add("error");
+      input.focus();return false;
+    }finally{input.removeAttribute("aria-busy");}
   }
-  $("addAddress")?.addEventListener("click",()=>{$("addressForm").reset();$("addressId").value="";$("addressForm").hidden=false;$("addressForm").scrollIntoView({behavior:"smooth",block:"start"});});
+  $("addressCep")?.addEventListener("input",event=>{
+    const digits=event.target.value.replace(/\\D/g,"").slice(0,8);
+    event.target.value=digits.length>5?digits.slice(0,5)+"-"+digits.slice(5):digits;
+    cepLookupOk=false;cepLookupValue="";
+    $("addressCepStatus").textContent=digits.length===8?"CEP pronto para consulta.":"Digite os 8 números do CEP.";
+    $("addressCepStatus").classList.remove("error");
+    window.clearTimeout(cepLookupTimer);
+    if(digits.length===8)cepLookupTimer=window.setTimeout(()=>lookupAddressCep(),350);
+  });
+  $("addressCep")?.addEventListener("blur",()=>lookupAddressCep());
+  function resetAddressForm(){
+    $("addressForm").reset();$("addressId").value="";
+    $("addressStreet").readOnly=false;$("addressDistrict").readOnly=false;$("addressCity").readOnly=false;$("addressState").readOnly=false;
+    cepLookupOk=false;cepLookupValue="";
+    $("addressCepStatus").textContent="Digite o CEP para preencher o endereço automaticamente.";
+    $("addressFeedback").textContent="";$("addressFeedback").classList.remove("error");
+    $("addressPrimary").checked=state.addresses.length===0;
+    $("addressPrimaryHelp").textContent=state.addresses.length===0
+      ?"Este será seu primeiro endereço e será usado primeiro no checkout."
+      :"Opcional. Se marcado, este endereço substituirá o principal atual.";
+  }
+  function editAddress(a){
+    resetAddressForm();
+    $("addressId").value=a.id;$("addressCep").value=a.cep;$("addressStreet").value=a.rua;$("addressNumber").value=a.numero;$("addressComplement").value=a.complemento||"";$("addressDistrict").value=a.bairro;$("addressCity").value=a.cidade;$("addressState").value=a.uf;$("addressPrimary").checked=Boolean(a.principal);
+    $("addressCepStatus").textContent="Endereço salvo. Consulte o CEP novamente se precisar atualizar os dados.";
+    $("addressForm").hidden=false;$("addressForm").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  $("addAddress")?.addEventListener("click",()=>{
+    resetAddressForm();$("addressForm").hidden=false;$("addressForm").scrollIntoView({behavior:"smooth",block:"start"});$("addressCep").focus();
+  });
   $("cancelAddress")?.addEventListener("click",()=>{$("addressForm").hidden=true;});
   $("addressForm")?.addEventListener("submit",async event=>{
-    event.preventDefault();const id=$("addressId").value;const body={cep:$("addressCep").value,rua:$("addressStreet").value,numero:$("addressNumber").value,complemento:$("addressComplement").value,bairro:$("addressDistrict").value,cidade:$("addressCity").value,uf:$("addressState").value,principal:$("addressPrimary").checked};
-    try{await api(id?"/api/storefront/addresses/"+id:"/api/storefront/addresses",{method:id?"PUT":"POST",body:JSON.stringify(body)});$("addressFeedback").textContent="Endereço salvo com sucesso.";$("addressForm").hidden=true;await loadAddresses();}
-    catch(error){$("addressFeedback").textContent=error.message;$("addressFeedback").classList.add("error");}
+    event.preventDefault();
+    const form=event.currentTarget,button=form.querySelector('button[type="submit"]');
+    const id=$("addressId").value;
+    const cepValid=await lookupAddressCep();
+    if(!cepValid){$("addressCep").focus();return;}
+    const body={cep:$("addressCep").value,rua:$("addressStreet").value,numero:$("addressNumber").value,complemento:$("addressComplement").value,bairro:$("addressDistrict").value,cidade:$("addressCity").value,uf:$("addressState").value,principal:$("addressPrimary").checked};
+    if(!body.numero.trim()){ $("addressNumber").focus();$("addressFeedback").textContent="Informe o número ou marque S/N.";return; }
+    button.disabled=true;button.textContent="Validando endereço…";
+    $("addressFeedback").textContent="Validando endereço…";$("addressFeedback").classList.remove("error");
+    try{
+      await api(id?"/api/storefront/addresses/"+id:"/api/storefront/addresses",{method:id?"PUT":"POST",body:JSON.stringify(body)});
+      $("addressFeedback").textContent="Endereço validado e salvo com sucesso.";
+      $("addressForm").hidden=true;await loadAddresses();
+    }catch(error){
+      $("addressFeedback").textContent=error.message;$("addressFeedback").classList.add("error");
+      const invalid=form.querySelector(":invalid");invalid?.focus();
+    }finally{button.disabled=false;button.textContent="Salvar endereço";}
   });
   async function setPrimary(id){
     const previous=state.addresses.map(address=>({...address}));
