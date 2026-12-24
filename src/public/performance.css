@@ -26,3 +26,5 @@ body{background-color:#faf6f2}
 @media(prefers-reduced-motion:reduce){.ac-image,.ac-performance-toast,.ac-progress>span{transition:none}.ac-skeleton:after{animation:none;background:rgba(255,255,255,.25)}}
 @media(max-width:380px){.ac-performance-toast{font-size:11px;padding:10px 12px}.ac-skeleton-card{min-height:190px;padding:9px}}
 @media(prefers-reduced-motion:reduce){.ac-progress{display:none}}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #5e8b7e;outline-offset:3px;box-shadow:0 0 0 2px #faf6f2}
+:where(button,a):disabled{cursor:not-allowed}
