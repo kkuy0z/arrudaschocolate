@@ -892,7 +892,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         savedSelect.addEventListener("change",updateCheckoutAddressMode);
         $("sfDelivery").addEventListener("change",()=>{updateCheckoutAddressMode();updateSummary();});
         updateCheckoutAddressMode();
-        const updateSummary=async()=>{try{const quote=await storefrontRequest("/api/storefront/quote",{method:"POST",body:JSON.stringify({itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity})),tipo_entrega:$("sfDelivery").value,metodo:"pix"})});$("sfOrderSummary").textContent="Subtotal: "+money(quote.subtotal)+" · Entrega: "+money(quote.deliveryFee)+" · Total: "+money(quote.total);}catch(error){$("sfCheckoutError").textContent=error.message;}};
+        const updateSummary=async()=>{try{const quote=await storefrontRequest("/api/storefront/quote",{method:"POST",body:JSON.stringify({itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity})),tipo_entrega:$("sfDelivery").value,metodo:"pix"})});$("sfOrderSummary").innerHTML='<div class="sf-summary-line"><span>Subtotal</span><strong>'+money(quote.subtotal)+'</strong></div><div class="sf-summary-line"><span>Entrega</span><strong>'+(Number(quote.deliveryFee)===0?"Grátis":money(quote.deliveryFee))+'</strong></div><div class="sf-summary-total"><span>Total</span><strong>'+money(quote.total)+'</strong></div>';}catch(error){$("sfCheckoutError").textContent=error.message;}};
         await updateSummary();
         $("sfPixButton").addEventListener("click",()=>submitStorefrontOrder(pixMethod.id));
       }catch(error){storefrontClose();console.error("[Checkout Pix]",error);showToast(error.message||"Não foi possível abrir o checkout.");}
