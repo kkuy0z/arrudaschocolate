@@ -706,8 +706,9 @@ module.exports = function registerStorefront(app, pool) {
       if (!mockPaymentMode) return res.status(404).json({ erro: "Rota disponível somente no ambiente de teste." });
       const status = String(req.body?.status || "");
       if (!["processed", "rejected"].includes(status)) return res.status(400).json({ erro: "Use processed ou rejected." });
-      const [[attempt]] = await pool.execute("SELECT a.pedido_id,a.metodo,a.amount,a.payment_id,a.external_reference FROM storefront_payment_attempts a WHERE a.external_reference=? AND a.cliente_id=? AND a.provider_order_id LIKE 'mock_%' LIMIT 1", [String(req.params.code), req.customer.id]);
+      const [[attempt]] = await pool.execute("SELECT a.pedido_id,a.metodo,a.amount,a.payment_id,a.external_reference,a.status,a.payment_recorded_at FROM storefront_payment_attempts a WHERE a.external_reference=? AND a.cliente_id=? AND a.provider_order_id LIKE 'mock_%' LIMIT 1", [String(req.params.code), req.customer.id]);
       if (!attempt) return res.status(404).json({ erro: "Pedido de teste não encontrado." });
+      if (attempt.payment_recorded_at || !["created", "pending"].includes(String(attempt.status))) return res.status(409).json({ erro: "Este pagamento simulado já recebeu um estado final." });
       if (status === "processed") {
         await settlePayment(attempt.pedido_id, attempt.external_reference, attempt.metodo, attempt.payment_id || "mock-" + attempt.external_reference, Number(attempt.amount));
         await pool.execute("UPDATE storefront_payment_attempts SET status='processed',status_detail='mock_approved' WHERE external_reference=? AND cliente_id=?", [attempt.external_reference, req.customer.id]);
