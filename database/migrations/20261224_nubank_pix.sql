@@ -1,14 +1,21 @@
 USE arrudas_chocolates;
 
--- Pix passa a usar chave CNPJ Nubank PJ com confirmação manual.
+-- Reaproveita o registro legado se o novo ainda não existir (idempotente).
 UPDATE payment_methods
-SET name='Pix Nubank PJ', payment_type='ONLINE', provider='manual', active=1
-WHERE id=(SELECT id FROM (SELECT MIN(id) AS id FROM payment_methods WHERE category='pix') AS pix_method);
+SET name='Pix Nubank PJ'
+WHERE category='pix' AND name='Pix Online'
+  AND NOT EXISTS (
+    SELECT 1 FROM (SELECT id FROM payment_methods WHERE name='Pix Nubank PJ') AS existing_pix
+  );
 
--- Desativa possíveis registros Pix antigos duplicados e o cartão online Mercado Pago.
+-- Apenas Pix Nubank PJ fica ativo; cartões online Mercado Pago ficam desativados.
 UPDATE payment_methods
-SET active=0
-WHERE category='pix' AND name<>'Pix Nubank PJ';
+SET payment_type='ONLINE', provider='manual', active=0
+WHERE category='pix';
+
+UPDATE payment_methods
+SET payment_type='ONLINE', provider='manual', active=1
+WHERE name='Pix Nubank PJ' AND category='pix';
 
 UPDATE payment_methods
 SET active=0
