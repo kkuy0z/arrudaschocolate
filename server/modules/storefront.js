@@ -101,43 +101,76 @@ module.exports = function registerStorefront(app, pool) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
   <title>Seu código de acesso | Arruda's Chocolates</title>
+  <style>
+    :root { color-scheme: light dark; supported-color-schemes: light dark; }
+    @media screen and (max-width: 560px) {
+      .email-outer { padding: 18px 10px !important; }
+      .email-card { width: 100% !important; }
+      .email-content { padding-left: 22px !important; padding-right: 22px !important; }
+      .email-code { font-size: 30px !important; letter-spacing: 6px !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      body, .email-outer { background-color: #1e1410 !important; }
+      .email-card { background-color: #1e1410 !important; border-color: #49372d !important; }
+      .email-header { background-color: #1e1410 !important; }
+      .email-heading, .email-copy, .email-brand { color: #faf6f2 !important; }
+      .email-muted { color: #d5c5b9 !important; }
+      .email-code-box { background-color: #2d1f18 !important; border-color: #9b795e !important; }
+      .email-code-label, .email-code, .email-validity { color: #f5ebe2 !important; }
+      .email-footer { background-color: #2d1f18 !important; border-color: #49372d !important; }
+      .email-footer-brand { color: #faf6f2 !important; }
+      .email-footer-note { color: #c5a991 !important; }
+    }
+    [data-ogsc] .email-outer { background-color: #1e1410 !important; }
+    [data-ogsc] .email-card { background-color: #1e1410 !important; border-color: #49372d !important; }
+    [data-ogsc] .email-heading, [data-ogsc] .email-copy, [data-ogsc] .email-brand { color: #faf6f2 !important; }
+    [data-ogsc] .email-muted { color: #d5c5b9 !important; }
+    [data-ogsc] .email-code-box { background-color: #2d1f18 !important; border-color: #9b795e !important; }
+    [data-ogsc] .email-code-label, [data-ogsc] .email-code, [data-ogsc] .email-validity { color: #f5ebe2 !important; }
+    [data-ogsc] .email-footer { background-color: #2d1f18 !important; border-color: #49372d !important; }
+    [data-ogsc] .email-footer-brand { color: #faf6f2 !important; }
+    [data-ogsc] .email-footer-note { color: #c5a991 !important; }
+  </style>
 </head>
-<body style="margin:0;padding:0;background-color:#FFFFFF;font-family:Arial,Helvetica,sans-serif;color:#220B00;">
+<body style="margin:0;padding:0;background-color:#faf6f2;font-family:Arial,Helvetica,sans-serif;color:#23140d;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Seu código de acesso está pronto. Ele é válido por 10 minutos.</div>
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#FFFFFF;padding:32px 12px;">
-    <tr><td align="center">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:580px;background-color:#FFFFFF;border:1px solid #DFC4B0;border-radius:16px;overflow:hidden;">
-        <tr><td height="6" style="background-color:#73AA85;font-size:0;line-height:0;">&nbsp;</td></tr>
-        <tr><td align="center" style="padding:32px 24px 26px;background-color:#220B00;">
-          <img src="https://arrudaschocolates.com.br/inicio/favicon.svg" width="88" height="88" alt="Logo Arruda's Chocolates" style="display:block;width:88px;height:88px;margin:0 auto 16px;border:0;border-radius:50%;outline:none;text-decoration:none;">
-          <div style="font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;font-weight:bold;letter-spacing:.3px;color:#FFFFFF;">Arruda's Chocolates</div>
-          <div style="margin-top:9px;font-size:10px;line-height:1.5;letter-spacing:3px;text-transform:uppercase;color:#F1AEA8;">Um carinho em cada detalhe</div>
-          <div style="width:54px;height:2px;margin:18px auto 0;background-color:#DFC4B0;font-size:0;line-height:0;">&nbsp;</div>
+  <table role="presentation" class="email-outer" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#faf6f2" style="width:100%;background-color:#faf6f2;padding:30px 12px;">
+    <tr><td align="center" style="padding:0;">
+      <table role="presentation" class="email-card" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#ffffff" style="width:100%;max-width:520px;background-color:#ffffff;border:1px solid #e8dfd5;border-radius:16px;overflow:hidden;">
+        <tr>
+          <td class="email-header" align="center" bgcolor="#23140d" style="padding:30px 22px 26px;background-color:#23140d;border-radius:15px 15px 0 0;">
+            <img src="https://arrudaschocolates.com.br/inicio/favicon.svg" width="88" height="88" alt="Logo Arruda's Chocolates" style="display:block;width:88px;height:88px;max-width:100%;margin:0 auto 15px;border:0;border-radius:50%;outline:none;text-decoration:none;">
+            <div class="email-brand" style="font-family:Georgia,'Times New Roman',serif;font-size:25px;line-height:1.25;font-weight:bold;letter-spacing:.2px;color:#ffffff;">Arruda's Chocolates</div>
+            <div style="margin-top:8px;font-size:10px;line-height:1.5;letter-spacing:2.5px;text-transform:uppercase;color:#d9c5b2;">Um carinho em cada detalhe</div>
+          </td>
+        </tr>
+        <tr><td class="email-content" style="padding:34px 30px 10px;">
+          <p style="margin:0 0 12px;font-size:15px;line-height:1.6;font-weight:bold;color:#5e8b7e;">Olá!</p>
+          <h1 class="email-heading" style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:27px;line-height:1.25;font-weight:normal;color:#23140d;">Seu código de acesso</h1>
+          <p class="email-copy" style="margin:0;font-size:15px;line-height:1.7;color:#23140d;">Recebemos uma solicitação para acessar sua conta na Arruda's Chocolates. Use o código abaixo para continuar:</p>
         </td></tr>
-        <tr><td style="padding:36px 32px 12px;">
-          <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#73AA85;font-weight:bold;">Olá!</p>
-          <h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.25;font-weight:normal;color:#220B00;">Seu código de acesso</h1>
-          <p style="margin:0;font-size:15px;line-height:1.7;color:#220B00;">Recebemos uma solicitação para acessar sua conta na Arruda's Chocolates. Use o código abaixo para continuar:</p>
+        <tr><td class="email-content" align="center" style="padding:25px 30px 22px;">
+          <table role="presentation" class="email-code-box" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#f5ebe2" style="width:100%;max-width:370px;background-color:#f5ebe2;border:1px dashed #c4a484;border-radius:12px;">
+            <tr><td align="center" style="padding:22px 12px 20px;">
+              <div class="email-code-label" style="font-size:10px;line-height:1.5;font-weight:bold;letter-spacing:1.8px;color:#6b5344;">CÓDIGO DE VERIFICAÇÃO</div>
+              <div class="email-code" style="padding-top:12px;font-family:Arial,Helvetica,sans-serif;font-size:34px;line-height:1.35;font-weight:bold;letter-spacing:6px;color:#23140d;white-space:nowrap;">${code}</div>
+              <div class="email-validity" style="padding-top:10px;font-size:12px;line-height:1.5;color:#5c4d44;">Válido por 10 minutos</div>
+            </td></tr>
+          </table>
         </td></tr>
-        <tr><td align="center" style="padding:26px 32px 22px;">
-          <div style="width:100%;max-width:370px;box-sizing:border-box;padding:24px 16px;background-color:#DFC4B0;border:1px solid #F1AEA8;border-radius:12px;">
-            <div style="font-size:10px;line-height:1.5;font-weight:bold;letter-spacing:2px;color:#220B00;">CÓDIGO DE VERIFICAÇÃO</div>
-            <div style="padding-top:12px;font-family:Arial,Helvetica,sans-serif;font-size:36px;line-height:1.4;font-weight:bold;letter-spacing:12px;color:#220B00;">${code}</div>
-            <div style="padding-top:10px;font-size:12px;line-height:1.5;color:#220B00;">Válido por 10 minutos</div>
-          </div>
+        <tr><td class="email-content" style="padding:4px 30px 30px;">
+          <p class="email-muted" style="margin:0 0 12px;font-size:13px;line-height:1.7;color:#5c4d44;">Por segurança, não compartilhe este código com ninguém. Nossa equipe nunca solicitará seu código de verificação.</p>
+          <p class="email-muted" style="margin:0;font-size:13px;line-height:1.7;color:#5c4d44;">Se você não solicitou este código, ignore esta mensagem. Sua conta continuará segura.</p>
         </td></tr>
-        <tr><td style="padding:4px 32px 32px;">
-          <p style="margin:0 0 12px;font-size:13px;line-height:1.7;color:#220B00;">Por segurança, não compartilhe este código com ninguém. Nossa equipe nunca solicitará seu código de verificação.</p>
-          <p style="margin:0;font-size:13px;line-height:1.7;color:#220B00;">Se você não solicitou este código, ignore esta mensagem. Sua conta continuará segura.</p>
-        </td></tr>
-        <tr><td align="center" style="padding:22px 24px;background-color:#F1AEA8;border-top:1px solid #DFC4B0;">
-          <div style="font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#220B00;">Arruda's Chocolates</div>
-          <div style="padding-top:5px;font-size:11px;line-height:1.5;color:#220B00;">Feito com carinho.</div>
+        <tr><td class="email-footer" align="center" bgcolor="#f5ebe2" style="padding:22px 20px;background-color:#f5ebe2;border-top:1px solid #e8dfd5;border-radius:0 0 15px 15px;">
+          <div class="email-footer-brand" style="font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.4;color:#23140d;">Arruda's Chocolates</div>
+          <div class="email-footer-note" style="padding-top:5px;font-size:11px;line-height:1.5;color:#5e8b7e;">Feito com carinho.</div>
         </td></tr>
       </table>
-      <div style="padding:16px 10px 0;font-size:10px;line-height:1.5;color:#220B00;">Mensagem automática. Por favor, não responda a este e-mail.</div>
+      <div class="email-muted" style="padding:16px 10px 0;font-size:10px;line-height:1.5;color:#5c4d44;text-align:center;">Mensagem automática. Por favor, não responda a este e-mail.</div>
     </td></tr>
   </table>
 </body>
