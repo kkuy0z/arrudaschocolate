@@ -13,41 +13,20 @@ module.exports = function registerStorefront(app, pool) {
   const accessToken = () => process.env.MERCADOPAGO_ACCESS_TOKEN || process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
   const publicKey = () => process.env.MERCADO_PAGO_PUBLIC_KEY || "";
   const webhookSecret = () => process.env.MERCADOPAGO_WEBHOOK_SECRET || process.env.MERCADO_PAGO_WEBHOOK_SECRET || "";
-  const pixKey = () => String(process.env.NUBANK_PIX_KEY || "").replace(/\D/g, "");
-  const validCnpj = value => {
-    const digits = String(value || "");
-    if (!/^\d{14}$/.test(digits) || /^([0-9])\1{13}$/.test(digits)) return false;
-    const digit = (base, weights) => {
-      const sum = weights.reduce((total, weight, index) => total + Number(base[index]) * weight, 0);
-      const remainder = sum % 11;
-      return remainder < 2 ? 0 : 11 - remainder;
-    };
-    const first = digit(digits.slice(0, 12), [5,4,3,2,9,8,7,6,5,4,3,2]);
-    const second = digit(digits.slice(0, 12) + first, [6,5,4,3,2,9,8,7,6,5,4,3,2]);
-    return Number(digits[12]) === first && Number(digits[13]) === second;
+  const mockPaymentMode = process.env.PAYMENT_MODE === "mock" && process.env.NODE_ENV !== "production";
+  const paymentSettings = async () => {
+    const defaults = { maxInstallments: Math.min(12, Math.max(1, Number(process.env.MAX_INSTALLMENTS || 6))), passFeeToCustomer: String(process.env.PASS_FEE_TO_CUSTOMER || "false").toLowerCase() === "true", installmentFeeTable: {} };
+    try {
+      const [[row]] = await pool.execute("SELECT settings_json FROM payment_settings WHERE id=1");
+      const saved = row?.settings_json ? (typeof row.settings_json === "string" ? JSON.parse(row.settings_json) : row.settings_json) : {};
+      return { ...defaults, ...saved, installmentFeeTable: { ...defaults.installmentFeeTable, ...(saved.installmentFeeTable || {}) } };
+    } catch { return defaults; }
   };
-  const pixReady = () => validCnpj(pixKey()) && Boolean(String(process.env.PIX_MERCHANT_CITY || "").trim());
-  const tlv = (id, value) => id + String(value.length).padStart(2, "0") + value;
-  const crc16 = value => {
-    let crc = 0xFFFF;
-    for (let i = 0; i < value.length; i++) {
-      crc ^= value.charCodeAt(i) << 8;
-      for (let bit = 0; bit < 8; bit++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
-    }
-    return crc.toString(16).toUpperCase().padStart(4, "0");
+  const feePercentFor = (settings, installments, method) => {
+    if (method !== "credito" || Number(installments) <= 1) return 0;
+    const value = settings.installmentFeeTable?.[String(installments)];
+    return Math.max(0, Math.min(100, Number(value === undefined ? process.env.INSTALLMENT_FEE_PERCENT || 0 : value) || 0));
   };
-  const buildNubankPix = (amount, reference) => {
-    if (!pixReady()) throw Object.assign(new Error("Pix Nubank PJ ainda não configurado. Cadastre o CNPJ Pix e a cidade do recebedor nas variáveis privadas do Render."), { status: 503 });
-    const clean = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ]/g, "").toUpperCase().trim();
-    const merchant = clean(process.env.PIX_MERCHANT_NAME || "ARRUDAS CHOCOLATES").slice(0, 25);
-    const city = clean(process.env.PIX_MERCHANT_CITY).slice(0, 15);
-    if (!merchant || !city) throw Object.assign(new Error("Configure o nome e a cidade do recebedor Pix no Render."), { status: 503 });
-    const account = tlv("00", "BR.GOV.BCB.PIX") + tlv("01", pixKey());
-    const additional = tlv("05", String(reference).replace(/[^A-Za-z0-9]/g, "").slice(0, 25) || "***");
-    const payload = tlv("00", "01") + tlv("01", "11") + tlv("26", account) + tlv("52", "0000") + tlv("53", "986") + tlv("54", Number(amount).toFixed(2)) + tlv("58", "BR") + tlv("59", merchant) + tlv("60", city) + tlv("62", additional) + "6304";
-    return payload + crc16(payload);
-  };
-
   const mockPaymentMode = process.env.PAYMENT_MODE === "mock" && process.env.NODE_ENV !== "production";
   if (process.env.PAYMENT_MODE === "mock" && process.env.NODE_ENV === "production") throw new Error("PAYMENT_MODE=mock é proibido em NODE_ENV=production.");
 
@@ -749,7 +728,7 @@ module.exports = function registerStorefront(app, pool) {
 
   app.get("/api/storefront/config", (_req, res) => {
     const configuredDeliveryFee = process.env.DELIVERY_FEE !== undefined && Number.isFinite(Number(process.env.DELIVERY_FEE)) && Number(process.env.DELIVERY_FEE) >= 0;
-    res.json({ publicKey: publicKey(), paymentsReady: pixReady(), pixReady: pixReady(), testMode: false, deliveryFee: configuredDeliveryFee ? Number(process.env.DELIVERY_FEE) : null, deliveryFeeConfigured: configuredDeliveryFee });
+    res.json({ publicKey: publicKey(), paymentsReady: Boolean(accessToken() && publicKey()), pixReady: false, testMode: mockPaymentMode, deliveryFee: configuredDeliveryFee ? Number(process.env.DELIVERY_FEE) : null, deliveryFeeConfigured: configuredDeliveryFee });
   });
 
   app.get("/api/storefront/cards", customerAuth, async (req, res, next) => {
@@ -868,21 +847,18 @@ module.exports = function registerStorefront(app, pool) {
         const validatedAddress=await validateAddress({...addressData,confirmar_endereco:true});
         address=[validatedAddress.rua,validatedAddress.numero,validatedAddress.complemento,validatedAddress.bairro,validatedAddress.cidade+"/"+validatedAddress.uf,validatedAddress.cep].filter(Boolean).join(", ");
       }
-      const method = ["pix","credito","dinheiro","debito"].includes(String(body.metodo || "")) ? String(body.metodo) : "";
+      const method = ["pix","credito","debito"].includes(String(body.metodo || "")) ? String(body.metodo) : "";
       if (!items.length || items.length > 50 || !method) return res.status(400).json({ erro: "Confira os itens e escolha uma forma de pagamento ativa." });
-      const categoryForMethod = ({ pix: "pix", credito: "credit", dinheiro: "cash", debito: "debit" })[method];
+      const categoryForMethod = ({ pix: "pix", credito: "credit", debito: "debit" })[method];
       const requestedMethodId = Number(body.paymentMethodId || 0);
       const [[configuredMethod]] = await pool.execute(
         "SELECT id,category,payment_type,provider,max_installments FROM payment_methods WHERE " + (requestedMethodId > 0 ? "id=?" : "category=?") + " AND active=1 LIMIT 1",
         [requestedMethodId > 0 ? requestedMethodId : categoryForMethod]
       );
       if (!configuredMethod || configuredMethod.category !== categoryForMethod) return res.status(409).json({ erro: "Esta forma de pagamento não está mais disponível. Atualize o checkout." });
-      if (method === "pix" && (configuredMethod.payment_type !== "ONLINE" || configuredMethod.provider !== "manual")) return res.status(400).json({ erro: "Configure Pix Nubank PJ como pagamento online/manual." });
-      if (["dinheiro","debito"].includes(method) && configuredMethod.payment_type !== "OFFLINE") return res.status(400).json({ erro: "Esta forma deve ser paga na entrega ou retirada." });
-      if (method === "credito" && configuredMethod.payment_type !== "ONLINE") return res.status(400).json({ erro: "Cartão online indisponível." });
+      if (configuredMethod.payment_type !== "ONLINE" || configuredMethod.provider !== "mercadopago") return res.status(400).json({ erro: "A loja aceita somente pagamentos online pelo Mercado Pago." });
       if (delivery === "entrega" && (address.length < 12 || !/\d/.test(address))) return res.status(400).json({ erro: "Informe rua, número, bairro, cidade e CEP para a entrega." });
-      if (method === "credito") return res.status(409).json({ erro: "Pagamento por cartão online desativado. Escolha Pix Nubank ou pagamento na entrega." });
-      if (method === "pix" && !pixReady()) return res.status(503).json({ erro: "Pix Nubank PJ ainda não configurado pela loja." });
+      if (!accessToken() || !publicKey()) return res.status(503).json({ erro: "Pagamentos online indisponíveis no momento." });
       const savedCardId = String(body.savedCardId || "").trim();
       if (savedCardId) {
         const [[ownedCard]] = await pool.execute("SELECT mercado_pago_card_id FROM storefront_saved_cards WHERE cliente_id=? AND mercado_pago_card_id=? LIMIT 1", [req.customer.id, savedCardId]);
