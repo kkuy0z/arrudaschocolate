@@ -29,7 +29,7 @@ test("rotas administrativas principais exigem autenticação", () => {
 test("rotas privadas da área do cliente declaram customerAuth", () => {
   const source = read("server/modules/storefront.js");
   const routePattern = /app\.(?:get|post|put|patch|delete)\(\s*(['"`])([^'"`]+)\1([\s\S]*?)(?=\n\s*app\.|\n\s*\}\);|$)/g;
-  for ( (const match of source.matchAll(routePattern)) ) {
+  for (const match of source.matchAll(routePattern)) {
     const route = match[2];
     if (/^\/api\/storefront\/(?:me|addresses|payments|orders|cards)/.test(route) && !route.endsWith("/events")) {
       assert.match(match[3], /customerAuth/, route + " deve exigir customerAuth");
