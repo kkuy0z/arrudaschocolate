@@ -70,7 +70,7 @@ app.use(
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
         imgSrc: ["'self'", "data:", "https:"],
-        connectSrc: ["'self'"],
+        connectSrc: ["'self'", "wss://arrudaschocolates.com.br", "wss://www.arrudaschocolates.com.br", "wss://arrudas-chocolates.onrender.com", "ws://localhost:3000", "ws://127.0.0.1:3000"],
         frameSrc: ["'self'"],
       },
     },
