@@ -784,7 +784,7 @@ module.exports = function registerStorefront(app, pool) {
           [savedAddressId, req.customer.id]
         );
         if (!savedAddress) return res.status(400).json({ erro: "O endereço selecionado não pertence à sua conta." });
-        await validateAddress(savedAddress);
+        await validateAddress({ ...savedAddress, confirmar_endereco: true });
         address = [savedAddress.rua, savedAddress.numero, savedAddress.complemento, savedAddress.bairro, savedAddress.cidade + "/" + savedAddress.uf, savedAddress.cep].filter(Boolean).join(", ");
       } else if (delivery === "entrega") {
         const cepMatch = address.match(/(?:^|\\D)(\\d{5})-?(\\d{3})(?:\\D|$)/);
