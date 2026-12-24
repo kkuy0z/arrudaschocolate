@@ -13,6 +13,29 @@ module.exports = function registerStorefront(app, pool) {
   const accessToken = () => process.env.MERCADOPAGO_ACCESS_TOKEN || process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
   const publicKey = () => process.env.MERCADO_PAGO_PUBLIC_KEY || "";
   const webhookSecret = () => process.env.MERCADOPAGO_WEBHOOK_SECRET || process.env.MERCADO_PAGO_WEBHOOK_SECRET || "";
+  const pixKey = () => String(process.env.NUBANK_PIX_KEY || "").trim();
+  const pixReady = () => /^\\d{14}$/.test(pixKey()) && Boolean(String(process.env.PIX_MERCHANT_CITY || "").trim());
+  const tlv = (id, value) => id + String(value.length).padStart(2, "0") + value;
+  const crc16 = value => {
+    let crc = 0xFFFF;
+    for (let i = 0; i < value.length; i++) {
+      crc ^= value.charCodeAt(i) << 8;
+      for (let bit = 0; bit < 8; bit++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+    }
+    return crc.toString(16).toUpperCase().padStart(4, "0");
+  };
+  const buildNubankPix = (amount, reference) => {
+    if (!pixReady()) throw Object.assign(new Error("Pix Nubank PJ ainda não configurado. Cadastre o CNPJ Pix e a cidade do recebedor nas variáveis privadas do Render."), { status: 503 });
+    const clean = value => String(value).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^A-Za-z0-9 ]/g, "").toUpperCase().trim();
+    const merchant = clean(process.env.PIX_MERCHANT_NAME || "ARRUDAS CHOCOLATES").slice(0, 25);
+    const city = clean(process.env.PIX_MERCHANT_CITY).slice(0, 15);
+    if (!merchant || !city) throw Object.assign(new Error("Configure o nome e a cidade do recebedor Pix no Render."), { status: 503 });
+    const account = tlv("00", "BR.GOV.BCB.PIX") + tlv("01", pixKey());
+    const additional = tlv("05", String(reference).replace(/[^A-Za-z0-9]/g, "").slice(0, 25) || "***");
+    const payload = tlv("00", "01") + tlv("01", "11") + tlv("26", account) + tlv("52", "0000") + tlv("53", "986") + tlv("54", Number(amount).toFixed(2)) + tlv("58", "BR") + tlv("59", merchant) + tlv("60", city) + tlv("62", additional) + "6304";
+    return payload + crc16(payload);
+  };
+
   const mockPaymentMode = process.env.PAYMENT_MODE === "mock" && process.env.NODE_ENV !== "production";
   if (process.env.PAYMENT_MODE === "mock" && process.env.NODE_ENV === "production") throw new Error("PAYMENT_MODE=mock é proibido em NODE_ENV=production.");
 
@@ -714,7 +737,7 @@ module.exports = function registerStorefront(app, pool) {
 
   app.get("/api/storefront/config", (_req, res) => {
     const configuredDeliveryFee = process.env.DELIVERY_FEE !== undefined && Number.isFinite(Number(process.env.DELIVERY_FEE)) && Number(process.env.DELIVERY_FEE) >= 0;
-    res.json({ publicKey: publicKey(), paymentsReady: mockPaymentMode || Boolean(accessToken() && publicKey()), testMode: mockPaymentMode, deliveryFee: configuredDeliveryFee ? Number(process.env.DELIVERY_FEE) : null, deliveryFeeConfigured: configuredDeliveryFee });
+    res.json({ publicKey: publicKey(), paymentsReady: pixReady(), pixReady: pixReady(), testMode: false, deliveryFee: configuredDeliveryFee ? Number(process.env.DELIVERY_FEE) : null, deliveryFeeConfigured: configuredDeliveryFee });
   });
 
   app.get("/api/storefront/cards", customerAuth, async (req, res, next) => {
@@ -842,11 +865,12 @@ module.exports = function registerStorefront(app, pool) {
         [requestedMethodId > 0 ? requestedMethodId : categoryForMethod]
       );
       if (!configuredMethod || configuredMethod.category !== categoryForMethod) return res.status(409).json({ erro: "Esta forma de pagamento não está mais disponível. Atualize o checkout." });
-      if (method === "pix" && (configuredMethod.payment_type !== "ONLINE" || configuredMethod.provider !== "mercadopago")) return res.status(400).json({ erro: "Configuração inválida para Pix online." });
+      if (method === "pix" && (configuredMethod.payment_type !== "ONLINE" || configuredMethod.provider !== "manual")) return res.status(400).json({ erro: "Configure Pix Nubank PJ como pagamento online/manual." });
       if (["dinheiro","debito"].includes(method) && configuredMethod.payment_type !== "OFFLINE") return res.status(400).json({ erro: "Esta forma deve ser paga na entrega ou retirada." });
       if (method === "credito" && configuredMethod.payment_type !== "ONLINE") return res.status(400).json({ erro: "Cartão online indisponível." });
       if (delivery === "entrega" && (address.length < 12 || !/\d/.test(address))) return res.status(400).json({ erro: "Informe rua, número, bairro, cidade e CEP para a entrega." });
-      if (method === "credito" && !String(body.cardToken || "").match(/^[A-Za-z0-9_-]{32,100}$/)) return res.status(400).json({ erro: "Não foi possível tokenizar o cartão." });
+      if (method === "credito") return res.status(409).json({ erro: "Pagamento por cartão online desativado. Escolha Pix Nubank ou pagamento na entrega." });
+      if (method === "pix" && !pixReady()) return res.status(503).json({ erro: "Pix Nubank PJ ainda não configurado pela loja." });
       const savedCardId = String(body.savedCardId || "").trim();
       if (savedCardId) {
         const [[ownedCard]] = await pool.execute("SELECT mercado_pago_card_id FROM storefront_saved_cards WHERE cliente_id=? AND mercado_pago_card_id=? LIMIT 1", [req.customer.id, savedCardId]);
@@ -902,7 +926,7 @@ module.exports = function registerStorefront(app, pool) {
       const paymentMethod = method === "pix"
         ? { id: "pix", type: "bank_transfer" }
         : { id: String(body.paymentMethodId || ""), type: "credit_card", token: String(body.cardToken), installments: Math.max(1, Math.min(Number(configuredMethod.max_installments || 1), Number(body.installments) || 1)), ...(Number(body.issuerId) ? { issuer_id: Number(body.issuerId) } : {}) };
-      if (method === "credito" && !paymentMethod.id) throw Object.assign(new Error("Bandeira do cartão não identificada pelo formulário seguro."), { status: 400 });
+      if (method === "credito") throw Object.assign(new Error("Pagamento por cartão online desativado."), { status: 409 });
 
       let mpOrder;
       let payment;
@@ -915,25 +939,9 @@ module.exports = function registerStorefront(app, pool) {
         };
         payment = mpOrder.transactions.payments[0];
       } else if (method === "pix") {
-        const pixPayment = await mpRequest("/v1/payments", {
-          method: "POST",
-          headers: { "X-Idempotency-Key": "arruda-pix-" + String(orderId) },
-          body: JSON.stringify({
-            transaction_amount: Number(total.toFixed(2)),
-            description: "Pedido " + orderCode + " — Arruda's Chocolates",
-            payment_method_id: "pix",
-            external_reference: orderCode,
-            payer: { email: req.customer.email, first_name: req.customer.nome },
-            notification_url: (process.env.BASE_URL || "https://arrudaschocolates.com.br").replace(/\/$/, "") + "/api/webhooks/mercadopago",
-          }),
-        });
-        const transaction = pixPayment.point_of_interaction?.transaction_data || {};
-        expiresAt = pixPayment.date_of_expiration || null;
-        payment = {
-          id: pixPayment.id, status: pixPayment.status, status_detail: pixPayment.status_detail,
-          payment_method: { id: "pix", qr_code: transaction.qr_code || null, qr_code_base64: transaction.qr_code_base64 || null, ticket_url: transaction.ticket_url || null },
-        };
-        mpOrder = { id: pixPayment.id, status: pixPayment.status, status_detail: pixPayment.status_detail, transactions: { payments: [payment] }, date_of_expiration: expiresAt };
+        const pixCode = buildNubankPix(total, orderCode);
+        payment = { id: null, status: "pending", status_detail: "awaiting_manual_pix_confirmation", payment_method: { id: "pix", qr_code: pixCode, qr_code_base64: null, ticket_url: null } };
+        mpOrder = { id: "nubank_pix_" + orderId, status: "pending", status_detail: "awaiting_manual_pix_confirmation", transactions: { payments: [payment] } };
       } else if (method === "dinheiro" || method === "debito") {
         mpOrder = { id: null, status: "pending", status_detail: "awaiting_offline_payment" };
         payment = { id: null, status: "pending", status_detail: "awaiting_offline_payment", payment_method: { id: method } };
