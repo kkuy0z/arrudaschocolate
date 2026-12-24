@@ -119,6 +119,8 @@
   }
   function startPaymentStatusPolling(code){
     if(paymentStatusPollTimer)window.clearInterval(paymentStatusPollTimer);
+    paymentStatusPollTimer=null;
+    if(document.hidden)return;
     paymentStatusPollTimer=window.setInterval(async()=>{
       if(document.hidden)return;
       if(!state.selectedOrder||state.selectedOrder.codigo!==code){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;return;}
