@@ -6,11 +6,27 @@ module.exports=function createRealtimeHub(pool,jwtSecret){
  const cookieValue=(header,name)=>{const item=String(header||"").split(";").map(v=>v.trim()).find(v=>v.startsWith(name+"="));if(!item)return"";try{return decodeURIComponent(item.slice(name.length+1))}catch{return""}};
  async function authenticateSocket(req,protocols){
   const authProtocol=[...protocols].find(v=>v.startsWith("auth."));
-  if(authProtocol){try{const payload=jwt.verify(authProtocol.slice(5),jwtSecret);if(payload.role!=="admin"||!Number.isSafeInteger(Number(payload.id)))return null;const [[admin]]=await pool.execute("SELECT id FROM administradores WHERE id=? AND ativo=TRUE LIMIT 1",[Number(payload.id)]);return admin?{role:"admin",userId:Number(payload.id)}:null}catch{return null}}
+  if(authProtocol){try{const payload=jwt.verify(authProtocol.slice(5),jwtSecret);if(payload.role!=="admin"||!Number.isSafeInteger(Number(payload.id)))return null;const [[admin]]=await pool.execute("SELECT id FROM administradores WHERE id=? AND ativo=TRUE LIMIT 1",[Number(payload.id)]);return admin?{role:"admin",userId:Number(payload.id),expiresAt:Number(payload.exp||0)}:null}catch{return null}}
   const token=cookieValue(req.headers.cookie,"arruda_customer_session");if(!token)return null;
-  try{const payload=jwt.verify(token,jwtSecret);if(payload.role!=="customer"||!Number.isSafeInteger(Number(payload.id))||!payload.jti)return null;const [[session]]=await pool.execute("SELECT s.jti FROM storefront_customer_sessions s INNER JOIN clientes c ON c.id=s.cliente_id WHERE s.jti=? AND s.cliente_id=? AND s.revoked_at IS NULL AND s.expires_at>UTC_TIMESTAMP() AND c.ativo=TRUE LIMIT 1",[String(payload.jti),Number(payload.id)]);return session?{role:"customer",userId:Number(payload.id)}:null}catch{return null}
+  try{const payload=jwt.verify(token,jwtSecret);if(payload.role!=="customer"||!Number.isSafeInteger(Number(payload.id))||!payload.jti)return null;const [[session]]=await pool.execute("SELECT s.jti FROM storefront_customer_sessions s INNER JOIN clientes c ON c.id=s.cliente_id WHERE s.jti=? AND s.cliente_id=? AND s.revoked_at IS NULL AND s.expires_at>UTC_TIMESTAMP() AND c.ativo=TRUE LIMIT 1",[String(payload.jti),Number(payload.id)]);return session?{role:"customer",userId:Number(payload.id),sessionJti:String(payload.jti)}:null}catch{return null}
  }
- function publishOrderUpdate(event){const message=JSON.stringify({type:event.type||"order:updated",order:event.order});for(const wss of servers)for(const client of wss.clients){if(client.readyState!==WebSocket.OPEN)continue;if(client.auth?.role==="admin"||(client.auth?.role==="customer"&&Number(client.auth.userId)===Number(event.customerId)))client.send(message)}}
+ async function deliverToAuthenticatedClient(client,message,event){
+  try{
+   if(client.auth?.role==="admin"){
+    if(client.auth.expiresAt&&client.auth.expiresAt<=Math.floor(Date.now()/1000)){client.close(1008,"Session expired");return}
+    const [[admin]]=await pool.execute("SELECT id FROM administradores WHERE id=? AND ativo=TRUE LIMIT 1",[client.auth.userId]);
+    if(!admin){client.close(1008,"Session expired");return}
+   }else if(client.auth?.role==="customer"&&Number(client.auth.userId)===Number(event.customerId)){
+    const [[session]]=await pool.execute("SELECT s.jti FROM storefront_customer_sessions s INNER JOIN clientes c ON c.id=s.cliente_id WHERE s.jti=? AND s.cliente_id=? AND s.revoked_at IS NULL AND s.expires_at>UTC_TIMESTAMP() AND c.ativo=TRUE LIMIT 1",[client.auth.sessionJti,client.auth.userId]);
+    if(!session){client.close(1008,"Session expired");return}
+   }else return;
+   if(client.readyState===WebSocket.OPEN)client.send(message);
+  }catch{try{client.close(1011,"Temporary server error")}catch{}}
+ }
+ function publishOrderUpdate(event){
+  const message=JSON.stringify({type:event.type||"order:updated",order:event.order});
+  for(const wss of servers)for(const client of wss.clients){if(client.readyState===WebSocket.OPEN)void deliverToAuthenticatedClient(client,message,event)}
+ }
  function attach(server){
   const wss=new WebSocketServer({noServer:true,maxPayload:1024,handleProtocols:protocols=>protocols.has("arruda-admin")?"arruda-admin":false});servers.add(wss);
   server.on("upgrade",async(req,socket,head)=>{
