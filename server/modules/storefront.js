@@ -227,7 +227,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       return { id: created.insertId, nome: displayName, email, telefone: telefone || null, _created: true };
     } catch (error) {
       if (error.code !== "ER_DUP_ENTRY") throw error;
-      [[customer]] = await pool.execute("SELECT id,nome,email,telefone,mercado_pago_customer_id,ativo FROM clientes WHERE email=? LIMIT 1", [email]);
+      [[customer]] = await pool.execute("SELECT id,nome,email,telefone,ativo FROM clientes WHERE email=? LIMIT 1", [email]);
       if (!customer || !customer.ativo) throw Object.assign(new Error("Não foi possível acessar esta conta."), { status: 403 });
       return customer;
     }
@@ -768,7 +768,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       let normalizedAmount=query.replace(/R\$\s*/i,"").replace(/\s/g,"");normalizedAmount=normalizedAmount.includes(",")?normalizedAmount.replace(/\./g,"").replace(",","."):normalizedAmount;
       const amount=/^\d+(?:\.\d{1,2})?$/.test(normalizedAmount)?Number(normalizedAmount):null;
       const [rows]=await pool.execute(
-        "SELECT a.id,a.external_reference,a.amount,a.status,a.qr_code,a.criado_em,a.expires_at,CASE WHEN a.status='expired' OR (a.expires_at IS NOT NULL AND a.expires_at<=UTC_TIMESTAMP()) THEN 1 ELSE 0 END AS is_expired,CASE WHEN a.expires_at IS NULL THEN NULL ELSE GREATEST(0,TIMESTAMPDIFF(SECOND,UTC_TIMESTAMP(),a.expires_at)) END AS seconds_remaining,p.codigo,p.cliente_nome,p.cliente_email,p.status AS order_status FROM storefront_payment_attempts a INNER JOIN payment_methods pm ON pm.id=a.payment_method_id AND pm.provider='nubank_pix' INNER JOIN pedidos p ON p.id=a.pedido_id WHERE a.metodo='pix' AND a.status IN ('pending','expired') AND a.confirmed_at IS NULL AND (?='' OR p.codigo LIKE ? OR p.cliente_nome LIKE ? OR p.cliente_email LIKE ? OR (? IS NOT NULL AND a.amount=?)) ORDER BY CASE WHEN a.expires_at IS NULL THEN 1 ELSE 0 END ASC,a.expires_at ASC,a.criado_em ASC LIMIT 200",
+        "SELECT a.id,a.external_reference,a.amount,a.status,a.qr_code,a.criado_em,a.expires_at,CASE WHEN a.status='expired' OR (a.expires_at IS NOT NULL AND a.expires_at<=UTC_TIMESTAMP()) THEN 1 ELSE 0 END AS is_expired,CASE WHEN a.expires_at IS NULL THEN NULL ELSE GREATEST(0,TIMESTAMPDIFF(SECOND,UTC_TIMESTAMP(),a.expires_at)) END AS seconds_remaining,p.codigo,p.cliente_nome,p.cliente_email,p.status AS order_status FROM storefront_payment_attempts a INNER JOIN payment_methods pm ON pm.id=a.payment_method_id AND pm.provider='nubank_pix' INNER JOIN pedidos p ON p.id=a.pedido_id WHERE a.metodo='pix' AND a.status IN ('pending','expired') AND a.confirmed_at IS NULL AND a.payment_recorded_at IS NULL AND (?='' OR p.codigo LIKE ? OR p.cliente_nome LIKE ? OR p.cliente_email LIKE ? OR (? IS NOT NULL AND a.amount=?)) ORDER BY CASE WHEN a.expires_at IS NULL THEN 1 ELSE 0 END ASC,a.expires_at ASC,a.criado_em ASC LIMIT 200",
         [query,like,like,like,amount,amount],
       );
       res.json(rows);
