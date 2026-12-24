@@ -813,6 +813,7 @@ module.exports = function registerStorefront(app, pool) {
     let orderCode;
     try {
       const body = req.body || {};
+      await app.locals.paymentMethodsReady;
       const items = Array.isArray(body.itens) ? body.itens : [];
       const delivery = body.tipo_entrega === "retirada" ? "retirada" : "entrega";
       let address = String(body.endereco || "").trim().slice(0, 500);
@@ -900,7 +901,7 @@ module.exports = function registerStorefront(app, pool) {
       const payer = { email: req.customer.email, entity_type: "individual", first_name: req.customer.nome, ...(savedCardId ? { id: req.customer.mercado_pago_customer_id } : {}), ...(body.identificationType && body.identificationNumber ? { identification: { type: String(body.identificationType).slice(0,10), number: String(body.identificationNumber).replace(/\D/g, "").slice(0,20) } } : {}) };
       const paymentMethod = method === "pix"
         ? { id: "pix", type: "bank_transfer" }
-        : { id: String(body.paymentMethodId || ""), type: "credit_card", token: String(body.cardToken), installments: Math.max(1, Math.min(12, Number(body.installments) || 1)), ...(Number(body.issuerId) ? { issuer_id: Number(body.issuerId) } : {}) };
+        : { id: String(body.paymentMethodId || ""), type: "credit_card", token: String(body.cardToken), installments: Math.max(1, Math.min(Number(configuredMethod.max_installments || 1), Number(body.installments) || 1)), ...(Number(body.issuerId) ? { issuer_id: Number(body.issuerId) } : {}) };
       if (method === "credito" && !paymentMethod.id) throw Object.assign(new Error("Bandeira do cartão não identificada pelo formulário seguro."), { status: 400 });
 
       let mpOrder;
