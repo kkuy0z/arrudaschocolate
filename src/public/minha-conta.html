@@ -138,6 +138,7 @@
 
   </style>
   <link rel="stylesheet" href="/responsive.css?v=20261223-a11y-2">
+  <link rel="stylesheet" href="/minha-conta.css?v=20261223-1">
 </head>
 <body class="auth-view">
   <header class="top"><div class="top-inner"><a href="/cardapio.html">← Voltar ao cardápio</a></div></header>
@@ -166,21 +167,80 @@
       </div>
       <div class="security-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span>Pode comprar com tranquilidade. Seus dados estão protegidos.</span></div>
     </section>
-    <div id="accountArea" hidden>
-      <section class="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><span class="eyebrow">Perfil</span><h2 id="customerName">Minha conta</h2><p class="muted" id="customerEmail"></p></div><button class="secondary" id="logout" type="button">Sair</button></div>
-      </section>
-      <section class="panel">
-        <span class="eyebrow">Pagamento</span><h2>Cartões salvos</h2><p class="muted">São exibidos somente bandeira, últimos quatro dígitos e validade. A loja não armazena número completo nem CVV.</p>
-        <div id="cardsList"><p class="muted">Carregando cartões…</p></div>
-        <div class="actions"><a class="primary" href="/cardapio.html">Adicionar cartão no próximo pedido</a></div>
-        <p class="muted">No checkout, selecione “Novo cartão” e marque “Salvar cartão para próximas compras”. O Mercado Pago fará a tokenização segura.</p>
-        <p class="error" id="cardsError" role="alert"></p>
-      </section>
-      <section class="panel">
-        <span class="eyebrow">Acompanhamento</span><h2>Histórico de pedidos</h2><div id="ordersList"><p class="muted">Carregando pedidos…</p></div>
-      </section>
-    </div>
+    <section id="accountArea" class="account-shell" hidden>
+      <header class="account-header">
+        <a class="account-back" href="/cardapio.html">← <span>Voltar ao cardápio</span></a>
+        <div class="account-welcome"><span class="eyebrow">ÁREA DO CLIENTE</span><h1>Olá, <span id="customerName">cliente</span></h1><p id="customerEmail" class="muted"></p></div>
+        <button class="secondary" id="logout" type="button">Sair</button>
+      </header>
+      <div class="account-layout">
+        <nav class="account-nav" aria-label="Navegação da conta">
+          <button class="account-nav-item active" data-section="overview">Visão geral</button>
+          <button class="account-nav-item" data-section="orders">Meus pedidos</button>
+          <button class="account-nav-item" data-section="tracking">Acompanhar pedido</button>
+          <button class="account-nav-item" data-section="profile">Meus dados</button>
+          <button class="account-nav-item" data-section="addresses">Endereços</button>
+          <button class="account-nav-item" data-section="payments">Pagamentos</button>
+          <button class="account-nav-item" data-section="security">Segurança</button>
+        </nav>
+        <div class="account-content">
+          <section class="account-section active" id="section-overview">
+            <div class="section-heading"><span class="eyebrow">SEU ESPAÇO</span><h2>Visão geral</h2><p class="muted">Acompanhe suas compras e mantenha seus dados atualizados.</p></div>
+            <div class="summary-grid">
+              <article class="summary-card"><span class="summary-label">Pedidos realizados</span><strong id="summaryOrders">—</strong></article>
+              <article class="summary-card"><span class="summary-label">Valores pendentes</span><strong id="summaryPending">—</strong></article>
+              <article class="summary-card summary-wide"><span class="summary-label">Último pedido</span><strong id="summaryLastOrder">Nenhum pedido ainda</strong><span id="summaryLastStatus" class="status-chip">—</span><button class="inline-action" id="overviewTrack" type="button" hidden>Acompanhar pedido →</button></article>
+            </div>
+            <div class="quick-actions"><a class="quick-card" href="/cardapio.html"><span>＋</span><strong>Fazer novo pedido</strong><small>Conheça nossos chocolates</small></a><button class="quick-card" data-go="orders" type="button"><span>↗</span><strong>Acompanhar pedido</strong><small>Veja o andamento da compra</small></button><button class="quick-card" data-go="profile" type="button"><span>♙</span><strong>Meus dados</strong><small>Atualize suas informações</small></button></div>
+          </section>
+          <section class="account-section" id="section-orders">
+            <div class="section-heading"><span class="eyebrow">HISTÓRICO</span><h2>Meus pedidos</h2><p class="muted">Todos os pedidos feitos pelo site.</p></div>
+            <div class="data-card"><div id="dashboardOrders" class="order-list"><p class="empty-state">Carregando seus pedidos…</p></div></div>
+          </section>
+          <section class="account-section" id="section-tracking">
+            <div class="section-heading"><span class="eyebrow">ACOMPANHAMENTO</span><h2>Acompanhar pedido</h2><p class="muted">Selecione um pedido para consultar os detalhes e o andamento.</p></div>
+            <div id="trackingContent" class="data-card"><p class="empty-state">Selecione um pedido em “Meus pedidos”.</p></div>
+          </section>
+          <section class="account-section" id="section-profile">
+            <div class="section-heading"><span class="eyebrow">CADASTRO</span><h2>Meus dados</h2><p class="muted">Mantenha seus dados de contato atualizados.</p></div>
+            <form id="profileForm" class="data-card form-grid">
+              <label class="form-field"><span>Nome</span><input id="profileName" name="nome" maxlength="160" required></label>
+              <label class="form-field"><span>E-mail</span><input id="profileEmail" name="email" type="email" readonly aria-describedby="emailHelp"><small id="emailHelp">O e-mail vinculado à autenticação não pode ser alterado aqui.</small></label>
+              <label class="form-field"><span>Telefone</span><input id="profilePhone" name="telefone" type="tel" maxlength="40" autocomplete="tel"></label>
+              <div class="form-footer"><p id="profileFeedback" class="feedback" role="status"></p><button class="primary" type="submit">Salvar alterações</button></div>
+            </form>
+          </section>
+          <section class="account-section" id="section-addresses">
+            <div class="section-heading section-heading-row"><div><span class="eyebrow">ENTREGA</span><h2>Endereços</h2><p class="muted">Gerencie os endereços usados nas suas entregas.</p></div><button class="primary" id="addAddress" type="button">＋ Adicionar endereço</button></div>
+            <form id="addressForm" class="data-card form-grid" hidden>
+              <input type="hidden" id="addressId">
+              <label class="form-field"><span>CEP</span><input id="addressCep" inputmode="numeric" maxlength="9" required></label>
+              <label class="form-field"><span>Rua</span><input id="addressStreet" maxlength="180" required></label>
+              <label class="form-field"><span>Número</span><input id="addressNumber" maxlength="20" required></label>
+              <label class="form-field"><span>Complemento</span><input id="addressComplement" maxlength="100"></label>
+              <label class="form-field"><span>Bairro</span><input id="addressDistrict" maxlength="100" required></label>
+              <label class="form-field"><span>Cidade</span><input id="addressCity" maxlength="100" required></label>
+              <label class="form-field"><span>UF</span><input id="addressState" maxlength="2" required></label>
+              <label class="check-field"><input id="addressPrimary" type="checkbox"> Definir como endereço principal</label>
+              <div class="form-footer"><p id="addressFeedback" class="feedback" role="status"></p><div class="button-row"><button class="secondary" id="cancelAddress" type="button">Cancelar</button><button class="primary" type="submit">Salvar endereço</button></div></div>
+            </form>
+            <div id="addressList" class="address-grid"><p class="empty-state">Carregando endereços…</p></div>
+          </section>
+          <section class="account-section" id="section-payments">
+            <div class="section-heading"><span class="eyebrow">FINANCEIRO</span><h2>Pagamentos</h2><p class="muted">Consulte pagamentos, valores pendentes e comprovantes disponíveis.</p></div>
+            <div class="summary-card payment-summary"><span class="summary-label">Total pendente</span><strong id="paymentsPending">R$ 0,00</strong></div>
+            <div class="data-card"><div id="paymentsList"><p class="empty-state">Carregando pagamentos…</p></div></div>
+            <div class="data-card saved-cards"><h3>Cartões salvos</h3><p class="muted">Os dados completos do cartão são mantidos pelo processador de pagamento.</p><div id="cardsList"><p class="muted">Carregando cartões…</p></div><p id="cardsError" class="feedback error"></p><a class="inline-action" href="/cardapio.html">Adicionar cartão no próximo pedido →</a></div>
+          </section>
+          <section class="account-section" id="section-security">
+            <div class="section-heading"><span class="eyebrow">PROTEÇÃO</span><h2>Segurança</h2><p class="muted">Confira como sua conta está vinculada.</p></div>
+            <div class="data-card security-card"><div><strong>Método de acesso</strong><p id="authMethod" class="muted">E-mail / código de verificação ou Google, conforme o login utilizado.</p></div><div class="security-note">Sua autenticação é validada pelo servidor. Não compartilhamos tokens ou credenciais no painel.</div><button class="secondary" id="logoutSecurity" type="button">Sair da conta</button></div>
+            <p class="muted">Esta conta utiliza acesso por código enviado ao e-mail e/ou Google. Não há senha local para alterar enquanto o login por senha não estiver habilitado.</p>
+          </section>
+          <div class="legacy-data" hidden><div id="ordersList"></div></div>
+        </div>
+      </div>
+    </section>
   </main>
 <script>
 (() => {
@@ -386,5 +446,6 @@
   completeGoogleLogin().then(completed=>{if(!completed&&token)loadAccount();});
 })();
 </script>
+  <script src="/minha-conta.js?v=20261223-1" defer></script>
 </body>
 </html>
