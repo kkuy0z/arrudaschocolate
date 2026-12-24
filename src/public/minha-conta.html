@@ -144,7 +144,7 @@
 
   </style>
   <link rel="stylesheet" href="/responsive.css?v=20261223-a11y-2">
-  <link rel="stylesheet" href="/minha-conta.css?v=20261223-1">
+  <link rel="stylesheet" href="/minha-conta.css?v=20261224-finance-1">
 </head>
 <body class="auth-view">
   <header class="top"><div class="top-inner"><a href="/cardapio.html">← Voltar ao cardápio</a></div></header>
@@ -245,10 +245,13 @@
             <div id="addressList" class="address-grid"><p class="empty-state">Carregando endereços…</p></div>
           </section>
           <section class="account-section" id="section-payments">
-            <div class="section-heading"><span class="eyebrow">FINANCEIRO</span><h2>Pagamentos</h2><p class="muted">Consulte pagamentos, valores pendentes e comprovantes disponíveis.</p></div>
-            <div class="summary-card payment-summary"><span class="summary-label">Total pendente</span><strong id="paymentsPending">R$ 0,00</strong></div>
-            <div class="data-card"><div id="paymentsList"><p class="empty-state">Carregando pagamentos…</p></div></div>
-            <div class="data-card saved-cards"><h3>Cartões salvos</h3><p class="muted">Os dados completos do cartão são mantidos pelo processador de pagamento.</p><div id="cardsList"><p class="muted">Carregando cartões…</p></div><p id="cardsError" class="feedback error"></p><a class="inline-action" href="/cardapio.html">Adicionar cartão no próximo pedido →</a></div>
+            <div class="section-heading"><span class="eyebrow">FINANCEIRO</span><h2>Pagamentos</h2><p class="muted">Sua carteira, pagamentos e comprovantes em um só lugar.</p></div>
+            <div class="payment-overview-grid">
+              <article class="payment-overview-card pending-card"><div class="payment-overview-head"><span class="payment-icon" aria-hidden="true">↗</span><span class="summary-label">Pagamentos pendentes</span></div><strong id="paymentsPending">R$ 0,00</strong><span id="paymentsPendingBadge" class="status-chip good">Tudo em dia</span><div id="pendingPaymentAction" class="pending-payment-action" hidden></div></article>
+              <article class="payment-overview-card paid-card"><div class="payment-overview-head"><span class="payment-icon" aria-hidden="true">▤</span><span class="summary-label">Total já pago</span></div><strong id="paymentsPaid">R$ 0,00</strong><small id="paymentsLast" class="summary-caption">Nenhum pagamento confirmado ainda.</small></article>
+            </div>
+            <section class="data-card payment-method-card"><div class="payment-section-heading"><div><h3>Formas de pagamento</h3><p class="muted">Escolha como prefere pagar nos próximos pedidos.</p></div></div><label class="payment-preference-field"><span>Método preferido</span><select id="preferredPaymentMethod"><option value="pix">Pix · aprovação instantânea</option><option value="credito">Cartão de crédito</option></select></label><p id="paymentPreferenceFeedback" class="feedback" role="status" aria-live="polite"></p><div class="saved-cards-heading"><div><h3>Cartões salvos</h3><p class="muted">Gerenciados com segurança pelo Mercado Pago.</p></div><button class="primary" id="addPaymentCard" type="button">＋ Adicionar cartão</button></div><div id="cardsList"><p class="muted">Carregando cartões…</p></div><p id="cardsError" class="feedback error" role="alert"></p><div class="payment-security-note"><span aria-hidden="true">♧</span> Seus dados são protegidos e criptografados pelo processador. A loja não armazena o número completo nem o CVV.</div></section>
+            <section class="data-card payment-history-card"><div class="payment-section-heading"><div><h3>Histórico de transações</h3><p class="muted">Acompanhe os pagamentos e consulte seus comprovantes.</p></div></div><div id="paymentsList"><p class="empty-state">Carregando pagamentos…</p></div></section>
           </section>
           <section class="account-section" id="section-security">
             <div class="section-heading"><span class="eyebrow">PROTEÇÃO</span><h2>Segurança</h2><p class="muted">Confira como sua conta está vinculada.</p></div>
@@ -270,6 +273,29 @@
               </form>
             </div>
           </section>
+    <div class="payment-modal-backdrop" id="addCardModal" hidden>
+      <section class="payment-modal" role="dialog" aria-modal="true" aria-labelledby="addCardTitle">
+        <div class="payment-modal-head"><div><span class="eyebrow">CARTEIRA DIGITAL</span><h2 id="addCardTitle">Adicionar cartão</h2></div><button type="button" class="payment-modal-close" data-close-card-modal aria-label="Fechar">×</button></div>
+        <p class="muted">Os campos do cartão são protegidos pelo Mercado Pago. Os dados completos não passam pelo servidor da loja.</p>
+        <form id="savedCardForm" class="saved-card-form">
+          <label class="form-field"><span>Número do cartão</span><div id="accountCardNumber" class="mp-secure-field" aria-label="Número do cartão"></div></label>
+          <div class="payment-card-fields"><label class="form-field"><span>Validade</span><div id="accountCardExpiry" class="mp-secure-field"></div></label><label class="form-field"><span>CVV</span><div id="accountCardCvv" class="mp-secure-field"></div></label></div>
+          <label class="form-field"><span>Nome do titular</span><input id="accountCardHolder" autocomplete="cc-name" maxlength="100" required placeholder="Como está no cartão"></label>
+          <div class="payment-card-fields"><label class="form-field"><span>Tipo de documento</span><select id="accountCardDocType"></select></label><label class="form-field"><span>CPF</span><input id="accountCardDocNumber" inputmode="numeric" autocomplete="off" maxlength="14" required placeholder="000.000.000-00"></label></div>
+          <label class="check-field"><input id="accountCardPrimary" type="checkbox" checked> Definir como cartão principal</label>
+          <p id="savedCardFeedback" class="feedback" role="status" aria-live="polite"></p>
+          <button class="primary" id="saveAccountCard" type="submit">Salvar cartão com segurança</button>
+        </form>
+        <div class="payment-security-note"><span aria-hidden="true">♧</span> Seus dados são protegidos e criptografados. Número e CVV são capturados em campos seguros do processador.</div>
+      </section>
+    </div>
+    <div class="payment-modal-backdrop" id="paymentReceiptModal" hidden>
+      <section class="payment-modal receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+        <div class="payment-modal-head"><div><span class="eyebrow">ARRUDA’S CHOCOLATES</span><h2 id="receiptTitle">Comprovante</h2></div><button type="button" class="payment-modal-close" data-close-receipt aria-label="Fechar">×</button></div>
+        <div id="paymentReceiptContent"></div>
+        <div class="receipt-actions"><button class="secondary" type="button" data-close-receipt>Fechar</button><button class="primary" type="button" id="printPaymentReceipt">Imprimir / salvar</button></div>
+      </section>
+    </div>
           <div class="legacy-data" hidden><div id="ordersList"></div></div>
         </div>
       </div>
@@ -533,7 +559,8 @@
   completeGoogleLogin().then(completed=>{if(!completed)loadAccount().then(redirectAfterAuth);});
 })();
 </script>
-  <script src="/minha-conta.js?v=20261224-speed-1" defer></script>
+  <script src="https://sdk.mercadopago.com/js/v2"></script>
+  <script src="/minha-conta.js?v=20261224-finance-1" defer></script>
   <script src="/performance.js?v=20261224-speed-1" defer></script>
 
 <style>
