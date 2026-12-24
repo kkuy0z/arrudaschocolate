@@ -6,49 +6,10 @@ const { lookupCep, validateAddress } = require("./address-validation");
 
 const money = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 const emailValid = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-const mpBase = "https://api.mercadopago.com";
 
-module.exports = function registerStorefront(app, pool) {
-  const secret = process.env.JWT_SECRET;
-  const accessToken = () => process.env.MERCADOPAGO_ACCESS_TOKEN || process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
-  const publicKey = () => process.env.MERCADO_PAGO_PUBLIC_KEY || "";
-  const webhookSecret = () => process.env.MERCADOPAGO_WEBHOOK_SECRET || process.env.MERCADO_PAGO_WEBHOOK_SECRET || "";
-  const mockPaymentMode = process.env.PAYMENT_MODE === "mock" && process.env.NODE_ENV !== "production";
-  const paymentSettings = async () => {
-    const defaults = { maxInstallments: Math.min(12, Math.max(1, Number(process.env.MAX_INSTALLMENTS || 6))), passFeeToCustomer: String(process.env.PASS_FEE_TO_CUSTOMER || "false").toLowerCase() === "true", installmentFeeTable: {} };
-    try {
-      if (app.locals.paymentSettingsReady) await app.locals.paymentSettingsReady;
-      const [[row]] = await pool.execute("SELECT settings_json FROM payment_settings WHERE id=1");
-      const saved = row?.settings_json ? (typeof row.settings_json === "string" ? JSON.parse(row.settings_json) : row.settings_json) : {};
-      return { ...defaults, ...saved, installmentFeeTable: { ...defaults.installmentFeeTable, ...(saved.installmentFeeTable || {}) } };
-    } catch { return defaults; }
-  };
-  const feePercentFor = (settings, installments, method) => {
-    if (method !== "credito" || Number(installments) <= 1) return 0;
-    const value = settings.installmentFeeTable?.[String(installments)];
-    return Math.max(0, Math.min(100, Number(value === undefined ? process.env.INSTALLMENT_FEE_PERCENT || 0 : value) || 0));
-  };
-
-  if (process.env.PAYMENT_MODE === "mock" && process.env.NODE_ENV === "production") throw new Error("PAYMENT_MODE=mock é proibido em NODE_ENV=production.");
-
-  const mpRequest = async (url, options = {}) => {
-    if (!accessToken()) throw Object.assign(new Error("Pagamento online ainda não configurado pela loja."), { status: 503 });
-    const response = await fetch(mpBase + url, {
-      ...options,
-      headers: {
-        Authorization: "Bearer " + accessToken(),
-        "Content-Type": "application/json",
-        ...(options.headers || {}),
-      },
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const message = data.message || data.error || "Falha ao comunicar com o Mercado Pago.";
-      throw Object.assign(new Error(String(message).slice(0, 300)), { status: 502, provider: data });
-    }
-    return data;
-  };
-
+const { buildPixPayload } = require("./pix-utils");
+const pixConfiguration=()=>{const missing=[];if(!String(process.env.NUBANK_PIX_KEY||"").trim())missing.push("NUBANK_PIX_KEY");if(!String(process.env.PIX_MERCHANT_NAME||"").trim())missing.push("PIX_MERCHANT_NAME");if(!String(process.env.PIX_MERCHANT_CITY||"").trim())missing.push("PIX_MERCHANT_CITY");return{ready:missing.length===0,missing};};
+const paymentSettings=async()=>({maxInstallments:1,passFeeToCustomer:false,installmentFeeTable:{}});
   const readCookie = (req, name) => {
     const prefix = name + "=";
     const item = String(req.headers.cookie || "").split(";").map(value => value.trim()).find(value => value.startsWith(prefix));
@@ -100,7 +61,7 @@ module.exports = function registerStorefront(app, pool) {
         return res.status(401).json({ erro: "Sessão encerrada ou expirada. Entre novamente." });
       }
       const [[customer]] = await pool.execute(
-        "SELECT id,nome,email,telefone,mercado_pago_customer_id FROM clientes WHERE id=? AND ativo=TRUE LIMIT 1",
+        "SELECT id,nome,email,telefone FROM clientes WHERE id=? AND ativo=TRUE LIMIT 1",
         [Number(payload.id)]
       );
       if (!customer) {
@@ -116,17 +77,6 @@ module.exports = function registerStorefront(app, pool) {
   };
 
   const customerLoginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: "draft-7", legacyHeaders: false, message: { erro: "Muitas tentativas. Aguarde alguns minutos." } });
-
-  const ensureMpCustomer = async (customer) => {
-    if (customer.mercado_pago_customer_id) return customer.mercado_pago_customer_id;
-    const created = await mpRequest("/v1/customers", {
-      method: "POST",
-      body: JSON.stringify({ email: customer.email, first_name: customer.nome }),
-    });
-    await pool.execute("UPDATE clientes SET mercado_pago_customer_id=? WHERE id=?", [created.id, customer.id]);
-    return created.id;
-  };
-
 
   const authTablesReady = pool.query("CREATE TABLE IF NOT EXISTS storefront_auth_codes (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,email VARCHAR(190) NOT NULL,code_hash CHAR(64) NOT NULL,nome VARCHAR(160) NULL,telefone VARCHAR(40) NULL,tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY (id),KEY idx_storefront_auth_email (email, created_at)) ENGINE=InnoDB")
     .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_oauth_codes (code_hash CHAR(64) NOT NULL,cliente_id BIGINT UNSIGNED NOT NULL,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY (code_hash),KEY idx_storefront_oauth_expiry (expires_at),CONSTRAINT fk_storefront_oauth_customer FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
@@ -690,29 +640,16 @@ module.exports = function registerStorefront(app, pool) {
     } finally { connection.release(); }
   });
 
-  app.get("/api/storefront/payments", customerAuth, async (req,res,next)=>{
+  app.get("/api/storefront/payments", customerAuth, async (req,res,next)=>{\n    try{await pixSchemaReady;}catch(error){return next(error);}
     try{
-      const [rows]=await pool.execute("SELECT a.id,a.pedido_id,a.external_reference,a.metodo,a.amount,a.status,a.status_detail,a.ticket_url,a.qr_code,a.card_last_four,a.payment_id,a.payment_recorded_at,a.installments,a.fee_amount,a.gross_amount,a.net_amount,a.payment_method_type,a.criado_em,p.codigo,p.criado_em AS pedido_criado_em FROM storefront_payment_attempts a INNER JOIN pedidos p ON p.id=a.pedido_id AND p.cliente_id=a.cliente_id WHERE a.cliente_id=? ORDER BY a.criado_em DESC,a.id DESC LIMIT 100",[req.customer.id]);
+      const [rows]=await pool.execute("SELECT a.id,a.pedido_id,a.external_reference,a.metodo,a.amount,a.status,a.status_detail,a.ticket_url,a.qr_code,a.card_last_four,a.payment_id,a.payment_recorded_at,a.confirmed_by,a.confirmed_at,a.confirmed_amount,a.installments,a.fee_amount,a.gross_amount,a.net_amount,a.payment_method_type,a.criado_em,p.codigo,p.criado_em AS pedido_criado_em FROM storefront_payment_attempts a INNER JOIN pedidos p ON p.id=a.pedido_id AND p.cliente_id=a.cliente_id WHERE a.cliente_id=? ORDER BY a.criado_em DESC,a.id DESC LIMIT 100",[req.customer.id]);
       res.json(rows);
     }catch(error){next(error);}
   });
 
-  app.get("/api/storefront/payment-preference", customerAuth, async (req,res,next)=>{
-    try{
-      const [[row]]=await pool.execute("SELECT preferred_method FROM storefront_customer_payment_preferences WHERE cliente_id=? LIMIT 1",[req.customer.id]);
-      res.json({metodo:["credito","debito"].includes(row?.preferred_method)?row.preferred_method:"pix"});
-    }catch(error){next(error);}
-  });
 
-  app.put("/api/storefront/payment-preference", customerAuth, async (req,res,next)=>{
-    try{
-      const method=String(req.body?.metodo||"");
-      if(!["pix","credito","debito"].includes(method))return res.status(400).json({erro:"Escolha Pix, crédito ou débito online."});
-      await pool.execute("INSERT INTO storefront_customer_payment_preferences(cliente_id,preferred_method) VALUES(?,?) ON DUPLICATE KEY UPDATE preferred_method=VALUES(preferred_method)",[req.customer.id,method]);
-      res.json({metodo:method,salvo:true});
-    }catch(error){next(error);}
-  });
-
+  app.get("/api/storefront/payment-preference",customerAuth,(_req,res)=>res.json({metodo:"pix"}));
+  app.put("/api/storefront/payment-preference",customerAuth,(_req,res)=>res.status(410).json({erro:"A loja aceita exclusivamente Pix Nubank PJ."}));
 
   app.get("/api/storefront/orders", customerAuth, async (req, res, next) => {
     try {
@@ -729,70 +666,14 @@ module.exports = function registerStorefront(app, pool) {
     } catch (error) { next(error); }
   });
 
-  app.get("/api/storefront/config", async (_req, res) => {
-    const configuredDeliveryFee = process.env.DELIVERY_FEE !== undefined && Number.isFinite(Number(process.env.DELIVERY_FEE)) && Number(process.env.DELIVERY_FEE) >= 0;
-    const settings = await paymentSettings();
-    res.json({ publicKey: publicKey(), paymentsReady: Boolean(accessToken() && publicKey()), pixReady: false, testMode: mockPaymentMode, deliveryFee: configuredDeliveryFee ? Number(process.env.DELIVERY_FEE) : null, deliveryFeeConfigured: configuredDeliveryFee, maxInstallments: settings.maxInstallments, passFeeToCustomer: settings.passFeeToCustomer, installmentFeeTable: settings.installmentFeeTable });
-  });
 
-  app.get("/api/storefront/cards", customerAuth, async (req, res, next) => {
-    try {
-      if (!req.customer.mercado_pago_customer_id) return res.json([]);
-      const [ownedRows] = await pool.execute("SELECT mercado_pago_card_id,principal,validade FROM storefront_saved_cards WHERE cliente_id=?",[req.customer.id]);
-      const owned = new Map(ownedRows.map(row => [String(row.mercado_pago_card_id),{principal:Boolean(row.principal),validade:row.validade||""}]));
-      if (!owned.size) return res.json([]);
-      const cards = await mpRequest("/v1/customers/" + encodeURIComponent(req.customer.mercado_pago_customer_id) + "/cards");
-      res.json((Array.isArray(cards) ? cards : []).filter(card => owned.has(String(card.id))).map(card => ({
-        id: String(card.id),
-        bandeira: card.payment_method?.name || card.payment_method?.id || "Cartão",
-        payment_method_id: card.payment_method?.id || "",
-        ultimos_quatro: card.last_four_digits || "",
-        validade: owned.get(String(card.id))?.validade || (card.expiration_month && card.expiration_year ? String(card.expiration_month).padStart(2, "0") + "/" + card.expiration_year : ""),
-        principal: owned.get(String(card.id)).principal,
-      })));
-    } catch (error) { next(error); }
-  });
+  app.get("/api/storefront/config",async(_req,res)=>{const config=pixConfiguration();const deliveryFeeConfigured=process.env.DELIVERY_FEE!==undefined&&Number.isFinite(Number(process.env.DELIVERY_FEE))&&Number(process.env.DELIVERY_FEE)>=0;res.json({provider:"nubank_pix",pixReady:config.ready,paymentsReady:config.ready,missingPixConfiguration:config.missing,configurationError:config.ready?null:"Configure as variáveis privadas: "+config.missing.join(", ")+".",deliveryFee:deliveryFeeConfigured?Number(process.env.DELIVERY_FEE):null,deliveryFeeConfigured,paymentMethods:["pix"]});});
 
-  app.post("/api/storefront/cards", customerAuth, async (req, res, next) => {
-    try {
-      const token = String(req.body?.cardToken || "");
-      if (token.length < 32 || token.length > 100) return res.status(400).json({ erro: "Token de cartão inválido." });
-      const customerId = await ensureMpCustomer(req.customer);
-      const card = await mpRequest("/v1/customers/" + encodeURIComponent(customerId) + "/cards", {
-        method: "POST", body: JSON.stringify({ token }),
-      });
-      const [[primaryCount]]=await pool.execute("SELECT COUNT(*) AS total FROM storefront_saved_cards WHERE cliente_id=? AND principal=1",[req.customer.id]);
-      const makePrimary=Boolean(req.body?.principal)||Number(primaryCount.total)===0;
-      if(makePrimary)await pool.execute("UPDATE storefront_saved_cards SET principal=0 WHERE cliente_id=?",[req.customer.id]);
-      await pool.execute("INSERT INTO storefront_saved_cards(cliente_id,mercado_pago_card_id,bandeira,ultimos_quatro,validade,principal) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE bandeira=VALUES(bandeira),ultimos_quatro=VALUES(ultimos_quatro),validade=VALUES(validade),principal=IF(VALUES(principal)=1,1,principal)",[req.customer.id,card.id,card.payment_method?.name||card.payment_method?.id||null,card.last_four_digits||null,card.expiration_month&&card.expiration_year?String(card.expiration_month).padStart(2,"0")+"/"+card.expiration_year:null,makePrimary?1:0]);
-      res.status(201).json({id:card.id,bandeira:card.payment_method?.name||"Cartão",ultimos_quatro:card.last_four_digits||"",principal:makePrimary});
-    } catch (error) { next(error); }
-  });
 
-  app.patch("/api/storefront/cards/:id/primary", customerAuth, async (req,res,next)=>{
-    try{
-      const id=String(req.params.id||"").trim();
-      const [[owned]]=await pool.execute("SELECT mercado_pago_card_id FROM storefront_saved_cards WHERE cliente_id=? AND mercado_pago_card_id=? LIMIT 1",[req.customer.id,id]);
-      if(!owned)return res.status(404).json({erro:"Cartão não encontrado."});
-      await pool.execute("UPDATE storefront_saved_cards SET principal=(mercado_pago_card_id=?) WHERE cliente_id=?",[id,req.customer.id]);
-      res.json({principal:id});
-    }catch(error){next(error);}
-  });
-
-  app.delete("/api/storefront/cards/:id", customerAuth, async (req, res, next) => {
-    try {
-      const [[saved]] = await pool.execute(
-        "SELECT mercado_pago_card_id FROM storefront_saved_cards WHERE cliente_id=? AND mercado_pago_card_id=?",
-        [req.customer.id, String(req.params.id)]
-      );
-      if (!saved || !req.customer.mercado_pago_customer_id) return res.status(404).json({ erro: "Cartão não encontrado." });
-      await mpRequest("/v1/customers/" + encodeURIComponent(req.customer.mercado_pago_customer_id) + "/cards/" + encodeURIComponent(saved.mercado_pago_card_id), { method: "DELETE" });
-      await pool.execute("DELETE FROM storefront_saved_cards WHERE cliente_id=? AND mercado_pago_card_id=?", [req.customer.id, saved.mercado_pago_card_id]);
-      const [[primary]]=await pool.execute("SELECT mercado_pago_card_id FROM storefront_saved_cards WHERE cliente_id=? AND principal=1 LIMIT 1",[req.customer.id]);
-      if(!primary){const [[nextCard]]=await pool.execute("SELECT mercado_pago_card_id FROM storefront_saved_cards WHERE cliente_id=? ORDER BY criado_em DESC,id DESC LIMIT 1",[req.customer.id]);if(nextCard)await pool.execute("UPDATE storefront_saved_cards SET principal=1 WHERE cliente_id=? AND mercado_pago_card_id=?",[req.customer.id,nextCard.mercado_pago_card_id]);}
-      res.json({ removido: true });
-    } catch (error) { next(error); }
-  });
+  app.get("/api/storefront/cards",customerAuth,(_req,res)=>res.json([]));
+  app.post("/api/storefront/cards",customerAuth,(_req,res)=>res.status(410).json({erro:"Cartões foram desativados. A loja aceita somente Pix."}));
+  app.patch("/api/storefront/cards/:id/primary",customerAuth,(_req,res)=>res.status(410).json({erro:"Cartões foram desativados."}));
+  app.delete("/api/storefront/cards/:id",customerAuth,(_req,res)=>res.status(410).json({erro:"Cartões foram desativados; o histórico foi preservado."}));
 
   app.get("/api/storefront/cart", customerAuth, async (req, res, next) => {
     try {
@@ -825,301 +706,18 @@ module.exports = function registerStorefront(app, pool) {
     } catch (error) { next(error); }
   });
 
-  app.post("/api/storefront/quote", customerAuth, async (req,res,next)=>{
-    try{
-      const body=req.body||{},items=Array.isArray(body.itens)?body.itens:[],method=["pix","credito","debito"].includes(String(body.metodo||""))?String(body.metodo):"";
-      if(!items.length||items.length>50||!method)return res.status(400).json({erro:"Itens ou método de pagamento inválidos."});
-      const category=({pix:"pix",credito:"credit",debito:"debit"})[method];
-      const [[configured]]=await pool.execute("SELECT id,max_installments FROM payment_methods WHERE category=? AND payment_type='ONLINE' AND provider='mercadopago' AND active=1 LIMIT 1",[category]);
-      if(!configured)return res.status(409).json({erro:"Esta forma de pagamento não está disponível."});
-      let subtotal=0;
-      for(const item of items){
-        const id=Number(item.produto_id),quantity=Number(item.quantidade);
-        if(!Number.isSafeInteger(id)||id<1||!Number.isInteger(quantity)||quantity<1||quantity>999)return res.status(400).json({erro:"Item ou quantidade inválida."});
-        const [[product]]=await pool.execute("SELECT id,preco,disponivel,opcoes FROM produtos WHERE id=?",[id]);
-        if(!product||!product.disponivel)return res.status(409).json({erro:"Um produto não está mais disponível."});
-        let options=product.opcoes;if(typeof options==="string"){try{options=JSON.parse(options)}catch{options={}}}
-        const tiers=Array.isArray(options?.tiers)?options.tiers:[];
-        const tier=tiers.filter(row=>Number(row.min)<=quantity).sort((a,b)=>Number(a.min)-Number(b.min)).pop();
-        subtotal=money(subtotal+Number(tier?tier.unitPrice:product.preco)*quantity);
-      }
-      const deliveryFee=String(body.tipo_entrega)==="retirada"?0:money(Math.max(0,Number(process.env.DELIVERY_FEE||0)));
-      const settings=await paymentSettings(),installments=method==="credito"?Number(body.installments||1):1;
-      const maxInstallments=Math.min(12,Number(configured.max_installments||settings.maxInstallments||1));
-      if(!Number.isInteger(installments)||installments<1||installments>maxInstallments)return res.status(400).json({erro:"Quantidade de parcelas indisponível. Escolha outra opção.",maxInstallments});
-      const feePercent=method==="credito"?Math.max(0,Math.min(100,Number(settings.installmentFeeTable?.[String(installments)]??process.env.INSTALLMENT_FEE_PERCENT??0))):0;
-      const feeAmount=settings.passFeeToCustomer?money((subtotal+deliveryFee)*feePercent/100):0;
-      res.json({subtotal,deliveryFee,installments,feePercent,feeAmount,total:money(subtotal+deliveryFee+feeAmount),passFeeToCustomer:settings.passFeeToCustomer,maxInstallments});
-    }catch(error){next(error);}
-  });
 
-  app.post("/api/storefront/orders", customerAuth, async (req, res, next) => {
-    const connection = await pool.getConnection();
-    let orderId;
-    let orderCode;
-    try {
-      const body = req.body || {};
-      await app.locals.paymentMethodsReady;
-      const items = Array.isArray(body.itens) ? body.itens : [];
-      const delivery = body.tipo_entrega === "retirada" ? "retirada" : "entrega";
-      let address = String(body.endereco || "").trim().slice(0, 500);
-      await authTablesReady;
-      const savedAddressId = Number(body.endereco_id || 0);
-      if (delivery === "entrega" && Number.isSafeInteger(savedAddressId) && savedAddressId > 0) {
-        const [[savedAddress]] = await pool.execute(
-          "SELECT cep,rua,numero,complemento,bairro,cidade,uf FROM storefront_customer_addresses WHERE id=? AND cliente_id=? LIMIT 1",
-          [savedAddressId, req.customer.id]
-        );
-        if (!savedAddress) return res.status(400).json({ erro: "O endereço selecionado não pertence à sua conta." });
-        await validateAddress({ ...savedAddress, confirmar_endereco: true });
-        address = [savedAddress.rua, savedAddress.numero, savedAddress.complemento, savedAddress.bairro, savedAddress.cidade + "/" + savedAddress.uf, savedAddress.cep].filter(Boolean).join(", ");
-      } else if (delivery === "entrega") {
-        const addressData=body.endereco_dados;
-        if(!addressData||typeof addressData!=="object")return res.status(400).json({erro:"Informe CEP, rua, número, bairro, cidade e UF para entrega."});
-        const validatedAddress=await validateAddress({...addressData,confirmar_endereco:true});
-        address=[validatedAddress.rua,validatedAddress.numero,validatedAddress.complemento,validatedAddress.bairro,validatedAddress.cidade+"/"+validatedAddress.uf,validatedAddress.cep].filter(Boolean).join(", ");
-      }
-      const method = ["pix","credito","debito"].includes(String(body.metodo || "")) ? String(body.metodo) : "";
-      if (!items.length || items.length > 50 || !method) return res.status(400).json({ erro: "Confira os itens e escolha uma forma de pagamento ativa." });
-      const categoryForMethod = ({ pix: "pix", credito: "credit", debito: "debit" })[method];
-      const requestedMethodId = Number(body.paymentMethodId || 0);
-      const [[configuredMethod]] = await pool.execute(
-        "SELECT id,category,payment_type,provider,max_installments FROM payment_methods WHERE " + (requestedMethodId > 0 ? "id=?" : "category=?") + " AND active=1 LIMIT 1",
-        [requestedMethodId > 0 ? requestedMethodId : categoryForMethod]
-      );
-      if (!configuredMethod || configuredMethod.category !== categoryForMethod) return res.status(409).json({ erro: "Esta forma de pagamento não está mais disponível. Atualize o checkout." });
-      if (configuredMethod.payment_type !== "ONLINE" || configuredMethod.provider !== "mercadopago") return res.status(400).json({ erro: "A loja aceita somente pagamentos online pelo Mercado Pago." });
-      if (delivery === "entrega" && (address.length < 12 || !/\d/.test(address))) return res.status(400).json({ erro: "Informe rua, número, bairro, cidade e CEP para a entrega." });
-      if (!accessToken() || !publicKey()) return res.status(503).json({ erro: "Pagamentos online indisponíveis no momento." });
-      const savedCardId = String(body.savedCardId || "").trim();
-      if (savedCardId) {
-        const [[ownedCard]] = await pool.execute("SELECT mercado_pago_card_id FROM storefront_saved_cards WHERE cliente_id=? AND mercado_pago_card_id=? LIMIT 1", [req.customer.id, savedCardId]);
-        if (!ownedCard || !req.customer.mercado_pago_customer_id) return res.status(403).json({ erro: "Este cartão salvo não pertence à sua conta." });
-      }
+  app.post("/api/storefront/quote",customerAuth,async(req,res,next)=>{try{await app.locals.paymentMethodsReady;const cfg=pixConfiguration();if(!cfg.ready)return res.status(503).json({erro:"Pix Nubank não está configurado.",missing:cfg.missing});const items=Array.isArray(req.body?.itens)?req.body.itens:[];if(!items.length||items.length>50)return res.status(400).json({erro:"Informe de 1 a 50 itens válidos."});const [[method]]=await pool.execute("SELECT id FROM payment_methods WHERE active=1 AND category='pix' AND payment_type='ONLINE' AND provider='nubank_pix' LIMIT 1");if(!method)return res.status(409).json({erro:"Pix Nubank não está ativo."});let subtotal=0;for(const item of items){const id=Number(item.produto_id),quantity=Number(item.quantidade);if(!Number.isSafeInteger(id)||id<1||!Number.isInteger(quantity)||quantity<1||quantity>999)return res.status(400).json({erro:"Item ou quantidade inválida."});const [[product]]=await pool.execute("SELECT id,preco,disponivel,opcoes FROM produtos WHERE id=?",[id]);if(!product||!product.disponivel)return res.status(409).json({erro:"Um produto não está mais disponível."});let options=product.opcoes;if(typeof options==="string"){try{options=JSON.parse(options)}catch{options={}}}const tiers=Array.isArray(options?.tiers)?options.tiers:[];const tier=tiers.filter(row=>Number(row.min)<=quantity).sort((a,b)=>Number(a.min)-Number(b.min)).pop();const unitPrice=Number(tier?tier.unitPrice:product.preco);if(!Number.isFinite(unitPrice)||unitPrice<0)return res.status(500).json({erro:"Preço inválido no cadastro do produto."});subtotal=money(subtotal+unitPrice*quantity);}const deliveryFee=req.body?.tipo_entrega==="retirada"?0:money(Math.max(0,Number(process.env.DELIVERY_FEE||0)));res.json({metodo:"pix",provider:"nubank_pix",subtotal,deliveryFee,total:money(subtotal+deliveryFee),installments:1,feeAmount:0});}catch(error){next(error);}});
 
-      await connection.beginTransaction();
-      let subtotal = 0;
-      const snapshot = [];
-      for (const item of items) {
-        const productId = Number(item.produto_id);
-        const quantity = Number(item.quantidade);
-        if (!Number.isSafeInteger(productId) || productId < 1 || !Number.isInteger(quantity) || quantity < 1 || quantity > 999) {
-          throw Object.assign(new Error("Item ou quantidade inválida."), { status: 400 });
-        }
-        const [[product]] = await connection.execute(
-          "SELECT id,nome,preco,disponivel,opcoes FROM produtos WHERE id=? FOR UPDATE",
-          [productId]
-        );
-        if (!product || !product.disponivel) throw Object.assign(new Error("Um dos produtos não está mais disponível."), { status: 409 });
-        let options = product.opcoes;
-        if (typeof options === "string") { try { options = JSON.parse(options); } catch { options = {}; } }
-        const tiers = Array.isArray(options?.tiers) ? options.tiers : [];
-        const tier = tiers.filter(row => Number(row.min) <= quantity).sort((a,b) => Number(a.min)-Number(b.min)).pop();
-        const unitPrice = Number(tier ? tier.unitPrice : product.preco);
-        const lineTotal = money(unitPrice * quantity);
-        subtotal = money(subtotal + lineTotal);
-        const selection = String(item.selecao || "").trim().slice(0, 300);
-        snapshot.push({ id: product.id, name: product.nome + (selection ? " — " + selection : ""), quantity, unitPrice, total: lineTotal });
-      }
-      const fee = delivery === "entrega" ? money(Math.max(0, Number(process.env.DELIVERY_FEE || 0))) : 0;
-      const settings = await paymentSettings();
-      const installments = method === "credito" ? Number(body.installments || 1) : 1;
-      const maxInstallments = Math.min(12, Number(configuredMethod.max_installments || settings.maxInstallments || 1));
-      if (!Number.isInteger(installments) || installments < 1 || installments > maxInstallments) throw Object.assign(new Error("Quantidade de parcelas indisponível. Escolha outra opção."), { status: 400 });
-      const feePercent = method === "credito" ? Math.max(0, Math.min(100, Number(settings.installmentFeeTable?.[String(installments)] ?? process.env.INSTALLMENT_FEE_PERCENT ?? 0))) : 0;
-      const feeAmount = settings.passFeeToCustomer ? money((subtotal + fee) * feePercent / 100) : 0;
-      const total = money(subtotal + fee + feeAmount);
-      if (total <= 0) throw Object.assign(new Error("O total do pedido é inválido."), { status: 400 });
-      orderCode = "AC-" + crypto.randomUUID().replace(/-/g, "").slice(0, 20).toUpperCase();
-      const [created] = await connection.execute(
-        "INSERT INTO pedidos(cliente_id,codigo,cliente_nome,cliente_telefone,cliente_email,tipo_entrega,endereco,plataforma,origem,status,subtotal,taxa_entrega,total,observacoes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-        [req.customer.id, orderCode, req.customer.nome, req.customer.telefone, req.customer.email, delivery, delivery === "entrega" ? address : null, "site", "site", "pendente", subtotal, fee, total, [String(body.observacoes || "").trim(), method === "dinheiro" && body.troco_para ? "Troco para R$ " + String(body.troco_para).slice(0,20) : ""].filter(Boolean).join(" · ").slice(0,1000) || null]
-      );
-      orderId = created.insertId;
-      for (const item of snapshot) {
-        await connection.execute(
-          "INSERT INTO pedido_itens(pedido_id,produto_id,produto_nome,quantidade,preco_unitario,total) VALUES(?,?,?,?,?,?)",
-          [orderId, item.id, item.name, item.quantity, item.unitPrice, item.total]
-        );
-      }
-      await connection.execute(
-        "INSERT INTO storefront_payment_attempts(pedido_id,cliente_id,payment_method_id,external_reference,metodo,amount,installments,fee_amount,gross_amount,net_amount,payment_method_type) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-        [orderId, req.customer.id, configuredMethod.id, orderCode, method, total, installments, feeAmount, total, money(total - feeAmount), method === "pix" ? "pix" : method === "debito" ? "debit_card" : "credit_card"]
-      );
-      await connection.commit();
 
-      const payer = { email: req.customer.email, entity_type: "individual", first_name: req.customer.nome, ...(savedCardId ? { id: req.customer.mercado_pago_customer_id } : {}), ...(body.identificationType && body.identificationNumber ? { identification: { type: String(body.identificationType).slice(0,10), number: String(body.identificationNumber).replace(/\D/g, "").slice(0,20) } } : {}) };
-      const paymentMethod = method === "pix"
-        ? { id: "pix", type: "bank_transfer" }
-        : { id: String(body.paymentMethodId || ""), type: method === "debito" ? "debit_card" : "credit_card", token: String(body.cardToken || ""), installments, ...(Number(body.issuerId) ? { issuer_id: Number(body.issuerId) } : {}) };
-      if (method !== "pix" && (!paymentMethod.id || paymentMethod.token.length < 20)) throw Object.assign(new Error("Não foi possível tokenizar o cartão. Confira os dados e tente novamente."), { status: 400 });
+  app.post("/api/storefront/orders",customerAuth,async(req,res,next)=>{const connection=await pool.getConnection();try{await app.locals.paymentMethodsReady;const cfg=pixConfiguration();if(!cfg.ready)return res.status(503).json({erro:"Pix Nubank não está configurado.",missing:cfg.missing});const [[method]]=await pool.execute("SELECT id FROM payment_methods WHERE active=1 AND category='pix' AND payment_type='ONLINE' AND provider='nubank_pix' LIMIT 1");if(!method)return res.status(409).json({erro:"Pix Nubank não está ativo."});const body=req.body||{},items=Array.isArray(body.itens)?body.itens:[];if(!items.length||items.length>50)return res.status(400).json({erro:"Informe de 1 a 50 itens válidos."});const delivery=body.tipo_entrega==="retirada"?"retirada":"entrega";let address=String(body.endereco||"").trim().slice(0,500);await authTablesReady;const savedAddressId=Number(body.endereco_id||0);if(delivery==="entrega"&&Number.isSafeInteger(savedAddressId)&&savedAddressId>0){const [[saved]]=await pool.execute("SELECT cep,rua,numero,complemento,bairro,cidade,uf FROM storefront_customer_addresses WHERE id=? AND cliente_id=? LIMIT 1",[savedAddressId,req.customer.id]);if(!saved)return res.status(400).json({erro:"Endereço não pertence à sua conta."});await validateAddress({...saved,confirmar_endereco:true});address=[saved.rua,saved.numero,saved.complemento,saved.bairro,saved.cidade+"/"+saved.uf,saved.cep].filter(Boolean).join(", ");}else if(delivery==="entrega"){if(!body.endereco_dados||typeof body.endereco_dados!=="object")return res.status(400).json({erro:"Informe o endereço completo para entrega."});const validated=await validateAddress({...body.endereco_dados,confirmar_endereco:true});address=[validated.rua,validated.numero,validated.complemento,validated.bairro,validated.cidade+"/"+validated.uf,validated.cep].filter(Boolean).join(", ");}if(delivery==="entrega"&&(address.length<12||!/\d/.test(address)))return res.status(400).json({erro:"Informe rua, número, bairro, cidade e CEP."});await connection.beginTransaction();let subtotal=0;const snapshot=[];for(const item of items){const id=Number(item.produto_id),quantity=Number(item.quantidade);if(!Number.isSafeInteger(id)||id<1||!Number.isInteger(quantity)||quantity<1||quantity>999)throw Object.assign(new Error("Item ou quantidade inválida."),{status:400});const [[product]]=await connection.execute("SELECT id,nome,preco,disponivel,opcoes FROM produtos WHERE id=? FOR UPDATE",[id]);if(!product||!product.disponivel)throw Object.assign(new Error("Produto indisponível."),{status:409});let options=product.opcoes;if(typeof options==="string"){try{options=JSON.parse(options)}catch{options={}}}const tiers=Array.isArray(options?.tiers)?options.tiers:[];const tier=tiers.filter(row=>Number(row.min)<=quantity).sort((a,b)=>Number(a.min)-Number(b.min)).pop();const unitPrice=Number(tier?tier.unitPrice:product.preco);if(!Number.isFinite(unitPrice)||unitPrice<0)throw Object.assign(new Error("Preço inválido no cadastro."),{status:500});const lineTotal=money(unitPrice*quantity);subtotal=money(subtotal+lineTotal);const selection=String(item.selecao||"").trim().slice(0,300);snapshot.push({id:product.id,name:product.nome+(selection?" — "+selection:""),quantity,unitPrice,total:lineTotal});}const deliveryFee=delivery==="entrega"?money(Math.max(0,Number(process.env.DELIVERY_FEE||0))):0;const total=money(subtotal+deliveryFee);if(total<=0)throw Object.assign(new Error("Total do pedido inválido."),{status:400});const code="AC-"+crypto.randomUUID().replace(/-/g,"").slice(0,20).toUpperCase();const pixCode=buildPixPayload({key:process.env.NUBANK_PIX_KEY,merchantName:process.env.PIX_MERCHANT_NAME,merchantCity:process.env.PIX_MERCHANT_CITY,amount:total,txid:code});const [created]=await connection.execute("INSERT INTO pedidos(cliente_id,codigo,cliente_nome,cliente_telefone,cliente_email,tipo_entrega,endereco,plataforma,origem,status,subtotal,taxa_entrega,total,observacoes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",[req.customer.id,code,req.customer.nome,req.customer.telefone,req.customer.email,delivery,delivery==="entrega"?address:null,"site","site","pendente",subtotal,deliveryFee,total,String(body.observacoes||"").trim().slice(0,1000)||null]);const orderId=created.insertId;for(const item of snapshot)await connection.execute("INSERT INTO pedido_itens(pedido_id,produto_id,produto_nome,quantidade,preco_unitario,total) VALUES(?,?,?,?,?,?)",[orderId,item.id,item.name,item.quantity,item.unitPrice,item.total]);await connection.execute("INSERT INTO storefront_payment_attempts(pedido_id,cliente_id,payment_method_id,external_reference,metodo,amount,installments,fee_amount,gross_amount,net_amount,payment_method_type,status,qr_code) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",[orderId,req.customer.id,method.id,code,"pix",total,1,0,total,total,"pix","pending",pixCode]);await connection.commit();res.status(201).json({pedido:{id:orderId,codigo:code,total,status:"pendente"},pagamento:{metodo:"pix",provider:"nubank_pix",status:"pending",qr_code:pixCode,qr_code_base64:null,expires_at:null,installments:1,fee_amount:0,subtotal,delivery_fee:deliveryFee,total,confirmation:"manual"}});}catch(error){try{await connection.rollback()}catch{}next(error)}finally{connection.release()}});
 
-      let mpOrder;
-      let payment;
-      let expiresAt = null;
-      if (mockPaymentMode) {
-        if (method !== "pix") throw Object.assign(new Error("O ambiente de teste aceita apenas Pix simulado."), { status: 400 });
-        mpOrder = { id: "mock_" + crypto.randomUUID(), status: "created", status_detail: "mock_waiting_payment", transactions: { payments: [{ id: "mockpay_" + crypto.randomUUID(), status: "pending", status_detail: "mock_waiting_payment", payment_method: { id: "pix", type: "bank_transfer" } }] } };
-        payment = mpOrder.transactions.payments[0];
-      } else {
-        let mpPayment;
-        try { mpPayment = await mpRequest("/v1/payments", {
-          method: "POST",
-          headers: { "X-Idempotency-Key": "arruda-" + method + "-" + String(orderId) },
-          body: JSON.stringify({
-            transaction_amount: total,
-            description: "Pedido " + orderCode + " - Arruda's Chocolates",
-            payment_method_id: method === "pix" ? "pix" : paymentMethod.id,
-            ...(method === "pix" ? {} : { token: paymentMethod.token }),
-            installments: method === "credito" ? installments : 1,
-            ...(paymentMethod.issuer_id ? { issuer_id: paymentMethod.issuer_id } : {}),
-            external_reference: orderCode,
-            payer,
-            notification_url: (baseUrl() || "https://arrudaschocolates.com.br") + "/api/webhooks/mercadopago"
-          })
-        }); } catch (error) {
-          if (method === "credito" && installments > 1 && /installment|parcel/i.test(JSON.stringify(error.provider || error.message || ""))) throw Object.assign(new Error("O Mercado Pago não aceitou essa quantidade de parcelas. Volte ao checkout e escolha outra opção de parcelamento."), { status: 422 });
-          throw error;
-        }
-        payment = mpPayment;
-        mpOrder = { id: mpPayment.id, status: mpPayment.status, status_detail: mpPayment.status_detail, transactions: { payments: [mpPayment] }, date_of_expiration: mpPayment.date_of_expiration };
-        expiresAt = mpPayment.date_of_expiration || null;
-      }
-      await pool.execute(
-        "UPDATE storefront_payment_attempts SET provider_order_id=?,status=?,status_detail=?,payment_id=?,qr_code=?,qr_code_base64=?,ticket_url=?,card_last_four=?,raw_response=?,expires_at=?,gross_amount=?,net_amount=?,payment_method_type=? WHERE external_reference=?",
-        [String(mpOrder.id), mpOrder.status || "created", mpOrder.status_detail || payment.status_detail || null, payment.id || null, payment.point_of_interaction?.transaction_data?.qr_code || payment.payment_method?.qr_code || null, payment.point_of_interaction?.transaction_data?.qr_code_base64 || payment.payment_method?.qr_code_base64 || null, payment.point_of_interaction?.transaction_data?.ticket_url || payment.payment_method?.ticket_url || null, String(payment.card?.last_four_digits || payment.payment_method?.last_four_digits || "").replace(/\\D/g,"").slice(-4) || null, JSON.stringify(mpOrder), expiresAt ? new Date(expiresAt) : null, Number(payment.transaction_amount||total), Number(payment.transaction_details?.net_received_amount||total), String(payment.payment_type_id||(method==="pix"?"pix":method==="debito"?"debit_card":"credit_card")), orderCode]
-      );
-      if (mpOrder.status === "processed" || payment.status === "processed" || mpOrder.status === "approved" || payment.status === "approved") {
-        await settlePayment(orderId, orderCode, method, payment.id || mpOrder.id, total);
-      }
-      res.status(201).json({
-        pedido: { id: orderId, codigo: orderCode, total, status: mpOrder.status || "created" },
-        pagamento: {
-          metodo: method,
-          status: payment.status || mpOrder.status || "created",
-          status_detail: payment.status_detail || mpOrder.status_detail || null,
-          qr_code: payment.point_of_interaction?.transaction_data?.qr_code || payment.payment_method?.qr_code || null,
-          qr_code_base64: payment.point_of_interaction?.transaction_data?.qr_code_base64 || payment.payment_method?.qr_code_base64 || null,
-          expires_at: expiresAt,
-          ticket_url: payment.point_of_interaction?.transaction_data?.ticket_url || payment.payment_method?.ticket_url || null,
-          installments, fee_amount: feeAmount, fee_percent: feePercent, subtotal, delivery_fee: fee, total,
-        },
-      });
-    } catch (error) {
-      if (connection) { try { await connection.rollback(); } catch {} }
-      if (orderCode) {
-        try { await pool.execute("UPDATE storefront_payment_attempts SET status='failed',status_detail=? WHERE external_reference=? AND provider_order_id IS NULL", [String(error.message || "Falha no pagamento").slice(0,100), orderCode]); } catch {}
-      }
-      next(error);
-    } finally { connection.release(); }
-  });
-
-  async function settlePayment(orderId, reference, method, paymentId, amount) {
-    const connection = await pool.getConnection();
-    try {
-      await connection.beginTransaction();
-      const [[attempt]] = await connection.execute("SELECT * FROM storefront_payment_attempts WHERE external_reference=? FOR UPDATE", [reference]);
-      if (!attempt || attempt.payment_recorded_at) { await connection.commit(); return; }
-      await connection.execute(
-        "INSERT INTO pagamentos(pedido_id,valor,metodo,status,referencia) VALUES(?,?,?,?,?)",
-        [orderId, amount, method, "recebido", String(paymentId || reference).slice(0, 190)]
-      );
-      await connection.execute("UPDATE storefront_payment_attempts SET payment_recorded_at=NOW(),status='processed' WHERE id=?", [attempt.id]);
-      await connection.execute("UPDATE pedidos SET status='confirmado' WHERE id=? AND status='pendente'", [orderId]);
-      await connection.commit();
-    } catch (error) { await connection.rollback(); throw error; }
-    finally { connection.release(); }
-  }
-
-  const validWebhookSignature = (req) => {
-    const secretValue = webhookSecret();
-    const signature = String(req.headers["x-signature"] || "");
-    const requestId = String(req.headers["x-request-id"] || "");
-    const dataId = String(req.query["data.id"] || req.body?.data?.id || "").toLowerCase();
-    if (!secretValue || !signature || !requestId || !dataId) return false;
-    const parts = Object.fromEntries(signature.split(",").map(part => {
-      const [key, ...rest] = part.trim().split("=");
-      return [key, rest.join("=")];
-    }));
-    if (!parts.ts || !parts.v1) return false;
-    const manifest = "id:" + dataId + ";request-id:" + requestId + ";ts:" + parts.ts + ";";
-    const digest = crypto.createHmac("sha256", secretValue).update(manifest).digest("hex");
-    const a = Buffer.from(digest);
-    const b = Buffer.from(parts.v1);
-    return a.length === b.length && crypto.timingSafeEqual(a, b);
-  };
-
-  app.post("/api/storefront/testing/payments/:code/status", customerAuth, async (req, res, next) => {
-    try {
-      if (!mockPaymentMode) return res.status(404).json({ erro: "Rota disponível somente no ambiente de teste." });
-      const status = String(req.body?.status || "");
-      if (!["processed", "rejected"].includes(status)) return res.status(400).json({ erro: "Use processed ou rejected." });
-      const [[attempt]] = await pool.execute("SELECT a.pedido_id,a.metodo,a.amount,a.payment_id,a.external_reference,a.status,a.payment_recorded_at FROM storefront_payment_attempts a WHERE a.external_reference=? AND a.cliente_id=? AND a.provider_order_id LIKE 'mock_%' LIMIT 1", [String(req.params.code), req.customer.id]);
-      if (!attempt) return res.status(404).json({ erro: "Pedido de teste não encontrado." });
-      if (attempt.payment_recorded_at || !["created", "pending"].includes(String(attempt.status))) return res.status(409).json({ erro: "Este pagamento simulado já recebeu um estado final." });
-      if (status === "processed") {
-        await settlePayment(attempt.pedido_id, attempt.external_reference, attempt.metodo, attempt.payment_id || "mock-" + attempt.external_reference, Number(attempt.amount));
-        await pool.execute("UPDATE storefront_payment_attempts SET status='processed',status_detail='mock_approved' WHERE external_reference=? AND cliente_id=?", [attempt.external_reference, req.customer.id]);
-      } else {
-        await pool.execute("UPDATE storefront_payment_attempts SET status='rejected',status_detail='mock_rejected' WHERE external_reference=? AND cliente_id=? AND payment_recorded_at IS NULL", [attempt.external_reference, req.customer.id]);
-      }
-      res.json({ simulated: true, status });
-    } catch (error) { next(error); }
-  });
-
-  app.post("/api/webhooks/mercadopago", async (req, res, next) => {
-    try {
-      if (!validWebhookSignature(req)) return res.status(401).json({ erro: "Assinatura de webhook inválida." });
-      const paymentId = String(req.query["data.id"] || req.body?.data?.id || "");
-      if (!/^\\d{5,30}$/.test(paymentId)) return res.status(200).json({ received: true, ignored: true });
-      const payment = await mpRequest("/v1/payments/" + encodeURIComponent(paymentId));
-      const reference = String(payment.external_reference || "");
-      const [[attempt]] = await pool.execute(
-        "SELECT pedido_id,metodo,amount,external_reference FROM storefront_payment_attempts WHERE external_reference=? LIMIT 1",
-        [reference]
-      );
-      if (!attempt) return res.status(200).json({ received: true, ignored: true });
-      const status = String(payment.status || "unknown");
-      const receivedAmount = Number(payment.transaction_amount);
-      if (String(payment.external_reference || "") !== reference || !Number.isFinite(receivedAmount) || Math.abs(receivedAmount - Number(attempt.amount)) > 0.009 || String(payment.currency_id || "BRL") !== "BRL") return res.status(200).json({ received: true, ignored: true, reason: "payment_mismatch" });
-      if (status === "approved") {
-        await pool.execute("UPDATE storefront_payment_attempts SET status=?,status_detail=?,payment_id=?,raw_response=? WHERE external_reference=? AND payment_recorded_at IS NULL", [status, payment.status_detail || null, paymentId, JSON.stringify(payment), reference]);
-        await settlePayment(attempt.pedido_id, reference, attempt.metodo, paymentId, Number(attempt.amount));
-      } else if (["cancelled","rejected","expired"].includes(status)) {
-        await pool.execute("UPDATE storefront_payment_attempts SET status=?,status_detail=?,payment_id=?,raw_response=? WHERE external_reference=? AND payment_recorded_at IS NULL AND status NOT IN ('processed','approved')", [status, payment.status_detail || null, paymentId, JSON.stringify(payment), reference]);
-      } else {
-        await pool.execute("UPDATE storefront_payment_attempts SET status=?,status_detail=?,payment_id=?,raw_response=? WHERE external_reference=? AND payment_recorded_at IS NULL", [status, payment.status_detail || null, paymentId, JSON.stringify(payment), reference]);
-      }
-      return res.status(200).json({ received: true });
-    } catch (error) {
-      // O Mercado Pago recebe 200 apenas após consulta e persistência; erros ficam disponíveis para retry.
-      next(error);
-    }
-  });
-
-  app.post("/api/payments/mercado-pago/webhook", async (req, res, next) => {
-    try {
-      if (!validWebhookSignature(req)) return res.status(401).json({ erro: "Assinatura de webhook inválida." });
-      const providerId = String(req.query["data.id"] || req.body?.data?.id || "");
-      const order = await mpRequest("/v1/orders/" + encodeURIComponent(providerId));
-      const reference = String(order.external_reference || "");
-      const [[attempt]] = await pool.execute(
-        "SELECT pedido_id,metodo,amount FROM storefront_payment_attempts WHERE external_reference=? AND provider_order_id=?",
-        [reference, providerId]
-      );
-      if (!attempt) return res.status(200).json({ received: true, ignored: true });
-      const payment = order.transactions?.payments?.[0] || {};
-      const paid = order.status === "processed" || payment.status === "processed";
-      await pool.execute(
-        "UPDATE storefront_payment_attempts SET status=?,status_detail=?,payment_id=?,raw_response=? WHERE external_reference=? AND payment_recorded_at IS NULL",
-        [order.status || payment.status || "unknown", order.status_detail || payment.status_detail || null, payment.id || null, JSON.stringify(order), reference]
-      );
-      if (paid) await settlePayment(attempt.pedido_id, reference, attempt.metodo, payment.id || providerId, Number(attempt.amount));
-      res.json({ received: true });
-    } catch (error) { next(error); }
-  });
-
-  app.get("/api/storefront/orders/:code", customerAuth, async (req, res, next) => {
+  const adminAllowed=(req,res,next)=>{const allowed=new Set(String(process.env.ADMIN_EMAILS||"").split(",").map(v=>v.trim().toLowerCase()).filter(Boolean));if(!allowed.size||!allowed.has(String(req.admin?.email||"").toLowerCase()))return res.status(403).json({erro:"Administrador não autorizado."});next();};
+  const pixSchemaReady=(async()=>{for(const [name,definition] of [["confirmed_by","VARCHAR(190) NULL"],["confirmed_at","DATETIME NULL"],["confirmed_amount","DECIMAL(10,2) NULL"]]){const [found]=await pool.execute("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='storefront_payment_attempts' AND COLUMN_NAME=?",[name]);if(!found.length)await pool.query("ALTER TABLE storefront_payment_attempts ADD COLUMN "+name+" "+definition);}})();
+  app.get("/api/admin/storefront/payments/pending",authenticate,adminAllowed,async(_req,res,next)=>{try{await pixSchemaReady;const [rows]=await pool.execute("SELECT a.id,a.external_reference,a.amount,a.status,a.qr_code,a.criado_em,p.codigo,p.cliente_nome,p.cliente_email FROM storefront_payment_attempts a INNER JOIN pedidos p ON p.id=a.pedido_id WHERE a.metodo='pix' AND a.status='pending' AND a.confirmed_at IS NULL ORDER BY a.criado_em ASC LIMIT 200");res.json(rows)}catch(error){next(error)}});
+  app.post("/api/admin/storefront/payments/:reference/confirm",authenticate,adminAllowed,async(req,res,next)=>{const connection=await pool.getConnection();try{await pixSchemaReady;const reference=String(req.params.reference||"").trim(),amount=Number(req.body?.confirmed_amount);if(!reference||!Number.isFinite(amount)||amount<=0)return res.status(400).json({erro:"Informe referência e valor efetivamente recebido."});await connection.beginTransaction();const [[attempt]]=await connection.execute("SELECT * FROM storefront_payment_attempts WHERE external_reference=? AND metodo='pix' FOR UPDATE",[reference]);if(!attempt){await connection.rollback();return res.status(404).json({erro:"Pagamento não encontrado."})}if(attempt.confirmed_at||attempt.payment_recorded_at){await connection.rollback();return res.status(409).json({erro:"Pagamento já confirmado."})}if(Math.abs(Number(attempt.amount)-amount)>0.009){await connection.rollback();return res.status(422).json({erro:"Valor recebido diferente do valor do pedido.",expected_amount:Number(attempt.amount)})}const adminEmail=String(req.admin?.email||"").trim().toLowerCase();if(!adminEmail){await connection.rollback();return res.status(403).json({erro:"Administrador não identificado."})}await connection.execute("INSERT INTO pagamentos(pedido_id,valor,metodo,status,referencia) VALUES(?,?,?,?,?)",[attempt.pedido_id,amount,"pix","recebido",reference]);await connection.execute("UPDATE storefront_payment_attempts SET status='confirmed',status_detail='manual_confirmed',confirmed_by=?,confirmed_at=UTC_TIMESTAMP(),confirmed_amount=?,payment_recorded_at=UTC_TIMESTAMP() WHERE id=? AND confirmed_at IS NULL AND payment_recorded_at IS NULL",[adminEmail,amount,attempt.id]);await connection.execute("UPDATE pedidos SET status='confirmado' WHERE id=? AND status='pendente'",[attempt.pedido_id]);await connection.commit();res.json({confirmed:true,reference,confirmed_by:adminEmail,confirmed_amount:amount})}catch(error){try{await connection.rollback()}catch{}next(error)}finally{connection.release()}});
+  
+  app.get("/api/storefront/orders/:code", customerAuth, async (req, res, next) => {\n    try{await pixSchemaReady}catch(error){return next(error)}
     try {
       const [[order]] = await pool.execute(
         `SELECT p.id,p.codigo,p.status,p.subtotal,p.taxa_entrega,p.total,p.tipo_entrega,p.endereco,p.criado_em,
@@ -1129,7 +727,7 @@ module.exports = function registerStorefront(app, pool) {
           (SELECT a.qr_code FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS qr_code,
           (SELECT a.qr_code_base64 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS qr_code_base64,
           (SELECT a.expires_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS expires_at,
-          (SELECT a.payment_id FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS mp_payment_id,
+          (SELECT a.confirmed_by FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS confirmed_by,\n          (SELECT a.confirmed_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS confirmed_at,\n          (SELECT a.confirmed_amount FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS confirmed_amount,
           (SELECT a.fee_amount FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS fee_amount,
           (SELECT a.installments FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS installments,
           (SELECT a.payment_method_type FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS payment_method_type,
