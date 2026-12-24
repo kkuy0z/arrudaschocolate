@@ -775,6 +775,12 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
           option.textContent=[address.rua,address.numero,address.bairro,address.cidade+"/"+address.uf].filter(Boolean).join(", ");
           savedAddressSelect.append(option);
         });
+        const primaryAddress=(Array.isArray(savedAddresses)?savedAddresses:[]).find(address=>Boolean(address.principal));
+        if(primaryAddress){
+          savedAddressSelect.value=String(primaryAddress.id);
+          $("sfAddress").disabled=true;
+          $("sfAddress").placeholder="Endereço principal selecionado";
+        }
         savedAddressSelect.addEventListener("change",()=>{
           const usingSaved=Boolean(savedAddressSelect.value);
           $("sfAddress").disabled=usingSaved;
