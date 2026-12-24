@@ -532,5 +532,13 @@
 @media(max-width:360px){.email-change-card{padding:12px}.auth-recovery{font-size:10px}}
 </style>
 
+
+<style id="delivery-confirmation-accessibility">
+  .delivery-confirmation-panel{max-width:100%;box-sizing:border-box;color:#23140d;background:#faf6f2}
+  .delivery-confirmation-panel :is(button,select,textarea){box-sizing:border-box;max-width:100%;font:inherit;white-space:normal;overflow-wrap:anywhere}
+  .delivery-confirmation-panel :is(button,select,textarea):focus-visible{outline:2px solid #8b6a52;outline-offset:3px}
+  .delivery-confirmation-panel p,.delivery-confirmation-panel label{overflow-wrap:anywhere}
+  @media(prefers-reduced-motion:reduce){.delivery-confirmation-panel *, .delivery-confirmation-panel *::before,.delivery-confirmation-panel *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
 </body>
 </html>
