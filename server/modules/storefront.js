@@ -539,6 +539,7 @@ module.exports = function registerStorefront(app, pool) {
     try {
       await authTablesReady;
       const values = await validateAddress(req.body || {});
+      if (!values.geocodificado && !req.body?.confirmar_endereco) throw Object.assign(new Error("Não encontramos uma correspondência exata deste endereço no mapa. Confira logradouro, número, bairro e cidade. Se estiver tudo correto, confirme para continuar."), { status: 409 });
       await connection.beginTransaction();
       await connection.execute("SELECT id FROM clientes WHERE id=? FOR UPDATE", [req.customer.id]);
       const [[duplicate]] = await connection.execute(
@@ -569,6 +570,7 @@ module.exports = function registerStorefront(app, pool) {
     try {
       await authTablesReady;
       const values = await validateAddress(req.body || {});
+      if (!values.geocodificado && !req.body?.confirmar_endereco) throw Object.assign(new Error("Não encontramos uma correspondência exata deste endereço no mapa. Confira logradouro, número, bairro e cidade. Se estiver tudo correto, confirme para continuar."), { status: 409 });
       const id = Number(req.params.id);
       if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ erro: "Endereço inválido." });
       await connection.beginTransaction();
