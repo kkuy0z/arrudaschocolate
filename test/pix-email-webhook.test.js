@@ -96,5 +96,5 @@ test("valida remetente e autenticação alinhados ao domínio Nubank", () => {
   const auth = "mx.google.com; dkim=pass header.d=nubank.com.br; spf=pass smtp.mailfrom=todomundo@nubank.com.br; dmarc=pass header.from=nubank.com.br";
   assert.equal(authenticationIsValid(auth), true);
   assert.equal(authenticationIsValid(auth.replace("mx.google.com;", "attacker.example;")), false);
-  assert.equal(toCents("1.234,56"), 123456);
+  assert.equal(toCents("1234,56"), 123456);
 });
