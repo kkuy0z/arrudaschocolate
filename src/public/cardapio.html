@@ -944,10 +944,10 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     }
     async function submitStorefrontOrder(method,cardData={}){
       if(checkoutSubmitting)return;
-      const button=method==="pix"?$("sfPixButton"):$("form-checkout__submit");
+      const button=method==="credito"?$("form-checkout__submit"):$("sfPixButton");
       const originalLabel=button?.textContent||"";
       checkoutSubmitting=true;
-      if(button){button.disabled=true;button.textContent=method==="pix"?"Gerando Pix…":"Processando pagamento…";}
+      if(button){button.disabled=true;button.textContent=method==="pix"?"Gerando seu Pix seguro…":method==="credito"?"Processando pagamento…":"Registrando pedido…";}
       if($("sfSavedCardPay"))$("sfSavedCardPay").disabled=true;
       const finishProgress=window.ArrudaPerformance?.startProgress("Preparando seu pedido…");
       if($("sfCheckoutError"))$("sfCheckoutError").textContent="";
