@@ -715,20 +715,17 @@ module.exports = function registerStorefront(app, pool) {
   app.get("/api/storefront/cards", customerAuth, async (req, res, next) => {
     try {
       if (!req.customer.mercado_pago_customer_id) return res.json([]);
-      const [ownedRows] = await pool.execute(
-        "SELECT mercado_pago_card_id FROM storefront_saved_cards WHERE cliente_id=?",
-        [req.customer.id]
-      );
-      const ownedIds = new Set(ownedRows.map(row => String(row.mercado_pago_card_id)));
-      if (!ownedIds.size) return res.json([]);
+      const [ownedRows] = await pool.execute("SELECT mercado_pago_card_id,principal FROM storefront_saved_cards WHERE cliente_id=?",[req.customer.id]);
+      const owned = new Map(ownedRows.map(row => [String(row.mercado_pago_card_id),Boolean(row.principal)]));
+      if (!owned.size) return res.json([]);
       const cards = await mpRequest("/v1/customers/" + encodeURIComponent(req.customer.mercado_pago_customer_id) + "/cards");
-      res.json((Array.isArray(cards) ? cards : []).filter(card => ownedIds.has(String(card.id))).map(card => ({
+      res.json((Array.isArray(cards) ? cards : []).filter(card => owned.has(String(card.id))).map(card => ({
         id: String(card.id),
         bandeira: card.payment_method?.name || card.payment_method?.id || "Cartão",
         payment_method_id: card.payment_method?.id || "",
         ultimos_quatro: card.last_four_digits || "",
         validade: card.expiration_month && card.expiration_year ? String(card.expiration_month).padStart(2, "0") + "/" + card.expiration_year : "",
-        security_code_length: Number(card.security_code?.length) || 3,
+        principal: owned.get(String(card.id)),
       })));
     } catch (error) { next(error); }
   });
@@ -741,12 +738,22 @@ module.exports = function registerStorefront(app, pool) {
       const card = await mpRequest("/v1/customers/" + encodeURIComponent(customerId) + "/cards", {
         method: "POST", body: JSON.stringify({ token }),
       });
-      await pool.execute(
-        "INSERT IGNORE INTO storefront_saved_cards(cliente_id,mercado_pago_card_id,bandeira,ultimos_quatro) VALUES(?,?,?,?)",
-        [req.customer.id, card.id, card.payment_method?.name || card.payment_method?.id || null, card.last_four_digits || null]
-      );
-      res.status(201).json({ id: card.id, bandeira: card.payment_method?.name || "Cartão", ultimos_quatro: card.last_four_digits || "" });
+      const [[primaryCount]]=await pool.execute("SELECT COUNT(*) AS total FROM storefront_saved_cards WHERE cliente_id=? AND principal=1",[req.customer.id]);
+      const makePrimary=Boolean(req.body?.principal)||Number(primaryCount.total)===0;
+      if(makePrimary)await pool.execute("UPDATE storefront_saved_cards SET principal=0 WHERE cliente_id=?",[req.customer.id]);
+      await pool.execute("INSERT INTO storefront_saved_cards(cliente_id,mercado_pago_card_id,bandeira,ultimos_quatro,principal) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE bandeira=VALUES(bandeira),ultimos_quatro=VALUES(ultimos_quatro),principal=IF(VALUES(principal)=1,1,principal)",[req.customer.id,card.id,card.payment_method?.name||card.payment_method?.id||null,card.last_four_digits||null,makePrimary?1:0]);
+      res.status(201).json({id:card.id,bandeira:card.payment_method?.name||"Cartão",ultimos_quatro:card.last_four_digits||"",principal:makePrimary});
     } catch (error) { next(error); }
+  });
+
+  app.patch("/api/storefront/cards/:id/primary", customerAuth, async (req,res,next)=>{
+    try{
+      const id=String(req.params.id||"").trim();
+      const [[owned]]=await pool.execute("SELECT mercado_pago_card_id FROM storefront_saved_cards WHERE cliente_id=? AND mercado_pago_card_id=? LIMIT 1",[req.customer.id,id]);
+      if(!owned)return res.status(404).json({erro:"Cartão não encontrado."});
+      await pool.execute("UPDATE storefront_saved_cards SET principal=(mercado_pago_card_id=?) WHERE cliente_id=?",[id,req.customer.id]);
+      res.json({principal:id});
+    }catch(error){next(error);}
   });
 
   app.delete("/api/storefront/cards/:id", customerAuth, async (req, res, next) => {
