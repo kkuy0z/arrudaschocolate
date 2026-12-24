@@ -147,7 +147,7 @@
     if(order.ticket_url){const link=safeText("a","Visualizar comprovante / pagamento →","inline-action");link.href=order.ticket_url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);}
     const paymentStatus=normalize(order.pagamento_status);
     const isPaid=["confirmed","processed","recebido","paid","confirmado"].includes(paymentStatus)||Boolean(order.confirmed_at)||Boolean(order.pagamentos?.length);
-    if(order.metodo==="pix"&&order.qr_code&&!isPaid){
+    if(order.metodo==="pix"&&order.qr_code&&!isPaid&&paymentStatus==="pending"){
       const pixBox=safeText("section","","order-pix-payment");pixBox.style.cssText="box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden";
       const expiryValue=order.pix_expires_at||order.expires_at;
       const expiryTime=expiryValue?new Date(expiryValue).getTime():0;
