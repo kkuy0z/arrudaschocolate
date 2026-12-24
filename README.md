@@ -44,15 +44,27 @@ A aplicação inicia em `http://localhost:3000`. O health check é `GET /health`
 | `RESEND_API_KEY` | Sim para OTP | Chave da API Resend, somente no ambiente do servidor. |
 | `RESEND_FROM` | Não | Remetente verificado no Resend; padrão `Arruda's Chocolates <contato@arrudaschocolates.com.br>`. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Não | OAuth Google; configure ambos ou deixe ambos vazios. |
-| `MERCADO_PAGO_ACCESS_TOKEN` | Sim para cobrança | Token privado do Mercado Pago. |
+| `MERCADOPAGO_ACCESS_TOKEN` | Sim para cobrança Pix | Token privado do Mercado Pago, somente no backend. O nome legado `MERCADO_PAGO_ACCESS_TOKEN` continua aceito temporariamente. |
 | `MERCADO_PAGO_PUBLIC_KEY` | Sim para checkout no navegador | Chave pública do Mercado Pago. |
-| `MERCADO_PAGO_WEBHOOK_SECRET` | Sim para validar webhook | Segredo de assinatura de webhook. |
+| `MERCADOPAGO_WEBHOOK_SECRET` | Sim para validar webhook | Segredo de assinatura do webhook. O nome legado `MERCADO_PAGO_WEBHOOK_SECRET` continua aceito temporariamente. |
 | `PAYMENT_MODE` | Não | Use `mock` somente em staging isolado com `NODE_ENV=staging`; nunca em produção. |
 | `DELIVERY_FEE` | Não | Taxa de entrega padrão; padrão zero. |
 | `GATEWAY_PORT` | Não | Porta HTTP adicional opcional, normalmente vazia no Render. |
 | `NODE_ENV` | Não local | Use `development` localmente. |
 
 Nunca coloque segredos em HTML/JavaScript público, commits, issues ou mensagens. O arquivo `.env` está no `.gitignore`; mantenha somente placeholders em `.env.example`.
+
+### Mercado Pago — Sandbox e produção
+
+No serviço Node.js do Render, configure `MERCADOPAGO_ACCESS_TOKEN` e `MERCADOPAGO_WEBHOOK_SECRET` em **Environment**. Nunca configure o Access Token no frontend, em variáveis Vite ou em arquivos públicos. A chave pública, quando necessária para o SDK de cartão, é separada e não substitui o token privado.
+
+- **Sandbox:** use o Access Token de teste gerado no painel de desenvolvedores do Mercado Pago e valide com usuários/contas de teste. Mantenha o serviço e os dados de teste isolados.
+- **Produção:** substitua pelo Access Token de produção da conta da loja e configure o segredo de webhook correspondente à URL de produção.
+- URL do webhook Pix: `https://arrudaschocolates.com.br/api/webhooks/mercadopago`.
+- O webhook valida a assinatura e consulta `GET /v1/payments/:id` na API antes de persistir a situação.
+- Após alterar variáveis no Render, aguarde o deploy/restart e confira os logs sem expor valores secretos.
+
+Execute a migration `database/migrations/20261224_payment_methods.sql` depois das migrations de pedidos e checkout. O seed de formas de pagamento é idempotente.
 
 ## Verificações
 
