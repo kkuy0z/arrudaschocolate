@@ -800,7 +800,10 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       }catch(error){$("sfSavedCardError").textContent=/security|cvv|code/i.test(error.message)?"CVV inválido. Confira o código de segurança e tente novamente.":error.message||"Falha na tokenização do cartão.";button.disabled=false;}
     }
     async function submitStorefrontOrder(method,cardData={}){
-      const button=method==="pix"?$("sfPixButton"):$("form-checkout__submit");if(button)button.disabled=true;
+      const button=method==="pix"?$("sfPixButton"):$("form-checkout__submit");
+      const originalLabel=button?.textContent||"";
+      if(button){button.disabled=true;button.textContent="Preparando seu pedido…";}
+      const finishProgress=window.ArrudaPerformance?.startProgress("Preparando seu pedido…");
       if($("sfCheckoutError"))$("sfCheckoutError").textContent="";
       try{
         const payload={itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity,selecao:item.optionLabel||""})),tipo_entrega:$("sfDelivery").value,endereco:$("sfAddress").value,metodo:method};
@@ -810,15 +813,16 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         if(["rejected","failed","cancelled","canceled"].includes(paymentStatus)||String(payment.status_detail||"").toLowerCase().includes("rejected")){
           $("sfCheckoutError").innerHTML="Pagamento recusado ou não autorizado. Seu carrinho foi preservado. Tente novamente com outro cartão ou Pix. <button type=\"button\" class=\"storefront-secondary\" id=\"sfRetryPayment\">Voltar às formas de pagamento</button>";
           $("sfRetryPayment").addEventListener("click",()=>openOnlineCheckout());
-          if(button)button.disabled=false;
+          if(button){button.disabled=false;button.textContent=originalLabel;}
+          finishProgress?.();
           return;
         }
         cart=[];persistCart();renderCart();
         renderStorefrontPaymentResult(result);
       }catch(error){
         const message=/security|cvv/i.test(error.message)?"CVV inválido. Confira o código de segurança.":/expired|expirad/i.test(error.message)?"Cartão expirado. Escolha outro cartão ou Pix.":/token/i.test(error.message)?"Falha na tokenização. Tente novamente ou escolha Pix.":/reject|recus/i.test(error.message)?"Cartão recusado. Tente outro cartão ou Pix.":error.message;
-        $("sfCheckoutError").textContent=message;if(button)button.disabled=false;
-      }
+        $("sfCheckoutError").textContent=message;if(button){button.disabled=false;button.textContent=originalLabel;}
+      }finally{finishProgress?.();}
     }
     function renderStorefrontPaymentResult(result){
       const payment=result.pagamento||{},order=result.pedido||{};
@@ -827,7 +831,24 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       $("storefrontCheckoutForm").hidden=true;
       $("sfPaymentResult").innerHTML='<div class="storefront-status"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor: '+money(order.total)+'<br>Status do pagamento: '+esc(payment.status||"aguardando confirmação")+'<br><span id="sfLiveStatus">Aguardando confirmação do pagamento...</span></div>'+qr+'<div class="storefront-actions">'+pix+(payment.ticket_url?'<a class="storefront-primary" href="'+esc(payment.ticket_url)+'" target="_blank" rel="noopener">Abrir pagamento</a>':"")+'</div><p>O pedido aparecerá no painel da loja. A confirmação acontece automaticamente após a validação do pagamento.</p>';
       $("sfCopyPix")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);showToast("Código Pix copiado.");}catch{showToast("Não foi possível copiar automaticamente.");}});
-      if(order.codigo&&storefrontToken){activeStorefrontEvents=window.setInterval(async()=>{try{const state=await storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo));$("sfLiveStatus").textContent="Pedido: "+state.pedido.status+" · Pagamento: "+(state.pedido.pagamento_status||"aguardando");}catch(error){console.warn("Acompanhamento do pedido:",error.message);}},4000);}
+      if(order.codigo&&storefrontToken){
+        let previousStatus=String(payment.status||order.status||"").toLowerCase();
+        activeStorefrontEvents=window.setInterval(async()=>{
+          try{
+            const current=await storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo));
+            const nextStatus=String(current.pedido.pagamento_status||current.pedido.status||"").toLowerCase();
+            $("sfLiveStatus").textContent="Pedido: "+current.pedido.status+" · Pagamento: "+(current.pedido.pagamento_status||"aguardando");
+            if(nextStatus&&nextStatus!==previousStatus){
+              previousStatus=nextStatus;
+              window.ArrudaPerformance?.toast("Atualização do pedido "+order.codigo+": "+(current.pedido.pagamento_status||current.pedido.status)+".");
+            }
+            if(["approved","paid","recebido","rejected","cancelled","canceled","failed"].includes(nextStatus)){
+              window.clearInterval(activeStorefrontEvents);
+              activeStorefrontEvents=null;
+            }
+          }catch(error){console.warn("Acompanhamento do pedido:",error.message);}
+        },7000);
+      }
     }
     function checkout(){
       if(!cart.length)return;
