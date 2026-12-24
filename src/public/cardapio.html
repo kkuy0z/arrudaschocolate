@@ -783,53 +783,15 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       const returnTo="/cardapio.html?checkout=1&from=login";
       window.location.assign("/minha-conta.html?returnTo="+encodeURIComponent(returnTo));
     }
-    async function loadSavedCards(){
-      try{savedCards=await storefrontRequest("/api/storefront/cards");if(!Array.isArray(savedCards))savedCards=[];renderSavedCards();}
-      catch(error){savedCards=[];renderSavedCards();$("sfSavedCardError")&&($("sfSavedCardError").textContent="Não foi possível carregar seus cartões salvos. "+error.message);}
-    }
-    function renderSavedCards(){
-      const host=$("sfSavedCardList");if(!host)return;
-      if(!savedCards.length){host.innerHTML='<p class="storefront-muted">Você ainda não tem cartões salvos. Escolha “Novo cartão” para cadastrar.</p>';return;}
-      if(!savedCards.some(card=>String(card.id)===String(selectedSavedCardId))){const primary=savedCards.find(card=>card.principal)||savedCards[0];selectedSavedCardId=String(primary.id);}
-      host.innerHTML=savedCards.map(card=>'<div class="saved-card-row"><label><input type="radio" name="sfSavedCard" value="'+esc(card.id)+'" '+(String(card.id)===String(selectedSavedCardId)?"checked":"")+'><span><strong>'+esc(card.bandeira||"Cartão")+' ···· '+esc(card.ultimos_quatro||"----")+'</strong><small>Validade '+esc(card.validade||"—")+'</small></span></label><button type="button" class="storefront-link-button" data-delete-card="'+esc(card.id)+'">Excluir</button></div>').join("");
-      host.querySelectorAll('input[name="sfSavedCard"]').forEach(input=>input.addEventListener("change",()=>{selectedSavedCardId=input.value;mountSavedCardSecurityCode();}));
-      host.querySelectorAll("[data-delete-card]").forEach(button=>button.addEventListener("click",async()=>{if(!confirm("Excluir este cartão salvo?"))return;button.disabled=true;try{await storefrontRequest("/api/storefront/cards/"+encodeURIComponent(button.dataset.deleteCard),{method:"DELETE"});savedCards=savedCards.filter(card=>String(card.id)!==String(button.dataset.deleteCard));selectedSavedCardId=savedCards[0]?String(savedCards[0].id):"";renderSavedCards();if(savedCards.length)mountSavedCardSecurityCode();else if(mpSavedSecurityField){try{mpSavedSecurityField.unmount()}catch{}mpSavedSecurityField=null;}}catch(error){button.disabled=false;$("sfSavedCardError").textContent=error.message;}}));
-    }
-    let storefrontAddresses=[],deliveryFee=0,deliveryFeeConfigured=false,checkoutSubmitting=false;
+    let storefrontAddresses=[],deliveryFee=0,deliveryFeeConfigured=false,checkoutSubmitting=false;    let storefrontAddresses=[],deliveryFee=0,deliveryFeeConfigured=false,checkoutSubmitting=false;
     function checkoutSubtotal(){return cart.reduce((sum,item)=>sum+cartItemSubtotal(item),0);}
     function checkoutDeliveryFee(){return $("sfDelivery")?.value==="retirada"?0:deliveryFee;}
+
     function renderCheckoutSummary(){
       const host=$("sfOrderSummary");if(!host)return;
-      const subtotal=checkoutSubtotal(),pickup=$("sfDelivery")?.value==="retirada";
-      const fee=pickup?0:deliveryFee;
-      const feeLabel=pickup?"Isenta · retirada":deliveryFeeConfigured?money(fee):"A combinar com a loja";
-      const total=subtotal+fee;
-      host.innerHTML='<div class="sf-summary-items">'+cart.map(item=>'<div class="sf-summary-item"><span>'+esc(item.displayName||item.name)+' <small>× '+item.quantity+'</small></span><strong>'+money(cartItemSubtotal(item))+'</strong></div>').join("")+'</div><div class="sf-summary-line"><span>Subtotal</span><strong>'+money(subtotal)+'</strong></div><div class="sf-summary-line"><span>Taxa de entrega</span><strong>'+esc(feeLabel)+'</strong></div>'+(pickup?'':'<p class="storefront-muted sf-fee-note">'+(deliveryFeeConfigured?"Taxa aplicada ao total do pedido.":"A taxa será combinada com a loja e não está incluída no pagamento Pix.")+'</p>')+'<div class="sf-summary-total"><span>'+(deliveryFeeConfigured||pickup?"Total do pedido":"Total dos produtos no pagamento")+'</span><strong>'+money(total)+'</strong></div>';
-      const pix=$("sfPixButton");if(pix)pix.textContent="Gerar Pix · "+money(total);
-      const card=$("form-checkout__submit");if(card)card.textContent="Pagar "+money(total);
-      const saved=$("sfSavedCardPay");if(saved)saved.textContent="Pagar com cartão salvo · "+money(total);
-      refreshServerCheckoutQuote();
+      const subtotal=checkoutSubtotal(),pickup=$("sfDelivery")?.value==="retirada",fee=pickup?0:deliveryFee;
+      host.textContent="Subtotal: "+money(subtotal)+" · Entrega: "+money(fee)+" · Total: "+money(subtotal+fee);
     }
-    let quoteTimer=0,quoteSequence=0;
-    async function refreshServerCheckoutQuote(){
-      if(quoteTimer)clearTimeout(quoteTimer);
-      quoteTimer=setTimeout(async()=>{
-        const sequence=++quoteSequence,host=$("sfOrderSummary");
-        if(!host||!cart.length)return;
-        const method=$("sfPayment")?.value||"pix",installments=method==="credito"?(Number($("form-checkout__installments")?.value)||1):1;
-        try{
-          const quote=await storefrontRequest("/api/storefront/quote",{method:"POST",body:JSON.stringify({itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity})),tipo_entrega:$("sfDelivery")?.value||"entrega",metodo:method,installments})});
-          if(sequence!==quoteSequence)return;
-          host.querySelector("[data-server-quote]")?.remove();
-          const feeLine=quote.passFeeToCustomer?'<div class="sf-summary-line" data-server-quote><span>Taxa de parcelamento ('+quote.feePercent+'%)</span><strong>'+money(quote.feeAmount)+'</strong></div>':'<div class="sf-summary-line" data-server-quote><span>Taxa de parcelamento</span><strong>Absorvida pela loja</strong></div>';
-          host.insertAdjacentHTML("beforeend",feeLine+'<div class="sf-summary-total" data-server-quote><span>Total calculado pelo servidor</span><strong>'+money(quote.total)+'</strong></div>');
-          const card=$("form-checkout__submit");if(card)card.textContent="Pagar "+money(quote.total);
-          const saved=$("sfSavedCardPay");if(saved)saved.textContent="Pagar com cartão salvo · "+money(quote.total);
-          const pix=$("sfPixButton");if(pix)pix.textContent="Gerar Pix · "+money(quote.total);
-        }catch(error){if(sequence===quoteSequence){host.querySelector("[data-server-quote]")?.remove();const note=document.createElement("p");note.dataset.serverQuote="";note.className="storefront-muted";note.textContent="O total final será recalculado e validado pelo servidor antes da cobrança.";host.append(note);}}
-      },180);
-    }
-    document.addEventListener("change",event=>{if(event.target?.id==="form-checkout__installments")refreshServerCheckoutQuote();});
     function updateCheckoutAddressMode(){
       const pickup=$("sfDelivery").value==="retirada";
       const select=$("sfSavedAddress"),usingSaved=Boolean(select?.value);
