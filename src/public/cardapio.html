@@ -808,7 +808,28 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       const pix=$("sfPixButton");if(pix)pix.textContent="Gerar Pix · "+money(total);
       const card=$("form-checkout__submit");if(card)card.textContent="Pagar "+money(total);
       const saved=$("sfSavedCardPay");if(saved)saved.textContent="Pagar com cartão salvo · "+money(total);
+      refreshServerCheckoutQuote();
     }
+    let quoteTimer=0,quoteSequence=0;
+    async function refreshServerCheckoutQuote(){
+      if(quoteTimer)clearTimeout(quoteTimer);
+      quoteTimer=setTimeout(async()=>{
+        const sequence=++quoteSequence,host=$("sfOrderSummary");
+        if(!host||!cart.length)return;
+        const method=$("sfPayment")?.value||"pix",installments=method==="credito"?(Number($("form-checkout__installments")?.value)||1):1;
+        try{
+          const quote=await storefrontRequest("/api/storefront/quote",{method:"POST",body:JSON.stringify({itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity})),tipo_entrega:$("sfDelivery")?.value||"entrega",metodo:method,installments})});
+          if(sequence!==quoteSequence)return;
+          host.querySelector("[data-server-quote]")?.remove();
+          const feeLine=quote.passFeeToCustomer?'<div class="sf-summary-line" data-server-quote><span>Taxa de parcelamento ('+quote.feePercent+'%)</span><strong>'+money(quote.feeAmount)+'</strong></div>':'<div class="sf-summary-line" data-server-quote><span>Taxa de parcelamento</span><strong>Absorvida pela loja</strong></div>';
+          host.insertAdjacentHTML("beforeend",feeLine+'<div class="sf-summary-total" data-server-quote><span>Total calculado pelo servidor</span><strong>'+money(quote.total)+'</strong></div>');
+          const card=$("form-checkout__submit");if(card)card.textContent="Pagar "+money(quote.total);
+          const saved=$("sfSavedCardPay");if(saved)saved.textContent="Pagar com cartão salvo · "+money(quote.total);
+          const pix=$("sfPixButton");if(pix)pix.textContent="Gerar Pix · "+money(quote.total);
+        }catch(error){if(sequence===quoteSequence){host.querySelector("[data-server-quote]")?.remove();const note=document.createElement("p");note.dataset.serverQuote="";note.className="storefront-muted";note.textContent="O total final será recalculado e validado pelo servidor antes da cobrança.";host.append(note);}}
+      },180);
+    }
+    document.addEventListener("change",event=>{if(event.target?.id==="form-checkout__installments")refreshServerCheckoutQuote();});
     function updateCheckoutAddressMode(){
       const pickup=$("sfDelivery").value==="retirada";
       const select=$("sfSavedAddress"),usingSaved=Boolean(select?.value);
