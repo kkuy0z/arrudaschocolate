@@ -12,6 +12,9 @@ const fs = require("fs");
 const multer = require("multer");
 
 const app = express();
+
+// O Render atua como proxy reverso e encaminha o IP em X-Forwarded-For.
+app.set("trust proxy", 1);
 const port = Number(process.env.PORT || 3000);
 const jwtSecret = process.env.JWT_SECRET;
 
