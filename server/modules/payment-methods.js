@@ -32,6 +32,8 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
         [name, category, type, provider, active],
       );
     }
+    await pool.execute("UPDATE payment_methods SET active=0 WHERE category='pix' AND name<>'Pix Nubank PJ'");
+    await pool.execute("UPDATE payment_methods SET active=0 WHERE category='credit' AND provider='mercadopago'");
   });
 
   app.locals.paymentMethodsReady = ready;
