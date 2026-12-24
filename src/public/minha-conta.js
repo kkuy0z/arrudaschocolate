@@ -63,7 +63,7 @@
     return "progress";
   }
   function stageFor(order){
-    const s=normalize(order.status);
+    const s=normalize(order.fulfillment_status||order.status);
     if(["concluido","concluida","entregue","finalizado","finalizada"].includes(s))return 5;
     if(["saiu_para_entrega","em_entrega","em_transito","a_caminho"].includes(s))return 4;
     if(["pronto","pedido_pronto","aguardando_entrega"].includes(s))return 3;
@@ -101,11 +101,11 @@
     if(!state.orders.length){const empty=safeText("div","","orders-empty-state");empty.append(safeText("p","Você ainda não fez nenhum pedido pelo site. Explore o cardápio e escolha seus doces favoritos.","empty-state"));const link=safeText("a","Ver cardápio","empty-cta");link.href="/cardapio.html";empty.append(link);host.append(empty);return;}
     state.orders.forEach(order=>{
       const row=safeText("article","","order-item"),main=safeText("div","","order-main"),side=safeText("div","","order-side");
-      const paid=isPaymentConfirmed(order);
-      main.append(safeText("strong","Pedido "+order.codigo),safeText("small",date(order.criado_em)+" · "+(order.tipo_entrega==="retirada"?"Retirada":"Entrega")+" · "+statusLabel(order.status)));
+      const paid=isPaymentConfirmed(order),operationalStatus=order.fulfillment_status||order.status;
+      main.append(safeText("strong","Pedido "+order.codigo),safeText("small",date(order.criado_em)+" · "+(order.tipo_entrega==="retirada"?"Retirada":"Entrega")+" · "+statusLabel(operationalStatus)));
       main.append(safeText("small",paid?"Pix efetuado — pagamento confirmado": "Pagamento: "+statusLabel(order.pagamento_status||"Pendente"),"muted"));
       side.append(safeText("strong",money(order.total),"order-total"));
-      const badge=safeText("span",statusLabel(order.status),"status-chip "+statusClass(order.status));
+      const badge=safeText("span",statusLabel(operationalStatus),"status-chip "+statusClass(operationalStatus));
       const button=safeText("button","Ver detalhes / acompanhar","inline-action");button.type="button";button.addEventListener("click",()=>openOrder(order.codigo));
       side.append(badge,button);row.append(main,side);host.append(row);
     });
@@ -114,7 +114,7 @@
     if(paymentStatusPollTimer){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
     setSection("tracking");
     $("trackingContent").innerHTML='<p class="empty-state">Carregando detalhes do pedido…</p>';
-    try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};renderTracking(state.selectedOrder);startPaymentStatusPolling(code);}
+    try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};renderTracking(state.selectedOrder);if(!state.realtimeConnected)startPaymentStatusPolling(code);}
     catch(error){$("trackingContent").replaceChildren(safeText("p",error.message,"empty-state"));}
   }
   function startPaymentStatusPolling(code){
@@ -136,7 +136,8 @@
   function renderTracking(order){
     if(pixCountdownTimer){window.clearInterval(pixCountdownTimer);pixCountdownTimer=null;}
     const host=$("trackingContent");host.replaceChildren();
-    const head=safeText("div","","track-head"),headText=safeText("div","","track-head-main"),h=safeText("h3","Pedido "+order.codigo),sub=safeText("p",date(order.criado_em)+" · "+statusLabel(order.status),"muted"),headBadge=safeText("span",statusLabel(order.status),"status-chip track-status-chip "+statusClass(order.status));
+    const operationalStatus=order.fulfillment_status||order.status;
+    const head=safeText("div","","track-head"),headText=safeText("div","","track-head-main"),h=safeText("h3","Pedido "+order.codigo),sub=safeText("p",date(order.criado_em)+" · "+statusLabel(operationalStatus),"muted"),headBadge=safeText("span",statusLabel(operationalStatus),"status-chip track-status-chip "+statusClass(operationalStatus));
     headText.append(h,sub);head.append(headText,headBadge);host.append(head);
     const canCancelOrder=normalize(order.status)==="pendente"&&normalize(order.pagamento_status)==="pending";
     if(canCancelOrder){
@@ -466,6 +467,23 @@
   document.querySelectorAll("[data-close-receipt]").forEach(button=>button.addEventListener("click",()=>closePaymentModal("paymentReceiptModal")));
   $("printPaymentReceipt")?.addEventListener("click",()=>window.print());
   document.querySelectorAll("#paymentReceiptModal").forEach(modal=>modal.addEventListener("click",event=>{if(event.target===modal)closePaymentModal(modal.id);}));
+  function connectOrderRealtime(){
+    const scheme=location.protocol==="https:"?"wss:":"ws:";
+    const socket=new WebSocket(scheme+"//"+location.host+"/ws");
+    state.realtimeConnected=false;
+    socket.addEventListener("open",()=>{state.realtimeConnected=true;if(state.selectedOrder)startPaymentStatusPolling(state.selectedOrder.codigo)});
+    socket.addEventListener("message",async event=>{
+      let message;try{message=JSON.parse(event.data)}catch{return}
+      if(!["order:updated","order:created"].includes(message.type))return;
+      loadOrders().catch(()=>{});
+      const code=message.order?.codigo;
+      if(state.selectedOrder&&code===state.selectedOrder.codigo){
+        try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};renderTracking(state.selectedOrder)}catch{}
+      }
+    });
+    socket.addEventListener("close",()=>{state.realtimeConnected=false;window.setTimeout(connectOrderRealtime,3000)});
+    socket.addEventListener("error",()=>socket.close());
+  }
   async function refresh(){
     if(!$("accountArea")||$("accountArea").hidden)return;
     const skeleton='<div class="ac-skeleton ac-skeleton-line"></div><div class="ac-skeleton ac-skeleton-line short"></div><div class="ac-skeleton ac-skeleton-line"></div>';
@@ -483,6 +501,7 @@
     const observer=new MutationObserver(()=>{if(!area.hidden){observer.disconnect();refresh();}});
     observer.observe(area,{attributes:true,attributeFilter:["hidden"]});
     if(!area.hidden)refresh();
+    connectOrderRealtime();
     window.setInterval(()=>{if(!area.hidden&&!document.hidden){loadOrders().catch(()=>{});loadPayments().catch(()=>{});}},20000);
     $("addressCep")?.addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,8);if(v.length>5)v=v.slice(0,5)+"-"+v.slice(5);e.target.value=v;});
     $("addressState")?.addEventListener("input",e=>e.target.value=e.target.value.replace(/[^a-z]/gi,"").toUpperCase().slice(0,2));
