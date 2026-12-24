@@ -335,7 +335,7 @@ module.exports = function registerStorefront(app, pool) {
           p.codigo,p.criado_em AS pedido_criado_em
          FROM storefront_payment_attempts a
          INNER JOIN pedidos p ON p.id=a.pedido_id AND p.cliente_id=a.cliente_id
-         WHERE a.cliente_id=? ORDER BY a.created_at DESC,a.id DESC LIMIT 100`,
+         WHERE a.cliente_id=? ORDER BY a.criado_em DESC,a.id DESC LIMIT 100`,
         [req.customer.id]
       );
       res.json(rows);
