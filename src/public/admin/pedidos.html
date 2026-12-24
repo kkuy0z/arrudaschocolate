@@ -51,8 +51,8 @@ function currentStatus(order){return order.operational_status||order.fulfillment
 function statusLabel(id){return statuses.find(s=>s.id===id)?.label||'Em preparo'}
 function addressHtml(order){
  if(order.tipo_entrega==='retirada')return '<div class="address"><strong>Retirada no local</strong><p>O cliente fará a retirada.</p></div>';
- const parts=[order.endereco_rua,order.endereco_numero,order.endereco_complemento,order.endereco_bairro,order.endereco_cep?'CEP '+order.endereco_cep:null,order.endereco_referencia?'Referência: '+order.endereco_referencia:null].filter(Boolean);
- const structured=parts.join(' · ');
+ const fields=[['Rua',order.endereco_rua],['Número',order.endereco_numero],['Complemento',order.endereco_complemento],['Bairro',order.endereco_bairro],['CEP',order.endereco_cep],['Referência',order.endereco_referencia]];
+ const structured=fields.filter(([,value])=>value).map(([label,value])=>label+': '+value).join(' · ');
  const raw=order.endereco||'Endereço não informado';
  return '<div class="address"><strong>Endereço de entrega</strong><p>'+esc(structured||raw)+'</p></div>';
 }
