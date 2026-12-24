@@ -8,6 +8,7 @@ const money = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 10
 const emailValid = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 const { buildPixPayload, normalizePixCity } = require("./pix-utils");
+const { confirmPixPayment } = require("./pix-manual-confirmation");
 const { resolvePixTtlMinutes } = require("./pix-expiration");
 const pixConfiguration=()=>{const missing=[];const key=String(process.env.NUBANK_PIX_KEY||"").trim();const name=String(process.env.PIX_MERCHANT_NAME||"").trim();const city=normalizePixCity(process.env.PIX_MERCHANT_CITY);if(!key||Buffer.byteLength(key,"utf8")>77)missing.push("NUBANK_PIX_KEY");if(!name||Buffer.byteLength(name,"utf8")>25)missing.push("PIX_MERCHANT_NAME (máximo 25 caracteres)");if(!city||city.length>15)missing.push("PIX_MERCHANT_CITY (máximo 15 caracteres EMV)");return{ready:missing.length===0,missing};};
 const pixTtlMinutes=()=>resolvePixTtlMinutes(process.env.NUBANK_PIX_TTL_MINUTES);
@@ -717,8 +718,31 @@ module.exports = function registerStorefront(app, pool, authenticate) {
   });
 
   app.locals.storefrontSchemaReady = Promise.all([authTablesReady, pixSchemaReady]);
-  app.get("/api/admin/storefront/payments/pending",authenticate,adminAllowed,async(_req,res,next)=>{try{await pixSchemaReady;const [rows]=await pool.execute("SELECT a.id,a.external_reference,a.amount,a.status,a.qr_code,a.criado_em,p.codigo,p.cliente_nome,p.cliente_email FROM storefront_payment_attempts a INNER JOIN payment_methods pm ON pm.id=a.payment_method_id AND pm.provider='nubank_pix' INNER JOIN pedidos p ON p.id=a.pedido_id WHERE a.metodo='pix' AND a.status='pending' AND a.confirmed_at IS NULL ORDER BY a.criado_em ASC LIMIT 200");res.json(rows)}catch(error){next(error)}});
-  app.post("/api/admin/storefront/payments/:reference/confirm",authenticate,adminAllowed,async(req,res,next)=>{const connection=await pool.getConnection();try{await pixSchemaReady;const reference=String(req.params.reference||"").trim(),amount=Number(req.body?.confirmed_amount);if(!reference||!Number.isFinite(amount)||amount<=0)return res.status(400).json({erro:"Informe referência e valor efetivamente recebido."});await connection.beginTransaction();const [[attempt]]=await connection.execute("SELECT a.*,CASE WHEN a.expires_at IS NOT NULL AND a.expires_at<=UTC_TIMESTAMP() THEN 1 ELSE 0 END AS is_expired FROM storefront_payment_attempts a INNER JOIN payment_methods pm ON pm.id=a.payment_method_id AND pm.provider='nubank_pix' WHERE a.external_reference=? AND a.metodo='pix' FOR UPDATE",[reference]);if(!attempt){await connection.rollback();return res.status(404).json({erro:"Pagamento não encontrado."})}if(attempt.confirmed_at||attempt.payment_recorded_at){await connection.rollback();return res.status(409).json({erro:"Pagamento já confirmado."})}if(String(attempt.status)!=="pending"){await connection.rollback();return res.status(409).json({erro:"Somente pagamentos pendentes podem ser confirmados."})}if(Number(attempt.is_expired)===1){await connection.rollback();return res.status(409).json({erro:"Este Pix expirou. Não confirme automaticamente: confira o extrato Nubank PJ e encaminhe para revisão manual antes de qualquer baixa."})}if(Math.abs(Number(attempt.amount)-amount)>0.009){await connection.rollback();return res.status(422).json({erro:"Valor recebido diferente do valor do pedido.",expected_amount:Number(attempt.amount)})}const adminEmail=String(req.admin?.email||"").trim().toLowerCase();if(!adminEmail){await connection.rollback();return res.status(403).json({erro:"Administrador não identificado."})}const observation=String(req.body?.observation||"").trim().slice(0,160);const confirmationDetail=observation?"manual_confirmed: "+observation:"manual_confirmed";await connection.execute("INSERT INTO pagamentos(pedido_id,valor,metodo,status,referencia) VALUES(?,?,?,?,?)",[attempt.pedido_id,amount,"pix","recebido",reference]);await connection.execute("UPDATE storefront_payment_attempts SET status='confirmed',status_detail=?,confirmed_by=?,confirmed_at=UTC_TIMESTAMP(),confirmed_amount=?,payment_recorded_at=UTC_TIMESTAMP() WHERE id=? AND confirmed_at IS NULL AND payment_recorded_at IS NULL",[confirmationDetail,adminEmail,amount,attempt.id]);await connection.execute("UPDATE pedidos SET status='confirmado' WHERE id=? AND status='pendente'",[attempt.pedido_id]);await connection.commit();res.json({confirmed:true,reference,confirmed_by:adminEmail,confirmed_amount:amount})}catch(error){try{await connection.rollback()}catch{}next(error)}finally{connection.release()}});
+  app.get("/api/admin/storefront/payments/pending",authenticate,adminAllowed,async(req,res,next)=>{
+    try {
+      await pixSchemaReady;
+      const query=String(req.query?.q||"").trim().slice(0,120);
+      const like="%"+query+"%";
+      let normalizedAmount=query.replace(/R\$\s*/i,"").replace(/\s/g,"");normalizedAmount=normalizedAmount.includes(",")?normalizedAmount.replace(/\./g,"").replace(",","."):normalizedAmount;
+      const amount=/^\d+(?:\.\d{1,2})?$/.test(normalizedAmount)?Number(normalizedAmount):null;
+      const [rows]=await pool.execute(
+        "SELECT a.id,a.external_reference,a.amount,a.status,a.qr_code,a.criado_em,a.expires_at,CASE WHEN a.status='expired' OR (a.expires_at IS NOT NULL AND a.expires_at<=UTC_TIMESTAMP()) THEN 1 ELSE 0 END AS is_expired,CASE WHEN a.expires_at IS NULL THEN NULL ELSE GREATEST(0,TIMESTAMPDIFF(SECOND,UTC_TIMESTAMP(),a.expires_at)) END AS seconds_remaining,p.codigo,p.cliente_nome,p.cliente_email,p.status AS order_status FROM storefront_payment_attempts a INNER JOIN payment_methods pm ON pm.id=a.payment_method_id AND pm.provider='nubank_pix' INNER JOIN pedidos p ON p.id=a.pedido_id WHERE a.metodo='pix' AND a.status IN ('pending','expired') AND a.confirmed_at IS NULL AND (?='' OR p.codigo LIKE ? OR p.cliente_nome LIKE ? OR p.cliente_email LIKE ? OR (? IS NOT NULL AND a.amount=?)) ORDER BY CASE WHEN a.status='expired' OR (a.expires_at IS NOT NULL AND a.expires_at<=UTC_TIMESTAMP()) THEN 1 ELSE 0 END ASC,CASE WHEN a.expires_at IS NULL THEN 1 ELSE 0 END ASC,a.expires_at ASC,a.criado_em ASC LIMIT 200",
+        [query,like,like,like,amount,amount],
+      );
+      res.json(rows);
+    } catch(error) { next(error); }
+  });
+  app.post("/api/admin/storefront/payments/:reference/confirm",authenticate,adminAllowed,async(req,res,next)=>{
+    const connection=await pool.getConnection();
+    try {
+      await pixSchemaReady;
+      const result=await confirmPixPayment({connection,reference:req.params.reference,confirmedAmount:req.body?.confirmed_amount,adminEmail:req.admin?.email,observation:req.body?.observation,statementReviewed:req.body?.statement_reviewed===true,reviewExpired:req.body?.review_expired===true});
+      res.json(result);
+    } catch(error) {
+      if(error.status) return res.status(error.status).json({erro:error.message,...(error.expected_amount!==undefined?{expected_amount:error.expected_amount}:{})});
+      next(error);
+    } finally { connection.release(); }
+  });
   
   app.post("/api/storefront/orders/:code/pix/renew", customerAuth, async (req,res,next) => {
     const connection=await pool.getConnection();

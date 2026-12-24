@@ -81,7 +81,10 @@ test("checkout Pix não expõe liquidação simulada e confirmação manual exig
   assert.doesNotMatch(storefront, /mockPaymentMode|PAYMENT_MODE/);
   assert.match(storefront, /app\.get\("\/api\/admin\/storefront\/payments\/pending",authenticate,adminAllowed/);
   assert.match(storefront, /app\.post\("\/api\/admin\/storefront\/payments\/:reference\/confirm",authenticate,adminAllowed/);
-  assert.match(storefront, /confirmed_by=\?,confirmed_at=UTC_TIMESTAMP\(\),confirmed_amount=\?/);
+  const confirmation = read("server/modules/pix-manual-confirmation.js");
+  assert.match(confirmation, /confirmed_by=\?,confirmed_at=UTC_TIMESTAMP\(\),confirmed_amount=\?/);
+  assert.match(confirmation, /FOR UPDATE/);
+  assert.match(confirmation, /httpError\(409/);
   assert.ok(fs.existsSync(path.join(root, "scripts/integration-storefront-flow.js")));
 });
 
