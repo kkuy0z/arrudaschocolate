@@ -386,3 +386,23 @@ html, body { background: #faf6f2; }
   transform: none;
   transition: none;
 }
+
+
+/* Hero: imagem original dos cones restaurada sem preload bloqueante. */
+.editorial-hero {
+  background-color: #23140d;
+  background-image:
+    linear-gradient(90deg, rgba(35,20,13,.96) 0%, rgba(35,20,13,.82) 48%, rgba(35,20,13,.28) 100%),
+    url("/assets/hero.png");
+  background-repeat: no-repeat;
+  background-position: center right;
+  background-size: cover;
+}
+@media (max-width: 650px) {
+  .editorial-hero {
+    background-image:
+      linear-gradient(90deg, rgba(35,20,13,.91) 0%, rgba(35,20,13,.76) 62%, rgba(35,20,13,.48) 100%),
+      url("/assets/hero.png");
+    background-position: 58% center;
+  }
+}
