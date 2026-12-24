@@ -110,6 +110,7 @@
     catch(error){$("trackingContent").replaceChildren(safeText("p",error.message,"empty-state"));}
   }
   function renderTracking(order){
+    if(pixCountdownTimer){window.clearInterval(pixCountdownTimer);pixCountdownTimer=null;}
     const host=$("trackingContent");host.replaceChildren();
     const head=safeText("div","","track-head"),headText=safeText("div"),h=safeText("h3","Pedido "+order.codigo),sub=safeText("p",date(order.criado_em)+" · "+statusLabel(order.status),"muted");
     headText.append(h,sub);head.append(headText,safeText("span",statusLabel(order.status),"status-chip "+statusClass(order.status)));host.append(head);
@@ -147,7 +148,7 @@
     const paymentStatus=normalize(order.pagamento_status);
     const isPaid=["confirmed","processed","recebido","paid","confirmado"].includes(paymentStatus)||Boolean(order.confirmed_at)||Boolean(order.pagamentos?.length);
     if(order.metodo==="pix"&&order.qr_code&&!isPaid){
-      const pixBox=safeText("section","","order-pix-payment");
+      const pixBox=safeText("section","","order-pix-payment");pixBox.style.cssText="box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden";
       const expiryValue=order.pix_expires_at||order.expires_at;
       const expiryTime=expiryValue?new Date(expiryValue).getTime():0;
       const expired=Boolean(order.is_pix_expired)||!expiryTime||expiryTime<=Date.now();
