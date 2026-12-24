@@ -758,7 +758,12 @@ module.exports = function registerStorefront(app, pool) {
           [savedAddressId, req.customer.id]
         );
         if (!savedAddress) return res.status(400).json({ erro: "O endereço selecionado não pertence à sua conta." });
+        await validateAddress(savedAddress);
         address = [savedAddress.rua, savedAddress.numero, savedAddress.complemento, savedAddress.bairro, savedAddress.cidade + "/" + savedAddress.uf, savedAddress.cep].filter(Boolean).join(", ");
+      } else if (delivery === "entrega") {
+        const cepMatch = address.match(/(?:^|\\D)(\\d{5})-?(\\d{3})(?:\\D|$)/);
+        if (!cepMatch || !/\\d/.test(address)) return res.status(400).json({ erro: "Informe um endereço completo com CEP válido. Para maior segurança, salve o endereço no Painel do Cliente antes de finalizar." });
+        await lookupCep(cepMatch[1] + cepMatch[2]);
       }
       const method = body.metodo === "credito" ? "credito" : body.metodo === "pix" ? "pix" : "";
       if (!items.length || items.length > 50 || !method) return res.status(400).json({ erro: "Confira os itens e escolha Pix ou cartão." });
