@@ -271,11 +271,12 @@ module.exports = function registerStorefront(app, pool) {
         `SELECT p.id,p.codigo,p.status,p.total,p.tipo_entrega,p.criado_em,
           a.status AS pagamento_status,a.metodo
          FROM pedidos p
-         LEFT JOIN storefront_payment_attempts a ON a.id=(
-           SELECT a2.id FROM storefront_payment_attempts a2
-           WHERE a2.pedido_id=p.id AND a2.cliente_id=?
-           ORDER BY a2.criado_em DESC,a2.id DESC LIMIT 1
-         )
+         LEFT JOIN (
+           SELECT pedido_id,status,metodo,
+             ROW_NUMBER() OVER (PARTITION BY pedido_id ORDER BY criado_em DESC,id DESC) AS rn
+           FROM storefront_payment_attempts
+           WHERE cliente_id=?
+         ) a ON a.pedido_id=p.id AND a.rn=1
          WHERE p.cliente_id=? AND p.origem='site'
          ORDER BY p.criado_em DESC LIMIT 50`,
         [req.customer.id, req.customer.id]
