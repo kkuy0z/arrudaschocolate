@@ -89,6 +89,47 @@ module.exports = function registerManagement(app, pool, autenticar) {
  app.get('/api/admin/produtos/:id/composicao',autenticar,asyncRoute(async(req,res)=>{const [r]=await pool.execute('SELECT pc.*,i.nome insumo_nome,i.categoria insumo_categoria,i.custo_unitario insumo_custo_unitario,rc.nome receita_nome,rc.categoria receita_categoria,rc.custo_total receita_custo_total,rc.rendimento receita_rendimento FROM produto_composicoes pc LEFT JOIN insumos i ON i.id=pc.insumo_id LEFT JOIN receitas rc ON rc.id=pc.receita_id WHERE produto_id=?',[req.params.id]);res.json(r)}));
  app.post('/api/admin/produtos/:id/composicao',autenticar,asyncRoute(async(req,res)=>{const b=req.body;if(!['insumo','receita','operacional'].includes(b.tipo_item)||n(b.quantidade)<=0)return res.status(400).json({erro:'Composição inválida.'});if(b.tipo_item==='operacional'&&!['batedeira_planetaria','fogao_gas','forno_gas','forno_eletrico','fritadeira_gas','liquidificador','microondas','fritadeira_eletrica','panela_brigadeiro','geladeira','equipamento_extra','pro_labore','salario_confeiteira','salario_forneira','salario_masseira','salario_salgadeira'].includes(b.quadro_chave))return res.status(400).json({erro:'Custo operacional inválido.'});const [r]=await pool.execute('INSERT INTO produto_composicoes(produto_id,tipo_item,insumo_id,receita_id,quadro_chave,quantidade,unidade,perda_percentual) VALUES(?,?,?,?,?,?,?,?)',[req.params.id,b.tipo_item,b.insumo_id||null,b.receita_id||null,b.quadro_chave||null,n(b.quantidade),b.unidade,n(b.perda_percentual)]);res.status(201).json({id:r.insertId})}));
  app.delete('/api/admin/produtos/composicao/:itemId',autenticar,asyncRoute(async(req,res)=>{await pool.execute('DELETE FROM produto_composicoes WHERE id=?',[req.params.itemId]);res.json({mensagem:'Componente removido.'})}));
+
+ // API operacional independente do estado financeiro.
+ const fulfillmentStatuses=['em_preparo','pronto','saiu_para_entrega','entregue'];
+ const fulfillmentExpression="COALESCE(p.fulfillment_status,CASE WHEN p.status='pronto' THEN 'pronto' WHEN p.status='saiu_entrega' THEN 'saiu_para_entrega' WHEN p.status='concluido' THEN 'entregue' ELSE 'em_preparo' END)";
+ app.get('/api/admin/orders',autenticar,asyncRoute(async(req,res)=>{
+  const search=String(req.query.busca||'').trim().slice(0,100);
+  const requestedStatus=String(req.query.status||'').trim();
+  if(requestedStatus&&!fulfillmentStatuses.includes(requestedStatus))return res.status(400).json({erro:'Filtro operacional inválido.'});
+  const where=[],args=[];
+  if(search){where.push('(p.codigo LIKE ? OR p.cliente_nome LIKE ?)');args.push('%'+search+'%','%'+search+'%');}
+  if(requestedStatus){where.push(fulfillmentExpression+'=?');args.push(requestedStatus);}
+  const clause=where.length?' WHERE '+where.join(' AND '):'';
+  const limit=Math.min(500,Math.max(1,Number.parseInt(req.query.limit,10)||300));
+  const [rows]=await pool.execute(
+   "SELECT p.id,p.codigo,p.criado_em,p.total,p.subtotal,p.taxa_entrega,p.status AS order_status,p.fulfillment_status,"+
+   fulfillmentExpression+" AS operational_status,p.fulfillment_updated_at,p.cliente_nome,p.cliente_telefone,p.cliente_email,"+
+   "p.tipo_entrega,p.endereco,p.endereco_rua,p.endereco_numero,p.endereco_complemento,p.endereco_bairro,p.endereco_cep,p.endereco_referencia,p.observacoes,"+
+   "CASE WHEN EXISTS(SELECT 1 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND (a.confirmed_at IS NOT NULL OR a.payment_recorded_at IS NOT NULL OR a.status IN ('processed','confirmed'))) THEN 'confirmed' "+
+   "WHEN EXISTS(SELECT 1 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id) THEN 'pending' "+
+   "WHEN EXISTS(SELECT 1 FROM pagamentos pg WHERE pg.pedido_id=p.id AND pg.status='recebido') OR p.status IN ('confirmado','em_producao','pronto','saiu_entrega','concluido') THEN 'confirmed' ELSE 'pending' END AS pagamento_status,"+
+   "COALESCE((SELECT JSON_ARRAYAGG(JSON_OBJECT('produto_nome',pi.produto_nome,'variacao',pi.variacao,'quantidade',pi.quantidade,'preco_unitario',pi.preco_unitario,'total',pi.total,'observacoes',pi.observacoes)) FROM pedido_itens pi WHERE pi.pedido_id=p.id),JSON_ARRAY()) AS itens "+
+   "FROM pedidos p"+clause+" ORDER BY p.criado_em DESC LIMIT "+limit,args
+  );
+  res.set('X-Total-Count',String(rows.length));
+  res.json(rows);
+ }));
+ app.patch('/api/admin/orders/:id/status',autenticar,asyncRoute(async(req,res)=>{
+  const id=Number(req.params.id),status=String(req.body?.status||'');
+  if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({erro:'Pedido inválido.'});
+  if(!fulfillmentStatuses.includes(status))return res.status(400).json({erro:'Status operacional inválido.'});
+  const connection=await pool.getConnection();
+  try{
+   await connection.beginTransaction();
+   const [[current]]=await connection.execute('SELECT id,fulfillment_status FROM pedidos WHERE id=? FOR UPDATE',[id]);
+   if(!current){await connection.rollback();return res.status(404).json({erro:'Pedido não encontrado.'});}
+   await connection.execute('UPDATE pedidos SET fulfillment_status=?,fulfillment_updated_at=UTC_TIMESTAMP() WHERE id=?',[status,id]);
+   const [[updated]]=await connection.execute("SELECT fulfillment_status,DATE_FORMAT(fulfillment_updated_at,'%Y-%m-%dT%H:%i:%sZ') AS fulfillment_updated_at FROM pedidos WHERE id=?",[id]);
+   await connection.commit();
+   res.json({id,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at,unchanged:current.fulfillment_status===status});
+  }catch(error){try{await connection.rollback()}catch{}throw error}finally{connection.release()}
+ }));
  app.get('/api/admin/pedidos',autenticar,asyncRoute(async(req,res)=>{
   const bucket=String(req.query.bucket||'all').toLowerCase();
   if(!['all','active','history'].includes(bucket))return res.status(400).json({erro:'Filtro de fila inválido.'});
