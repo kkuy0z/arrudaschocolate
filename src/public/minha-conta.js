@@ -5,6 +5,8 @@
   const date = value => value ? new Date(value).toLocaleDateString("pt-BR",{dateStyle:"medium"}) : "—";
   const state = {orders:[],addresses:[],payments:[],selectedOrder:null,profile:null};
   let pixCountdownTimer=null;
+  let paymentStatusPollTimer=null;
+  const isPaymentConfirmed=order=>["confirmed","processed","recebido","paid","confirmado"].includes(normalize(order?.pagamento_status))||Boolean(order?.confirmed_at)||Boolean(order?.pagamentos?.length);
   const steps = [
     ["Pedido realizado","Compra registrada no sistema."],
     ["Pagamento pendente ou confirmado","Conforme a forma de pagamento escolhida."],
@@ -99,7 +101,9 @@
     if(!state.orders.length){const empty=safeText("div","","orders-empty-state");empty.append(safeText("p","Você ainda não fez nenhum pedido pelo site. Explore o cardápio e escolha seus doces favoritos.","empty-state"));const link=safeText("a","Ver cardápio","empty-cta");link.href="/cardapio.html";empty.append(link);host.append(empty);return;}
     state.orders.forEach(order=>{
       const row=safeText("article","","order-item"),main=safeText("div","","order-main"),side=safeText("div","","order-side");
+      const paid=isPaymentConfirmed(order);
       main.append(safeText("strong","Pedido "+order.codigo),safeText("small",date(order.criado_em)+" · "+(order.tipo_entrega==="retirada"?"Retirada":"Entrega")+" · "+statusLabel(order.status)));
+      main.append(safeText("small",paid?"Pix efetuado — pagamento confirmado": "Pagamento: "+statusLabel(order.pagamento_status||"Pendente"),"muted"));
       side.append(safeText("strong",money(order.total),"order-total"));
       const badge=safeText("span",statusLabel(order.status),"status-chip "+statusClass(order.status));
       const button=safeText("button","Ver detalhes / acompanhar","inline-action");button.type="button";button.addEventListener("click",()=>openOrder(order.codigo));
@@ -107,10 +111,27 @@
     });
   }
   async function openOrder(code){
+    if(paymentStatusPollTimer){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
     setSection("tracking");
     $("trackingContent").innerHTML='<p class="empty-state">Carregando detalhes do pedido…</p>';
-    try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};renderTracking(state.selectedOrder);}
+    try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};renderTracking(state.selectedOrder);startPaymentStatusPolling(code);}
     catch(error){$("trackingContent").replaceChildren(safeText("p",error.message,"empty-state"));}
+  }
+  function startPaymentStatusPolling(code){
+    if(paymentStatusPollTimer)window.clearInterval(paymentStatusPollTimer);
+    paymentStatusPollTimer=window.setInterval(async()=>{
+      if(!state.selectedOrder||state.selectedOrder.codigo!==code){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;return;}
+      try{
+        const data=await api("/api/storefront/orders/"+encodeURIComponent(code));
+        const updated={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};
+        state.selectedOrder=updated;
+        const index=state.orders.findIndex(item=>item.codigo===code);
+        if(index>=0)state.orders[index]={...state.orders[index],status:updated.status,pagamento_status:updated.pagamento_status,confirmed_at:updated.confirmed_at};
+        renderOrders();
+        renderTracking(updated);
+        if(isPaymentConfirmed(updated)||["cancelled","expired","failed","rejected"].includes(normalize(updated.pagamento_status))){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
+      }catch(error){/* Mantém a tela atual e tenta novamente no próximo ciclo. */}
+    },8000);
   }
   function renderTracking(order){
     if(pixCountdownTimer){window.clearInterval(pixCountdownTimer);pixCountdownTimer=null;}
@@ -150,7 +171,11 @@
     host.append(details);
     if(order.ticket_url){const link=safeText("a","Visualizar comprovante / pagamento →","inline-action track-receipt-link");link.href=order.ticket_url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);}
     const paymentStatus=normalize(order.pagamento_status);
-    const isPaid=["confirmed","processed","recebido","paid","confirmado"].includes(paymentStatus)||Boolean(order.confirmed_at)||Boolean(order.pagamentos?.length);
+    const isPaid=isPaymentConfirmed(order);
+    const paymentNotice=safeText("section","","order-pix-payment");
+    paymentNotice.setAttribute("role","status");paymentNotice.setAttribute("aria-live","polite");
+    if(isPaid){paymentNotice.append(safeText("strong","Pix efetuado — pagamento confirmado!"),safeText("p","Recebemos a confirmação do seu Pix. Seu pedido está confirmado e seguirá para preparação.","muted"));host.append(paymentNotice);}
+    else if(order.metodo==="pix"&&paymentStatus==="pending"){paymentNotice.append(safeText("strong","Pix aguardando confirmação"),safeText("p","Assim que o recebimento for identificado, esta página será atualizada automaticamente.","muted"));host.append(paymentNotice);}
     if(order.metodo==="pix"&&order.qr_code&&!isPaid&&paymentStatus==="pending"){
       const pixBox=safeText("section","","order-pix-payment");pixBox.style.cssText="box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden";
       const expiryValue=order.pix_expires_at||order.expires_at;
