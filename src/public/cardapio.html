@@ -1139,7 +1139,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
 (()=>{const header=document.querySelector(".site-header");if(!header)return;let ticking=false;const update=()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{header.classList.toggle("header-scrolled",window.scrollY>12);header.classList.remove("header-hidden");ticking=false})};window.addEventListener("scroll",update,{passive:true});update()})();
 </script>
 <script src="/legal.js" defer></script>
-<script src="/storefront-session.js" defer></script>
+<script src="/storefront-session.js?v=20261224-account-menu-1" defer></script>
   <link rel="stylesheet" href="/responsive.css?v=20261223-a11y-2">
   <link rel="stylesheet" href="/cardapio-responsive.css?v=20261223-cart-sticky-2">
 
