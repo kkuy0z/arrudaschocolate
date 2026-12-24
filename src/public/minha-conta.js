@@ -328,7 +328,7 @@
   function openReceipt(payment){
     const host=$("paymentReceiptContent");host.replaceChildren();
     const title=safeText("h3","Pedido "+(payment.codigo||payment.external_reference||"—"));title.className="receipt-order-code";host.append(title);
-    const rows=[["Data",date(payment.payment_recorded_at||payment.criado_em||payment.pedido_criado_em)],["Forma de pagamento",payment.metodo==="pix"?"Pix":"Cartão de crédito"],["Valor",money(payment.amount)],["Situação",paymentStatusLabel(payment)],["Identificador",payment.payment_id||payment.external_reference||"—"]];
+    const rows=[["Data",date(payment.payment_recorded_at||payment.criado_em||payment.pedido_criado_em)],["Forma de pagamento",payment.metodo==="pix"?"Pix":"Cartão de crédito"+(payment.card_last_four?" •••• "+payment.card_last_four:"")],["Valor",money(payment.amount)],["Situação",paymentStatusLabel(payment)],["Identificador",payment.payment_id||payment.external_reference||"—"]];
     const details=safeText("div","","receipt-details");
     rows.forEach(([label,value])=>{const line=safeText("div","","receipt-line");line.append(safeText("span",label),safeText("strong",value));details.append(line);});
     host.append(details);
@@ -337,7 +337,7 @@
     if(payment.qr_code){const copy=safeText("button","Copiar código Pix","secondary");copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);copy.textContent="Código Pix copiado";}catch{copy.textContent="Não foi possível copiar";}});host.append(copy);}
     $("paymentReceiptModal").hidden=false;document.body.classList.add("payment-modal-open");
   }
-  function closePaymentModal(id){const modal=$(id);if(modal)modal.hidden=true;if(!$("addCardModal")?.hidden&&!$("paymentReceiptModal")?.hidden) return;document.body.classList.remove("payment-modal-open");}
+  function closePaymentModal(id){const modal=$(id);if(modal)modal.hidden=true;if(!$("addCardModal")?.hidden||!$("paymentReceiptModal")?.hidden) return;document.body.classList.remove("payment-modal-open");}
   async function loadPayments(){
     const rows=await api("/api/storefront/payments");state.payments=Array.isArray(rows)?rows:[];
     const pending=state.payments.filter(isPendingPayment);
@@ -364,7 +364,7 @@
     }
     state.payments.forEach(payment=>{
       const row=safeText("article","","payment-row"),left=safeText("div","","payment-row-main"),right=safeText("div","","payment-right");
-      const method=normalize(payment.metodo)==="pix"?"Pix":"Cartão"+(payment.ultimos_quatro?" •••• "+payment.ultimos_quatro:"");
+      const method=normalize(payment.metodo)==="pix"?"Pix":"Cartão"+(payment.card_last_four?" •••• "+payment.card_last_four:"");
       left.append(safeText("strong","Pedido "+(payment.codigo||payment.external_reference)),safeText("small",date(payment.criado_em||payment.pedido_criado_em)+" · "+method));
       right.append(safeText("strong",money(payment.amount)),safeText("span",paymentStatusLabel(payment),"status-chip "+paymentStatusClass(payment)));
       const receipt=safeText("button","Ver comprovante","inline-action");receipt.type="button";receipt.addEventListener("click",()=>openReceipt(payment));right.append(receipt);
@@ -405,7 +405,7 @@
   document.querySelectorAll("[data-close-card-modal]").forEach(button=>button.addEventListener("click",()=>{try{accountCardForm?.unmount();}catch{}accountCardForm=null;closePaymentModal("addCardModal");}));
   document.querySelectorAll("[data-close-receipt]").forEach(button=>button.addEventListener("click",()=>closePaymentModal("paymentReceiptModal")));
   $("printPaymentReceipt")?.addEventListener("click",()=>window.print());
-  document.querySelectorAll(".payment-modal-backdrop").forEach(modal=>modal.addEventListener("click",event=>{if(event.target===modal)closePaymentModal(modal.id);}));
+  document.querySelectorAll(".payment-modal-backdrop").forEach(modal=>modal.addEventListener("click",event=>{if(event.target===modal){if(modal.id==="addCardModal"){try{accountCardForm?.unmount();}catch{}accountCardForm=null;}closePaymentModal(modal.id);}}));
   async function refresh(){
     if(!$("accountArea")||$("accountArea").hidden)return;
     const skeleton='<div class="ac-skeleton ac-skeleton-line"></div><div class="ac-skeleton ac-skeleton-line short"></div><div class="ac-skeleton ac-skeleton-line"></div>';
