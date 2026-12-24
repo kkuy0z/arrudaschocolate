@@ -939,6 +939,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       const paymentDetails=$("sfPixPaymentDetails");
       if(paymentDetails)paymentDetails.style.cssText="box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden";
       const countdown=$("sfPixCountdown");
+      let currentStatus=String(payment.status||"pending").toLowerCase();
       const expirePix=()=>{
         if(isConfirmed(currentStatus))return;
         const details=$("sfPixPaymentDetails");
@@ -952,7 +953,6 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         loadPixQr(payment.qr_code,"sfPixQr");
         $("sfCopyPix")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(payment.qr_code);showToast("Código Pix copiado.");}catch{$("sfPixCopyValue")?.select();showToast("Selecione e copie o código Pix.");}});
       }else if(payment.qr_code&&expiryTime){expirePix();}
-      let currentStatus=String(payment.status||"pending").toLowerCase();
       let confirmationAnimated=false;
       let pollInFlight=false;
       let countdownTimer=null;
