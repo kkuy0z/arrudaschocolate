@@ -1,4 +1,4 @@
-const base = String(process.env.SMOKE_BASE_URL || "http://localhost:3000").replace(/\/$/, "");
+const base = String(process.argv[2] || process.env.SMOKE_BASE_URL || "http://localhost:3000").replace(/\/$/, "");
 const checks = [
   ["/health", 200],
   ["/", 200],
