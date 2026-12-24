@@ -68,39 +68,32 @@ function normalizeAddress(body) {
 }
 
 async function validateAddress(body) {
-  const address = normalizeAddress(body);
-  const postal = await lookupCep(address.cep);
-  if (postal.uf !== address.uf || postal.cidade.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() !== address.cidade.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()) {
-    throw Object.assign(new Error("A cidade ou UF não corresponde ao CEP informado. Confira o endereço."), { status: 422 });
+  const address=normalizeAddress(body);
+  await lookupCep(address.cep);
+  let geocodificado=false;
+  const queries=[
+    new URLSearchParams({format:"jsonv2",limit:"1",addressdetails:"1",country:"Brasil",postalcode:address.cep,street:[address.rua,address.numero].filter(Boolean).join(" "),city:address.cidade,state:address.uf}),
+    new URLSearchParams({format:"jsonv2",limit:"1",addressdetails:"1",country:"Brasil",street:[address.rua,address.bairro].filter(Boolean).join(", "),city:address.cidade,state:address.uf}),
+    new URLSearchParams({format:"jsonv2",limit:"1",addressdetails:"1",country:"Brasil",postalcode:address.cep,city:address.cidade,state:address.uf})
+  ];
+  for(const query of queries){
+    try{
+      const previousRequest=nominatimQueue;let releaseRequest;
+      nominatimQueue=new Promise(resolve=>{releaseRequest=resolve;});
+      let geo;
+      try{
+        await previousRequest;
+        const wait=Math.max(0,1100-(Date.now()-nominatimLastRequestAt));
+        if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+        nominatimLastRequestAt=Date.now();
+        geo=await fetchJson("https://nominatim.openstreetmap.org/search?"+query,5000,{"User-Agent":"ArrudasChocolates/1.0 (contato@arrudaschocolates.com.br)"});
+      }finally{releaseRequest();}
+      const geoAddress=geo?.[0]?.address||{};
+      const geoCep=String(geoAddress.postcode||"").replace(/\D/g,"");
+      if(geoAddress.country_code==="br"&&(!geoCep||geoCep===address.cep)){geocodificado=true;break;}
+    }catch{/* O mapa é complementar: timeout/cobertura não invalidam CEP válido. */}
   }
-  if (postal.rua && address.rua && postal.rua.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() !== address.rua.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()) {
-    throw Object.assign(new Error("O logradouro não corresponde ao CEP. Confira o endereço preenchido."), { status: 422 });
-  }
-
-  // Geocodificação complementar: falhas de cobertura do OpenStreetMap não bloqueiam CEPs válidos.
-  let geocodificado = false;
-  if (body.confirmar_endereco) return { ...address, geocodificado: false };
-  try {
-    const query = new URLSearchParams({
-      format: "jsonv2", limit: "1", addressdetails: "1", country: "Brasil", postalcode: address.cep,
-      street: [address.rua, address.numero].filter(Boolean).join(" "),
-      city: address.cidade, state: address.uf
-    });
-    const previousRequest = nominatimQueue;
-    let releaseRequest;
-    nominatimQueue = new Promise(resolve => { releaseRequest = resolve; });
-    await previousRequest;
-    try {
-      const wait = Math.max(0, 1100 - (Date.now() - nominatimLastRequestAt));
-      if (wait) await new Promise(resolve => setTimeout(resolve, wait));
-      nominatimLastRequestAt = Date.now();
-      const geo = await fetchJson("https://nominatim.openstreetmap.org/search?" + query, 5000, { "User-Agent": "ArrudasChocolates/1.0 (contato@arrudaschocolates.com.br)" });
-      const geoAddress = geo?.[0]?.address || {};
-      const geoCep = String(geoAddress.postcode || "").replace(/\D/g, "");
-      geocodificado = geoAddress.country_code === "br" && geoCep === address.cep;
-    } finally { releaseRequest(); }
-  } catch {}
-  return { ...address, geocodificado };
+  return {...address,geocodificado};
 }
 
 module.exports = { lookupCep, validateAddress };
