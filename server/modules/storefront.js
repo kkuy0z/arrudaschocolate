@@ -352,18 +352,13 @@ module.exports = function registerStorefront(app, pool) {
   app.get("/api/storefront/orders", customerAuth, async (req, res, next) => {
     try {
       const [orders] = await pool.execute(
-        `SELECT p.id,p.codigo,p.status,p.total,p.tipo_entrega,p.criado_em,
-          a.status AS pagamento_status,a.metodo
+        `SELECT p.id,p.codigo,p.status,p.total,p.subtotal,p.taxa_entrega,p.tipo_entrega,p.criado_em,
+          (SELECT a.status FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS pagamento_status,
+          (SELECT a.metodo FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS metodo
          FROM pedidos p
-         LEFT JOIN (
-           SELECT pedido_id,status,metodo,
-             ROW_NUMBER() OVER (PARTITION BY pedido_id ORDER BY criado_em DESC,id DESC) AS rn
-           FROM storefront_payment_attempts
-           WHERE cliente_id=?
-         ) a ON a.pedido_id=p.id AND a.rn=1
          WHERE p.cliente_id=? AND p.origem='site'
          ORDER BY p.criado_em DESC LIMIT 50`,
-        [req.customer.id, req.customer.id]
+        [req.customer.id]
       );
       res.json(orders);
     } catch (error) { next(error); }
@@ -596,11 +591,13 @@ module.exports = function registerStorefront(app, pool) {
     try {
       const [[order]] = await pool.execute(
         `SELECT p.id,p.codigo,p.status,p.subtotal,p.taxa_entrega,p.total,p.tipo_entrega,p.endereco,p.criado_em,
-          a.status AS pagamento_status,a.metodo,a.ticket_url,a.qr_code
+          (SELECT a.status FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS pagamento_status,
+          (SELECT a.metodo FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS metodo,
+          (SELECT a.ticket_url FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS ticket_url,
+          (SELECT a.qr_code FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS qr_code
          FROM pedidos p
-         LEFT JOIN (SELECT pedido_id,status,metodo,ticket_url,qr_code,ROW_NUMBER() OVER(PARTITION BY pedido_id ORDER BY criado_em DESC,id DESC) rn FROM storefront_payment_attempts WHERE cliente_id=?) a ON a.pedido_id=p.id AND a.rn=1
          WHERE p.codigo=? AND p.cliente_id=? LIMIT 1`,
-        [req.customer.id,String(req.params.code),req.customer.id]
+        [String(req.params.code),req.customer.id]
       );
       if (!order) return res.status(404).json({ erro: "Pedido não encontrado." });
       const [itens]=await pool.execute("SELECT produto_nome AS nome,quantidade,preco_unitario,total FROM pedido_itens WHERE pedido_id=? ORDER BY id",[order.id]);
