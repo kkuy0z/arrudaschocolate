@@ -924,7 +924,7 @@ module.exports = function registerStorefront(app, pool) {
             payment_method_id: "pix",
             external_reference: orderCode,
             payer: { email: req.customer.email, first_name: req.customer.nome },
-            notification_url: (process.env.BASE_URL || "https://arrudaschocolates.com.br").replace(/\\/$/, "") + "/api/webhooks/mercadopago",
+            notification_url: (process.env.BASE_URL || "https://arrudaschocolates.com.br").replace(/\/$/, "") + "/api/webhooks/mercadopago",
           }),
         });
         const transaction = pixPayment.point_of_interaction?.transaction_data || {};
