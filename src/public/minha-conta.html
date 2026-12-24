@@ -339,6 +339,7 @@
     if (!otpSent) {
       submit.disabled = true;
       submit.innerHTML = '<span class="spinner" aria-hidden="true"></span>Enviando código…';
+      const finishProgress = window.ArrudaPerformance?.startProgress("Enviando seu código por e-mail…");
       try {
         await request("/api/storefront/auth/email/send", {method:"POST", body:JSON.stringify(body)});
         otpSent = true;
@@ -351,12 +352,13 @@
       } catch (error) {
         $("authError").textContent = error.message;
         submit.textContent = "Enviar código por e-mail";
-      } finally { submit.disabled = false; }
+      } finally { submit.disabled = false; finishProgress?.(); }
       return;
     }
 
     submit.disabled = true;
     submit.innerHTML = '<span class="spinner" aria-hidden="true"></span>Verificando…';
+    const finishProgress = window.ArrudaPerformance?.startProgress("Verificando seu código…");
     try {
       const data = await request("/api/storefront/auth/email/verify", {method:"POST", body:JSON.stringify({...body,codigo:$("code").value})});
       token = data.token;
@@ -365,7 +367,7 @@
     } catch (error) {
       $("authError").textContent = error.message;
       submit.textContent = "Confirmar código";
-    } finally { submit.disabled = false; }
+    } finally { submit.disabled = false; finishProgress?.(); }
   });
 
   $("changeEmail").addEventListener("click", resetOtp);
