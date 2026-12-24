@@ -26,10 +26,13 @@ function senderIsNubank(sender) {
 
 function authenticationIsValid(results) {
   const value = String(results || "").trim().toLowerCase();
-  if (!value.startsWith("mx.google.com;")) return false;
-  const dkim = /dkim=pass[^;]*\bheader\.d=nubank\.com\.br\b/.test(value);
-  const spf = /spf=pass[^;]*\bsmtp\.mailfrom=[^;\s]*@nubank\.com\.br\b/.test(value);
-  const dmarc = /dmarc=pass[^;]*\bheader\.from=nubank\.com\.br\b/.test(value);
+  if (!/^mx\.google\.com\s*;/.test(value)) return false;
+
+  // O Gmail pode expor a identidade DKIM como header.i, e o Nubank
+  // envia por um subdomínio próprio no envelope SPF (ex.: sendgrid-inbound).
+  const dkim = /dkim=pass\b[^;]*\b(?:header\.d=nubank\.com\.br|header\.i=@nubank\.com\.br)(?:\s|;|$)/.test(value);
+  const spf = /spf=pass\b[^;]*\bsmtp\.mailfrom=(?:"?[^"\s;]+@(?:[a-z0-9-]+\.)*nubank\.com\.br"?)(?:\s|;|$)/.test(value);
+  const dmarc = /dmarc=pass\b[^;]*\bheader\.from=nubank\.com\.br(?:\s|;|$)/.test(value);
   return dkim && spf && dmarc;
 }
 
