@@ -153,11 +153,10 @@ function scanPixEmailsLocked_() {
 }
 
 function isPixNotification_(message) {
-  const subject = String(message.getSubject() || "");
-  const body = htmlToText(message.getPlainBody() || message.getBody());
-  const searchable = normalizeText_(subject + " " + body);
-
-  return /\bpix\b|transferencia/.test(searchable);
+  // Só aceita o aviso de crédito recebido; transferências enviadas,
+  // portabilidade e outros avisos do Nubank ficam fora do fluxo.
+  const subject = normalizeText_(String(message.getSubject() || "").trim());
+  return subject === "voce recebeu uma transferencia pelo pix";
 }
 
 function normalizeText_(value) {
@@ -251,19 +250,34 @@ function parsePixEmail(message) {
   const amount = values[0].replace(/\./g, "").replace(",", ".");
   if (!/^\d+(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) return null;
 
+  const normalizedBody = htmlToText(text);
+
+  // No modelo de aviso recebido observado: o nome vem imediatamente antes
+  // de "e o valor já está disponível na sua conta Nu Empresas".
+  const receivedNotice = normalizedBody.match(
+    /([A-ZÀ-Ú][A-ZÀ-Ú\\s.'-]{2,90}?)\\s+e\\s+o\\s+valor\\s+j[aá]\\s+est[aá]\\s+dispon[ií]vel\\s+na\\s+sua\\s+conta\\s+Nu\\s+Empresas/i
+  );
+
   const payerPatterns = [
-    /(?:de|por)\s+([A-ZÀ-Ú][A-ZÀ-Ú\s.'-]{3,90})\s+(?:via|atrav[eé]s|no dia|em\s+\d)/i,
-    /(?:pagador|quem enviou|transfer[eê]ncia de)\s*:?\s*([A-ZÀ-Ú][A-ZÀ-Ú\s.'-]{3,90})/i
+    /(?:pagador|quem enviou|transfer[eê]ncia de)\\s*:?\\s*([A-ZÀ-Ú][A-ZÀ-Ú\\s.'-]{3,90}?)(?=\\s+(?:e o valor|valor recebido|no dia|em\\s+\\d)|[.,;]|$)/i,
+    /(?:de|por)\\s+([A-ZÀ-Ú][A-ZÀ-Ú\\s.'-]{3,90}?)\\s+(?:via|atrav[eé]s|no dia|em\\s+\\d)/i
   ];
 
-  let payerName = "";
-  for (const pattern of payerPatterns) {
-    const found = text.match(pattern);
-    if (found) {
-      payerName = found[1].trim();
-      break;
+  let payerName = receivedNotice ? receivedNotice[1].trim() : "";
+  if (!payerName) {
+    for (const pattern of payerPatterns) {
+      const found = normalizedBody.match(pattern);
+      if (found) {
+        payerName = found[1].trim();
+        break;
+      }
     }
   }
+
+  payerName = payerName
+    .replace(/\\s+(?:e o valor|valor recebido|j[aá] est[aá] dispon[ií]vel).*$/i, "")
+    .replace(/[.,;]+$/, "")
+    .trim();
 
   return {
     amount: Number(amount).toFixed(2),
