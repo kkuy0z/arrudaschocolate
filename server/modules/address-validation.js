@@ -13,7 +13,7 @@ async function fetchJson(url, timeoutMs = 4500, extraHeaders = {}) {
       signal: controller.signal,
       headers: { Accept: "application/json", ...extraHeaders }
     });
-    if (!response.ok) throw new Error("Serviço de consulta indisponível.");
+    if (!response.ok) throw Object.assign(new Error("Serviço de consulta indisponível."), { status: response.status });
     return await response.json();
   } finally {
     clearTimeout(timer);
@@ -31,7 +31,8 @@ async function lookupCep(cep) {
     if (error.code === "CEP_NOT_FOUND") throw Object.assign(new Error("CEP não encontrado. Confira os números informados."), { status: 422 });
     try {
       data = await fetchJson(`https://brasilapi.com.br/api/cep/v2/${digits}`);
-    } catch {
+    } catch (fallbackError) {
+      if (fallbackError.status === 404) throw Object.assign(new Error("CEP não encontrado. Confira os números informados."), { status: 422 });
       throw Object.assign(new Error("Não foi possível validar o CEP agora. Tente novamente."), { status: 503 });
     }
   }
@@ -81,7 +82,7 @@ async function validateAddress(body) {
   if (body.confirmar_endereco) return { ...address, geocodificado: false };
   try {
     const query = new URLSearchParams({
-      format: "jsonv2", limit: "1", country: "Brasil", postalcode: address.cep,
+      format: "jsonv2", limit: "1", addressdetails: "1", country: "Brasil", postalcode: address.cep,
       street: [address.rua, address.numero].filter(Boolean).join(" "),
       city: address.cidade, state: address.uf
     });
@@ -94,7 +95,9 @@ async function validateAddress(body) {
       if (wait) await new Promise(resolve => setTimeout(resolve, wait));
       nominatimLastRequestAt = Date.now();
       const geo = await fetchJson("https://nominatim.openstreetmap.org/search?" + query, 5000, { "User-Agent": "ArrudasChocolates/1.0 (contato@arrudaschocolates.com.br)" });
-      geocodificado = Array.isArray(geo) && geo.length > 0;
+      const geoAddress = geo?.[0]?.address || {};
+      const geoCep = String(geoAddress.postcode || "").replace(/\\D/g, "");
+      geocodificado = geoAddress.country_code === "br" && geoCep === address.cep;
     } finally { releaseRequest(); }
   } catch {}
   return { ...address, geocodificado };
