@@ -1015,12 +1015,11 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         const remaining=Math.ceil((expiryTime-Date.now())/1000);
         if(countdown){countdown.hidden=false;countdown.textContent="Pix válido por mais "+Math.floor(remaining/60)+":"+String(remaining%60).padStart(2,"0");}
       };
-      const showConfirmed=()=>{
+      const showConfirmed=(confirmedOrder=order)=>{
         if(confirmationAnimated)return;
         confirmationAnimated=true;
         currentStatus="confirmed";
         const status=$("sfPaymentStatus"),live=$("sfLiveStatus"),card=$("sfConfirmationCard");
-        const confirmedOrder=arguments.length?arguments[0]:order;
         const orderCode=String(confirmedOrder?.codigo||order.codigo||"");
         const fulfillmentStatus=String(confirmedOrder?.fulfillment_status||order.fulfillment_status||"Pedido recebido").replaceAll("_"," ");
         if(status)status.textContent="Pagamento confirmado";
@@ -1068,7 +1067,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
           currentStatus=nextStatus;
           const fulfillment=$( "sfFulfillmentStatus" );
           if(fulfillment)fulfillment.textContent=String(p.fulfillment_status||p.status||"Em preparo").replaceAll("_"," ");
-          if(isConfirmed(nextStatus)){showConfirmed();return;}
+          if(isConfirmed(nextStatus)){showConfirmed(p);return;}
           if(p.is_pix_expired||(["expired","failed","rejected","cancelled","cancelado","cancelada"].includes(nextStatus))){
             expirePix();
             const live=$("sfLiveStatus");if(live)live.textContent="O pagamento não está mais pendente. Consulte o painel para ver os detalhes do pedido.";
