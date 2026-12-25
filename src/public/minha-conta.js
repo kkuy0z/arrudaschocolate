@@ -450,7 +450,7 @@
   const paidPaymentStatuses=["processed","approved","recebido","paid","confirmado","confirmed"];
   const isPendingPayment=p=>pendingPaymentStatuses.includes(normalize(p.status));
   const isPaidPayment=p=>paidPaymentStatuses.includes(normalize(p.status));
-  function paymentStatusLabel(payment){const status=normalize(payment.status);if(isPaidPayment(payment))return "Confirmado";if(isPendingPayment(payment))return normalize(payment.metodo)==="pix"?"Aguardando Pix":"Aguardando confirmação";if(["cancelado","cancelada","cancelled","canceled","failed","rejected","recusado"].includes(status))return "Cancelado";if(["refunded","reembolsado","reembolsada"].includes(status))return "Reembolsado";return statusLabel(payment.status);}
+  function paymentStatusLabel(payment){const status=normalize(payment.status);if(isPaidPayment(payment))return "Pagamento confirmado";if(isPendingPayment(payment))return "Pagamento pendente";if(["cancelado","cancelada","cancelled","canceled","failed","rejected","recusado"].includes(status))return "Pagamento cancelado";if(["refunded","reembolsado","reembolsada"].includes(status))return "Pagamento reembolsado";return statusLabel(payment.status);}
   function paymentStatusClass(payment){const status=normalize(payment.status);if(isPaidPayment(payment))return "good";if(isPendingPayment(payment))return "wait";if(["cancelado","cancelada","cancelled","canceled","failed","rejected","recusado"].includes(status))return "neutral";if(["refunded","reembolsado","reembolsada"].includes(status))return "refund";return "progress";}
   function openReceipt(payment){
     const host=$("paymentReceiptContent");host.replaceChildren();

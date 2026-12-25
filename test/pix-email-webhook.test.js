@@ -117,3 +117,82 @@ test("aceita o Authentication-Results real do Nubank observado no Gmail", () => 
   assert.equal(authenticationIsValid(auth.replace("dkim=pass header.i=@nubank.com.br", "dkim=fail header.i=@nubank.com.br")), false);
   assert.equal(authenticationIsValid(auth.replace("dmarc=pass", "dmarc=fail")), false);
 });
+
+
+test("publica atualização em tempo real somente depois do commit da confirmação automática", async () => {
+  process.env.PIX_EMAIL_WEBHOOK_SECRET = "s".repeat(48);
+  let committed = false;
+  let published = null;
+  const candidate = {
+    attempt_id: 10,
+    pedido_id: 20,
+    order_id: 20,
+    external_reference: "PED-20-ABC",
+    amount: "65.00",
+    created_at: "2026-12-24T10:00:00.000Z",
+    expires_at: "2026-12-24T11:00:00.000Z",
+    codigo: "PED-20-ABC",
+    cliente_id: 7,
+    cliente_nome: "Maria Silva",
+    cliente_email: "",
+    total: "65.00",
+    fulfillment_status: "em_preparo"
+  };
+  const connection = {
+    beginTransaction: async () => {},
+    commit: async () => { committed = true; },
+    rollback: async () => {},
+    release: () => {},
+    execute: async sql => {
+      if (sql.startsWith("INSERT INTO pix_email_receipts")) return [{ affectedRows: 1 }, []];
+      if (sql.startsWith("SELECT a.id AS attempt_id")) return [[candidate], []];
+      if (sql.startsWith("INSERT INTO pagamentos")) return [{ affectedRows: 1 }, []];
+      if (sql.startsWith("UPDATE storefront_payment_attempts")) return [{ affectedRows: 1 }, []];
+      if (sql.startsWith("UPDATE pedidos")) return [{ affectedRows: 1 }, []];
+      if (sql.startsWith("SELECT produto_nome")) return [[{ produto_nome: "Doce", quantidade: 1, total: "65.00" }], []];
+      if (sql.startsWith("UPDATE pix_email_receipts")) return [{ affectedRows: 1 }, []];
+      throw new Error("SQL inesperado: " + sql);
+    }
+  };
+  const app = {
+    locals: {
+      publishOrderUpdate: event => {
+        assert.equal(committed, true);
+        published = event;
+      }
+    },
+    post: (_path, handler) => { app.handler = handler; }
+  };
+  registerPixEmailWebhook(app, { getConnection: async () => connection });
+  const req = {
+    body: {
+      email_message_id: "gmail-message-realtime",
+      sender_email: "todomundo@nubank.com.br",
+      authentication_results: "mx.google.com; dkim=pass header.d=nubank.com.br; spf=pass smtp.mailfrom=todomundo@nubank.com.br; dmarc=pass header.from=nubank.com.br",
+      amount: "65.00",
+      received_at: "2026-12-24T10:30:00.000Z",
+      payer_name: "Maria Silva"
+    },
+    get: name => name === "X-Pix-Email-Secret" ? process.env.PIX_EMAIL_WEBHOOK_SECRET : ""
+  };
+  const res = {
+    statusCode: 200,
+    status(code) { this.statusCode = code; return this; },
+    json(body) { this.body = body; return this; }
+  };
+  await app.handler(req, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.confirmed, true);
+  assert.deepEqual(published, {
+    type: "order:updated",
+    customerId: 7,
+    order: {
+      id: 20,
+      codigo: "PED-20-ABC",
+      status: "confirmado",
+      pagamento_status: "confirmed",
+      fulfillment_status: "em_preparo",
+      confirmed_at: published.order.confirmed_at
+    }
+  });
+});

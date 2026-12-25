@@ -112,7 +112,7 @@ function registerPixEmailWebhook(app, pool) {
       }
 
       const [candidates] = await connection.execute(
-        "SELECT a.id AS attempt_id,a.pedido_id,a.external_reference,a.amount,a.criado_em AS created_at,a.expires_at,p.codigo,p.cliente_nome,p.cliente_email,p.total " +
+        "SELECT a.id AS attempt_id,a.pedido_id,a.external_reference,a.amount,a.criado_em AS created_at,a.expires_at,p.id AS order_id,p.codigo,p.cliente_id,p.cliente_nome,p.cliente_email,p.total,p.fulfillment_status " +
         "FROM storefront_payment_attempts a " +
         "INNER JOIN payment_methods pm ON pm.id=a.payment_method_id AND pm.provider='nubank_pix' " +
         "INNER JOIN pedidos p ON p.id=a.pedido_id " +
@@ -188,6 +188,18 @@ function registerPixEmailWebhook(app, pool) {
         [order.attempt_id, messageId],
       );
       await connection.commit();
+      app.locals.publishOrderUpdate?.({
+        type: "order:updated",
+        customerId: order.cliente_id,
+        order: {
+          id: order.order_id,
+          codigo: order.codigo,
+          status: "confirmado",
+          pagamento_status: "confirmed",
+          fulfillment_status: order.fulfillment_status || "em_preparo",
+          confirmed_at: notification.confirmedAt,
+        },
+      });
       if (notification.to) notifyPixConfirmed(notification);
       return res.status(200).json({ processed: true, confirmed: true, order_code: order.codigo });
     } catch (error) {
