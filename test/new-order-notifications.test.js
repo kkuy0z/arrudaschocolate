@@ -31,7 +31,7 @@ test("notifica apenas uma vez por pedido mesmo com chamadas simultâneas", async
     fetchImpl: async (url) => {
       if (url === "https://api.resend.com/emails") emailCalls += 1;
       else whatsappCalls += 1;
-      return { ok: true, status: 200, json: async () => ({ id: "test" }) };
+      return { ok: true, status: 200, json: async () => ({ id: "test" }), text: async () => "" };
     },
   });
 
@@ -55,7 +55,7 @@ test("falha de provedor não rejeita notificação nem impede o outro canal", as
         emailCalls += 1;
         throw new Error("Resend indisponível");
       }
-      return { ok: true, status: 200, json: async () => ({}) };
+      return { ok: true, status: 200, json: async () => ({}), text: async () => "" };
     },
   });
 
