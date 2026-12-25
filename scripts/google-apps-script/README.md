@@ -47,9 +47,13 @@ O Gmail aplica marcadores à conversa inteira, não a cada mensagem individual. 
 - A consulta busca mensagens recentes do remetente configurado e verifica no conteúdo se há referência a Pix ou transferência.
 - Cada ID de mensagem é registrado separadamente nas Propriedades do Script.
 - Se uma nova notificação chegar na mesma conversa, ela será examinada mesmo que a conversa já tenha um dos marcadores.
-- Mensagens com falha transitória (401, 429, 5xx ou erro de conexão) não são marcadas como concluídas e serão tentadas novamente.
+- Mensagens com falha transitória (401, 408, 425, 429, 5xx ou erro de conexão) não são marcadas como concluídas e serão tentadas novamente.
+- Falhas de autenticação ficam em `review` e só podem ser reprocessadas pela função manual `reprocessPixReview(gmailMessageId)`, depois de corrigir/verificar a causa.
+- Falhas de extração ficam em `review` com a versão do parser. Ao publicar uma nova `PARSER_VERSION`, apenas essas mensagens de parse podem ser tentadas novamente automaticamente; registros `processed` nunca são reabertos.
+- Para reprocessar manualmente pelo editor: copie o ID interno da mensagem (`GmailMessage.getId()`, não o cabeçalho RFC `Message-ID`), adicione temporariamente a propriedade `PIX_REPROCESS_MESSAGE_ID` com esse valor e execute `reprocessPixReviewManual`. A função exige que a mensagem esteja em `review`, valida remetente/assunto, mantém o lock e remove a propriedade de solicitação após sucesso.
 - Mensagens aceitas pelo backend (2xx) não são reenviadas pelo monitor. O banco também mantém `email_message_id` como chave de idempotência.
 - Registros locais de mensagens processadas são limpos após 90 dias; a tabela do TiDB preserva a idempotência permanente.
+- `diagnosticarPropertiesPix()` estima o uso do Property Store e alerta a partir de 80% do limite documentado de 500 KB; valores individuais acima de 9 KB também geram alerta. O script não apaga registros recentes para tentar liberar espaço.
 
 ## 5. Cuidados operacionais
 
@@ -57,4 +61,5 @@ O Gmail aplica marcadores à conversa inteira, não a cada mensagem individual. 
 - `PixRevisaoManual`: conversa com pelo menos uma mensagem que exige revisão.
 - HTTP 202 significa que o backend registrou revisão manual, não que o pedido foi pago.
 - O monitor não substitui a conferência do extrato nem a confirmação manual quando houver ambiguidade.
+- Os logs de respostas HTTP não registram o segredo do webhook nem o payload enviado; exibem apenas um resumo sanitizado do motivo/corpo de erro.
 - Faça primeiro um teste controlado e confira o pedido no painel administrativo. Nunca use um pagamento real de cliente como teste técnico.
