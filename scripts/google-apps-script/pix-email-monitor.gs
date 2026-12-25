@@ -62,6 +62,21 @@ function scanPixEmails() {
  * para permitir uma nova tentativa; o webhook e o banco continuam sendo a
  * autoridade de idempotência por email_message_id.
  */
+/**
+ * Atalho para execução pelo editor do Apps Script: configure a propriedade
+ * PIX_REPROCESS_MESSAGE_ID com o GmailMessage.getId() e execute esta função.
+ * A propriedade de solicitação é removida somente após o reprocessamento.
+ */
+function reprocessPixReviewManual() {
+  const props = PropertiesService.getScriptProperties();
+  const messageId = String(props.getProperty("PIX_REPROCESS_MESSAGE_ID") || "").trim();
+  if (!messageId) {
+    throw new Error("Defina temporariamente PIX_REPROCESS_MESSAGE_ID nas propriedades do script.");
+  }
+  reprocessPixReview(messageId);
+  props.deleteProperty("PIX_REPROCESS_MESSAGE_ID");
+}
+
 function reprocessPixReview(messageId) {
   const id = String(messageId || "").trim();
   if (!/^[a-zA-Z0-9_-]{8,200}$/.test(id)) {
@@ -252,7 +267,27 @@ function scanPixEmailsLocked_(options) {
       console.error("[PIX] Webhook HTTP " + status + "; nova tentativa será feita. Resumo: " + responseSummary);
     });
 
-    if (foundCandidate && allHandled) {
+    if (targetMessageId && foundCandidate && allHandled) {
+      // Labels são por conversa. Ao reprocessar uma mensagem isolada, não
+      // remova "review" se outra mensagem da mesma conversa ainda exigir ação.
+      const eligibleMessages = thread.getMessages().filter(candidate =>
+        extractEmail(candidate.getFrom()) === CONFIG.SENDER && isPixNotification_(candidate)
+      );
+      const threadHasReview = eligibleMessages.some(candidate => {
+        const record = getMessageOutcome_(props, candidate.getId());
+        return record && record.outcome === "review";
+      });
+      const threadAllProcessed = eligibleMessages.length > 0 && eligibleMessages.every(candidate => {
+        const record = getMessageOutcome_(props, candidate.getId());
+        return record && record.outcome === "processed";
+      });
+      if (threadHasReview) {
+        thread.addLabel(reviewLabel);
+      } else if (threadAllProcessed) {
+        thread.addLabel(processedLabel);
+        thread.removeLabel(reviewLabel);
+      }
+    } else if (foundCandidate && allHandled) {
       if (needsReview) {
         thread.addLabel(reviewLabel);
       } else {
