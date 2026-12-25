@@ -158,13 +158,13 @@ module.exports = function registerManagement(app, pool, autenticar) {
   const connection=await pool.getConnection();
   try{
    await connection.beginTransaction();
-   const [[current]]=await connection.execute('SELECT id,codigo,cliente_id,cliente_nome,cliente_email,total,status FROM pedidos WHERE id=? FOR UPDATE',[req.params.id]);
+   const [[current]]=await connection.execute('SELECT id,codigo,cliente_id,cliente_nome,cliente_email,total,status,tipo_entrega,delivery_status FROM pedidos WHERE id=? FOR UPDATE',[req.params.id]);
    if(!current){await connection.rollback();return res.status(404).json({erro:'Pedido não encontrado.'})}
    const terminal=['concluido','cancelado'];
    if(current.status===status){await connection.commit();return res.json({mensagem:'Pedido já estava neste status.',unchanged:true})}
    if(terminal.includes(current.status)){await connection.rollback();return res.status(409).json({erro:'Pedido encerrado; o status não pode ser reaberto.'})}
    const fulfillmentStatus=({pendente:'em_preparo',confirmado:'em_preparo',em_producao:'em_preparo',pronto:'pronto',saiu_entrega:'saiu_para_entrega',concluido:'entregue',cancelado:'cancelado'})[status];
-   await connection.execute('UPDATE pedidos SET status=?,fulfillment_status=?,fulfillment_updated_at=UTC_TIMESTAMP() WHERE id=?',[status,fulfillmentStatus,req.params.id]);
+   await connection.execute("UPDATE pedidos SET status=?,fulfillment_status=?,fulfillment_updated_at=UTC_TIMESTAMP(),delivery_status=CASE WHEN tipo_entrega='entrega' AND ?='saiu_entrega' AND delivery_status IN ('not_applicable','out_for_delivery') THEN 'out_for_delivery' WHEN tipo_entrega='entrega' AND ?='concluido' AND delivery_status<>'delivery_issue' THEN 'delivered' ELSE delivery_status END,delivered_at=CASE WHEN tipo_entrega='entrega' AND ?='concluido' THEN COALESCE(delivered_at,UTC_TIMESTAMP()) ELSE delivered_at END WHERE id=?",[status,fulfillmentStatus,status,status,status,req.params.id]);
    await connection.commit();
    app.locals.publishOrderUpdate?.({type:'order:updated',customerId:current.cliente_id,order:{id:current.id,codigo:current.codigo,fulfillment_status:fulfillmentStatus}});
     if(current.cliente_email){const base=String(process.env.BASE_URL||'https://arrudaschocolates.com.br').replace(/\/+$/,'');notifyOrderStatus({to:current.cliente_email,customerName:current.cliente_nome,orderCode:current.codigo,total:current.total,status,accountUrl:base+'/minha-conta.html'});}

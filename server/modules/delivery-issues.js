@@ -57,7 +57,7 @@ module.exports = function registerDeliveryIssues(app, pool, authenticate) {
   app.get("/api/storefront/orders/:code/delivery", customerAuth, async (req, res, next) => {
     try {
       const [[order]] = await pool.execute(
-        "SELECT id,codigo,cliente_id,tipo_entrega,fulfillment_status,delivery_status,delivery_issue_reason,delivery_issue_note,delivered_at,delivery_issue_opened_at,delivery_issue_resolved_at,delivery_issue_resolution,delivery_issue_resolution_note FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' LIMIT 1",
+        "SELECT id,codigo,cliente_id,tipo_entrega,fulfillment_status,CASE WHEN tipo_entrega='entrega' AND delivery_status='not_applicable' AND (fulfillment_status='saiu_para_entrega' OR status='saiu_entrega') THEN 'out_for_delivery' ELSE delivery_status END AS delivery_status,delivery_issue_reason,delivery_issue_note,delivered_at,delivery_issue_opened_at,delivery_issue_resolved_at,delivery_issue_resolution,delivery_issue_resolution_note FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' LIMIT 1",
         [String(req.params.code), req.customer.id]
       );
       if (!order) return res.status(404).json({ erro: "Pedido não encontrado." });
@@ -70,16 +70,16 @@ module.exports = function registerDeliveryIssues(app, pool, authenticate) {
     try {
       await c.beginTransaction();
       const [[order]] = await c.execute(
-        "SELECT id,codigo,cliente_id,tipo_entrega,fulfillment_status,delivery_status FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' FOR UPDATE",
+        "SELECT id,codigo,cliente_id,tipo_entrega,status,fulfillment_status,delivery_status FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' FOR UPDATE",
         [String(req.params.code), req.customer.id]
       );
       if (!order) { await c.rollback(); return res.status(404).json({ erro: "Pedido não encontrado." }); }
       if (order.tipo_entrega !== "entrega") { await c.rollback(); return res.status(409).json({ erro: "Este pedido não é uma entrega." }); }
       if (order.delivery_status === "delivered") { await c.commit(); return res.json({ delivery_status: "delivered", idempotent: true }); }
-      if (order.delivery_status !== "out_for_delivery" || order.fulfillment_status !== "saiu_para_entrega") {
+      if (order.delivery_status !== "out_for_delivery" && order.fulfillment_status !== "saiu_para_entrega" && order.status !== "saiu_entrega") {
         await c.rollback(); return res.status(409).json({ erro: "A confirmação estará disponível quando o pedido sair para entrega." });
       }
-      await c.execute("UPDATE pedidos SET delivery_status='delivered',delivered_at=UTC_TIMESTAMP(),fulfillment_status='entregue',fulfillment_updated_at=UTC_TIMESTAMP() WHERE id=? AND delivery_status='out_for_delivery'", [order.id]);
+      await c.execute("UPDATE pedidos SET delivery_status='delivered',delivered_at=UTC_TIMESTAMP(),fulfillment_status='entregue',fulfillment_updated_at=UTC_TIMESTAMP() WHERE id=? AND (delivery_status='out_for_delivery' OR (delivery_status='not_applicable' AND (fulfillment_status='saiu_para_entrega' OR status='saiu_entrega'))) ", [order.id]);
       await c.commit();
       publish({ ...order, fulfillment_status: "entregue", delivery_status: "delivered" });
       res.json({ delivery_status: "delivered", delivered_at: new Date().toISOString() });
@@ -103,11 +103,11 @@ module.exports = function registerDeliveryIssues(app, pool, authenticate) {
       if (order.delivery_status === "delivery_issue") {
         await c.commit(); return res.json({ delivery_status: "delivery_issue", already_open: true });
       }
-      if (order.tipo_entrega !== "entrega" || order.delivery_status !== "out_for_delivery" || order.fulfillment_status !== "saiu_para_entrega") {
+      if (order.tipo_entrega !== "entrega" || (order.delivery_status !== "out_for_delivery" && order.fulfillment_status !== "saiu_para_entrega" && order.status !== "saiu_entrega")) {
         await c.rollback(); return res.status(409).json({ erro: "Só é possível relatar um problema enquanto o pedido está em rota de entrega." });
       }
       await c.execute(
-        "UPDATE pedidos SET delivery_status='delivery_issue',delivery_issue_reason=?,delivery_issue_note=?,delivery_issue_opened_at=UTC_TIMESTAMP(),delivery_issue_resolved_at=NULL,delivery_issue_resolution=NULL,delivery_issue_resolution_note=NULL WHERE id=? AND delivery_status='out_for_delivery'",
+        "UPDATE pedidos SET delivery_status='delivery_issue',delivery_issue_reason=?,delivery_issue_note=?,delivery_issue_opened_at=UTC_TIMESTAMP(),delivery_issue_resolved_at=NULL,delivery_issue_resolution=NULL,delivery_issue_resolution_note=NULL WHERE id=? AND (delivery_status='out_for_delivery' OR (delivery_status='not_applicable' AND (fulfillment_status='saiu_para_entrega' OR status='saiu_entrega'))) ",
         [reason, note || null, order.id]
       );
       await c.commit();

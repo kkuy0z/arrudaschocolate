@@ -971,7 +971,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         if(!panel||storefrontModal().hidden)return;
         try{
           const data=await storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/delivery");
-          const status=String(data.delivery_status||"");
+          const status=String(data.delivery_status||((data.fulfillment_status==="saiu_para_entrega"||data.status==="saiu_entrega")?"out_for_delivery":""));
           if(!status||status==="not_applicable"){panel.hidden=true;return;}
           panel.hidden=false;panel.replaceChildren();
           const heading=document.createElement("strong"),copy=document.createElement("p");copy.style.cssText="margin:7px 0;color:#6f5c50;font-size:13px;line-height:1.55";

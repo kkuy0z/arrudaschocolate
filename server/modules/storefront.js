@@ -643,7 +643,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
   app.get("/api/storefront/orders", customerAuth, async (req, res, next) => {
     try {
       const [orders] = await pool.execute(
-        `SELECT p.id,p.codigo,p.status,COALESCE(p.fulfillment_status,CASE WHEN p.status='pronto' THEN 'pronto' WHEN p.status='saiu_entrega' THEN 'saiu_para_entrega' WHEN p.status='concluido' THEN 'entregue' WHEN p.status='cancelado' THEN 'cancelado' ELSE 'em_preparo' END) AS fulfillment_status,DATE_FORMAT(p.fulfillment_updated_at,'%Y-%m-%dT%H:%i:%sZ') AS fulfillment_updated_at,p.total,p.subtotal,p.taxa_entrega,p.tipo_entrega,p.criado_em,
+        `SELECT p.id,p.codigo,p.status,COALESCE(p.fulfillment_status,CASE WHEN p.status='pronto' THEN 'pronto' WHEN p.status='saiu_entrega' THEN 'saiu_para_entrega' WHEN p.status='concluido' THEN 'entregue' WHEN p.status='cancelado' THEN 'cancelado' ELSE 'em_preparo' END) AS fulfillment_status,DATE_FORMAT(p.fulfillment_updated_at,'%Y-%m-%dT%H:%i:%sZ') AS fulfillment_updated_at,p.total,p.subtotal,p.taxa_entrega,p.tipo_entrega,p.delivery_status,p.criado_em,
           latest.pagamento_status,latest.metodo
          FROM pedidos p
          LEFT JOIN (
@@ -880,7 +880,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
     try{await pixSchemaReady}catch(error){return next(error)}
     try {
       const [[order]] = await pool.execute(
-        `SELECT p.id,p.codigo,p.status,COALESCE(p.fulfillment_status,CASE WHEN p.status='pronto' THEN 'pronto' WHEN p.status='saiu_entrega' THEN 'saiu_para_entrega' WHEN p.status='concluido' THEN 'entregue' ELSE 'em_preparo' END) AS fulfillment_status,DATE_FORMAT(p.fulfillment_updated_at,'%Y-%m-%dT%H:%i:%sZ') AS fulfillment_updated_at,p.subtotal,p.taxa_entrega,p.total,p.tipo_entrega,p.endereco,p.criado_em,
+        `SELECT p.id,p.codigo,p.status,COALESCE(p.fulfillment_status,CASE WHEN p.status='pronto' THEN 'pronto' WHEN p.status='saiu_entrega' THEN 'saiu_para_entrega' WHEN p.status='concluido' THEN 'entregue' ELSE 'em_preparo' END) AS fulfillment_status,DATE_FORMAT(p.fulfillment_updated_at,'%Y-%m-%dT%H:%i:%sZ') AS fulfillment_updated_at,p.subtotal,p.taxa_entrega,p.total,p.tipo_entrega,p.delivery_status,p.endereco,p.criado_em,
           (SELECT a.status FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS pagamento_status,
           (SELECT a.metodo FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS metodo,
           NULL AS ticket_url,
