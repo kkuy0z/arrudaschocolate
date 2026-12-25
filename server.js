@@ -24,7 +24,9 @@ app.use((req, res, next) => {
   res.setHeader("X-Request-Id", requestId);
   res.on("finish", () => {
     const durationMs = Number(process.hrtime.bigint() - startedAt) / 1e6;
-    console.log(JSON.stringify({ level: "info", event: "http_request", requestId, method: req.method, path: req.path, status: res.statusCode, durationMs: Math.round(durationMs * 100) / 100 }));
+    if (durationMs >= 500 || res.statusCode >= 500) {
+      console.log(JSON.stringify({ level: res.statusCode >= 500 ? "warn" : "info", event: "slow_http_request", requestId, method: req.method, path: req.path, status: res.statusCode, durationMs: Math.round(durationMs * 100) / 100 }));
+    }
   });
   next();
 });
@@ -47,8 +49,11 @@ const pool = mysql.createPool({
   password: process.env.DB_PASSWORD || "",
   database: process.env.DB_NAME || "arrudas_chocolates",
   waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
+  connectionLimit: Math.max(2, Math.min(4, Number(process.env.DB_POOL_LIMIT || 3))),
+  maxIdle: 2,
+  idleTimeout: 60000,
+  connectTimeout: 8000,
+  queueLimit: 20,
   charset: "utf8mb4",
   ssl: process.env.DB_SSL === "true"
     ? { minVersion: "TLSv1.2" }
@@ -115,7 +120,14 @@ app.use(
   }),
 );
 
-app.use(express.json({ limit: "10mb", verify: (req, _res, buffer) => { req.rawBody = Buffer.from(buffer); } }));
+app.use(express.json({
+  limit: "10mb",
+  // Atribui o buffer já recebido pelo body-parser sem duplicá-lo na RAM.
+  // A assinatura HMAC dos webhooks usa estes bytes exatamente como chegaram.
+  verify: (req, _res, buffer) => {
+    if (req.path.startsWith("/api/webhooks/") || req.path.startsWith("/api/channels/")) req.rawBody = buffer;
+  },
+}));
 // Pedidos, pagamentos e sessões são sempre dinâmicos: bloquear cache em qualquer camada.
 app.use((req, res, next) => {
   if (req.path.startsWith("/api/")) {
