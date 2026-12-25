@@ -406,3 +406,90 @@ html, body { background: #faf6f2; }
     background-position: 58% center;
   }
 }
+
+/* Checkout: centralização única, sem os overrides antigos de fullscreen/mobile. */
+#storefrontModal[hidden]{display:none!important;pointer-events:none!important}
+#storefrontModal:not([hidden]){
+  position:fixed!important;
+  inset:0!important;
+  z-index:120!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  width:auto!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:
+    max(16px,env(safe-area-inset-top,0px))
+    max(16px,env(safe-area-inset-right,0px))
+    max(16px,env(safe-area-inset-bottom,0px))
+    max(16px,env(safe-area-inset-left,0px))!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  background:rgba(25,16,11,.68)!important;
+  -webkit-overflow-scrolling:touch;
+}
+#storefrontModal:not([hidden])>.storefront-dialog{
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  flex:0 1 auto!important;
+  width:min(100%,540px)!important;
+  min-width:0!important;
+  height:auto!important;
+  max-height:calc(100dvh - 32px)!important;
+  max-height:calc(100svh - 32px)!important;
+  max-height:calc(100vh - 32px)!important;
+  max-height:calc(100dvh - 32px)!important;
+  margin:0 auto!important;
+  padding:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  border:1px solid var(--line)!important;
+  border-radius:20px!important;
+}
+#storefrontModal .sf-checkout-header,
+#storefrontModal .sf-checkout-footer{
+  position:relative!important;
+  flex:0 0 auto!important;
+}
+#storefrontModal .sf-checkout-scroll{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+#storefrontModal .sf-checkout-header{
+  padding-top:calc(16px + env(safe-area-inset-top,0px));
+}
+#storefrontModal .sf-checkout-footer{
+  padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
+}
+@media(max-width:650px){
+  #storefrontModal:not([hidden]){padding:16px!important}
+  #storefrontModal:not([hidden])>.storefront-dialog{
+    width:min(100%,540px)!important;
+    max-height:calc(100dvh - 32px)!important;
+    max-height:calc(100svh - 32px)!important;
+    border-radius:18px!important;
+  }
+  #storefrontModal .sf-checkout-header{padding:14px 16px 12px}
+  #storefrontModal .sf-checkout-scroll{padding:8px 16px 16px}
+  #storefrontModal .sf-checkout-footer{padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:380px){
+  #storefrontModal .sf-checkout-header{padding-inline:13px}
+  #storefrontModal .sf-checkout-scroll{padding-inline:13px}
+  #storefrontModal .sf-checkout-footer{padding-inline:13px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  #storefrontModal:not([hidden]){align-items:center!important}
+  #storefrontModal:not([hidden])>.storefront-dialog{max-height:calc(100dvh - 24px)!important}
+}
