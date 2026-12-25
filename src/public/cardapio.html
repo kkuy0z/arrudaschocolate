@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#faf6f2"><style>html,body{background:#faf6f2}body{margin:0;background-color:#faf6f2;color:#23140d} .sf-status-separation{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin-top:10px;padding:10px 0;border-top:1px solid #eadfd7}.sf-status-separation strong{font-size:12px}.sf-status-separation span{font-size:12px;font-weight:800}.sf-status-separation small{grid-column:1/-1;color:#89776c;font-size:11px}</style><meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="icon" type="image/svg+xml" href="/inicio/favicon.svg"><link rel="apple-touch-icon" href="/assets/logo.jpg">
-  <link rel="preload" as="image" href="/assets/logo.jpg">
+    <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="icon" type="image/svg+xml" href="/inicio/favicon.svg?v=20261225-orders-live-1"><link rel="apple-touch-icon" href="/assets/logo.jpg?v=20261225-orders-live-1">
+  <link rel="preload" as="image" href="/assets/logo.jpg?v=20261225-orders-live-1">
   <link rel="canonical" href="https://arrudaschocolates.com.br/cardapio.html">
   <meta property="og:url" content="https://arrudaschocolates.com.br/cardapio.html">
   <meta name="description" content="Veja o cardápio da Arruda’s Chocolates: chocolates, doces e sobremesas artesanais em São Bernardo do Campo, SP. Faça seu pedido online.">
@@ -21,7 +21,7 @@
   <meta name="twitter:image" content="https://arrudaschocolates.com.br/assets/destaques/destaque-3.jpg">
 
   <title>Cardápio de Chocolates e Doces Artesanais | Arruda’s Chocolates</title>
-  <link rel="stylesheet" href="/performance.css?v=20261224-ux-1">
+  <link rel="stylesheet" href="/performance.css?v=20261225-orders-live-1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap">
@@ -301,7 +301,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
 <body>
   <a class="skip-link" href="#catalogo">Pular para o conteúdo</a>
   <header class="site-header">
-    <a class="brand" href="/inicio/" aria-label="Arruda's Chocolates — início"><img class="brand-mark" src="/assets/logo.jpg" alt=""><span><span class="brand-name">Arruda's</span> Chocolates</span></a>
+    <a class="brand" href="/inicio/" aria-label="Arruda's Chocolates — início"><img class="brand-mark" src="/assets/logo.jpg?v=20261225-orders-live-1" alt=""><span><span class="brand-name">Arruda's</span> Chocolates</span></a>
     <nav class="header-nav" id="header-navigation" aria-label="Navegação principal"><a href="/inicio/">Início</a><a href="#catalogo">Cardápio</a><a href="/inicio/#contato">Contato</a><a href="/minha-conta.html">Minha conta</a></nav>
     <div class="header-actions">
       <input class="header-search" id="search" type="search" placeholder="Buscar um sabor..." aria-label="Buscar produtos">
@@ -743,7 +743,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
         const unitPrice=cartUnitPrice(item);
         const subtotal = cartItemSubtotal(item);
         const discounted=unitPrice<Number(item.price);
-        return '<article class="cart-item"><img src="'+(item.image?esc(item.image):'/assets/logo.jpg')+'" alt="'+esc(item.displayName||item.name)+'" loading="lazy" decoding="async"><div class="cart-item-content"><h4>'+esc(item.displayName||item.name)+'</h4><div class="cart-item-price">'+money(unitPrice)+(item.unitario?' / unidade':'')+(discounted?'<small>Desconto por quantidade aplicado</small>':'')+'</div>'+(item.quantity>1?'<div class="cart-item-subtotal">Subtotal · '+money(subtotal)+'</div>':'')+'<div class="quantity"><button type="button" data-quantity="'+esc(item.cartKey||String(item.id))+'" data-delta="-1" aria-label="Diminuir quantidade">−</button><span>'+item.quantity+'</span><button type="button" data-quantity="'+esc(item.cartKey||String(item.id))+'" data-delta="1" aria-label="Aumentar quantidade">+</button></div></div><button class="remove-item" type="button" data-remove="'+esc(item.cartKey||String(item.id))+'">Remover</button></article>';
+        return '<article class="cart-item"><img src="'+(item.image?esc(item.image):'/assets/logo.jpg?v=20261225-orders-live-1')+'" alt="'+esc(item.displayName||item.name)+'" loading="lazy" decoding="async"><div class="cart-item-content"><h4>'+esc(item.displayName||item.name)+'</h4><div class="cart-item-price">'+money(unitPrice)+(item.unitario?' / unidade':'')+(discounted?'<small>Desconto por quantidade aplicado</small>':'')+'</div>'+(item.quantity>1?'<div class="cart-item-subtotal">Subtotal · '+money(subtotal)+'</div>':'')+'<div class="quantity"><button type="button" data-quantity="'+esc(item.cartKey||String(item.id))+'" data-delta="-1" aria-label="Diminuir quantidade">−</button><span>'+item.quantity+'</span><button type="button" data-quantity="'+esc(item.cartKey||String(item.id))+'" data-delta="1" aria-label="Aumentar quantidade">+</button></div></div><button class="remove-item" type="button" data-remove="'+esc(item.cartKey||String(item.id))+'">Remover</button></article>';
       }).join("") : '<div class="cart-empty"><strong>Sua sacola está vazia</strong>Adicione seus favoritos para montar seu pedido.</div>';
       syncMobileBagBar();
     }
@@ -772,7 +772,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       }catch(error){if(popup)popup.close();showToast(error.message||"Falha ao abrir o aplicativo.");}
     }
 
-    let storefrontCustomer=null,activeStorefrontEvents=null,activeStorefrontVisibilityHandler=null;let activeDeliveryPollTimer=null;
+    let storefrontCustomer=null,activeStorefrontEvents=null,activeStorefrontVisibilityHandler=null,storefrontOrderSocket=null;let activeDeliveryPollTimer=null;
     const storefrontModal=()=>$("storefrontModal");
     let storefrontOpener=null;
     function storefrontShow(html){
@@ -786,6 +786,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       const modal=storefrontModal();modal.hidden=true;modal.replaceChildren();syncBodyLock();
       if(activeStorefrontEvents){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
       if(activeDeliveryPollTimer){window.clearInterval(activeDeliveryPollTimer);activeDeliveryPollTimer=null;}
+      if(storefrontOrderSocket){const socket=storefrontOrderSocket;storefrontOrderSocket=null;if(socket.readyState<WebSocket.CLOSING)socket.close();}
       if(activeStorefrontVisibilityHandler){document.removeEventListener("visibilitychange",activeStorefrontVisibilityHandler);activeStorefrontVisibilityHandler=null;}
 if(storefrontOpener?.isConnected)storefrontOpener.focus();
       storefrontOpener=null;
@@ -961,10 +962,15 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       let pollInFlight=false;
       let countdownTimer=null;
       let visibilityHandler=null;
+      const startFallbackPolling=()=>{
+        if(activeStorefrontEvents||storefrontModal().hidden)return;
+        activeStorefrontEvents=window.setInterval(()=>{if(!document.hidden){checkPayment(false);refreshDeliveryPanel();}},8000);
+      };
       const stopPolling=()=>{
         if(activeStorefrontEvents){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
         if(visibilityHandler){document.removeEventListener("visibilitychange",visibilityHandler);visibilityHandler=null;}
         activeStorefrontVisibilityHandler=null;
+        if(storefrontOrderSocket){const socket=storefrontOrderSocket;storefrontOrderSocket=null;if(socket.readyState<WebSocket.CLOSING)socket.close();}
       };
       const refreshDeliveryPanel=async()=>{
         const panel=$("sfDeliveryPanel");
@@ -1054,6 +1060,31 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
           if(manual&&refresh&&refresh.isConnected){refresh.disabled=false;refresh.textContent="Atualizar agora";}
         }
       };
+      const connectOrderRealtime=()=>{
+        if(!window.WebSocket){startFallbackPolling();return;}
+        if(storefrontOrderSocket&&[WebSocket.CONNECTING,WebSocket.OPEN].includes(storefrontOrderSocket.readyState))return;
+        const scheme=location.protocol==="https:"?"wss:":"ws:";
+        const socket=new WebSocket(scheme+"//"+location.host+"/ws");
+        storefrontOrderSocket=socket;
+        socket.addEventListener("open",()=>{
+          if(storefrontOrderSocket!==socket)return;
+          if(activeStorefrontEvents){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
+          checkPayment(false);
+          refreshDeliveryPanel();
+        });
+        socket.addEventListener("message",event=>{
+          let message;try{message=JSON.parse(event.data)}catch{return;}
+          if(!["order:updated","order:created","payment:confirmed"].includes(message.type))return;
+          if(message.order?.codigo!==order.codigo)return;
+          checkPayment(false);
+          refreshDeliveryPanel();
+        });
+        socket.addEventListener("close",()=>{
+          if(storefrontOrderSocket===socket)storefrontOrderSocket=null;
+          if(!storefrontModal().hidden)startFallbackPolling();
+        });
+        socket.addEventListener("error",()=>socket.close());
+      };
       $("sfRefreshPayment")?.addEventListener("click",()=>checkPayment(true));
       updateCountdown();
       if(expiryTime){
@@ -1068,7 +1099,8 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         activeStorefrontVisibilityHandler=visibilityHandler;
         document.addEventListener("visibilitychange",visibilityHandler);
         checkPayment(false);
-        activeStorefrontEvents=window.setInterval(()=>checkPayment(false),4000);
+        connectOrderRealtime();
+        startFallbackPolling();
         refreshDeliveryPanel();
         if(activeDeliveryPollTimer)window.clearInterval(activeDeliveryPollTimer);
         activeDeliveryPollTimer=window.setInterval(()=>{if(!document.hidden)refreshDeliveryPanel();},8000);
@@ -1238,10 +1270,10 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       if(params.get("checkout")==="1"){const fromLogin=params.get("from")==="login";history.replaceState({},document.title,location.pathname+(fromLogin?"?from=login":""));checkout();}
     });
   </script>
-<script src="/legal.js" defer></script>
-<script src="/storefront-session.js?v=20261224-session-unified-2" defer></script>
-  <link rel="stylesheet" href="/responsive.css?v=20261223-a11y-2">
-  <link rel="stylesheet" href="/cardapio-responsive.css?v=20261224-scroll-compositor-1">
+<script src="/legal.js?v=20261225-orders-live-1" defer></script>
+<script src="/storefront-session.js?v=20261225-orders-live-1" defer></script>
+  <link rel="stylesheet" href="/responsive.css?v=20261225-orders-live-1">
+  <link rel="stylesheet" href="/cardapio-responsive.css?v=20261225-orders-live-1">
 
 <style>
 /* Drawer de compra abaixo do header fixo, sem conteúdo escondido sob a navegação. */
