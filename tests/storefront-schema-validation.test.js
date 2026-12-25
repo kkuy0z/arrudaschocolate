@@ -38,7 +38,7 @@ test("falha com mensagem explícita quando faltam tabelas", async () => {
       ["storefront_auth_codes", "storefront_customer_sessions"],
       "autenticação",
     ),
-    /faltam as tabelas storefront_customer_sessions.*Aplique previamente.*Nenhuma alteração/s,
+    /faltam as tabelas storefront_customer_sessions.*Aplique previamente.*não executa CREATE/s,
   );
 });
 
