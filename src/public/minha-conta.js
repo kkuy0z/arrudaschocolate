@@ -153,7 +153,7 @@
   async function openOrder(code){
     if(paymentStatusPollTimer){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
     setSection("tracking");
-    $("trackingContent").innerHTML='<p class="empty-state">Carregando detalhes do pedido…</p>';
+    $("trackingContent").innerHTML='<div class="ac-skeleton-detail" aria-hidden="true"><div class="ac-skeleton ac-skeleton-line" style="width:38%;height:18px"></div><div class="ac-skeleton ac-skeleton-line" style="width:72%"></div><div class="ac-skeleton ac-skeleton-line" style="width:54%"></div><div class="ac-skeleton ac-skeleton-panel"><div class="ac-skeleton ac-skeleton-line" style="width:46%"></div><div class="ac-skeleton ac-skeleton-line" style="width:88%"></div><div class="ac-skeleton ac-skeleton-line" style="width:68%"></div></div><div class="ac-skeleton ac-skeleton-line" style="width:92%"></div></div>';
     try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};await refreshDeliveryStatus(state.selectedOrder);renderTracking(state.selectedOrder);startPaymentStatusPolling(code);}
     catch(error){$("trackingContent").replaceChildren(safeText("p",error.message,"empty-state"));}
   }
