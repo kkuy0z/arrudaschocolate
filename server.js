@@ -97,6 +97,23 @@ app.use(
 );
 
 app.use(express.json({ limit: "10mb", verify: (req, _res, buffer) => { req.rawBody = Buffer.from(buffer); } }));
+// Pedidos, pagamentos e sessões são sempre dinâmicos: bloquear cache em qualquer camada.
+app.use((req, res, next) => {
+  if (req.path.startsWith("/api/")) {
+    const originalSetHeader = res.setHeader.bind(res);
+    res.setHeader = (name, value) => {
+      if (String(name).toLowerCase() === "cache-control") {
+        value = "no-store, no-cache, must-revalidate, proxy-revalidate";
+      }
+      return originalSetHeader(name, value);
+    };
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+    res.setHeader("Surrogate-Control", "no-store");
+  }
+  next();
+});
 // Recursos com query de versão podem ser armazenados por longo prazo.
 // HTML e arquivos sem versão continuam revalidáveis para evitar conteúdo obsoleto.
 app.use((req, res, next) => {
