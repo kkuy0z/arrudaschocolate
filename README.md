@@ -97,7 +97,7 @@ O fluxo de integração usa somente `PAYMENT_MODE=mock`, sem chamadas ao Mercado
 O teste precisa de um token de cliente e um token administrativo de staging, além de ao menos um produto disponível:
 
 ```bash
-set INTEGRATION_BASE_URL=https://seu-staging.onrender.com
+set INTEGRATION_BASE_URL=https://seu-staging.exemplo.com
 set INTEGRATION_CUSTOMER_TOKEN=token-de-cliente-staging
 set INTEGRATION_ADMIN_TOKEN=token-admin-staging
 npm run test:integration
