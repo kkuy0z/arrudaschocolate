@@ -55,10 +55,27 @@ const pool = mysql.createPool({
     : undefined,
 });
 
-const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173")
-  .split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+const normalizeOrigin = (value) => {
+  try {
+    return new URL(String(value || "").trim()).origin;
+  } catch {
+    return "";
+  }
+};
+const allowedOrigins = new Set([
+  ...String(process.env.CORS_ORIGIN || "")
+    .split(",")
+    .map(normalizeOrigin)
+    .filter(Boolean),
+  "https://www.arrudaschocolates.com.br",
+  "https://arrudaschocolates.com.br",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+  "http://localhost:3001",
+  "http://127.0.0.1:3001",
+]);
 
 app.use(
   helmet({
@@ -84,13 +101,15 @@ app.use(
         return callback(null, true);
       }
 
-      const allowedOriginsLocal = ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:3001", "http://127.0.0.1:3001", ...allowedOrigins];
-
-      if (allowedOriginsLocal.includes(origin)) {
+      const normalizedOrigin = normalizeOrigin(origin);
+      if (normalizedOrigin && allowedOrigins.has(normalizedOrigin)) {
         return callback(null, true);
       }
 
-      return callback(new Error("Origem não autorizada pelo CORS."));
+      return callback(Object.assign(
+        new Error("Origem não autorizada pelo CORS."),
+        { status: 403, code: "CORS_ORIGIN_DENIED" },
+      ));
     },
     credentials: true,
   }),
@@ -250,6 +269,7 @@ app.post("/api/admin/login", loginLimiter, async (req, res, next) => {
       administrador: { id: admin.id, nome: admin.nome, email: admin.email },
     });
   } catch (error) {
+    error.operation = "admin_login";
     next(error);
   }
 });
@@ -515,6 +535,9 @@ app.use((error, req, res, _next) => {
     path: req.path,
     status,
     code: error.code || "UNHANDLED_ERROR",
+    operation: error.operation || null,
+    errno: error.errno || null,
+    sqlState: error.sqlState || null,
     name: error.name || "Error",
     message: String(error.message || "Erro sem mensagem").slice(0, 500),
     stack: String(error.stack || "").slice(0, 4000),
