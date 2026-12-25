@@ -254,7 +254,7 @@
     host.append(timeline);
     const details=safeText("div","","order-details"),products=safeText("div","","detail-products");
     products.append(safeText("strong","Produtos"));
-    if(order.itens.length){order.itens.forEach(item=>{const line=safeText("div"),name=safeText("span",(item.quantidade||1)+"× "+item.nome),price=safeText("strong",money(item.total));line.append(name,price);products.append(line);});}
+    if(order.itens.length){order.itens.forEach(item=>{const line=safeText("div"),rawQuantity=Number(item.quantidade??1),quantity=Number.isFinite(rawQuantity)?String(rawQuantity):"1",name=safeText("span",quantity+"× "+item.nome),price=safeText("strong",money(item.total));line.append(name,price);products.append(line);});}
     else products.append(safeText("p","Os itens deste pedido não estão disponíveis para consulta.","muted"));
     details.append(products);
     [["Subtotal",money(order.subtotal)],["Taxa de entrega",money(order.taxa_entrega)],...(Number(order.fee_amount)>0?[["Taxa de parcelamento",money(order.fee_amount)]]:[]),...(Number(order.installments)>1?[["Parcelas",Number(order.installments)+"x"]]:[]),["Valor total",money(order.total)],["Pagamento",normalize(order.metodo)==="pix"?"Pix Nubank PJ":statusLabel(order.metodo||"Não informado")],["Situação do pagamento",isPaymentConfirmed(order)?"Confirmado":statusLabel(order.pagamento_status||"Pendente")]].forEach(([k,v])=>{const line=safeText("div","","detail-line "+(k==="Valor total"?"detail-line-total":""));line.append(safeText("span",k),safeText("strong",v));details.append(line);});
