@@ -6,8 +6,7 @@ const pendingUpdates=new Set();
 const statuses=[
  {id:'em_preparo',label:'Em preparo'},
  {id:'pronto',label:'Pronto'},
- {id:'saiu_para_entrega',label:'Saiu para entrega'},
- {id:'entregue',label:'Entregue'}
+ {id:'saiu_para_entrega',label:'Saiu para entrega'}
 ];
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const money=value=>Number(value||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -33,7 +32,7 @@ function orderHtml(order){
  const customerPhone=whatsapp?'<a class="phone" href="'+whatsapp+'" target="_blank" rel="noopener noreferrer">'+esc(order.cliente_telefone||'Abrir WhatsApp')+' · WhatsApp</a>':'<span class="item-meta">Telefone não informado</span>';
  const terminal=['entregue','cancelado'].includes(status),busy=pendingUpdates.has(String(order.id));
  const actions=order.delivery_status==='delivery_issue'
-  ?'<button class="status-button" type="button" data-delivery-action="resume_delivery">Retomar entrega</button><button class="status-button" type="button" data-delivery-action="mark_delivered">Marcar como entregue</button><button class="status-button" type="button" data-delivery-action="manual_resolution">Resolução manual</button>'
+  ?'<button class="status-button" type="button" data-delivery-action="resume_delivery">Retomar entrega</button><button class="status-button" type="button" data-delivery-action="manual_resolution">Resolução manual</button>'
   :statuses.map(s=>'<button class="status-button'+(status===s.id?' is-current':'')+'" type="button" data-next-status="'+s.id+'" aria-pressed="'+String(status===s.id)+'" '+(status===s.id||busy||terminal?'disabled':'')+'>'+s.label+'</button>').join('');
  return '<article class="order" data-order-id="'+esc(order.id)+'">'+
  '<div class="order-head"><div><div class="code">'+esc(order.codigo)+'</div><div class="date">'+date(order.criado_em)+'</div></div><div class="total">'+money(order.total)+'</div></div>'+
@@ -101,7 +100,7 @@ function connectOrderRealtime(){
 async function resolveDeliveryIssue(button){
  const card=button.closest('[data-order-id]'),id=card?.dataset.orderId,action=button.dataset.deliveryAction;if(!id||!action||button.disabled)return;
  let note='';if(action==='manual_resolution'){note=window.prompt('Descreva a resolução manual (obrigatório):')||'';if(!note.trim())return;}
- if(action==='mark_delivered'&&!window.confirm('Confirmar que o pedido foi entregue após contato com o cliente?'))return;
+ if(action==='mark_delivered')return;
  const group=[...card.querySelectorAll('[data-delivery-action]')];group.forEach(item=>item.disabled=true);
  const feedback=card.querySelector('.feedback');if(feedback)feedback.textContent='Salvando resolução…';
  try{await api('/api/admin/orders/'+encodeURIComponent(id)+'/delivery-issue',{method:'PATCH',body:JSON.stringify({action,note})});await load();}
