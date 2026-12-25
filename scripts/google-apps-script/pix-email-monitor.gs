@@ -409,9 +409,10 @@ function hasTrustedAuthentication(header) {
     if (!/^dkim=pass\b/.test(segment)) return false;
     const headerD = segment.match(/\bheader\.d\s*=\s*("[^"]+"|'[^']+'|[^\s;]+)/);
     const headerI = segment.match(/\bheader\.i\s*=\s*("[^"]+"|'[^']+'|[^\s;]+)/);
-    return [headerD && headerD[1], headerI && headerI[1]]
-      .filter(Boolean)
-      .some(identity => isNubankAlignedDomain_(identity));
+    // DMARC alinha pelo d= da assinatura. Só usa i= como fallback quando
+    // o Gmail não fornece header.d no resultado (compatibilidade legada).
+    const signingIdentity = headerD ? headerD[1] : (headerI && headerI[1]);
+    return Boolean(signingIdentity && isNubankAlignedDomain_(signingIdentity));
   });
 
   const spfTrusted = segments.some(segment => {
