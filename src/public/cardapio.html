@@ -772,7 +772,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       }catch(error){if(popup)popup.close();showToast(error.message||"Falha ao abrir o aplicativo.");}
     }
 
-    let storefrontCustomer=null,activeStorefrontEvents=null,activeStorefrontVisibilityHandler=null,storefrontOrderSocket=null;let activeDeliveryPollTimer=null,activeStorefrontConfirmationTimer=null;
+    let storefrontCustomer=null,activeStorefrontEvents=null,activeStorefrontVisibilityHandler=null,storefrontOrderSocket=null;let activeDeliveryPollTimer=null,activeStorefrontConfirmationTimer=null,activeStorefrontCountdownTimer=null;
     const storefrontModal=()=>$("storefrontModal");
     let storefrontOpener=null;
     function storefrontShow(html){
@@ -785,6 +785,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     function storefrontClose(){
       const modal=storefrontModal();modal.hidden=true;modal.replaceChildren();syncBodyLock();
       if(activeStorefrontConfirmationTimer){window.clearTimeout(activeStorefrontConfirmationTimer);activeStorefrontConfirmationTimer=null;}
+      if(activeStorefrontCountdownTimer){window.clearInterval(activeStorefrontCountdownTimer);activeStorefrontCountdownTimer=null;}
       if(activeStorefrontEvents){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
       if(activeDeliveryPollTimer){window.clearInterval(activeDeliveryPollTimer);activeDeliveryPollTimer=null;}
       if(storefrontOrderSocket){const socket=storefrontOrderSocket;storefrontOrderSocket=null;if(socket.readyState<WebSocket.CLOSING)socket.close();}
@@ -1045,6 +1046,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         const refresh=$("sfRefreshPayment");if(refresh)refresh.hidden=true;
         stopPolling();
         if(countdownTimer)window.clearInterval(countdownTimer);
+        activeStorefrontCountdownTimer=null;
         if(activeStorefrontConfirmationTimer)window.clearTimeout(activeStorefrontConfirmationTimer);
         activeStorefrontConfirmationTimer=window.setTimeout(()=>{
           activeStorefrontConfirmationTimer=null;
@@ -1115,9 +1117,10 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       updateCountdown();
       if(expiryTime){
         countdownTimer=window.setInterval(updateCountdown,1000);
+        activeStorefrontCountdownTimer=countdownTimer;
       }
       if(order.codigo){
-        if(activeStorefrontEvents)window.clearInterval(activeStorefrontEvents);
+        if(activeStorefrontEvents){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
         visibilityHandler=()=>{
           if(document.hidden)return;
           checkPayment(false);
