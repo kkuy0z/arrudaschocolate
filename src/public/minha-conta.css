@@ -413,3 +413,11 @@ body.payment-modal-open{overflow:hidden}
   .payment-right{column-gap:10px;row-gap:8px}
   .payment-right>.inline-action{white-space:normal;overflow-wrap:anywhere}
 }
+
+
+/* Linha do tempo financeira: pendência e confirmação são etapas independentes. */
+#trackingContent .track-payment-step .track-dot{border:1px solid rgba(94,139,126,.35);}
+#trackingContent .track-payment-step.done .track-dot{background:#5e8b7e;color:#fff;border-color:#5e8b7e;}
+#trackingContent .track-payment-step.current .track-dot{background:#23140d;color:#fff;border-color:#23140d;box-shadow:0 0 0 4px rgba(35,20,13,.09);}
+#trackingContent .track-step:not(.done):not(.current) .track-copy strong{color:#93877e;font-weight:600;}
+#trackingContent .track-step:not(.done):not(.current) .track-copy small{color:#a49a91;}
