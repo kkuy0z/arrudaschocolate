@@ -114,10 +114,10 @@ function createNewOrderNotifier(options = {}) {
     });
     const responseBody = await response.text().catch(() => "");
     if (!response.ok) {
-      throw new Error("WhatsApp webhook HTTP " + response.status + ": " + responseBody.replaceAll("\\r", " ").replaceAll("\\n", " ").slice(0, 180));
+      throw new Error("WhatsApp webhook HTTP " + response.status + ": " + responseBody.replaceAll(String.fromCharCode(13), " ").replaceAll(String.fromCharCode(10), " ").slice(0, 180));
     }
     let providerMessageId = "";
-    try { providerMessageId = String(JSON.parse(responseBody).messageId || JSON.parse(responseBody).id || "").slice(0, 80); } catch {}
+    try { const providerResponse = JSON.parse(responseBody); providerMessageId = String(providerResponse.messageId || providerResponse.id || "").slice(0, 80); } catch {}
     logger.info("[NewOrder] whatsapp_sent order=" + order.orderCode + " to=" + DEFAULT_WHATSAPP + " http_status=" + response.status + (providerMessageId ? " provider_message_id=" + providerMessageId : ""));
     return { sent: true, status: response.status, providerMessageId };
   }
