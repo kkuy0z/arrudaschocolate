@@ -1080,8 +1080,8 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
           refreshDeliveryPanel();
         });
         socket.addEventListener("close",()=>{
-          if(storefrontOrderSocket===socket)storefrontOrderSocket=null;
-          if(!storefrontModal().hidden)startFallbackPolling();
+          const wasActive=storefrontOrderSocket===socket;
+          if(wasActive){storefrontOrderSocket=null;if(!storefrontModal().hidden)startFallbackPolling();}
         });
         socket.addEventListener("error",()=>socket.close());
       };
