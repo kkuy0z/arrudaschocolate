@@ -31,7 +31,7 @@ test("notifica apenas uma vez por pedido mesmo com chamadas simultâneas", async
     fetchImpl: async (url) => {
       if (url === "https://api.resend.com/emails") emailCalls += 1;
       else whatsappCalls += 1;
-      return { ok: true, status: 200, json: async () => ({ id: "test" }) };
+      return { ok: true, status: 200, json: async () => ({ id: "test" }), text: async () => "" };
     },
   });
 
@@ -55,7 +55,7 @@ test("falha de provedor não rejeita notificação nem impede o outro canal", as
         emailCalls += 1;
         throw new Error("Resend indisponível");
       }
-      return { ok: true, status: 200, json: async () => ({}) };
+      return { ok: true, status: 200, json: async () => ({}), text: async () => "" };
     },
   });
 
@@ -63,4 +63,25 @@ test("falha de provedor não rejeita notificação nem impede o outro canal", as
   assert.equal(emailCalls, 1);
   assert.deepEqual(result.channels, ["rejected", "fulfilled"]);
   assert.equal(errors.length, 1);
+});
+
+test("habilita WhatsApp automaticamente quando o webhook está configurado e envia chave idempotente", async () => {
+  let capturedHeaders = null;
+  const notifier = createNewOrderNotifier({
+    env: {
+      RESEND_API_KEY: "test-key",
+      NEW_ORDER_WHATSAPP_WEBHOOK_URL: "https://example.test/whatsapp",
+    },
+    logger: { info() {}, warn() {}, error() {} },
+    fetchImpl: async (url, options) => {
+      if (url === "https://api.resend.com/emails") {
+        return { ok: true, status: 200, json: async () => ({ id: "email-test" }) };
+      }
+      capturedHeaders = options.headers;
+      return { ok: true, status: 202, text: async () => JSON.stringify({ messageId: "wa-test" }) };
+    },
+  });
+
+  await notifier.notify(sampleOrder());
+  assert.equal(capturedHeaders["Idempotency-Key"], "arruda-new-order-123");
 });

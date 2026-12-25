@@ -28,7 +28,7 @@
       const controller=new AbortController();
       const timeout=window.setTimeout(()=>controller.abort(),12000);
       try{
-        const response=await fetch(url,{...options,credentials:"same-origin",signal:options.signal||controller.signal,headers:{...authHeaders(),...(options.headers||{})}});
+        const response=await fetch(url,{...options,cache:method==="GET"?"no-store":options.cache,credentials:"same-origin",signal:options.signal||controller.signal,headers:{...authHeaders(),...(options.headers||{})}});
         if(method==="GET"&&response.status>=500)throw new Error("Servidor temporariamente indisponível.");
         return response;
       }finally{window.clearTimeout(timeout);}
@@ -207,15 +207,19 @@
     if(order.itens.length){order.itens.forEach(item=>{const line=safeText("div"),name=safeText("span",(item.quantidade||1)+"× "+item.nome),price=safeText("strong",money(item.total));line.append(name,price);products.append(line);});}
     else products.append(safeText("p","Os itens deste pedido não estão disponíveis para consulta.","muted"));
     details.append(products);
-    [["Subtotal",money(order.subtotal)],["Taxa de entrega",money(order.taxa_entrega)],...(Number(order.fee_amount)>0?[["Taxa de parcelamento",money(order.fee_amount)]]:[]),...(Number(order.installments)>1?[["Parcelas",Number(order.installments)+"x"]]:[]),["Valor total",money(order.total)],["Pagamento",statusLabel(order.metodo||"Não informado")],["Situação do pagamento",statusLabel(order.pagamento_status||"Pendente")]].forEach(([k,v])=>{const line=safeText("div","","detail-line "+(k==="Valor total"?"detail-line-total":""));line.append(safeText("span",k),safeText("strong",v));details.append(line);});
+    [["Subtotal",money(order.subtotal)],["Taxa de entrega",money(order.taxa_entrega)],...(Number(order.fee_amount)>0?[["Taxa de parcelamento",money(order.fee_amount)]]:[]),...(Number(order.installments)>1?[["Parcelas",Number(order.installments)+"x"]]:[]),["Valor total",money(order.total)],["Pagamento",normalize(order.metodo)==="pix"?"Pix Nubank PJ":statusLabel(order.metodo||"Não informado")],["Situação do pagamento",isPaymentConfirmed(order)?"Confirmado":statusLabel(order.pagamento_status||"Pendente")]].forEach(([k,v])=>{const line=safeText("div","","detail-line "+(k==="Valor total"?"detail-line-total":""));line.append(safeText("span",k),safeText("strong",v));details.append(line);});
     host.append(details);
     if(order.ticket_url){const link=safeText("a","Visualizar comprovante / pagamento →","inline-action track-receipt-link");link.href=order.ticket_url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);}
     const paymentStatus=normalize(order.pagamento_status);
     const isPaid=isPaymentConfirmed(order);
     const paymentNotice=safeText("section","","order-pix-payment");
     paymentNotice.setAttribute("role","status");paymentNotice.setAttribute("aria-live","polite");
-    if(isPaid){paymentNotice.append(safeText("strong","Pix efetuado — pagamento confirmado!"),safeText("p","Recebemos a confirmação do seu Pix. Acompanhe abaixo o andamento da preparação e da entrega.","muted"));host.append(paymentNotice);}
-    else if(order.metodo==="pix"&&paymentStatus==="pending"){paymentNotice.append(safeText("strong","Pix aguardando confirmação"),safeText("p","Assim que o recebimento for identificado, esta página será atualizada automaticamente.","muted"));host.append(paymentNotice);}
+    paymentNotice.append(
+      safeText("strong","Financeiro · "+(isPaid?"Confirmado":"Pendente")),
+      safeText("p","Método: "+(normalize(order.metodo)==="pix"?"Pix Nubank PJ":statusLabel(order.metodo||"Não informado")),"muted"),
+      safeText("p",isPaid?"Pix efetuado — pagamento confirmado!":"Aguardando confirmação do recebimento do Pix.","muted")
+    );
+    host.append(paymentNotice);
     if(order.metodo==="pix"&&order.qr_code&&!isPaid&&paymentStatus==="pending"){
       const pixBox=safeText("section","","order-pix-payment");pixBox.style.cssText="box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden";
       const expiryValue=order.pix_expires_at||order.expires_at;
