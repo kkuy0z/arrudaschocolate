@@ -149,7 +149,7 @@
     const head=safeText("div","","track-head"),headText=safeText("div","","track-head-main"),h=safeText("h3","Pedido "+order.codigo),sub=safeText("p",date(order.criado_em)+" · "+statusLabel(operationalStatus),"muted"),headBadge=safeText("span",statusLabel(operationalStatus),"status-chip track-status-chip "+statusClass(operationalStatus));
     headText.append(h,sub);head.append(headText,headBadge);host.append(head);
     if(order.tipo_entrega==="entrega"){
-      const deliveryState=String(order.delivery_status||"");
+      const deliveryState=String(order.delivery_status||((order.fulfillment_status==="saiu_para_entrega"||order.status==="saiu_entrega")?"out_for_delivery":""));
       const panel=safeText("section","","delivery-confirmation-panel");
       panel.style.cssText="margin:16px 0;padding:16px;border:1px solid #eadfd7;border-radius:12px;background:#faf6f2;color:#23140d;overflow-wrap:anywhere";
       if(deliveryState==="out_for_delivery"){
