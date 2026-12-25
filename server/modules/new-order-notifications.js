@@ -71,13 +71,16 @@ function createNewOrderNotifier(options = {}) {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error("Resend HTTP " + response.status + ": " + String(result.message || "falha no envio").slice(0, 180));
-    logger.info("[NewOrder] email_sent order=" + order.orderCode);
-    return { sent: true };
+    logger.info("[NewOrder] email_sent order=" + order.orderCode + " provider=resend http_status=" + response.status);
+    return { sent: true, status: response.status };
   }
 
   async function sendWhatsApp(order, message) {
-    const enabled = String(env.NEW_ORDER_WHATSAPP_ENABLED || "false").toLowerCase() === "true";
     const webhookUrl = String(env.NEW_ORDER_WHATSAPP_WEBHOOK_URL || "").trim();
+    const configuredEnabled = env.NEW_ORDER_WHATSAPP_ENABLED;
+    const enabled = configuredEnabled == null
+      ? Boolean(webhookUrl)
+      : String(configuredEnabled).toLowerCase() === "true";
     const fallbackMessage = "Novo pedido " + order.orderCode + " — " + money(order.total) + ". Consulte o painel da Arruda's Chocolates.";
     const fallbackLink = "https://wa.me/" + DEFAULT_WHATSAPP + "?text=" + encodeURIComponent(fallbackMessage);
 
@@ -90,7 +93,10 @@ function createNewOrderNotifier(options = {}) {
     try { url = new URL(webhookUrl); } catch { throw new Error("NEW_ORDER_WHATSAPP_WEBHOOK_URL inválida"); }
     if (url.protocol !== "https:") throw new Error("Webhook WhatsApp exige HTTPS");
 
-    const headers = { "Content-Type": "application/json" };
+    const headers = {
+      "Content-Type": "application/json",
+      "Idempotency-Key": "arruda-new-order-" + String(order.orderId || order.orderCode).slice(0, 80),
+    };
     if (env.NEW_ORDER_WHATSAPP_WEBHOOK_TOKEN) {
       headers.Authorization = "Bearer " + env.NEW_ORDER_WHATSAPP_WEBHOOK_TOKEN;
     }
@@ -106,9 +112,14 @@ function createNewOrderNotifier(options = {}) {
       }),
       signal: AbortSignal.timeout(10000),
     });
-    if (!response.ok) throw new Error("WhatsApp webhook HTTP " + response.status);
-    logger.info("[NewOrder] whatsapp_sent order=" + order.orderCode);
-    return { sent: true };
+    const responseBody = await response.text().catch(() => "");
+    if (!response.ok) {
+      throw new Error("WhatsApp webhook HTTP " + response.status + ": " + responseBody.replace(/[\\r\\n]+/g, " ").slice(0, 180));
+    }
+    let providerMessageId = "";
+    try { providerMessageId = String(JSON.parse(responseBody).messageId || JSON.parse(responseBody).id || "").slice(0, 80); } catch {}
+    logger.info("[NewOrder] whatsapp_sent order=" + order.orderCode + " to=" + DEFAULT_WHATSAPP + " http_status=" + response.status + (providerMessageId ? " provider_message_id=" + providerMessageId : ""));
+    return { sent: true, status: response.status, providerMessageId };
   }
 
   function notify(order) {
