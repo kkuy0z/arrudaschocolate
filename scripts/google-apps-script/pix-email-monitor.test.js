@@ -82,7 +82,7 @@ test("registra versão e motivo no estado review", () => {
   const record = monitor.getMessageOutcome_(props, "gmail-message-123");
   assert.equal(record.outcome, "review");
   assert.equal(record.reason, "parse");
-  assert.equal(record.parserVersion, monitor.CONFIG.PARSER_VERSION);
+  assert.equal(record.parserVersion, "2");
 });
 
 test("resumo de erro redige segredo e preserva requestId", () => {
