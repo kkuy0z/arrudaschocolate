@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const tokenKey='arruda_admin_token';
-let activeStatus='',searchTimer=0,orders=[],loading=false,orderSocket=null;
+let activeStatus='',searchTimer=0,orders=[],loading=false,loadRequested=false,orderSocket=null,refreshTimer=null,eventRefreshTimer=null;
 const pendingUpdates=new Set();
 const statuses=[
  {id:'em_preparo',label:'Em preparo'},
@@ -57,14 +57,18 @@ function draw(){
  $('count').textContent=orders.length+' pedido(s) encontrado(s)';
 }
 async function load(){
- if(loading)return;loading=true;$('refresh').disabled=true;$('orders').setAttribute('aria-busy','true');
+ if(loading){loadRequested=true;return;}
+ loading=true;$('refresh').disabled=true;$('orders').setAttribute('aria-busy','true');
  if(!orders.length)$('orders').innerHTML='<div class="admin-skeleton-list" aria-hidden="true">'+Array.from({length:3},()=>'<div class="admin-skeleton-card"><i></i><b></b><span></span><span></span></div>').join('')+'</div>';
  const params=new URLSearchParams();params.set('limit','500');
  if(activeStatus)params.set('status',activeStatus);
  if($('search').value.trim())params.set('busca',$('search').value.trim());
  try{const data=await api(activeStatus==='delivery_issue'?'/api/admin/orders/delivery-issues':'/api/admin/orders?'+params.toString());orders=Array.isArray(data)?data:[];draw()}
  catch(error){$('orders').innerHTML='<div class="empty">'+esc(error.message)+'</div>';$('count').textContent='Não foi possível carregar os pedidos.'}
- finally{loading=false;$('refresh').disabled=false;$('orders').setAttribute('aria-busy','false')}
+ finally{
+  loading=false;$('refresh').disabled=false;$('orders').setAttribute('aria-busy','false');
+  if(loadRequested){loadRequested=false;window.setTimeout(()=>{if(!document.hidden)load()},0);}
+ }
 }
 async function changeStatus(button){
  const card=button.closest('[data-order-id]'),id=card?.dataset.orderId,next=button.dataset.nextStatus;
@@ -93,8 +97,18 @@ function connectOrderRealtime(){
  if(!token||orderSocket&&[WebSocket.CONNECTING,WebSocket.OPEN].includes(orderSocket.readyState))return;
  const scheme=location.protocol==='https:'?'wss:':'ws:';
  const socket=new WebSocket(scheme+'//'+location.host+'/ws',['arruda-admin','auth.'+token]);orderSocket=socket;
- socket.addEventListener('message',event=>{let message;try{message=JSON.parse(event.data)}catch{return}if(['order:updated','order:created','payment:confirmed'].includes(message.type))load()});
- socket.addEventListener('close',()=>{if(orderSocket===socket)orderSocket=null;if(!document.hidden)reconnectTimer=window.setTimeout(connectOrderRealtime,3000)});
+ socket.addEventListener('open',()=>{if(orderSocket===socket&&!document.hidden)load()});
+ socket.addEventListener('message',event=>{
+  let message;try{message=JSON.parse(event.data)}catch{return}
+  if(!['order:updated','order:created','payment:confirmed'].includes(message.type))return;
+  // Agrupa eventos próximos, sem descartar uma atualização durante outra consulta.
+  if(eventRefreshTimer)window.clearTimeout(eventRefreshTimer);
+  eventRefreshTimer=window.setTimeout(()=>{eventRefreshTimer=null;if(!document.hidden)load()},80);
+ });
+ socket.addEventListener('close',()=>{
+  if(orderSocket===socket)orderSocket=null;
+  if(!document.hidden){if(refreshTimer)window.clearInterval(refreshTimer);refreshTimer=window.setInterval(()=>{if(!document.hidden)load()},5000);reconnectTimer=window.setTimeout(connectOrderRealtime,3000);}
+ });
  socket.addEventListener('error',()=>socket.close());
 }
 async function resolveDeliveryIssue(button){
@@ -112,11 +126,17 @@ $('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=
 document.querySelectorAll('[data-status]').forEach(button=>button.addEventListener('click',()=>{activeStatus=button.dataset.status||'';document.querySelectorAll('[data-status]').forEach(tab=>tab.setAttribute('aria-pressed',String(tab===button)));load()}));
 if(!localStorage.getItem(tokenKey)){location.replace('/admin/');return}
 connectOrderRealtime();load();
-let refreshTimer=null;
 function syncAdminRefresh(){
- if(document.hidden){if(refreshTimer){window.clearInterval(refreshTimer);refreshTimer=null;}if(reconnectTimer){window.clearTimeout(reconnectTimer);reconnectTimer=null;}return;}
- if(!refreshTimer)refreshTimer=window.setInterval(()=>{if(!document.hidden)load()},30000);
+ if(document.hidden){
+  if(refreshTimer){window.clearInterval(refreshTimer);refreshTimer=null;}
+  if(reconnectTimer){window.clearTimeout(reconnectTimer);reconnectTimer=null;}
+  if(eventRefreshTimer){window.clearTimeout(eventRefreshTimer);eventRefreshTimer=null;}
+  return;
+ }
+ // Polling curto permanece ativo mesmo com WebSocket conectado: é o fallback de consistência.
+ if(!refreshTimer)refreshTimer=window.setInterval(()=>{if(!document.hidden)load()},5000);
  if(!orderSocket)connectOrderRealtime();
+ load();
 }
 document.addEventListener('visibilitychange',syncAdminRefresh);syncAdminRefresh();
 })();
