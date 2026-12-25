@@ -934,7 +934,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
           '<span class="sf-confirmation-icon" aria-hidden="true"><svg viewBox="0 0 72 72" focusable="false"><circle class="sf-check-circle" cx="36" cy="36" r="31"></circle><path class="sf-check-path" d="M20 37.5 30.5 48 52 25"></path></svg></span>'+
           '<div><strong>Pagamento confirmado!</strong><p>Seu Pix foi recebido com sucesso.</p></div>'+
         '</section>'+
-        '<div class="storefront-status" id="sfOrderStatusCard"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor: '+money(order.total)+'<div class="sf-status-separation"><strong>Financeiro</strong><span id="sfPaymentStatus" role="status" aria-live="polite">Pendente</span><small>Método: Pix Nubank PJ</small></div><div class="sf-status-separation"><strong>Preparo e entrega</strong><span id="sfFulfillmentStatus">Pedido recebido</span></div><span id="sfLiveStatus">Assim que o recebimento do Pix for identificado, este modal será atualizado.</span><br><small id="sfPixCountdown" aria-live="polite"></small></div>'+
+        '<div class="storefront-status" id="sfOrderStatusCard"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor: '+money(order.total)+'<div class="sf-status-separation"><strong>Financeiro</strong><span id="sfPaymentStatus" role="status" aria-live="polite">Pagamento pendente</span><small>Método: Pix Nubank PJ</small></div><div class="sf-status-separation"><strong>Preparo e entrega</strong><span id="sfFulfillmentStatus">Pedido recebido</span></div><span id="sfLiveStatus">Assim que o recebimento do Pix for identificado, este modal será atualizado.</span><br><small id="sfPixCountdown" aria-live="polite"></small></div>'+
         '<div id="sfPixPaymentDetails">'+qr+pix+'</div>'+
         '<section class="sf-payment-steps" id="sfPaymentSteps"><h3>Etapas do pedido</h3><ol><li class="is-complete">Pedido recebido</li><li>Pix gerado — aguardando pagamento</li><li>Confirmação do recebimento</li><li>Pedido segue para preparação</li></ol></section>'+
         '<div class="sf-result-actions"><a class="storefront-primary" href="/minha-conta.html?pedido='+encodeURIComponent(order.codigo)+'">Acompanhar pedido no painel</a>'+
@@ -1016,8 +1016,8 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         confirmationAnimated=true;
         currentStatus="confirmed";
         const status=$("sfPaymentStatus"),live=$("sfLiveStatus"),card=$("sfConfirmationCard");
-        if(status)status.textContent="Confirmado";
-        if(live)live.textContent="Pagamento confirmado. Você já pode acompanhar a preparação no painel.";
+        if(status)status.textContent="Pagamento confirmado";
+        if(live)live.textContent="Pagamento confirmado. Redirecionando para o acompanhamento do pedido…";
         if(card){card.hidden=false;requestAnimationFrame(()=>card.classList.add("is-visible"));}
         if(countdown){countdown.textContent="";countdown.hidden=true;}
         $("sfPixPaymentDetails")?.replaceChildren();
@@ -1026,10 +1026,15 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
           steps.innerHTML="<h3>Pagamento concluído</h3><ol><li class=\"is-complete\">Pedido recebido</li><li class=\"is-complete\">Pix efetuado</li><li class=\"is-complete\">Pagamento confirmado</li><li class=\"is-current\">Pedido segue para preparação</li></ol>";
         }
         const finalMessage=$("sfFinalMessage");
-        if(finalMessage)finalMessage.textContent="Pagamento confirmado. Você já pode acompanhar a preparação no painel.";
+        if(finalMessage)finalMessage.textContent="Tudo certo! Você será redirecionado para acompanhar seu pedido.";
         const refresh=$("sfRefreshPayment");if(refresh)refresh.hidden=true;
         stopPolling();
         if(countdownTimer)window.clearInterval(countdownTimer);
+        window.setTimeout(()=>{
+          if(!storefrontModal().hidden){
+            window.location.assign("/minha-conta.html?pedido="+encodeURIComponent(order.codigo));
+          }
+        },1900);
       };
       const checkPayment=async(manual=false)=>{
         if(storefrontModal().hidden){stopPolling();return;}
@@ -1050,7 +1055,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
             const live=$("sfLiveStatus");if(live)live.textContent="O pagamento não está mais pendente. Consulte o painel para ver os detalhes do pedido.";
             stopPolling();
           }else{
-            const status=$("sfPaymentStatus");if(status)status.textContent="Pendente";
+            const status=$("sfPaymentStatus");if(status)status.textContent="Pagamento pendente";
             const live=$("sfLiveStatus");if(live)live.textContent="Pagamento: "+(p.pagamento_status||"pendente")+" · aguardando identificação do recebimento do Pix.";
             updateCountdown();
           }
