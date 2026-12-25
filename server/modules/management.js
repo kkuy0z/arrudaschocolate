@@ -101,7 +101,8 @@ module.exports = function registerManagement(app, pool, autenticar) {
   if(search){where.push('(p.codigo LIKE ? OR p.cliente_nome LIKE ?)');args.push('%'+search+'%','%'+search+'%');}
   if(requestedStatus){where.push(fulfillmentExpression+'=?');args.push(requestedStatus);}
   const clause=where.length?' WHERE '+where.join(' AND '):'';
-  const limit=Math.min(500,Math.max(1,Number.parseInt(req.query.limit,10)||300));
+  const limit=Math.min(100,Math.max(1,Number.parseInt(req.query.limit,10)||50));
+  const offset=Math.min(1000000,Math.max(0,Number.parseInt(req.query.offset,10)||0));
   const [rows]=await pool.execute(
    "SELECT p.id,p.codigo,p.criado_em,p.total,p.subtotal,p.taxa_entrega,p.status AS order_status,p.fulfillment_status,"+
    fulfillmentExpression+" AS operational_status,p.fulfillment_updated_at,p.cliente_nome,p.cliente_telefone,p.cliente_email,"+
@@ -112,7 +113,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
    "(SELECT CASE WHEN pm.provider='nubank_pix' THEN 'Pix Nubank PJ' ELSE a.metodo END FROM storefront_payment_attempts a LEFT JOIN payment_methods pm ON pm.id=a.payment_method_id WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1) AS metodo_pagamento,"+
    "COALESCE((SELECT a.confirmed_amount FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.confirmed_at IS NOT NULL ORDER BY a.id DESC LIMIT 1),(SELECT SUM(pg.valor) FROM pagamentos pg WHERE pg.pedido_id=p.id AND pg.status='recebido'),0) AS valor_recebido,"+
    "COALESCE((SELECT JSON_ARRAYAGG(JSON_OBJECT('produto_nome',pi.produto_nome,'variacao',pi.variacao,'quantidade',pi.quantidade,'preco_unitario',pi.preco_unitario,'total',pi.total,'observacoes',pi.observacoes)) FROM pedido_itens pi WHERE pi.pedido_id=p.id),JSON_ARRAY()) AS itens "+
-   "FROM pedidos p"+clause+" ORDER BY p.criado_em DESC LIMIT "+limit,args
+   "FROM pedidos p"+clause+" ORDER BY p.criado_em DESC LIMIT ? OFFSET ?",[...args,limit,offset]
   );
   res.set('X-Total-Count',String(rows.length));
   res.json(rows);
