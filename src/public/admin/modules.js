@@ -538,6 +538,24 @@ manualOrderPolishStyle.textContent=`
 }
 `;
 document.head.append(manualOrderPolishStyle);
+
+ const quickOrderStatusStyle=document.createElement('style');
+ quickOrderStatusStyle.textContent=`
+ #ordersContent #ordersUnifiedList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
+ #ordersContent .unified-order-card{min-width:0;overflow:hidden}
+ #ordersContent .unified-order-payment{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 0}
+ #ordersContent .order-quick-statuses{display:flex;align-items:center;justify-content:flex-start;gap:7px;flex:1 1 100%;flex-wrap:wrap}
+ #ordersContent .order-quick-status{min-height:36px;padding:0 11px;border:1px solid #e4d8cf;border-radius:9px;background:#fff;color:#604a3d;font-size:10px;font-weight:800;white-space:nowrap}
+ #ordersContent .order-quick-status:hover:not(:disabled){background:#faf6f2;border-color:#a88a75}
+ #ordersContent .order-quick-status.is-current,#ordersContent .order-quick-status[aria-pressed=true]{background:#2c1d14;border-color:#2c1d14;color:#fff}
+ #ordersContent .order-quick-status:disabled{cursor:default;opacity:1}
+ #ordersContent .order-quick-status:disabled:not(.is-current){opacity:.42}
+ #ordersContent .unified-order-footer{justify-content:flex-start;gap:8px}
+ #ordersContent .unified-order-footer>[data-action="order-pay"],#ordersContent .unified-order-footer>[data-action="order-detail"]{margin-left:0}
+ @media(max-width:1100px){#ordersContent #ordersUnifiedList{grid-template-columns:minmax(0,1fr)}}
+ @media(max-width:640px){#ordersContent .order-quick-statuses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}#ordersContent .order-quick-status{white-space:normal;min-height:40px}#ordersContent .unified-order-footer>[data-action="order-pay"],#ordersContent .unified-order-footer>[data-action="order-detail"]{flex:1 1 calc(50% - 8px)}}
+ `;
+ document.head.append(quickOrderStatusStyle);
 async function loadOrders(){
  await loadOrderBuckets();
  try{prods=await api('/api/admin/produtos');if(!Array.isArray(prods))prods=[]}catch(error){prods=[];console.warn('Produtos do pedido manual indisponíveis:',error.message)}
