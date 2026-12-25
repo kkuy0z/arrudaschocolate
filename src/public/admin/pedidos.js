@@ -37,7 +37,7 @@ function orderHtml(order){
  const customerPhone=whatsapp?'<a class="phone" href="'+whatsapp+'" target="_blank" rel="noopener noreferrer">'+esc(order.cliente_telefone||'Abrir WhatsApp')+' · WhatsApp</a>':'<span class="item-meta">Telefone não informado</span>';
  return '<article class="order" data-order-id="'+esc(order.id)+'">'+
  '<div class="order-head"><div><div class="code">'+esc(order.codigo)+'</div><div class="date">'+date(order.criado_em)+'</div></div><div class="total">'+money(order.total)+'</div></div>'+
- '<div class="badges"><span class="badge '+(paid?'paid':'pending')+'">'+(paid?'Pix confirmado':'Pix pendente')+'</span><span class="badge fulfillment">'+statusLabel(status)+'</span>'+(order.delivery_status==='delivery_issue'?'<span class="badge pending">Problema de entrega</span>':'')+'</div>'+
+ '<div class="badges"><span class="badge '+(paid?'paid':'pending')+'">'+(paid?'Pago / Confirmado':'Pix Pendente')+'</span>'+(order.metodo_pagamento?'<span class="badge">'+esc(order.metodo_pagamento)+'</span>':'')+(paid?'<span class="badge paid">Valor recebido: '+money(order.valor_recebido||0)+'</span>':'')+'<span class="badge fulfillment">'+statusLabel(status)+'</span>'+(order.delivery_status==='delivery_issue'?'<span class="badge pending">Problema de entrega</span>':'')+'</div>'+
  '<div class="details"><section class="customer"><h2 class="section-title">Cliente</h2><strong>'+esc(order.cliente_nome||'Cliente não informado')+'</strong>'+customerPhone+'</section>'+
  '<section><h2 class="section-title">Itens do pedido</h2><div class="items">'+(items.map(itemHtml).join('')||'<div class="item-meta">Itens não informados.</div>')+'</div></section></div>'+
  addressHtml(order)+
