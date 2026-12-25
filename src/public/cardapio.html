@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#faf6f2"><style>html,body{background:#faf6f2}body{margin:0;background-color:#faf6f2;color:#23140d}</style><meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#faf6f2"><style>html,body{background:#faf6f2}body{margin:0;background-color:#faf6f2;color:#23140d} .sf-status-separation{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin-top:10px;padding:10px 0;border-top:1px solid #eadfd7}.sf-status-separation strong{font-size:12px}.sf-status-separation span{font-size:12px;font-weight:800}.sf-status-separation small{grid-column:1/-1;color:#89776c;font-size:11px}</style><meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="icon" type="image/svg+xml" href="/inicio/favicon.svg"><link rel="apple-touch-icon" href="/assets/logo.jpg">
   <link rel="preload" as="image" href="/assets/logo.jpg">
   <link rel="canonical" href="https://arrudaschocolates.com.br/cardapio.html">
@@ -1037,14 +1037,14 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
           const nextStatus=String(p.pagamento_status||"pending").toLowerCase();
           currentStatus=nextStatus;
           const fulfillment=$( "sfFulfillmentStatus" );
-          if(fulfillment)fulfillment.textContent=String(p.fulfillment_status||p.status||"Em preparo").replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase());
+          if(fulfillment)fulfillment.textContent=String(p.fulfillment_status||p.status||"Em preparo").replaceAll("_"," ");
           if(isConfirmed(nextStatus)){showConfirmed();return;}
           if(p.is_pix_expired||(["expired","failed","rejected","cancelled","cancelado","cancelada"].includes(nextStatus))){
             expirePix();
             const live=$("sfLiveStatus");if(live)live.textContent="O pagamento não está mais pendente. Consulte o painel para ver os detalhes do pedido.";
             stopPolling();
           }else{
-            const status=$("sfPaymentStatus");if(status)status.textContent="Status do pagamento: aguardando confirmação";
+            const status=$("sfPaymentStatus");if(status)status.textContent="Pendente";
             const live=$("sfLiveStatus");if(live)live.textContent="Pagamento: "+(p.pagamento_status||"pendente")+" · aguardando identificação do recebimento do Pix.";
             updateCountdown();
           }
