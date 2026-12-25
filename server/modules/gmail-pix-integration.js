@@ -281,10 +281,18 @@ async function syncInbox(pool) {
   pollingBusy = true;
   try {
     const token = await getAccessToken(pool);
-    let pageToken = "";
+    const [stateRows] = await pool.execute(
+      "SELECT UNIX_TIMESTAMP(last_sync_at) AS last_sync_epoch,gmail_next_page_token FROM gmail_integrations WHERE id=1 LIMIT 1",
+    );
+    const state = stateRows[0] || {};
+    const query = state.last_sync_epoch
+      ? "from:(todomundo@nubank.com.br) after:" + Math.max(0, Math.floor(Number(state.last_sync_epoch)) - 300)
+      : GMAIL_QUERY;
+    let pageToken = String(state.gmail_next_page_token || "");
     let handled = 0;
+    let pages = 0;
     do {
-      const params = new URLSearchParams({ q: GMAIL_QUERY, maxResults: "100" });
+      const params = new URLSearchParams({ q: query, maxResults: "100" });
       if (pageToken) params.set("pageToken", pageToken);
       const page = await googleFetch(
         "https://gmail.googleapis.com/gmail/v1/users/me/messages?" + params.toString(),
@@ -296,9 +304,16 @@ async function syncInbox(pool) {
         handled += 1;
       }
       pageToken = page.nextPageToken || "";
-    } while (pageToken && handled < MAX_MESSAGES_PER_POLL);
-    await pool.execute("UPDATE gmail_integrations SET last_sync_at=UTC_TIMESTAMP() WHERE id=1");
-    return { handled };
+      pages += 1;
+      if (pageToken) {
+        await pool.execute("UPDATE gmail_integrations SET gmail_next_page_token=? WHERE id=1", [pageToken]);
+      } else {
+        await pool.execute(
+          "UPDATE gmail_integrations SET last_sync_at=UTC_TIMESTAMP(),gmail_next_page_token=NULL WHERE id=1",
+        );
+      }
+    } while (pageToken && handled < MAX_MESSAGES_PER_POLL && pages < 3);
+    return { handled, pages, backlog_pending: Boolean(pageToken) };
   } finally {
     pollingBusy = false;
   }
@@ -339,11 +354,11 @@ function registerGmailIntegration(app, pool, authenticate) {
       connection = await pool.getConnection();
       await connection.beginTransaction();
       const [rows] = await connection.execute(
-        "SELECT pending_state_hash,pending_state_expires_at FROM gmail_integrations WHERE id=1 FOR UPDATE",
+        "SELECT pending_state_hash,UNIX_TIMESTAMP(pending_state_expires_at) AS pending_state_expires_at_unix FROM gmail_integrations WHERE id=1 FOR UPDATE",
       );
       const pending = rows[0];
       if (!pending || !safeEqual(pending.pending_state_hash, stateHash) ||
-          !pending.pending_state_expires_at || new Date(String(pending.pending_state_expires_at).replace(" ", "T") + "Z").getTime() < Date.now()) {
+          !pending.pending_state_expires_at_unix || Number(pending.pending_state_expires_at_unix) * 1000 < Date.now()) {
         await connection.rollback();
         return res.status(400).send("Solicitação expirada. Inicie a conexão novamente pelo painel.");
       }
