@@ -145,6 +145,33 @@
     }
   }
 
+  // Métricas locais e leves: sem SDK, beacon, cookies ou envio de dados.
+  const vitalSnapshot = { ttfb: null, lcp: null, cls: 0, inp: null, apiCount: 0, apiAvgMs: 0, apiMaxMs: 0 };
+  const apiDurations = [];
+  try {
+    const navigation = performance.getEntriesByType("navigation")[0];
+    if (navigation) vitalSnapshot.ttfb = Math.round(navigation.responseStart - navigation.requestStart);
+  } catch {}
+  if ("PerformanceObserver" in window) {
+    const observe = (type, callback) => {
+      try { const observer = new PerformanceObserver(list => list.getEntries().forEach(callback)); observer.observe({ type, buffered: true }); }
+      catch {}
+    };
+    observe("largest-contentful-paint", entry => { vitalSnapshot.lcp = Math.round(entry.startTime); });
+    observe("layout-shift", entry => { if (!entry.hadRecentInput) vitalSnapshot.cls = Math.round((vitalSnapshot.cls + entry.value) * 1000) / 1000; });
+    observe("event", entry => { if (entry.interactionId && entry.duration) vitalSnapshot.inp = Math.max(vitalSnapshot.inp || 0, Math.round(entry.duration)); });
+    observe("resource", entry => {
+      if (entry.initiatorType !== "fetch" && entry.initiatorType !== "xmlhttprequest") return;
+      try { if (new URL(entry.name).origin !== location.origin || !new URL(entry.name).pathname.startsWith("/api/")) return; } catch { return; }
+      apiDurations.push(entry.duration);
+      if (apiDurations.length > 50) apiDurations.shift();
+      vitalSnapshot.apiCount += 1;
+      vitalSnapshot.apiAvgMs = Math.round(apiDurations.reduce((sum, value) => sum + value, 0) / apiDurations.length);
+      vitalSnapshot.apiMaxMs = Math.round(Math.max(...apiDurations));
+    });
+  }
+  window.ArrudaPerformanceMetrics = { getSnapshot: () => ({ ...vitalSnapshot }) };
+
   window.ArrudaPerformance = { toast, prefetch, retryRequest, startProgress, attachPrefetch, dedupeRequest };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => { attachPrefetch(); enhanceImages(); }, { once: true });
