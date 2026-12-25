@@ -557,7 +557,7 @@ function summarizeWebhookResponse_(response) {
   }
 
   return summary
-    .replace(/(?:authorization|secret|token|password|senha|api[_ -]?key)\s*[:=]\s*[^,\s;"']+/gi, "$1=[redacted]")
+    .replace(/(authorization|secret|token|password|senha|api[_ -]?key)\s*[:=]\s*[^,\s;"']+/gi, "$1=[redacted]")
     .replace(/bearer\s+[a-z0-9._~+/-]+=*/gi, "Bearer [redacted]")
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]")
     .replace(/\b(?:sk|whsec|rk)_[a-z0-9_-]{8,}\b/gi, "[credential]")
