@@ -263,7 +263,9 @@ async function processOneMessage(pool, messageId, accessToken) {
   try { result = await webhookResponse.json(); } catch {}
   const confirmed = webhookResponse.status === 200 && result.confirmed === true;
   const manualReview = webhookResponse.status === 202 ||
-    (webhookResponse.status === 200 && result.duplicate === true);
+    (webhookResponse.status === 200 && result.duplicate === true) ||
+    (webhookResponse.status >= 400 && webhookResponse.status < 500 &&
+      ![401, 408, 409, 425, 429].includes(webhookResponse.status));
   const outcome = confirmed ? "confirmed" : manualReview ? "manual_review" : "retry";
   const errorCode = confirmed ? null : manualReview ? "webhook_manual_review_or_duplicate" :
     "webhook_http_" + webhookResponse.status;
@@ -294,10 +296,21 @@ async function syncInbox(pool) {
     do {
       const params = new URLSearchParams({ q: query, maxResults: "100" });
       if (pageToken) params.set("pageToken", pageToken);
-      const page = await googleFetch(
-        "https://gmail.googleapis.com/gmail/v1/users/me/messages?" + params.toString(),
-        { headers: { Authorization: "Bearer " + token } },
-      );
+      let page;
+      try {
+        page = await googleFetch(
+          "https://gmail.googleapis.com/gmail/v1/users/me/messages?" + params.toString(),
+          { headers: { Authorization: "Bearer " + token } },
+        );
+      } catch (error) {
+        // Tokens de paginação do Gmail podem expirar. Reinicia a busca a
+        // partir do último checkpoint completo; mensagens já tratadas são deduplicadas.
+        if (pageToken && error.status === 400) {
+          await pool.execute("UPDATE gmail_integrations SET gmail_next_page_token=NULL WHERE id=1");
+          return { handled, pages, backlog_pending: true, pagination_restarted: true };
+        }
+        throw error;
+      }
       for (const item of page.messages || []) {
         if (handled >= MAX_MESSAGES_PER_POLL) break;
         await processOneMessage(pool, item.id, token);
