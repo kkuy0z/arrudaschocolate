@@ -914,7 +914,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         const payload={itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity,selecao:item.optionLabel||""})),tipo_entrega:$("sfDelivery").value,endereco:address.endereco,endereco_id:address.endereco_id,endereco_dados:address.endereco_dados,metodo:"pix",paymentMethodId:Number(paymentMethodId),observacoes:""};
         const result=await storefrontRequest("/api/storefront/orders",{method:"POST",body:JSON.stringify(payload)});
         const resultPaymentStatus=String(result.pagamento?.status||"").toLowerCase();
-        const resultAlreadyConfirmed=["confirmed","processed","recebido","paid","confirmado"].includes(resultPaymentStatus);
+        const resultAlreadyConfirmed=["confirmed","processed","recebido","paid","confirmado"].includes(resultPaymentStatus)||Boolean(result.pagamento?.confirmed_at||result.pagamento?.payment_confirmed_at||result.pagamento?.payment_recorded_at||result.pedido?.confirmed_at);
         if(!resultAlreadyConfirmed&&(resultPaymentStatus!=="pending"||!result.pagamento?.qr_code))throw new Error("O Pix não foi gerado corretamente. Nenhum pagamento foi confirmado.");
         cart=[];persistCart();renderCart();renderStorefrontPaymentResult(result);
       }catch(error){$("sfCheckoutError").textContent=error.message;if(button){button.disabled=false;button.textContent=originalLabel;button.removeAttribute("aria-busy");}}
@@ -928,7 +928,15 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       const expiryTime=expiryValue?new Date(expiryValue).getTime():0;
       const confirmedStatuses=["confirmed","processed","recebido","paid","confirmado"];
       const terminalStatuses=[...confirmedStatuses,"rejected","cancelled","expired","failed","cancelado","cancelada"];
-      const isConfirmed=status=>confirmedStatuses.includes(String(status||"").toLowerCase());
+      const isConfirmed=value=>{
+        const status=typeof value==="object"&&value!==null
+          ? value.pagamento_status||value.status
+          : value;
+        const hasConfirmationMetadata=typeof value==="object"&&value!==null&&Boolean(
+          value.confirmed_at||value.payment_confirmed_at||value.payment_recorded_at
+        );
+        return confirmedStatuses.includes(String(status||"").toLowerCase())||hasConfirmationMetadata;
+      };
       const qr=payment.qr_code?'<div class="storefront-qr" id="sfPixQr" role="img" aria-label="QR Code Pix do pedido"></div>':"";
       const pix=payment.qr_code?'<div class="storefront-field" id="sfPixField"><label for="sfPixCopyValue">Pix copia e cola</label><textarea class="sf-pix-code" id="sfPixCopyValue" readonly>'+esc(payment.qr_code)+'</textarea><button class="storefront-secondary" id="sfCopyPix" type="button">Copiar código Pix</button></div>':"";
       $("storefrontCheckoutForm").hidden=true;
@@ -1071,7 +1079,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
           currentStatus=nextStatus;
           const fulfillment=$( "sfFulfillmentStatus" );
           if(fulfillment)fulfillment.textContent=String(p.fulfillment_status||p.status||"Em preparo").replaceAll("_"," ");
-          if(isConfirmed(nextStatus)){showConfirmed(p);return;}
+          if(isConfirmed(p)){showConfirmed(p);return;}
           if(p.is_pix_expired||(["expired","failed","rejected","cancelled","cancelado","cancelada"].includes(nextStatus))){
             expirePix();
             const live=$("sfLiveStatus");if(live)live.textContent="O pagamento não está mais pendente. Consulte o painel para ver os detalhes do pedido.";
@@ -1136,7 +1144,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         if(activeDeliveryPollTimer)window.clearInterval(activeDeliveryPollTimer);
         activeDeliveryPollTimer=window.setInterval(()=>{if(!document.hidden)refreshDeliveryPanel();},8000);
       }
-      if(isConfirmed(currentStatus))showConfirmed();
+      if(isConfirmed(payment)||isConfirmed(order))showConfirmed({...order,...payment});
     }
     function checkout(){if(!cart.length)return;openOnlineCheckout();}
     async function loadCatalog(){
