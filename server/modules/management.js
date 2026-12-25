@@ -120,6 +120,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
  app.patch('/api/admin/orders/:id/status',autenticar,asyncRoute(async(req,res)=>{
   const id=Number(req.params.id),status=String(req.body?.status||'');
   if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({erro:'Pedido inválido.'});
+  if(status==='entregue')return res.status(403).json({erro:'A confirmação de entrega deve ser feita pelo cliente no painel de acompanhamento.'});
   if(!fulfillmentStatuses.includes(status))return res.status(400).json({erro:'Status operacional inválido.'});
   const connection=await pool.getConnection();
   try{

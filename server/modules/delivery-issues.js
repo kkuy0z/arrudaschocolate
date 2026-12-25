@@ -131,7 +131,8 @@ module.exports = function registerDeliveryIssues(app, pool, authenticate) {
     const id = Number(req.params.id), action = String(req.body?.action || "");
     const note = String(req.body?.note || "").trim().slice(0, 1000);
     if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ erro: "Pedido inválido." });
-    if (!["resume_delivery", "mark_delivered", "manual_resolution"].includes(action)) return res.status(400).json({ erro: "Ação de resolução inválida." });
+    if (action === "mark_delivered") return res.status(403).json({ erro: "A confirmação de entrega deve ser feita pelo cliente no painel de acompanhamento." });
+    if (!["resume_delivery", "manual_resolution"].includes(action)) return res.status(400).json({ erro: "Ação de resolução inválida." });
     if (action === "manual_resolution" && !note) return res.status(400).json({ erro: "Informe uma observação para a resolução manual." });
     const c = await pool.getConnection();
     try {
@@ -141,7 +142,6 @@ module.exports = function registerDeliveryIssues(app, pool, authenticate) {
       if (order.delivery_status !== "delivery_issue") { await c.rollback(); return res.status(409).json({ erro: "A ocorrência não está aberta ou já foi resolvida." }); }
       let deliveryStatus = "resolved", fulfillment = order.fulfillment_status;
       if (action === "resume_delivery") { deliveryStatus = "out_for_delivery"; fulfillment = "saiu_para_entrega"; }
-      if (action === "mark_delivered") { deliveryStatus = "delivered"; fulfillment = "entregue"; }
       await c.execute(
         "UPDATE pedidos SET delivery_status=?,fulfillment_status=?,fulfillment_updated_at=UTC_TIMESTAMP(),delivered_at=CASE WHEN ?='delivered' THEN UTC_TIMESTAMP() ELSE delivered_at END,delivery_issue_resolved_at=UTC_TIMESTAMP(),delivery_issue_resolution=?,delivery_issue_resolution_note=?,delivery_issue_resolved_by=? WHERE id=? AND delivery_status='delivery_issue'",
         [deliveryStatus, fulfillment, deliveryStatus, action, note || null, Number(req.admin.id), id]
