@@ -64,3 +64,24 @@ test("falha de provedor não rejeita notificação nem impede o outro canal", as
   assert.deepEqual(result.channels, ["rejected", "fulfilled"]);
   assert.equal(errors.length, 1);
 });
+
+test("habilita WhatsApp automaticamente quando o webhook está configurado e envia chave idempotente", async () => {
+  let capturedHeaders = null;
+  const notifier = createNewOrderNotifier({
+    env: {
+      RESEND_API_KEY: "test-key",
+      NEW_ORDER_WHATSAPP_WEBHOOK_URL: "https://example.test/whatsapp",
+    },
+    logger: { info() {}, warn() {}, error() {} },
+    fetchImpl: async (url, options) => {
+      if (url === "https://api.resend.com/emails") {
+        return { ok: true, status: 200, json: async () => ({ id: "email-test" }) };
+      }
+      capturedHeaders = options.headers;
+      return { ok: true, status: 202, text: async () => JSON.stringify({ messageId: "wa-test" }) };
+    },
+  });
+
+  await notifier.notify(sampleOrder());
+  assert.equal(capturedHeaders["Idempotency-Key"], "arruda-new-order-123");
+});
