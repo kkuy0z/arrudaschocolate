@@ -772,7 +772,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       }catch(error){if(popup)popup.close();showToast(error.message||"Falha ao abrir o aplicativo.");}
     }
 
-    let storefrontCustomer=null,activeStorefrontEvents=null,activeStorefrontVisibilityHandler=null,storefrontOrderSocket=null;let activeDeliveryPollTimer=null;
+    let storefrontCustomer=null,activeStorefrontEvents=null,activeStorefrontVisibilityHandler=null,storefrontOrderSocket=null;let activeDeliveryPollTimer=null,activeStorefrontConfirmationTimer=null,activeStorefrontCountdownTimer=null;
     const storefrontModal=()=>$("storefrontModal");
     let storefrontOpener=null;
     function storefrontShow(html){
@@ -784,6 +784,8 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     }
     function storefrontClose(){
       const modal=storefrontModal();modal.hidden=true;modal.replaceChildren();syncBodyLock();
+      if(activeStorefrontConfirmationTimer){window.clearTimeout(activeStorefrontConfirmationTimer);activeStorefrontConfirmationTimer=null;}
+      if(activeStorefrontCountdownTimer){window.clearInterval(activeStorefrontCountdownTimer);activeStorefrontCountdownTimer=null;}
       if(activeStorefrontEvents){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
       if(activeDeliveryPollTimer){window.clearInterval(activeDeliveryPollTimer);activeDeliveryPollTimer=null;}
       if(storefrontOrderSocket){const socket=storefrontOrderSocket;storefrontOrderSocket=null;if(socket.readyState<WebSocket.CLOSING)socket.close();}
@@ -911,7 +913,9 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         const address=await resolveCheckoutAddress();
         const payload={itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity,selecao:item.optionLabel||""})),tipo_entrega:$("sfDelivery").value,endereco:address.endereco,endereco_id:address.endereco_id,endereco_dados:address.endereco_dados,metodo:"pix",paymentMethodId:Number(paymentMethodId),observacoes:""};
         const result=await storefrontRequest("/api/storefront/orders",{method:"POST",body:JSON.stringify(payload)});
-        if(result.pagamento?.status!=="pending"||!result.pagamento?.qr_code)throw new Error("O Pix não foi gerado corretamente. Nenhum pagamento foi confirmado.");
+        const resultPaymentStatus=String(result.pagamento?.status||"").toLowerCase();
+        const resultAlreadyConfirmed=["confirmed","processed","recebido","paid","confirmado"].includes(resultPaymentStatus);
+        if(!resultAlreadyConfirmed&&(resultPaymentStatus!=="pending"||!result.pagamento?.qr_code))throw new Error("O Pix não foi gerado corretamente. Nenhum pagamento foi confirmado.");
         cart=[];persistCart();renderCart();renderStorefrontPaymentResult(result);
       }catch(error){$("sfCheckoutError").textContent=error.message;if(button){button.disabled=false;button.textContent=originalLabel;button.removeAttribute("aria-busy");}}
       finally{checkoutSubmitting=false;finishProgress?.();}
@@ -960,6 +964,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       }else if(payment.qr_code&&expiryTime){expirePix();}
       let confirmationAnimated=false;
       let pollInFlight=false;
+      let pollRequested=false;
       let countdownTimer=null;
       let visibilityHandler=null;
       const startFallbackPolling=()=>{
@@ -1011,14 +1016,25 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         const remaining=Math.ceil((expiryTime-Date.now())/1000);
         if(countdown){countdown.hidden=false;countdown.textContent="Pix válido por mais "+Math.floor(remaining/60)+":"+String(remaining%60).padStart(2,"0");}
       };
-      const showConfirmed=()=>{
+      const showConfirmed=(confirmedOrder=order)=>{
         if(confirmationAnimated)return;
         confirmationAnimated=true;
         currentStatus="confirmed";
         const status=$("sfPaymentStatus"),live=$("sfLiveStatus"),card=$("sfConfirmationCard");
+        const orderCode=String(confirmedOrder?.codigo||order.codigo||"");
+        const fulfillmentStatus=String(confirmedOrder?.fulfillment_status||order.fulfillment_status||"Pedido recebido").replaceAll("_"," ");
         if(status)status.textContent="Pagamento confirmado";
-        if(live)live.textContent="Pagamento confirmado. Redirecionando para o acompanhamento do pedido…";
-        if(card){card.hidden=false;requestAnimationFrame(()=>card.classList.add("is-visible"));}
+        const fulfillment=$("sfFulfillmentStatus");if(fulfillment)fulfillment.textContent=fulfillmentStatus;
+        if(live)live.textContent="Pagamento do pedido "+orderCode+" confirmado. Redirecionando para o acompanhamento…";
+        if(card){
+          card.hidden=false;
+          const heading=card.querySelector("strong"),copy=card.querySelector("p");
+          if(heading)heading.textContent="Pagamento confirmado!";
+          if(copy)copy.textContent="O Pix do pedido "+orderCode+" foi recebido com sucesso.";
+          card.classList.remove("is-visible");
+          void card.offsetWidth;
+          requestAnimationFrame(()=>{if(card.isConnected)card.classList.add("is-visible");});
+        }
         if(countdown){countdown.textContent="";countdown.hidden=true;}
         $("sfPixPaymentDetails")?.replaceChildren();
         const steps=$("sfPaymentSteps");
@@ -1030,15 +1046,19 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         const refresh=$("sfRefreshPayment");if(refresh)refresh.hidden=true;
         stopPolling();
         if(countdownTimer)window.clearInterval(countdownTimer);
-        window.setTimeout(()=>{
+        activeStorefrontCountdownTimer=null;
+        if(activeStorefrontConfirmationTimer)window.clearTimeout(activeStorefrontConfirmationTimer);
+        activeStorefrontConfirmationTimer=window.setTimeout(()=>{
+          activeStorefrontConfirmationTimer=null;
           if(!storefrontModal().hidden){
-            window.location.assign("/minha-conta.html?pedido="+encodeURIComponent(order.codigo));
+            window.location.assign("/minha-conta.html?pedido="+encodeURIComponent(orderCode));
           }
         },1900);
       };
       const checkPayment=async(manual=false)=>{
         if(storefrontModal().hidden){stopPolling();return;}
-        if(pollInFlight||document.hidden)return;
+        if(document.hidden)return;
+        if(pollInFlight){pollRequested=true;return;}
         pollInFlight=true;
         const refresh=$("sfRefreshPayment");
         if(manual&&refresh){refresh.disabled=true;refresh.textContent="Verificando…";}
@@ -1049,7 +1069,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
           currentStatus=nextStatus;
           const fulfillment=$( "sfFulfillmentStatus" );
           if(fulfillment)fulfillment.textContent=String(p.fulfillment_status||p.status||"Em preparo").replaceAll("_"," ");
-          if(isConfirmed(nextStatus)){showConfirmed();return;}
+          if(isConfirmed(nextStatus)){showConfirmed(p);return;}
           if(p.is_pix_expired||(["expired","failed","rejected","cancelled","cancelado","cancelada"].includes(nextStatus))){
             expirePix();
             const live=$("sfLiveStatus");if(live)live.textContent="O pagamento não está mais pendente. Consulte o painel para ver os detalhes do pedido.";
@@ -1063,6 +1083,10 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         finally{
           pollInFlight=false;
           if(manual&&refresh&&refresh.isConnected){refresh.disabled=false;refresh.textContent="Atualizar agora";}
+          if(pollRequested&&!confirmationAnimated&&!storefrontModal().hidden&&!document.hidden){
+            pollRequested=false;
+            window.setTimeout(()=>checkPayment(false),0);
+          }else if(confirmationAnimated||storefrontModal().hidden){pollRequested=false;}
         }
       };
       const connectOrderRealtime=()=>{
@@ -1073,7 +1097,6 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         storefrontOrderSocket=socket;
         socket.addEventListener("open",()=>{
           if(storefrontOrderSocket!==socket)return;
-          if(activeStorefrontEvents){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
           checkPayment(false);
           refreshDeliveryPanel();
         });
@@ -1094,9 +1117,10 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       updateCountdown();
       if(expiryTime){
         countdownTimer=window.setInterval(updateCountdown,1000);
+        activeStorefrontCountdownTimer=countdownTimer;
       }
       if(order.codigo){
-        if(activeStorefrontEvents)window.clearInterval(activeStorefrontEvents);
+        if(activeStorefrontEvents){window.clearInterval(activeStorefrontEvents);activeStorefrontEvents=null;}
         visibilityHandler=()=>{
           if(document.hidden)return;
           checkPayment(false);
@@ -1110,6 +1134,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         if(activeDeliveryPollTimer)window.clearInterval(activeDeliveryPollTimer);
         activeDeliveryPollTimer=window.setInterval(()=>{if(!document.hidden)refreshDeliveryPanel();},8000);
       }
+      if(isConfirmed(currentStatus))showConfirmed();
     }
     function checkout(){if(!cart.length)return;openOnlineCheckout();}
     async function loadCatalog(){
