@@ -53,9 +53,43 @@
     document.querySelector(".account-nav-item.active")?.scrollIntoView({block:"nearest",inline:"nearest"});
     if(name==="tracking"&&state.selectedOrder)renderTracking(state.selectedOrder);
   }
-  document.querySelectorAll(".account-nav-item").forEach(btn=>btn.addEventListener("click",()=>setSection(btn.dataset.section)));
-  document.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>setSection(btn.dataset.go)));
-  $("overviewTrack")?.addEventListener("click",()=>setSection("tracking"));
+  function isActiveOrder(order){
+    const terminal=["entregue","concluido","concluida","finalizado","finalizada","cancelado","cancelada","cancelled","canceled","refunded","reembolsado"];
+    const states=[order?.status,order?.fulfillment_status,order?.delivery_status].map(normalize);
+    return !states.some(status=>terminal.includes(status)||status==="delivered");
+  }
+  function mostRecentActiveOrder(){
+    return [...state.orders].filter(isActiveOrder).sort((a,b)=>{
+      const aTime=new Date(a.criado_em||a.created_at||0).getTime()||0;
+      const bTime=new Date(b.criado_em||b.created_at||0).getTime()||0;
+      return bTime-aTime;
+    })[0]||null;
+  }
+  async function navigateToTracking(){
+    setSection("tracking");
+    const host=$("trackingContent");
+    host.replaceChildren(safeText("p","Buscando seu pedido ativo mais recente…","empty-state"));
+    try{
+      const rows=await api("/api/storefront/orders");
+      state.orders=Array.isArray(rows)?rows:[];
+      renderOrders();
+      const selectedIsActive=state.selectedOrder&&isActiveOrder(state.selectedOrder);
+      const order=selectedIsActive
+        ? state.orders.find(item=>item.codigo===state.selectedOrder.codigo)||state.selectedOrder
+        : mostRecentActiveOrder();
+      if(!order){
+        state.selectedOrder=null;
+        host.replaceChildren(safeText("p","Você não tem pedidos ativos no momento. Seus pedidos anteriores continuam disponíveis em “Meus pedidos”.","empty-state"));
+        return;
+      }
+      await openOrder(order.codigo);
+    }catch(error){
+      host.replaceChildren(safeText("p",error.message||"Não foi possível localizar um pedido ativo.","empty-state"));
+    }
+  }
+  document.querySelectorAll(".account-nav-item").forEach(btn=>btn.addEventListener("click",()=>btn.dataset.section==="tracking"?navigateToTracking():setSection(btn.dataset.section)));
+  document.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>btn.dataset.go==="tracking"?navigateToTracking():setSection(btn.dataset.go)));
+  $("overviewTrack")?.addEventListener("click",navigateToTracking);
   $("logoutSecurity")?.addEventListener("click",()=>$("logout")?.click());
 
   function loadAccountPixQr(value,host){const draw=()=>{if(typeof QRCode==="undefined")return;host.replaceChildren();new QRCode(host,{text:value,width:220,height:220,colorDark:"#23140d",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});};if(typeof QRCode!=="undefined"){draw();return;}let script=document.querySelector("script[data-pix-qr]");if(!script){script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";script.dataset.pixQr="1";script.onload=draw;document.head.append(script);}else script.addEventListener("load",draw,{once:true});}
@@ -93,7 +127,7 @@
     $("summaryLastStatus").textContent=last?statusLabel(last.fulfillment_status||last.status):"—";
     $("summaryLastStatus").className="status-chip "+(last?statusClass(last.fulfillment_status||last.status):"");
     $("overviewTrack").hidden=!last;
-    if(last){$("overviewTrack").onclick=()=>openOrder(last.codigo);}
+    if(last){$("overviewTrack").onclick=navigateToTracking;}
     renderOrders();
     const params=new URLSearchParams(location.search);
     const requestedOrder=params.get("pedido");
