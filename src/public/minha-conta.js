@@ -9,7 +9,8 @@
   const isPaymentConfirmed=order=>["confirmed","processed","recebido","paid","confirmado"].includes(normalize(order?.pagamento_status))||Boolean(order?.confirmed_at)||Boolean(order?.pagamentos?.length);
   const steps = [
     ["Pedido realizado","Compra registrada no sistema."],
-    ["Pagamento pendente ou confirmado","Conforme a forma de pagamento escolhida."],
+    ["Pagamento pendente","Aguardando a identificação do Pix."],
+    ["Pagamento confirmado","Recebimento do Pix identificado."],
     ["Pedido em preparação","A empresa está preparando os produtos."],
     ["Pedido pronto","Preparação concluída."],
     ["Saiu para entrega","Pedido encaminhado para entrega."],
@@ -28,7 +29,7 @@
       const controller=new AbortController();
       const timeout=window.setTimeout(()=>controller.abort(),12000);
       try{
-        const response=await fetch(url,{...options,cache:method==="GET"?"no-store":options.cache,credentials:"same-origin",signal:options.signal||controller.signal,headers:{...authHeaders(),...(options.headers||{})}});
+        const response=await fetch(url,{...options,cache:method==="GET"?"no-store":options.cache,credentials:"same-origin",signal:options.signal||controller.signal,headers:{...authHeaders(),...(method==="GET"?{"Cache-Control":"no-store","Pragma":"no-cache"}:{}),...(options.headers||{})}});
         if(method==="GET"&&response.status>=500)throw new Error("Servidor temporariamente indisponível.");
         return response;
       }finally{window.clearTimeout(timeout);}
@@ -69,11 +70,11 @@
   }
   function stageFor(order){
     const s=normalize(order.fulfillment_status||order.status);
-    if(["concluido","concluida","entregue","finalizado","finalizada"].includes(s))return 5;
-    if(["saiu_para_entrega","em_entrega","em_transito","a_caminho"].includes(s))return 4;
-    if(["pronto","pedido_pronto","aguardando_entrega"].includes(s))return 3;
-    if(["em_preparo","em_preparacao","preparando","preparo","em_producao"].includes(s))return 2;
-    if(["confirmado","pago","aprovado","approved"].includes(s))return 2;
+    if(["concluido","concluida","entregue","finalizado","finalizada"].includes(s))return 6;
+    if(["saiu_para_entrega","em_entrega","em_transito","a_caminho"].includes(s))return 5;
+    if(["pronto","pedido_pronto","aguardando_entrega"].includes(s))return 4;
+    if(["em_preparo","em_preparacao","preparando","preparo","em_producao"].includes(s))return 3;
+    if(isPaymentConfirmed(order))return 2;
     return 1;
   }
   function safeText(tag,text,className){
@@ -119,7 +120,7 @@
     if(paymentStatusPollTimer){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
     setSection("tracking");
     $("trackingContent").innerHTML='<p class="empty-state">Carregando detalhes do pedido…</p>';
-    try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};await refreshDeliveryStatus(state.selectedOrder);renderTracking(state.selectedOrder);if(!state.realtimeConnected)startPaymentStatusPolling(code);}
+    try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};await refreshDeliveryStatus(state.selectedOrder);renderTracking(state.selectedOrder);startPaymentStatusPolling(code);}
     catch(error){$("trackingContent").replaceChildren(safeText("p",error.message,"empty-state"));}
   }
   async function refreshDeliveryStatus(order){
@@ -140,7 +141,7 @@
         await refreshDeliveryStatus(updated);
         state.selectedOrder=updated;
         const index=state.orders.findIndex(item=>item.codigo===code);
-        if(index>=0)state.orders[index]={...state.orders[index],status:updated.status,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at,pagamento_status:updated.pagamento_status,confirmed_at:updated.confirmed_at};
+        if(index>=0)state.orders[index]={...state.orders[index],...updated};
         renderOrders();
         renderTracking(updated);
         if(["entregue","cancelado","cancelada"].includes(normalize(updated.fulfillment_status||updated.status))||["delivered","resolved"].includes(normalize(updated.delivery_status))){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
@@ -199,8 +200,23 @@
       cancelButton.classList.add("track-cancel-button");
       host.append(cancelButton);
     }
-    const current=stageFor(order),timeline=safeText("div","","track-timeline");
-    steps.forEach((step,i)=>{const row=safeText("div","","track-step "+(i<current?"done":i===current?"current":"")),dot=safeText("span",i<current?"✓":String(i+1),"track-dot"),copy=safeText("div","","track-copy");copy.append(safeText("strong",step[0]),safeText("small",step[1]));row.append(dot,copy);timeline.append(row);});
+    const current=stageFor(order),paid=isPaymentConfirmed(order),timeline=safeText("div","","track-timeline");
+    steps.forEach((step,i)=>{
+      const paymentPendingStep=i===1,paymentConfirmedStep=i===2;
+      const done=i<current||(paid&&(paymentPendingStep||paymentConfirmedStep));
+      const active=i===current;
+      const row=safeText("div","","track-step "+(done?"done":active?"current":""));
+      if(paymentPendingStep||paymentConfirmedStep)row.classList.add("track-payment-step");
+      const dot=safeText("span",done?"✓":String(i+1),"track-dot"),copy=safeText("div","","track-copy");
+      copy.append(safeText("strong",step[0]));
+      let description=step[1];
+      if(paymentConfirmedStep&&paid){
+        const confirmedAt=order.confirmed_at||order.payment_confirmed_at;
+        description=confirmedAt?"Confirmado em "+new Date(confirmedAt).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Recebimento do Pix identificado.";
+      }
+      copy.append(safeText("small",description));
+      row.append(dot,copy);timeline.append(row);
+    });
     host.append(timeline);
     const details=safeText("div","","order-details"),products=safeText("div","","detail-products");
     products.append(safeText("strong","Produtos"));
@@ -518,10 +534,10 @@
     const socket=new WebSocket(scheme+"//"+location.host+"/ws");
     orderRealtimeSocket=socket;
     state.realtimeConnected=false;
-    socket.addEventListener("open",()=>{state.realtimeConnected=true;if(paymentStatusPollTimer){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}});
+    socket.addEventListener("open",()=>{state.realtimeConnected=true;if(state.selectedOrder)startPaymentStatusPolling(state.selectedOrder.codigo);});
     socket.addEventListener("message",async event=>{
       let message;try{message=JSON.parse(event.data)}catch{return}
-      if(!["order:updated","order:created"].includes(message.type))return;
+      if(!["order:updated","order:created","payment:confirmed"].includes(message.type))return;
       loadOrders().catch(()=>{});
       const code=message.order?.codigo;
       if(state.selectedOrder&&code===state.selectedOrder.codigo){
