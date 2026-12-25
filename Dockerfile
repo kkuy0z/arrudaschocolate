@@ -9,6 +9,9 @@ RUN npm ci --omit=dev
 
 COPY . .
 
+# Ensure the uploads directory exists at runtime.
+RUN mkdir -p /app/uploads
+
 ENV PORT=3000
 EXPOSE 3000
 
