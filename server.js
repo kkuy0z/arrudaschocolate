@@ -517,9 +517,9 @@ function startHttpListener(listenerPort) {
   const realtimeHub = app.locals.realtimeHub || (app.locals.realtimeHub = createRealtimeHub(pool, jwtSecret));
   app.locals.publishOrderUpdate = realtimeHub.publishOrderUpdate;
   realtimeHub.attach(server);
-  server.listen(listenerPort, () => {
+  server.listen(listenerPort, "0.0.0.0", () => {
     console.log(
-      `API Arruda's Chocolates em http://localhost:${listenerPort} — MySQL conectado.`,
+      `API Arruda's Chocolates ouvindo em 0.0.0.0:${listenerPort}.`,
     );
   });
   server.on("error", (error) => {
