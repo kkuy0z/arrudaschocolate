@@ -6,7 +6,7 @@
 - A automação só confirma quando existe exatamente uma tentativa Pix pendente, não expirada e com o valor idêntico.
 - Empate, divergência de pagador, data fora da janela ou e-mail sem autenticação SPF/DKIM/DMARC válida vai para revisão manual.
 - O código exige a tabela `pix_email_receipts`, já aplicada manualmente no TiDB.
-- Não habilite o monitor até confirmar que o endpoint está implantado no Render e que `PIX_EMAIL_WEBHOOK_SECRET` está configurado.
+- Não habilite o monitor até confirmar que o endpoint está implantado no Hostless e que `PIX_EMAIL_WEBHOOK_SECRET` está configurado.
 
 ## 1. Criar o filtro no Gmail
 
@@ -25,8 +25,8 @@ O Apps Script também verifica o remetente e os resultados SPF, DKIM e DMARC. An
 
 Em Configurações do projeto → Propriedades do script:
 
-- `PIX_WEBHOOK_URL` = `https://arrudas-chocolates.onrender.com/api/webhooks/pix-email`
-- `PIX_WEBHOOK_SECRET` = o mesmo segredo de `PIX_EMAIL_WEBHOOK_SECRET` no Render.
+- `PIX_WEBHOOK_URL` = `https://www.arrudaschocolates.com.br/api/webhooks/pix-email`
+- `PIX_WEBHOOK_SECRET` = o mesmo segredo de `PIX_EMAIL_WEBHOOK_SECRET` nas variáveis de ambiente do Hostless.
 
 Não coloque o segredo no código ou no GitHub.
 
