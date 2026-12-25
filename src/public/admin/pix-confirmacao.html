@@ -21,7 +21,7 @@
 <section class="intro"><div class="eyebrow">Financeiro · Nubank PJ</div><h1>Conferência de pagamentos Pix</h1><p>Confira o crédito diretamente no extrato da conta Nubank PJ antes de confirmar o pedido. Esta tela não consulta o banco nem realiza baixa automática.</p></section>
 <div class="notice"><strong>Procedimento obrigatório:</strong> confirme somente depois de localizar no extrato Nubank PJ o crédito correspondente, validando valor e referência. Não use comprovante enviado pelo cliente como única evidência.</div>
 <div class="toolbar"><input id="search" type="search" placeholder="Buscar por pedido, cliente, e-mail ou valor" autocomplete="off"><button class="btn" id="refresh" type="button">Atualizar fila</button><span class="count" id="count"></span></div>
-<section id="payments" class="grid"><div class="loading">Carregando pagamentos…</div></section>
+<section id="payments" class="grid" aria-live="polite" aria-busy="true"><div class="ac-skeleton-list" aria-hidden="true"><article class="ac-skeleton-panel"><div class="ac-skeleton ac-skeleton-line" style="width:34%"></div><div class="ac-skeleton ac-skeleton-line" style="width:72%;height:18px"></div><div class="ac-skeleton ac-skeleton-line" style="width:48%"></div><div class="ac-skeleton ac-skeleton-line" style="width:92%"></div><div class="ac-skeleton ac-skeleton-line" style="width:82%"></div></article><article class="ac-skeleton-panel"><div class="ac-skeleton ac-skeleton-line" style="width:34%"></div><div class="ac-skeleton ac-skeleton-line" style="width:72%;height:18px"></div><div class="ac-skeleton ac-skeleton-line" style="width:48%"></div><div class="ac-skeleton ac-skeleton-line" style="width:92%"></div><div class="ac-skeleton ac-skeleton-line" style="width:82%"></div></article><article class="ac-skeleton-panel"><div class="ac-skeleton ac-skeleton-line" style="width:34%"></div><div class="ac-skeleton ac-skeleton-line" style="width:72%;height:18px"></div><div class="ac-skeleton ac-skeleton-line" style="width:48%"></div><div class="ac-skeleton ac-skeleton-line" style="width:92%"></div><div class="ac-skeleton ac-skeleton-line" style="width:82%"></div></article></div></section>
 </main>
 <script>
 "use strict";
@@ -66,10 +66,13 @@ function render(){
  }).join("");
 }
 async function load(){
- $("refresh").disabled=true;$("payments").innerHTML='<div class="loading">Atualizando fila…</div>';
+ $("refresh").disabled=true;
+ const host=$("payments");
+ host.setAttribute("aria-busy","true");
+ if(!payments.length)host.innerHTML='<div class="ac-skeleton-list" aria-hidden="true">'+Array.from({length:3},()=>'<article class="ac-skeleton-panel"><div class="ac-skeleton ac-skeleton-line" style="width:34%"></div><div class="ac-skeleton ac-skeleton-line" style="width:72%;height:18px"></div><div class="ac-skeleton ac-skeleton-line" style="width:48%"></div><div class="ac-skeleton ac-skeleton-line" style="width:92%"></div><div class="ac-skeleton ac-skeleton-line" style="width:82%"></div></article>').join('')+'</div>';
  try{payments=await api("/api/admin/storefront/payments/pending");render();}
- catch(error){$("payments").innerHTML='<div class="empty">'+esc(error.message)+'</div>';}
- finally{$("refresh").disabled=false;}
+ catch(error){host.innerHTML='<div class="empty">'+esc(error.message)+'</div>';}
+ finally{host.setAttribute("aria-busy","false");$("refresh").disabled=false;}
 }
 $("payments").addEventListener("submit",async event=>{
  const form=event.target.closest("[data-confirm-form]");if(!form)return;event.preventDefault();
