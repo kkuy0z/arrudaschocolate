@@ -124,15 +124,31 @@ module.exports = function registerManagement(app, pool, autenticar) {
   const connection=await pool.getConnection();
   try{
    await connection.beginTransaction();
-   const [[current]]=await connection.execute('SELECT id,fulfillment_status,delivery_status,tipo_entrega FROM pedidos WHERE id=? FOR UPDATE',[id]);
+   const [[current]]=await connection.execute(
+    "SELECT id,codigo,cliente_id,COALESCE(fulfillment_status,CASE WHEN status='pronto' THEN 'pronto' WHEN status='saiu_entrega' THEN 'saiu_para_entrega' WHEN status='concluido' THEN 'entregue' WHEN status='cancelado' THEN 'cancelado' ELSE 'em_preparo' END) AS fulfillment_status,DATE_FORMAT(fulfillment_updated_at,'%Y-%m-%dT%H:%i:%sZ') AS fulfillment_updated_at,delivery_status,tipo_entrega FROM pedidos WHERE id=? FOR UPDATE",
+    [id]
+   );
    if(!current){await connection.rollback();return res.status(404).json({erro:'Pedido não encontrado.'});}
-   if(['cancelado','entregue'].includes(String(current.fulfillment_status||''))&&current.fulfillment_status!==status){await connection.rollback();return res.status(409).json({erro:'Pedido encerrado; o andamento não pode ser reaberto.'});}
-   await connection.execute("UPDATE pedidos SET fulfillment_status=?,fulfillment_updated_at=UTC_TIMESTAMP(),delivery_status=CASE WHEN tipo_entrega='entrega' AND ?='saiu_para_entrega' AND delivery_status='not_applicable' THEN 'out_for_delivery' WHEN tipo_entrega='entrega' AND ?='entregue' AND delivery_status<>'delivery_issue' THEN 'delivered' ELSE delivery_status END,delivered_at=CASE WHEN tipo_entrega='entrega' AND ?='entregue' THEN COALESCE(delivered_at,UTC_TIMESTAMP()) ELSE delivered_at END WHERE id=?",[status,status,status,status,id]);
+   if(current.fulfillment_status===status){
+    await connection.commit();
+    return res.json({id,fulfillment_status:current.fulfillment_status,fulfillment_updated_at:current.fulfillment_updated_at,unchanged:true});
+   }
+   if(['cancelado','entregue'].includes(String(current.fulfillment_status||''))){
+    await connection.rollback();
+    return res.status(409).json({erro:'Pedido encerrado; o andamento não pode ser reaberto.'});
+   }
+   await connection.execute(
+    "UPDATE pedidos SET fulfillment_status=?,fulfillment_updated_at=UTC_TIMESTAMP(),delivery_status=CASE WHEN tipo_entrega='entrega' AND ?='saiu_para_entrega' AND delivery_status='not_applicable' THEN 'out_for_delivery' WHEN tipo_entrega='entrega' AND ?='entregue' AND delivery_status<>'delivery_issue' THEN 'delivered' ELSE delivery_status END,delivered_at=CASE WHEN tipo_entrega='entrega' AND ?='entregue' THEN COALESCE(delivered_at,UTC_TIMESTAMP()) ELSE delivered_at END WHERE id=?",
+    [status,status,status,status,id]
+   );
    const [[updated]]=await connection.execute("SELECT fulfillment_status,DATE_FORMAT(fulfillment_updated_at,'%Y-%m-%dT%H:%i:%sZ') AS fulfillment_updated_at FROM pedidos WHERE id=?",[id]);
    await connection.commit();
-   const [[order]]=await pool.execute('SELECT id,codigo,cliente_id FROM pedidos WHERE id=? LIMIT 1',[id]);
-   app.locals.publishOrderUpdate?.({type:'order:updated',customerId:order?.cliente_id,order:{id,codigo:order?.codigo,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at}});
-   res.json({id,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at,unchanged:current.fulfillment_status===status});
+   app.locals.publishOrderUpdate?.({
+    type:'order:updated',
+    customerId:current.cliente_id,
+    order:{id,codigo:current.codigo,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at}
+   });
+   res.json({id,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at,unchanged:false});
   }catch(error){try{await connection.rollback()}catch{}throw error}finally{connection.release()}
  }));
  app.get('/api/admin/pedidos',autenticar,asyncRoute(async(req,res)=>{
