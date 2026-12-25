@@ -221,10 +221,11 @@ app.get(["/health", "/api/health"], async (_req, res) => {
 
 app.post("/api/admin/login", loginLimiter, async (req, res, next) => {
   try {
-    const email = String(req.body.email || "")
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const email = String(body.email || "")
       .trim()
       .toLowerCase();
-    const senha = String(req.body.senha || "");
+    const senha = String(body.senha || "");
     if (!email || !senha)
       return res.status(400).json({ erro: "Informe e-mail e senha." });
     const [rows] = await pool.execute(
@@ -515,6 +516,8 @@ app.use((error, req, res, _next) => {
     status,
     code: error.code || "UNHANDLED_ERROR",
     name: error.name || "Error",
+    message: String(error.message || "Erro sem mensagem").slice(0, 500),
+    stack: String(error.stack || "").slice(0, 4000),
   }));
   if (error.code === "ER_DUP_ENTRY")
     return res
