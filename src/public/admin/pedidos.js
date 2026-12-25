@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const tokenKey='arruda_admin_token';
-let activeStatus='',searchTimer=0,orders=[],loading=false,orderSocket=null;
+let activeStatus='',searchTimer=0,orders=[],loading=false,loadRequested=false,orderSocket=null,pageOffset=0;const pageSize=50;
 const pendingUpdates=new Set();
 const statuses=[
  {id:'em_preparo',label:'Em preparo'},
@@ -53,18 +53,20 @@ async function api(url,options={}){
  return data;
 }
 function draw(){
- $('orders').innerHTML=orders.map(orderHtml).join('')||'<div class="empty">Nenhum pedido encontrado com esses filtros.</div>';
- $('count').textContent=orders.length+' pedido(s) encontrado(s)';
+ const cards=orders.map(orderHtml).join('')||'<div class="empty">Nenhum pedido encontrado com esses filtros.</div>';
+ const pagination='<div class="orders-pagination" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 2px"><button type="button" data-page-prev '+(pageOffset<=0?'disabled':'')+' style="min-height:40px;padding:0 14px">Anterior</button><span style="font-size:12px;color:#806f62">Página '+(Math.floor(pageOffset/pageSize)+1)+'</span><button type="button" data-page-next '+(orders.length<pageSize?'disabled':'')+' style="min-height:40px;padding:0 14px">Próxima</button></div>';
+ $('orders').innerHTML=cards+pagination;
+ $('count').textContent=orders.length+' pedido(s) nesta página';
 }
 async function load(){
- if(loading)return;loading=true;$('refresh').disabled=true;$('orders').setAttribute('aria-busy','true');
+ if(loading){loadRequested=true;return;}loading=true;$('refresh').disabled=true;$('orders').setAttribute('aria-busy','true');
  if(!orders.length)$('orders').innerHTML='<div class="admin-skeleton-list" aria-hidden="true">'+Array.from({length:3},()=>'<div class="admin-skeleton-card"><i></i><b></b><span></span><span></span></div>').join('')+'</div>';
- const params=new URLSearchParams();params.set('limit','500');
+ const params=new URLSearchParams();params.set('limit',String(pageSize));params.set('offset',String(pageOffset));
  if(activeStatus)params.set('status',activeStatus);
  if($('search').value.trim())params.set('busca',$('search').value.trim());
  try{const data=await api(activeStatus==='delivery_issue'?'/api/admin/orders/delivery-issues':'/api/admin/orders?'+params.toString());orders=Array.isArray(data)?data:[];draw()}
  catch(error){$('orders').innerHTML='<div class="empty">'+esc(error.message)+'</div>';$('count').textContent='Não foi possível carregar os pedidos.'}
- finally{loading=false;$('refresh').disabled=false;$('orders').setAttribute('aria-busy','false')}
+ finally{loading=false;$('refresh').disabled=false;$('orders').setAttribute('aria-busy','false');if(loadRequested){loadRequested=false;queueMicrotask(load)}}
 }
 async function changeStatus(button){
  const card=button.closest('[data-order-id]'),id=card?.dataset.orderId,next=button.dataset.nextStatus;
@@ -83,9 +85,11 @@ async function changeStatus(button){
   const updated=document.querySelector('[data-order-id="'+CSS.escape(String(id))+'"]');
   if(updated?.querySelector('.feedback'))updated.querySelector('.feedback').textContent=result.unchanged?'Este pedido já estava nessa etapa.':'Status atualizado: '+statusLabel(next)+'.';
  }catch(error){
+  Object.assign(order,previous);
+  draw();
   const failed=document.querySelector('[data-order-id="'+CSS.escape(String(id))+'"]');
   if(failed?.querySelector('.feedback'))failed.querySelector('.feedback').textContent=error.message;
- }finally{pendingUpdates.delete(String(id));}
+ }finally{pendingUpdates.delete(String(id));draw();}
 }
 let reconnectTimer=null;
 function connectOrderRealtime(){
@@ -106,10 +110,10 @@ async function resolveDeliveryIssue(button){
  try{await api('/api/admin/orders/'+encodeURIComponent(id)+'/delivery-issue',{method:'PATCH',body:JSON.stringify({action,note})});await load();}
  catch(error){group.forEach(item=>item.disabled=false);if(feedback)feedback.textContent=error.message;}
 }
-$('orders').addEventListener('click',event=>{const issue=event.target.closest('[data-delivery-action]');if(issue){resolveDeliveryIssue(issue);return;}const button=event.target.closest('[data-next-status]');if(button)changeStatus(button)});
+$('orders').addEventListener('click',event=>{if(event.target.closest('[data-page-prev]')){pageOffset=Math.max(0,pageOffset-pageSize);load();return;}if(event.target.closest('[data-page-next]')){pageOffset+=pageSize;load();return;}const issue=event.target.closest('[data-delivery-action]');if(issue){resolveDeliveryIssue(issue);return;}const button=event.target.closest('[data-next-status]');if(button)changeStatus(button)});
 $('refresh').addEventListener('click',load);
-$('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(load,250)});
-document.querySelectorAll('[data-status]').forEach(button=>button.addEventListener('click',()=>{activeStatus=button.dataset.status||'';document.querySelectorAll('[data-status]').forEach(tab=>tab.setAttribute('aria-pressed',String(tab===button)));load()}));
+$('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{pageOffset=0;load()},300)});
+document.querySelectorAll('[data-status]').forEach(button=>button.addEventListener('click',()=>{activeStatus=button.dataset.status||'';pageOffset=0;document.querySelectorAll('[data-status]').forEach(tab=>tab.setAttribute('aria-pressed',String(tab===button)));load()}));
 if(!localStorage.getItem(tokenKey)){location.replace('/admin/');return}
 connectOrderRealtime();load();
 let refreshTimer=null;
