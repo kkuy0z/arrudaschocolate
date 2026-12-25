@@ -95,3 +95,13 @@ body{background-color:#faf6f2}
 .admin-skeleton-card :where(i,b,span):after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);animation:ac-shimmer 1.25s ease-in-out infinite}
 @media(max-width:700px){.admin-skeleton-card{min-height:130px;padding:15px}}
 @media(prefers-reduced-motion:reduce){.admin-skeleton-card :where(i,b,span):after{animation:none;background:rgba(255,255,255,.3)}}
+
+/* Skeletons reutilizáveis para áreas de dados em carregamento. */
+.ac-skeleton-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;width:100%}
+.ac-skeleton-panel{display:block;min-width:0;min-height:150px;padding:18px;border:1px solid #eadfd8;border-radius:12px;background:#fff}
+.ac-skeleton-detail{display:grid;gap:12px;width:100%;padding:4px 0}
+.ac-skeleton-detail .ac-skeleton-panel{min-height:118px}
+.ac-skeleton-line{display:block;height:11px;margin:10px 0;background:#ede4dc;border-radius:8px}
+.ac-skeleton-line[style*="height:18px"]{height:18px}
+[aria-busy="true"]{cursor:progress}
+@media(prefers-reduced-motion:reduce){.ac-skeleton:after{animation:none;background:rgba(255,255,255,.3)}}
