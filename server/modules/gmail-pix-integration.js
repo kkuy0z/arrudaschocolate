@@ -250,7 +250,7 @@ async function processOneMessage(pool, messageId, accessToken) {
   }
 
   const webhookUrl = String(process.env.PIX_EMAIL_WEBHOOK_URL ||
-    ((process.env.PUBLIC_BASE_URL || "https://arrudaschocolates.com.br") + "/api/webhooks/pix-email")).trim();
+    ((process.env.BASE_URL && /^https:\/\//i.test(process.env.BASE_URL) ? process.env.BASE_URL : "https://www.arrudaschocolates.com.br") + "/api/webhooks/pix-email")).trim();
   const webhookResponse = await fetch(webhookUrl, {
     method: "POST",
     headers: {
@@ -343,7 +343,7 @@ function registerGmailIntegration(app, pool, authenticate) {
       );
       const pending = rows[0];
       if (!pending || !safeEqual(pending.pending_state_hash, stateHash) ||
-          !pending.pending_state_expires_at || new Date(pending.pending_state_expires_at).getTime() < Date.now()) {
+          !pending.pending_state_expires_at || new Date(String(pending.pending_state_expires_at).replace(" ", "T") + "Z").getTime() < Date.now()) {
         await connection.rollback();
         return res.status(400).send("Solicitação expirada. Inicie a conexão novamente pelo painel.");
       }
