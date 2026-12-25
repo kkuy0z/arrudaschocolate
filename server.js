@@ -29,7 +29,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// O Render atua como proxy reverso e encaminha o IP em X-Forwarded-For.
+// O Hostless atua como proxy reverso e encaminha o IP em X-Forwarded-For.
 app.set("trust proxy", 1);
 const port = Number(process.env.PORT || 3000);
 const jwtSecret = process.env.JWT_SECRET;
@@ -70,7 +70,7 @@ app.use(
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
         imgSrc: ["'self'", "data:", "https:"],
-        connectSrc: ["'self'", "wss://arrudaschocolates.com.br", "wss://www.arrudaschocolates.com.br", "wss://arrudas-chocolates.onrender.com", "ws://localhost:3000", "ws://127.0.0.1:3000"],
+        connectSrc: ["'self'", "wss://www.arrudaschocolates.com.br", "wss://arrudaschocolates.com.br", "ws://localhost:3000", "ws://127.0.0.1:3000"],
         frameSrc: ["'self'"],
       },
     },
@@ -517,9 +517,9 @@ function startHttpListener(listenerPort) {
   const realtimeHub = app.locals.realtimeHub || (app.locals.realtimeHub = createRealtimeHub(pool, jwtSecret));
   app.locals.publishOrderUpdate = realtimeHub.publishOrderUpdate;
   realtimeHub.attach(server);
-  server.listen(listenerPort, () => {
+  server.listen(listenerPort, "0.0.0.0", () => {
     console.log(
-      `API Arruda's Chocolates em http://localhost:${listenerPort} — MySQL conectado.`,
+      `API Arruda's Chocolates ouvindo em 0.0.0.0:${listenerPort}.`,
     );
   });
   server.on("error", (error) => {

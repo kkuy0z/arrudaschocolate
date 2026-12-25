@@ -16,6 +16,32 @@ const { resolvePixTtlMinutes } = require("./pix-expiration");
 const pixConfiguration=()=>{const missing=[];const key=String(process.env.NUBANK_PIX_KEY||"").trim();const name=String(process.env.PIX_MERCHANT_NAME||"").trim();const city=normalizePixCity(process.env.PIX_MERCHANT_CITY);if(!key||Buffer.byteLength(key,"utf8")>77)missing.push("NUBANK_PIX_KEY");if(!name||Buffer.byteLength(name,"utf8")>25)missing.push("PIX_MERCHANT_NAME (máximo 25 caracteres)");if(!city||city.length>15)missing.push("PIX_MERCHANT_CITY (máximo 15 caracteres EMV)");return{ready:missing.length===0,missing};};
 const pixTtlMinutes=()=>resolvePixTtlMinutes(process.env.NUBANK_PIX_TTL_MINUTES);
 const paymentSettings=async()=>({maxInstallments:1,passFeeToCustomer:false,installmentFeeTable:{}});
+async function assertRequiredTables(pool, requiredTables, context) {
+  if (!Array.isArray(requiredTables) || requiredTables.length === 0) {
+    throw new TypeError("A validação do schema exige ao menos uma tabela.");
+  }
+
+  const placeholders = requiredTables.map(() => "?").join(", ");
+  const [rows] = await pool.execute(
+    `SELECT TABLE_NAME
+       FROM INFORMATION_SCHEMA.TABLES
+      WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME IN (${placeholders})`,
+    requiredTables,
+  );
+
+  const existingTables = new Set(rows.map((row) => String(row.TABLE_NAME)));
+  const missingTables = requiredTables.filter((table) => !existingTables.has(table));
+
+  if (missingTables.length > 0) {
+    throw new Error(
+      `[Storefront] Schema incompatível em ${context}: faltam as tabelas ${missingTables.join(", ")}. ` +
+      "Aplique previamente os scripts SQL/migrations correspondentes de forma manual. " +
+      "A inicialização não executa CREATE, ALTER, DROP ou qualquer outra instrução de alteração de schema.",
+    );
+  }
+}
+
 module.exports = function registerStorefront(app, pool, authenticate) {
   const secret = process.env.JWT_SECRET;
   const readCookie = (req, name) => {
@@ -86,15 +112,24 @@ module.exports = function registerStorefront(app, pool, authenticate) {
 
   const customerLoginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: "draft-7", legacyHeaders: false, message: { erro: "Muitas tentativas. Aguarde alguns minutos." } });
 
-  const authTablesReady = pool.query("CREATE TABLE IF NOT EXISTS storefront_auth_codes (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,email VARCHAR(190) NOT NULL,code_hash CHAR(64) NOT NULL,nome VARCHAR(160) NULL,telefone VARCHAR(40) NULL,tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY (id),KEY idx_storefront_auth_email (email, created_at)) ENGINE=InnoDB")
-    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_oauth_codes (code_hash CHAR(64) NOT NULL,cliente_id BIGINT UNSIGNED NOT NULL,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY (code_hash),KEY idx_storefront_oauth_expiry (expires_at),CONSTRAINT fk_storefront_oauth_customer FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
-    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_addresses (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,cep CHAR(8) NOT NULL,rua VARCHAR(180) NOT NULL,numero VARCHAR(20) NOT NULL,complemento VARCHAR(100) NULL,bairro VARCHAR(100) NOT NULL,cidade VARCHAR(100) NOT NULL,uf CHAR(2) NOT NULL,principal TINYINT(1) NOT NULL DEFAULT 0,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_storefront_address_customer(cliente_id),CONSTRAINT fk_storefront_address_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
-    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_account_deletion_codes (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,code_hash CHAR(64) NOT NULL,tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_deletion_customer(cliente_id,created_at),CONSTRAINT fk_deletion_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
-    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_auth_methods (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,provider ENUM('email','google') NOT NULL,provider_subject VARCHAR(255) NOT NULL,email VARCHAR(190) NOT NULL,linked_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),UNIQUE KEY uq_auth_provider_subject(provider,provider_subject),UNIQUE KEY uq_customer_auth_provider(cliente_id,provider),CONSTRAINT fk_customer_auth_methods FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
-    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_sessions (jti CHAR(36) NOT NULL,cliente_id BIGINT UNSIGNED NOT NULL,expires_at DATETIME NOT NULL,revoked_at DATETIME NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(jti),KEY idx_customer_sessions_owner(cliente_id,expires_at),CONSTRAINT fk_customer_sessions_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"))
-    .then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_carts (cliente_id BIGINT UNSIGNED NOT NULL,itens JSON NOT NULL,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,PRIMARY KEY(cliente_id),CONSTRAINT fk_customer_carts_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB")).then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_customer_payment_preferences (cliente_id BIGINT UNSIGNED NOT NULL,preferred_method VARCHAR(10) NOT NULL DEFAULT 'pix',updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,PRIMARY KEY(cliente_id),CONSTRAINT fk_payment_preferences_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"));
+  const authTablesReady = assertRequiredTables(
+    pool,
+    [
+      "storefront_auth_codes",
+      "storefront_oauth_codes",
+      "storefront_customer_addresses",
+      "storefront_account_deletion_codes",
+      "storefront_customer_auth_methods",
+      "storefront_customer_sessions",
+      "storefront_customer_carts",
+      "storefront_customer_payment_preferences",
+    ],
+    "autenticação e conta do cliente",
+  );
 
-  const emailChangeTablesReady = authTablesReady.then(() => pool.query("CREATE TABLE IF NOT EXISTS storefront_email_change_codes (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,cliente_id BIGINT UNSIGNED NOT NULL,new_email VARCHAR(190) NOT NULL,code_hash CHAR(64) NOT NULL,tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,expires_at DATETIME NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(id),KEY idx_email_change_customer(cliente_id,created_at),KEY idx_email_change_address(new_email),CONSTRAINT fk_email_change_customer FOREIGN KEY(cliente_id) REFERENCES clientes(id) ON DELETE CASCADE) ENGINE=InnoDB"));
+  const emailChangeTablesReady = authTablesReady.then(() =>
+    assertRequiredTables(pool, ["storefront_email_change_codes"], "alteração de e-mail"),
+  );
 
   const baseUrl = () => String(process.env.BASE_URL || "").trim().replace(/\/+$/, "");
   const googleCallbackUrl = () => baseUrl() + "/auth/google/callback";
@@ -732,7 +767,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
     }
   });
 
-  app.locals.storefrontSchemaReady = Promise.all([authTablesReady, pixSchemaReady]);
+  app.locals.storefrontSchemaReady = Promise.all([authTablesReady, emailChangeTablesReady, pixSchemaReady]);
 
   // Expira tentativas Pix vencidas em background, usando apenas colunas existentes.
   let expirySweepRunning = false;
@@ -925,3 +960,5 @@ module.exports = function registerStorefront(app, pool, authenticate) {
 
 
 };
+
+module.exports.assertRequiredTables = assertRequiredTables;

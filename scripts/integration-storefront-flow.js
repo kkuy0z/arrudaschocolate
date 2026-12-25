@@ -6,7 +6,7 @@ if (!base || !customerSession || !adminToken) {
   process.exit(2);
 }
 const host = new URL(base).hostname.toLowerCase();
-if (host === "arrudaschocolates.com.br" || host === "www.arrudaschocolates.com.br" || host === "arrudas-chocolates.onrender.com") {
+if (host === "arrudaschocolates.com.br" || host === "www.arrudaschocolates.com.br" || host === "arrudaschocolates.hostless.app") {
   console.error("O teste integrado não pode executar no domínio de produção.");
   process.exit(2);
 }
