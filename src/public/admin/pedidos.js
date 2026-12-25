@@ -54,7 +54,7 @@ async function api(url,options={}){
 }
 function draw(){
  const cards=orders.map(orderHtml).join('')||'<div class="empty">Nenhum pedido encontrado com esses filtros.</div>';
- const pagination='<div class="orders-pagination" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 2px"><button type="button" data-page-prev '+(pageOffset<=0?'disabled':'')+' style="min-height:40px;padding:0 14px">Anterior</button><span style="font-size:12px;color:#806f62">Página '+(Math.floor(pageOffset/pageSize)+1)+'</span><button type="button" data-page-next '+(orders.length<pageSize?'disabled':'')+' style="min-height:40px;padding:0 14px">Próxima</button></div>';
+ const pagination=activeStatus==='delivery_issue'?'':'<div class="orders-pagination" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 2px"><button type="button" data-page-prev '+(pageOffset<=0?'disabled':'')+' style="min-height:40px;padding:0 14px">Anterior</button><span style="font-size:12px;color:#806f62">Página '+(Math.floor(pageOffset/pageSize)+1)+'</span><button type="button" data-page-next '+(orders.length<pageSize?'disabled':'')+' style="min-height:40px;padding:0 14px">Próxima</button></div>';
  $('orders').innerHTML=cards+pagination;
  $('count').textContent=orders.length+' pedido(s) nesta página';
 }
@@ -72,10 +72,12 @@ async function changeStatus(button){
  const card=button.closest('[data-order-id]'),id=card?.dataset.orderId,next=button.dataset.nextStatus;
  const order=orders.find(item=>String(item.id)===String(id));
  if(!order||!next||button.disabled||pendingUpdates.has(String(id)))return;
+ const previous={operational_status:order.operational_status,fulfillment_status:order.fulfillment_status,fulfillment_updated_at:order.fulfillment_updated_at};
  pendingUpdates.add(String(id));
- const feedback=card.querySelector('.feedback'),buttons=[...card.querySelectorAll('[data-next-status]')],original=button.textContent;
- buttons.forEach(item=>item.disabled=true);button.textContent='Salvando…';
- if(feedback)feedback.textContent='Aguardando confirmação do servidor…';
+ order.operational_status=next;order.fulfillment_status=next;
+ draw();
+ const optimistic=document.querySelector('[data-order-id="'+CSS.escape(String(id))+'"]');
+ if(optimistic?.querySelector('.feedback'))optimistic.querySelector('.feedback').textContent='Salvando atualização…';
  try{
   const result=await api('/api/admin/orders/'+encodeURIComponent(id)+'/status',{method:'PATCH',body:JSON.stringify({status:next})});
   order.operational_status=result.fulfillment_status||next;
