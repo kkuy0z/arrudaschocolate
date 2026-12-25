@@ -74,24 +74,20 @@ async function changeStatus(button){
  if(!order||!next||button.disabled||pendingUpdates.has(String(id)))return;
  const previous={operational_status:order.operational_status,fulfillment_status:order.fulfillment_status,fulfillment_updated_at:order.fulfillment_updated_at};
  pendingUpdates.add(String(id));
- order.operational_status=next;order.fulfillment_status=next;
- draw();
+ order.operational_status=next;order.fulfillment_status=next;draw();
  const optimistic=document.querySelector('[data-order-id="'+CSS.escape(String(id))+'"]');
  if(optimistic?.querySelector('.feedback'))optimistic.querySelector('.feedback').textContent='Salvando atualização…';
  try{
   const result=await api('/api/admin/orders/'+encodeURIComponent(id)+'/status',{method:'PATCH',body:JSON.stringify({status:next})});
-  order.operational_status=result.fulfillment_status||next;
-  order.fulfillment_status=result.fulfillment_status||next;
-  order.fulfillment_updated_at=result.fulfillment_updated_at||null;
-  draw();
+  order.operational_status=result.fulfillment_status||next;order.fulfillment_status=result.fulfillment_status||next;order.fulfillment_updated_at=result.fulfillment_updated_at||null;
+  pendingUpdates.delete(String(id));draw();
   const updated=document.querySelector('[data-order-id="'+CSS.escape(String(id))+'"]');
   if(updated?.querySelector('.feedback'))updated.querySelector('.feedback').textContent=result.unchanged?'Este pedido já estava nessa etapa.':'Status atualizado: '+statusLabel(next)+'.';
  }catch(error){
-  Object.assign(order,previous);
-  draw();
+  Object.assign(order,previous);pendingUpdates.delete(String(id));draw();
   const failed=document.querySelector('[data-order-id="'+CSS.escape(String(id))+'"]');
   if(failed?.querySelector('.feedback'))failed.querySelector('.feedback').textContent=error.message;
- }finally{pendingUpdates.delete(String(id));draw();}
+ }
 }
 let reconnectTimer=null;
 function connectOrderRealtime(){
