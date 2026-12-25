@@ -83,7 +83,7 @@ function orderHtml(order){
  '<div class="feedback" role="status" aria-live="polite"></div></article>';
 }
 async function api(url,options={}){
- const response=await fetch(url,{...options,headers:{Authorization:'Bearer '+(localStorage.getItem(tokenKey)||''),'Content-Type':'application/json',...(options.headers||{})}});
+ const response=await fetch(url,{...options,cache:String(options.method||'GET').toUpperCase()==='GET'?'no-store':options.cache,headers:{Authorization:'Bearer '+(localStorage.getItem(tokenKey)||''),'Content-Type':'application/json',...(options.headers||{})}});
  const data=await response.json().catch(()=>({}));
  if(response.status===401||response.status===403){localStorage.removeItem(tokenKey);location.replace('/admin/');throw new Error(data.erro||'Sessão administrativa expirada.')}
  if(!response.ok)throw new Error(data.erro||'Não foi possível concluir a operação.');
@@ -128,7 +128,7 @@ function connectOrderRealtime(){
  const token=localStorage.getItem(tokenKey)||'';if(!token)return;
  const scheme=location.protocol==='https:'?'wss:':'ws:';
  const socket=new WebSocket(scheme+'//'+location.host+'/ws',['arruda-admin','auth.'+token]);
- socket.addEventListener('message',event=>{let message;try{message=JSON.parse(event.data)}catch{return}if(message.type==='order:updated'||message.type==='order:created')load()});
+ socket.addEventListener('message',event=>{let message;try{message=JSON.parse(event.data)}catch{return}if(message.type==='order:updated'||message.type==='order:created'||message.type==='payment:confirmed')load()});
  socket.addEventListener('close',()=>setTimeout(connectOrderRealtime,3000));
  socket.addEventListener('error',()=>socket.close());
 }
