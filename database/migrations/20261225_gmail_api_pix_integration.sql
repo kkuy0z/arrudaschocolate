@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS gmail_integrations (
   pending_state_expires_at DATETIME NULL,
   last_sync_at DATETIME NULL,
   last_history_id VARCHAR(64) NULL,
+  gmail_next_page_token TEXT NULL,
   enabled BOOLEAN NOT NULL DEFAULT FALSE,
   criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   atualizado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
