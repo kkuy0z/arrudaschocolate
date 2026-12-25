@@ -15,7 +15,12 @@
     ["Saiu para entrega","Pedido encaminhado para entrega."],
     ["Concluído","Pedido finalizado."]
   ];
-  const normalize = value => String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replaceAll(" ","_");
+  const normalize = value => String(value||"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replaceAll(" ","_");
+  const isDeliveryOrder = order => ["entrega","delivery","entrega_domicilio"].includes(normalize(order?.tipo_entrega));
+  const isOutForDelivery = order => {
+    const states = ["out_for_delivery","saiu_para_entrega","saiu_entrega","em_entrega","em_transito","a_caminho"];
+    return states.includes(normalize(order?.delivery_status)) || states.includes(normalize(order?.fulfillment_status)) || states.includes(normalize(order?.status)) || stageFor(order)===4;
+  };
   function authHeaders(){return {"Content-Type":"application/json"};}
   async function api(url,options={}){
     const method=String(options.method||"GET").toUpperCase();
@@ -118,7 +123,7 @@
     catch(error){$("trackingContent").replaceChildren(safeText("p",error.message,"empty-state"));}
   }
   async function refreshDeliveryStatus(order){
-    if(!order||order.tipo_entrega!=="entrega")return;
+    if(!order||!isDeliveryOrder(order))return;
     try{const delivery=await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/delivery");Object.assign(order,delivery);}
     catch(error){if(error.status!==404)console.warn("[Delivery] status indisponível:",error.message);}
   }
@@ -138,7 +143,7 @@
         if(index>=0)state.orders[index]={...state.orders[index],status:updated.status,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at,pagamento_status:updated.pagamento_status,confirmed_at:updated.confirmed_at};
         renderOrders();
         renderTracking(updated);
-        if(["entregue","cancelado","cancelada"].includes(normalize(updated.fulfillment_status||updated.status))||["delivered","resolved"].includes(String(updated.delivery_status||""))){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
+        if(["entregue","cancelado","cancelada"].includes(normalize(updated.fulfillment_status||updated.status))||["delivered","resolved"].includes(normalize(updated.delivery_status))){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
       }catch(error){/* Mantém a tela atual e tenta novamente no próximo ciclo. */}
     },8000);
   }
@@ -148,8 +153,8 @@
     const operationalStatus=order.fulfillment_status||order.status;
     const head=safeText("div","","track-head"),headText=safeText("div","","track-head-main"),h=safeText("h3","Pedido "+order.codigo),sub=safeText("p",date(order.criado_em)+" · "+statusLabel(operationalStatus),"muted"),headBadge=safeText("span",statusLabel(operationalStatus),"status-chip track-status-chip "+statusClass(operationalStatus));
     headText.append(h,sub);head.append(headText,headBadge);host.append(head);
-    if(order.tipo_entrega==="entrega"){
-      const deliveryState=String(order.delivery_status||((order.fulfillment_status==="saiu_para_entrega"||order.status==="saiu_entrega")?"out_for_delivery":""));
+    if(isDeliveryOrder(order)){
+      const deliveryState=isOutForDelivery(order)?"out_for_delivery":normalize(order.delivery_status);
       const panel=safeText("section","","delivery-confirmation-panel");
       panel.style.cssText="margin:16px 0;padding:16px;border:1px solid #eadfd7;border-radius:12px;background:#faf6f2;color:#23140d;overflow-wrap:anywhere";
       if(deliveryState==="out_for_delivery"){
