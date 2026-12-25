@@ -940,7 +940,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         '</section>'+
         '<div class="storefront-status" id="sfOrderStatusCard"><strong>Pedido '+esc(order.codigo)+'</strong><br>Valor: '+money(order.total)+'<div class="sf-status-separation"><strong>Financeiro</strong><span id="sfPaymentStatus" role="status" aria-live="polite">Pagamento pendente</span><small>Método: Pix Nubank PJ</small></div><div class="sf-status-separation"><strong>Preparo e entrega</strong><span id="sfFulfillmentStatus">Pedido recebido</span></div><span id="sfLiveStatus">Assim que o recebimento do Pix for identificado, este modal será atualizado.</span><br><small id="sfPixCountdown" aria-live="polite"></small></div>'+
         '<div id="sfPixPaymentDetails">'+qr+pix+'</div>'+
-        '<section class="sf-payment-steps" id="sfPaymentSteps"><h3>Etapas do pedido</h3><ol><li class="is-complete">Pedido recebido</li><li>Pix gerado — aguardando pagamento</li><li>Confirmação do recebimento</li><li>Pedido segue para preparação</li></ol></section>'+
+        '<section class="sf-payment-steps" id="sfPaymentSteps"><h3>Etapas do pedido</h3><ol><li class="is-complete">Pedido recebido</li><li class="is-current" id="sfPendingPaymentStep">Pagamento pendente</li><li id="sfConfirmedPaymentStep">Pagamento confirmado</li><li>Pedido segue para preparação</li></ol></section>'+
         '<div class="sf-result-actions"><a class="storefront-primary" href="/minha-conta.html?pedido='+encodeURIComponent(order.codigo)+'">Acompanhar pedido no painel</a>'+
         '<button class="sf-refresh-payment" id="sfRefreshPayment" type="button">Atualizar agora</button></div>'+
         '<p class="sf-final-message" id="sfFinalMessage">Aguarde a confirmação da loja. Não envie um novo pagamento se já realizou o Pix.</p>'+
@@ -1039,7 +1039,9 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         $("sfPixPaymentDetails")?.replaceChildren();
         const steps=$("sfPaymentSteps");
         if(steps){
-          steps.innerHTML="<h3>Pagamento concluído</h3><ol><li class=\"is-complete\">Pedido recebido</li><li class=\"is-complete\">Pix efetuado</li><li class=\"is-complete\">Pagamento confirmado</li><li class=\"is-current\">Pedido segue para preparação</li></ol>";
+          steps.innerHTML="<h3>Etapas do pedido</h3><ol><li class=\"is-complete\">Pedido recebido</li><li class=\"is-complete\">Pagamento pendente</li><li class=\"is-complete\">Pagamento confirmado</li><li class=\"is-current\">Pedido segue para preparação</li></ol>";
+          const confirmedAt=confirmedOrder?.confirmed_at||confirmedOrder?.payment_confirmed_at;
+          if(confirmedAt){const note=document.createElement("p");note.className="sf-payment-confirmed-at";note.textContent="Confirmado em "+new Date(confirmedAt).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});steps.append(note);}
         }
         const finalMessage=$("sfFinalMessage");
         if(finalMessage)finalMessage.textContent="Tudo certo! Você será redirecionado para acompanhar seu pedido.";
@@ -1357,6 +1359,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
   .sf-payment-steps li.is-complete{color:#315e50;font-weight:700}
   .sf-payment-steps li.is-current{color:#23140d;font-weight:700}
   .sf-payment-steps li.is-complete::marker{color:#477b5d}
+  .sf-payment-confirmed-at{margin:8px 0 0;color:#315e50;font-size:10px;font-weight:700;line-height:1.5}
   @media(prefers-reduced-motion:reduce){
     .sf-confirmation-card,.sf-confirmation-card.is-visible{opacity:1;transform:none;transition:none}
     .sf-confirmation-card.is-visible .sf-check-circle,.sf-confirmation-card.is-visible .sf-check-path{animation:none;stroke-dashoffset:0}
