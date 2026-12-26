@@ -128,17 +128,37 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     const featured = req.body?.featured_on_home === true;
     const featuredOrder = Math.max(1, Math.min(reviewsHomeLimit, Number(req.body?.featured_order) || 1));
     if (!id) return res.status(400).json({ erro: "Avaliação inválida." });
-    const [[review]] = await pool.execute("SELECT id,status,featured_on_home FROM storefront_reviews WHERE id=? LIMIT 1", [id]);
-    if (!review || review.status !== "approved") return res.status(409).json({ erro: "A avaliação precisa estar aprovada antes de ser destacada." });
-    if (featured && !review.featured_on_home) {
-      const [[count]] = await pool.execute("SELECT COUNT(*) AS total FROM storefront_reviews WHERE status='approved' AND featured_on_home=TRUE");
-      if (Number(count?.total || 0) >= reviewsHomeLimit) return res.status(409).json({ erro: "O limite de " + reviewsHomeLimit + " avaliações em destaque foi atingido. Remova uma antes de adicionar outra." });
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const [[review]] = await connection.execute(
+        "SELECT id,status,featured_on_home FROM storefront_reviews WHERE id=? FOR UPDATE",
+        [id]
+      );
+      if (!review || review.status !== "approved") {
+        await connection.rollback();
+        return res.status(409).json({ erro: "A avaliação precisa estar aprovada antes de ser destacada." });
+      }
+      if (featured && !review.featured_on_home) {
+        await connection.execute("SELECT id FROM storefront_reviews WHERE status='approved' ORDER BY id LIMIT 1 FOR UPDATE");
+        const [[count]] = await connection.execute("SELECT COUNT(*) AS total FROM storefront_reviews WHERE status='approved' AND featured_on_home=TRUE");
+        if (Number(count?.total || 0) >= reviewsHomeLimit) {
+          await connection.rollback();
+          return res.status(409).json({ erro: "O limite de " + reviewsHomeLimit + " avaliações em destaque foi atingido. Remova uma antes de adicionar outra." });
+        }
+      }
+      await connection.execute(
+        "UPDATE storefront_reviews SET featured_on_home=?,featured_order=? WHERE id=? AND status='approved'",
+        [featured, featured ? featuredOrder : 0, id]
+      );
+      await connection.commit();
+      res.json({ success: true, featured_on_home: featured, featured_order: featured ? featuredOrder : 0 });
+    } catch (error) {
+      try { await connection.rollback(); } catch {}
+      throw error;
+    } finally {
+      connection.release();
     }
-    await pool.execute(
-      "UPDATE storefront_reviews SET featured_on_home=?,featured_order=? WHERE id=? AND status='approved'",
-      [featured, featured ? featuredOrder : 0, id]
-    );
-    res.json({ success: true, featured_on_home: featured, featured_order: featured ? featuredOrder : 0 });
   }));
 
   app.delete("/api/admin/reviews/:id", adminNoStore, authenticate, asyncRoute(async (req, res) => {
