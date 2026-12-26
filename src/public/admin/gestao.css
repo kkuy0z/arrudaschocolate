@@ -364,3 +364,25 @@ form[aria-busy="true"] [type="submit"]{cursor:progress}
   .is-entering{animation:none!important}
   #review-list.is-loading:before{animation:none!important;background:#b99b88}
 }
+
+
+/* Microinterações administrativas adicionais: progresso, skeleton e validação sem alterar a paleta. */
+.list{position:relative;transition:opacity 160ms ease}
+.list.is-loading{min-height:52px}
+.list.is-loading::before{content:"";position:absolute;z-index:2;top:0;left:0;right:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);background-size:200% 100%;animation:admin-progress 850ms linear infinite}
+.list.is-loading::after{content:"";position:absolute;z-index:1;top:9px;left:0;width:min(100%,560px);height:34px;border-radius:8px;background:linear-gradient(100deg,#f2ece7 25%,#e8ded6 42%,#f2ece7 62%);background-size:200% 100%;animation:admin-skeleton 1.1s ease-in-out infinite}
+.list.is-loaded .entry,.list.is-loaded .empty-state,#review-list.is-loaded .entry,#review-list.is-loaded .empty-state{animation:admin-content-enter 180ms ease-out both}
+.empty-state{margin:0;padding:16px 14px;border:1px dashed var(--line);border-radius:9px;background:#fff;color:var(--muted);opacity:1}
+form[aria-busy="true"]{position:relative}
+form[aria-busy="true"]::before{content:"";display:block;height:2px;margin:0 0 10px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);background-size:200% 100%;animation:admin-progress 850ms linear infinite}
+.field :is(input,select,textarea):focus-visible,#reviewsPanel .filters select:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent);outline:2px solid transparent;outline-offset:2px}
+.field :is(input,select,textarea):user-invalid{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 10%,transparent)}
+.field :is(input,select,textarea):user-valid{border-color:#6f9878}
+button[data-hold-confirm][aria-busy="true"]{box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--accent) 35%,transparent)}
+@keyframes admin-progress{to{background-position:-200% 0}}
+@keyframes admin-skeleton{to{background-position:-200% 0}}
+@keyframes admin-content-enter{from{opacity:.65}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ .list,.list.is-loading,.list.is-loaded .entry,.list.is-loaded .empty-state,#review-list.is-loaded .entry,#review-list.is-loaded .empty-state{transition:none!important;animation:none!important}
+ .list.is-loading::before,.list.is-loading::after,form[aria-busy="true"]::before{animation:none!important}
+}
