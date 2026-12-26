@@ -38,3 +38,32 @@ body:has(.sidebar .nav button) .sidebar .nav button:hover,body:has(.sidebar .nav
  .admin-app>.sidebar .sidebar-more-menu .logout,#app>.sidebar .sidebar-more-menu .logout{width:100%;min-width:0;min-height:46px;margin-top:4px;flex-direction:row;justify-content:flex-start;padding:10px 12px;border-top:0;border-radius:9px;color:#76675f}
  .admin-app>.sidebar .sidebar-more-menu .logout span,#app>.sidebar .sidebar-more-menu .logout span{text-align:left}
 }
+
+
+/* Requisitos visuais da sidebar copiada literalmente do painel principal. */
+.admin-app>.sidebar .sidebar-brand,#app>.sidebar .sidebar-brand{
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+}
+.admin-app>.sidebar,.admin-app>.sidebar * ,#app>.sidebar,#app>.sidebar *{
+  color:#FFFFFF!important;
+}
+.admin-app>.sidebar svg,#app>.sidebar svg{
+  color:#FFFFFF!important;stroke:currentColor!important;fill:none!important;
+}
+.admin-app>.sidebar a:hover,.admin-app>.sidebar a:focus-visible,.admin-app>.sidebar a.active,
+.admin-app>.sidebar button:hover,.admin-app>.sidebar button:focus-visible,.admin-app>.sidebar button.active,
+#app>.sidebar a:hover,#app>.sidebar a:focus-visible,#app>.sidebar a.active,
+#app>.sidebar button:hover,#app>.sidebar button:focus-visible,#app>.sidebar button.active{
+  color:#FFFFFF!important;
+}
+.admin-app>.sidebar .sidebar-more-menu a,.admin-app>.sidebar .sidebar-more-menu button,
+#app>.sidebar .sidebar-more-menu a,#app>.sidebar .sidebar-more-menu button{
+  color:#FFFFFF!important;
+}
+html[data-season="natal"] .admin-app>.sidebar,html[data-season="natal"] #app>.sidebar,
+html[data-season="natal"] .admin-app>.sidebar *,html[data-season="natal"] #app>.sidebar *{
+  color:#FFFFFF!important;
+}
+html[data-season="natal"] .admin-app>.sidebar svg,html[data-season="natal"] #app>.sidebar svg{
+  stroke:currentColor!important;fill:none!important;
+}
