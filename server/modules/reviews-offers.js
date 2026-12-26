@@ -3,6 +3,7 @@
 const jwt = require("jsonwebtoken");
 
 const asyncRoute = (handler) => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
+const reviewsHomeLimit = Math.max(1, Math.min(6, Number(process.env.REVIEWS_HOME_LIMIT) || 6));
 const cleanText = (value, max) => String(value ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
 const positiveId = (value) => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : 0;
 
@@ -37,7 +38,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
       "SELECT COUNT(*) AS total,ROUND(AVG(rating),1) AS average FROM storefront_reviews WHERE status='approved'"
     );
     const [reviews] = await pool.execute(
-      "SELECT r.id,r.rating,r.comment,r.created_at,r.featured_order,p.codigo AS order_code,(SELECT LEFT(GROUP_CONCAT(DISTINCT pi.produto_nome ORDER BY pi.id SEPARATOR ', '),100) FROM pedido_itens pi WHERE pi.pedido_id=r.order_id) AS item_summary,CONCAT(LEFT(SUBSTRING_INDEX(c.nome,' ',1),1),'.') AS customer_initials FROM storefront_reviews r INNER JOIN clientes c ON c.id=r.customer_id INNER JOIN pedidos p ON p.id=r.order_id WHERE r.status='approved' AND r.featured_on_home=TRUE ORDER BY r.featured_order ASC,r.approved_at DESC,r.id DESC LIMIT 6"
+      "SELECT r.id,r.rating,r.comment,r.created_at,r.featured_order,p.codigo AS order_code,(SELECT LEFT(GROUP_CONCAT(DISTINCT pi.produto_nome ORDER BY pi.id SEPARATOR ', '),100) FROM pedido_itens pi WHERE pi.pedido_id=r.order_id) AS item_summary,CONCAT(LEFT(SUBSTRING_INDEX(c.nome,' ',1),1),'.') AS customer_initials FROM storefront_reviews r INNER JOIN clientes c ON c.id=r.customer_id INNER JOIN pedidos p ON p.id=r.order_id WHERE r.status='approved' AND r.featured_on_home=TRUE ORDER BY r.featured_order ASC,r.approved_at DESC,r.id DESC LIMIT ${reviewsHomeLimit}"
     );
     res.setHeader("Cache-Control", "no-store");
     res.json({ offers, reviews, review_summary: { total: Number(reviewSummary?.total || 0), average: Number(reviewSummary?.average || 0) } });
@@ -64,9 +65,9 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
   app.post("/api/storefront/reviews", customerAuth, asyncRoute(async (req, res) => {
     const orderCode = cleanText(req.body?.order_code, 40);
     const rating = Number(req.body?.rating);
-    const rawComment = String(req.body?.comment ?? "").replace(/[\\u0000-\\u001f\\u007f]/g, " ").trim();
-    if (!orderCode || !Number.isInteger(rating) || rating < 1 || rating > 5 || rawComment.length > 500) {
-      return res.status(400).json({ erro: "Informe o pedido, uma nota de 1 a 5 e um comentário opcional de até 500 caracteres." });
+    const rawComment = String(req.body?.comment ?? "").replace(/[\\x00-\\x1F\\x7F]/g, " ").trim();
+    if (!orderCode || !Number.isInteger(rating) || rating < 1 || rating > 5 || (rawComment && (rawComment.length < 8 || rawComment.length > 300))) {
+      return res.status(400).json({ erro: "Informe o pedido, uma nota de 1 a 5 e, se desejar, um comentário de 8 a 300 caracteres." });
     }
     const comment = rawComment || null;
     const [[order]] = await pool.execute(
@@ -92,12 +93,15 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
   app.get("/api/admin/reviews", adminNoStore, authenticate, asyncRoute(async (req, res) => {
     const requested = String(req.query.status || "");
     const status = ["pending", "approved", "rejected"].includes(requested) ? requested : "";
-    const featuredOnly = requested === "featured_on_home" || req.query.featured === "true";
+    const featuredFlag = req.query.featured_on_home ?? req.query.featured;
+    const featuredOnly = requested === "featured_on_home" || featuredFlag === "true";
+    const notFeaturedOnly = featuredFlag === "false";
     const limit = Math.max(1, Math.min(100, Number(req.query.limit) || 50));
     const filters = [];
     const params = [];
     if (status) { filters.push("r.status=?"); params.push(status); }
     if (featuredOnly) filters.push("r.featured_on_home=TRUE");
+    else if (notFeaturedOnly) filters.push("r.featured_on_home=FALSE");
     const where = filters.length ? "WHERE " + filters.join(" AND ") : "";
     params.push(limit);
     const [rows] = await pool.execute(
@@ -121,13 +125,13 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
   app.patch("/api/admin/reviews/:id/featured", adminNoStore, authenticate, asyncRoute(async (req, res) => {
     const id = positiveId(req.params.id);
     const featured = req.body?.featured_on_home === true;
-    const featuredOrder = Math.max(1, Math.min(6, Number(req.body?.featured_order) || 1));
+    const featuredOrder = Math.max(1, Math.min(reviewsHomeLimit, Number(req.body?.featured_order) || 1));
     if (!id) return res.status(400).json({ erro: "Avaliação inválida." });
     const [[review]] = await pool.execute("SELECT id,status,featured_on_home FROM storefront_reviews WHERE id=? LIMIT 1", [id]);
     if (!review || review.status !== "approved") return res.status(409).json({ erro: "A avaliação precisa estar aprovada antes de ser destacada." });
     if (featured && !review.featured_on_home) {
       const [[count]] = await pool.execute("SELECT COUNT(*) AS total FROM storefront_reviews WHERE status='approved' AND featured_on_home=TRUE");
-      if (Number(count?.total || 0) >= 6) return res.status(409).json({ erro: "O limite de 6 avaliações em destaque foi atingido. Remova uma antes de adicionar outra." });
+      if (Number(count?.total || 0) >= reviewsHomeLimit) return res.status(409).json({ erro: "O limite de " + reviewsHomeLimit + " avaliações em destaque foi atingido. Remova uma antes de adicionar outra." });
     }
     await pool.execute(
       "UPDATE storefront_reviews SET featured_on_home=?,featured_order=? WHERE id=? AND status='approved'",
