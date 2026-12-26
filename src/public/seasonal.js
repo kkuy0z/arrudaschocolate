@@ -18,10 +18,10 @@ const catalogTitles={
 };
 const root=document.documentElement;
   const seasonThemes={
-    pascoa:'/pascoa-theme.css?v=20261226-seasonal-lazy-1',
-    dia_dos_namorados:'/namorados-theme.css?v=20261226-seasonal-lazy-1',
-    dia_das_maes:'/maes-theme.css?v=20261226-mothers-pastel-1',
-    dia_dos_pais:'/pais-theme.css?v=20261226-fathers-blue-yellow-1'
+    pascoa:'/pascoa-theme.css?v=20261226-pattern-continuity-1',
+    dia_dos_namorados:'/namorados-theme.css?v=20261226-pattern-continuity-1',
+    dia_das_maes:'/maes-theme.css?v=20261226-pattern-continuity-1',
+    dia_dos_pais:'/pais-theme.css?v=20261226-pattern-continuity-1'
   };
 
 const seasonStorageKey='arruda:seasonal-theme:update';
@@ -38,16 +38,10 @@ transitionStyle.id='arruda-season-transition';
 transitionStyle.textContent=`
 html{view-transition-name:root}
 ::view-transition-old(root){animation:none}
-::view-transition-new(root){animation:arruda-season-fade .34s ease both}
-html[data-season-transition="radial"]::view-transition-new(root){
- clip-path:circle(0 at var(--season-origin-x,50vw) var(--season-origin-y,50vh));
- animation:arruda-season-radial .72s cubic-bezier(.2,.72,.22,1) both
-}
-@keyframes arruda-season-radial{to{clip-path:circle(150vmax at var(--season-origin-x,50vw) var(--season-origin-y,50vh))}}
-@keyframes arruda-season-fade{from{opacity:.82}to{opacity:1}}
+::view-transition-new(root){animation:arruda-season-fade .28s ease both}
+@keyframes arruda-season-fade{from{opacity:.9}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
  ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none!important}
- html[data-season-transition="radial"]::view-transition-new(root){clip-path:none!important}
 }
 `;
 (document.head||document.documentElement).appendChild(transitionStyle);
@@ -156,19 +150,13 @@ function clearSeasonTransition(){
 function transitionSeason(value,point=null){
   const season=validSeasons.has(value)?value:'padrao';
   if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||root.dataset.season===season){applySeason(season);return;}
-  const hasPoint=point&&Number.isFinite(point.x)&&Number.isFinite(point.y);
   if(typeof document.startViewTransition!=='function'||document.visibilityState!=='visible'||activeSeasonTransition){
     applySeason(season);
     return;
   }
-  root.dataset.seasonTransition=hasPoint?'radial':'fade';
-  if(hasPoint){
-    root.style.setProperty('--season-origin-x',Math.max(0,point.x)+'px');
-    root.style.setProperty('--season-origin-y',Math.max(0,point.y)+'px');
-  }else{
-    root.style.removeProperty('--season-origin-x');
-    root.style.removeProperty('--season-origin-y');
-  }
+  root.dataset.seasonTransition='fade';
+  root.style.removeProperty('--season-origin-x');
+  root.style.removeProperty('--season-origin-y');
   let transition;
   try{
     transition=document.startViewTransition(()=>applySeason(season));
