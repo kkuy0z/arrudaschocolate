@@ -114,6 +114,70 @@
   function safeText(tag,text,className){
     const el=document.createElement(tag);if(className)el.className=className;el.textContent=text??"";return el;
   }
+  const reviewSvgNS="http://www.w3.org/2000/svg";
+  function reviewStarSvg(){
+    const svg=document.createElementNS(reviewSvgNS,"svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");
+    const path=document.createElementNS(reviewSvgNS,"path");path.setAttribute("d","m12 2.8 2.8 5.7 6.3.9-4.55 4.45 1.08 6.28L12 17.15l-5.63 2.98 1.08-6.28L2.9 9.4l6.3-.9L12 2.8Z");path.setAttribute("fill","currentColor");svg.append(path);return svg;
+  }
+  function ensureReviewDialog(){
+    let dialog=$("order-review-dialog");if(dialog)return dialog;
+    dialog=document.createElement("dialog");dialog.id="order-review-dialog";dialog.className="ac-review-dialog";dialog.setAttribute("aria-labelledby","order-review-title");
+    const form=safeText("form","","ac-review-form");form.noValidate=false;
+    const close=safeText("button","Fechar","ac-review-close");close.type="button";close.setAttribute("aria-label","Fechar avaliação");
+    const title=safeText("h2","Como foi receber seu pedido?");title.id="order-review-title";
+    const intro=safeText("p","Sua opinião ajuda outras pessoas a conhecerem a loja. A avaliação será revisada antes de aparecer no site.","ac-review-intro");
+    const order=safeText("p","","ac-review-order");order.id="order-review-code";
+    const ratingLabel=safeText("span","Sua nota","ac-review-label");
+    const ratingGroup=safeText("div","","ac-review-rating");ratingGroup.setAttribute("role","radiogroup");ratingGroup.setAttribute("aria-label","Nota de 1 a 5");
+    for(let value=1;value<=5;value++){
+      const label=safeText("label","","ac-review-star-option");
+      const input=document.createElement("input");input.type="radio";input.name="rating";input.value=String(value);input.required=true;input.className="ac-review-radio";
+      const icon=reviewStarSvg();const text=safeText("span",String(value),"ac-review-rating-number");
+      label.append(input,icon,text);ratingGroup.append(label);
+    }
+    const commentLabel=safeText("label","Comentário (opcional)","ac-review-label");commentLabel.htmlFor="order-review-comment";
+    const comment=document.createElement("textarea");comment.id="order-review-comment";comment.name="comment";comment.maxLength=500;comment.rows=3;comment.placeholder="Conte brevemente como foi sua experiência (até 500 caracteres).";
+    const message=safeText("p","","ac-review-message");message.id="order-review-message";message.setAttribute("role","status");message.setAttribute("aria-live","polite");
+    const actions=safeText("div","","ac-review-actions");
+    const skip=safeText("button","Agora não","ac-review-skip");skip.type="button";
+    const submit=safeText("button","Enviar avaliação","ac-review-submit");submit.type="submit";
+    actions.append(skip,submit);form.append(close,title,intro,order,ratingLabel,ratingGroup,commentLabel,comment,message,actions);dialog.append(form);document.body.append(dialog);
+    const closeDialog=()=>{if(dialog.open)dialog.close();};
+    close.addEventListener("click",closeDialog);skip.addEventListener("click",closeDialog);
+    dialog.addEventListener("click",event=>{if(event.target===dialog)closeDialog();});
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();const selected=form.querySelector('input[name="rating"]:checked');if(!selected){message.textContent="Selecione uma nota de 1 a 5.";return;}
+      const code=dialog.dataset.orderCode||"";submit.disabled=true;message.textContent="Enviando para moderação…";
+      try{
+        await api("/api/storefront/reviews",{method:"POST",body:JSON.stringify({order_code:code,rating:Number(selected.value),comment:comment.value.trim()})});
+        const current=state.selectedOrder;
+        if(current&&current.codigo===code){current.review_submitted=true;current.review_eligible=false;renderTracking(current);}
+        message.textContent="Avaliação enviada. Ela ficará pendente até a revisão da loja.";
+        window.setTimeout(closeDialog,900);
+      }catch(error){message.textContent=error.message;}
+      finally{submit.disabled=false;}
+    });
+    return dialog;
+  }
+  function openReviewDialog(order){
+    const dialog=ensureReviewDialog();dialog.dataset.orderCode=order.codigo;
+    $("order-review-code").textContent="Pedido "+order.codigo;
+    $("order-review-message").textContent="";
+    dialog.querySelector('form').reset();
+    dialog.querySelector('textarea').value="";
+    if(!dialog.open)dialog.showModal();
+  }
+  async function refreshReviewStatus(order){
+    if(!order)return;
+    const delivered=normalize(order.delivery_status)==="delivered"||["entregue","concluido"].includes(normalize(order.fulfillment_status||order.status));
+    if(!delivered){order.review_eligible=false;return;}
+    try{
+      const result=await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/review");
+      order.review_eligible=result.eligible===true&&!result.submitted;
+      order.review_submitted=result.submitted===true;
+      order.review_status=result.review_status||null;
+    }catch(error){if(error.status!==404)console.warn("[Reviews] status indisponível:",error.message);}
+  }
   async function loadOrders(){
     const rows=await api("/api/storefront/orders");
     state.orders=Array.isArray(rows)?rows:[];
@@ -154,7 +218,7 @@
     if(paymentStatusPollTimer){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
     setSection("tracking");
     $("trackingContent").innerHTML='<div class="ac-skeleton-detail" aria-hidden="true"><div class="ac-skeleton ac-skeleton-line" style="width:38%;height:18px"></div><div class="ac-skeleton ac-skeleton-line" style="width:72%"></div><div class="ac-skeleton ac-skeleton-line" style="width:54%"></div><div class="ac-skeleton ac-skeleton-panel"><div class="ac-skeleton ac-skeleton-line" style="width:46%"></div><div class="ac-skeleton ac-skeleton-line" style="width:88%"></div><div class="ac-skeleton ac-skeleton-line" style="width:68%"></div></div><div class="ac-skeleton ac-skeleton-line" style="width:92%"></div></div>';
-    try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};await refreshDeliveryStatus(state.selectedOrder);renderTracking(state.selectedOrder);startPaymentStatusPolling(code);}
+    try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};await refreshDeliveryStatus(state.selectedOrder);await refreshReviewStatus(state.selectedOrder);renderTracking(state.selectedOrder);startPaymentStatusPolling(code);}
     catch(error){$("trackingContent").replaceChildren(safeText("p",error.message,"empty-state"));}
   }
   async function refreshDeliveryStatus(order){
@@ -173,6 +237,7 @@
         const data=await api("/api/storefront/orders/"+encodeURIComponent(code));
         const updated={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};
         await refreshDeliveryStatus(updated);
+        await refreshReviewStatus(updated);
         state.selectedOrder=updated;
         const index=state.orders.findIndex(item=>item.codigo===code);
         if(index>=0)state.orders[index]={...state.orders[index],...updated};
@@ -195,7 +260,7 @@
       if(deliveryState==="out_for_delivery"){
         panel.append(safeText("strong","Seu pedido está a caminho!"),safeText("p","Quando receber, confirme aqui. Se houver algum problema, avise nossa equipe.","muted"));
         const primary=safeText("button","Confirmar recebimento","primary");primary.type="button";primary.style.cssText="min-height:46px;width:100%;margin:8px 0";
-        primary.addEventListener("click",async()=>{primary.disabled=true;primary.textContent="Confirmando…";try{await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/confirm-delivery",{method:"POST",body:"{}"});await refreshDeliveryStatus(order);renderTracking(order);}catch(error){primary.disabled=false;primary.textContent="Confirmar recebimento";panel.append(safeText("p",error.message,"feedback error"));}});
+        primary.addEventListener("click",async()=>{primary.disabled=true;primary.textContent="Confirmando…";try{await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/confirm-delivery",{method:"POST",body:"{}"});await refreshDeliveryStatus(order);await refreshReviewStatus(order);renderTracking(order);if(order.review_eligible)openReviewDialog(order);}catch(error){primary.disabled=false;primary.textContent="Confirmar recebimento";panel.append(safeText("p",error.message,"feedback error"));}});
         const secondary=safeText("button","Não recebi / Relatar problema","inline-action");secondary.type="button";secondary.style.cssText="min-height:42px;margin-top:4px";
         const form=safeText("form","","delivery-issue-form");form.hidden=true;form.style.cssText="display:grid;gap:10px;margin-top:12px";
         const label=safeText("label","Motivo do problema");label.style.cssText="display:grid;gap:6px;font-size:13px;font-weight:700";
@@ -208,7 +273,11 @@
         form.append(label,noteLabel,submit,whatsapp);
         form.addEventListener("submit",async event=>{event.preventDefault();if(!select.value){select.focus();return;}submit.disabled=true;submit.textContent="Enviando…";try{await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/delivery-issue",{method:"POST",body:JSON.stringify({reason:select.value,note:note.value.trim()})});await refreshDeliveryStatus(order);renderTracking(order);}catch(error){submit.disabled=false;submit.textContent="Enviar ocorrência";form.append(safeText("p",error.message,"feedback error"));}});
         secondary.addEventListener("click",()=>{form.hidden=!form.hidden;if(!form.hidden)select.focus();});panel.append(primary,secondary,form);
-      }else if(deliveryState==="delivered")panel.append(safeText("strong","Recebimento confirmado"),safeText("p","Obrigado por confirmar que seu pedido chegou!","muted"));
+      }else if(deliveryState==="delivered"){
+        panel.append(safeText("strong","Recebimento confirmado"),safeText("p","Obrigado por confirmar que seu pedido chegou!","muted"));
+        if(order.review_eligible&&!order.review_submitted){const reviewButton=safeText("button","Avaliar este pedido","inline-action");reviewButton.type="button";reviewButton.style.cssText="min-height:42px;margin-top:8px";reviewButton.addEventListener("click",()=>openReviewDialog(order));panel.append(reviewButton);}
+        else if(order.review_submitted)panel.append(safeText("small","Avaliação enviada para moderação.","muted"));
+      }
       else if(deliveryState==="delivery_issue"){panel.append(safeText("strong","Ocorrência registrada"),safeText("p","Nossa equipe recebeu seu relato e está verificando o que aconteceu.","muted"));const whatsapp=safeText("a","Falar pelo WhatsApp · "+order.codigo,"inline-action");whatsapp.href="https://wa.me/?text="+encodeURIComponent("Olá! Estou entrando em contato sobre a ocorrência do pedido "+order.codigo+".");whatsapp.target="_blank";whatsapp.rel="noopener noreferrer";panel.append(whatsapp);}
       else if(deliveryState==="resolved")panel.append(safeText("strong","Ocorrência atualizada"),safeText("p",order.delivery_issue_resolution_note||"A equipe atualizou a situação do seu pedido.","muted"));
       if(panel.childNodes.length)host.append(panel);
@@ -575,7 +644,7 @@
       loadOrders().catch(()=>{});
       const code=message.order?.codigo;
       if(state.selectedOrder&&code===state.selectedOrder.codigo){
-        try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};await refreshDeliveryStatus(state.selectedOrder);renderTracking(state.selectedOrder)}catch{}
+        try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};await refreshDeliveryStatus(state.selectedOrder);await refreshReviewStatus(state.selectedOrder);renderTracking(state.selectedOrder)}catch{}
       }
     });
     socket.addEventListener("close",()=>{if(orderRealtimeSocket===socket)orderRealtimeSocket=null;state.realtimeConnected=false;if(state.selectedOrder)startPaymentStatusPolling(state.selectedOrder.codigo);if(!$("accountArea")?.hidden)window.setTimeout(connectOrderRealtime,3000)});
