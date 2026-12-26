@@ -220,3 +220,39 @@ html[data-season="dia_dos_namorados"] .track-step.done:not(:last-child):before{b
 @media(prefers-reduced-motion:reduce){
  html[data-season="dia_dos_namorados"] :is(.modal,.dialog,.payment-modal,.leave-card){animation:none!important}
 }
+
+
+/* Página de informações legais — continuidade visual do tema. */
+html[data-season="dia_dos_namorados"] body:has(.wrap) .site-header{
+  background:linear-gradient(110deg,#451D2A,#6E1732)!important;
+  color:#FFF8F3!important;border-bottom:1px solid #D7B36A!important;
+}
+html[data-season="dia_dos_namorados"] body:has(.wrap) :is(.brand-name,.header-links a){color:#FFF8F3!important}
+html[data-season="dia_dos_namorados"] body:has(.wrap) .brand-caption,
+html[data-season="dia_dos_namorados"] body:has(.wrap) .eyebrow{color:#F0D99F!important}
+html[data-season="dia_dos_namorados"] body:has(.wrap) .hero{
+  background:linear-gradient(110deg,rgba(45,13,26,.97),rgba(110,23,50,.94))!important;
+  border:1px solid rgba(215,179,106,.6)!important;color:#FFF8F3!important;
+}
+html[data-season="dia_dos_namorados"] body:has(.wrap) .hero-copy{color:#F8E2E5!important}
+html[data-season="dia_dos_namorados"] body:has(.wrap) .hero-note{color:#F0D99F!important}
+html[data-season="dia_dos_namorados"] body:has(.wrap) .quick-nav{
+  border-color:#E7B9C5!important;
+}
+html[data-season="dia_dos_namorados"] body:has(.wrap) .quick-nav a{
+  background:#F8E6E9!important;border:1px solid #E7B9C5!important;
+  color:#6E1732!important;
+}
+html[data-season="dia_dos_namorados"] body:has(.wrap) .quick-nav a:hover{
+  background:#6E1732!important;color:#FFF8F3!important;border-color:#D7B36A!important;
+}
+html[data-season="dia_dos_namorados"] body:has(.wrap) :is(.company,.legal-section,.policy-card){
+  background:#FFFBFA!important;border:1px solid #E7B9C5!important;
+  box-shadow:0 9px 26px rgba(87,22,45,.07)!important;
+}
+html[data-season="dia_dos_namorados"] body:has(.wrap) :is(h1,h2,h3){color:#6E1732}
+html[data-season="dia_dos_namorados"] body:has(.wrap) footer{
+  background:linear-gradient(125deg,#35101F,#64172F 55%,#431323)!important;
+  color:#FFF5F0!important;border-top:2px solid #D7B36A!important;
+}
+html[data-season="dia_dos_namorados"] body:has(.wrap) footer span{color:#F0D99F!important}
