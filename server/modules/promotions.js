@@ -20,9 +20,9 @@ module.exports=function registerPromotions(app,pool,authenticate){
  app.locals.promotionsSchemaReady=requireSchema;
 
  app.get('/api/storefront/season',route(async(req,res)=>{
+  res.set({ 'Cache-Control':'no-store, no-cache, must-revalidate, proxy-revalidate', Pragma:'no-cache', Expires:'0', 'Surrogate-Control':'no-store' });
   await requireSchema();
   const season=await getSeason(pool,new Date(),req.query.season);
-  res.set('Cache-Control','no-store');
   res.json(season);
  }));
 
@@ -84,16 +84,21 @@ module.exports=function registerPromotions(app,pool,authenticate){
  }));
 
  app.get('/api/admin/promotions/season',admin,route(async(req,res)=>{
+  res.set({ 'Cache-Control':'no-store, no-cache, must-revalidate, proxy-revalidate', Pragma:'no-cache', Expires:'0', 'Surrogate-Control':'no-store' });
   await requireSchema();const [[settings]]=await pool.execute("SELECT mode,forced_season FROM seasonal_settings WHERE id=1");
   const [windows]=await pool.execute("SELECT id,season,label,start_date,end_date,year_override,active FROM seasonal_windows ORDER BY season,year_override,start_date LIMIT 100");
   const current=await getSeason(pool,new Date(),req.query.season);
-  res.set('Cache-Control','no-store');
   res.json({settings:settings||{mode:'auto',forced_season:'padrao'},windows,current});
  }));
  app.put('/api/admin/promotions/season',admin,route(async(req,res)=>{
   await requireSchema();const b=req.body||{},mode=String(b.mode||'auto'),season=String(b.forced_season||'padrao');
   if(!['auto','force','off'].includes(mode)||!['padrao','pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','dia_das_criancas','natal'].includes(season))throw fail('Configuração sazonal inválida.');
-  await pool.execute("UPDATE seasonal_settings SET mode=?,forced_season=? WHERE id=1",[mode,season]);res.json({saved:true});
+  await pool.execute("UPDATE seasonal_settings SET mode=?,forced_season=? WHERE id=1",[mode,season]);
+  const [[persisted]]=await pool.execute("SELECT mode,forced_season FROM seasonal_settings WHERE id=1");
+  if(!persisted||persisted.mode!==mode||persisted.forced_season!==season)throw fail('O banco não confirmou a gravação do tema sazonal. Tente novamente.',503);
+  const current=await getSeason(pool,new Date());
+  res.set({ 'Cache-Control':'no-store, no-cache, must-revalidate, proxy-revalidate', Pragma:'no-cache', Expires:'0', 'Surrogate-Control':'no-store' });
+  res.json({saved:true,settings:persisted,current});
  }));
  app.post('/api/admin/promotions/season/windows',admin,route(async(req,res)=>{
   await requireSchema();const b=req.body||{},season=String(b.season||''),label=String(b.label||'').slice(0,120),start=String(b.start_date||''),end=String(b.end_date||''),year=b.year_override===''||b.year_override==null?null:Number(b.year_override);
