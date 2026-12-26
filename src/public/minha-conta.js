@@ -10,6 +10,7 @@
   const money = value => Number(value || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
   const date = value => value ? new Date(value).toLocaleDateString("pt-BR",{dateStyle:"medium"}) : "—";
   const state = {orders:[],addresses:[],payments:[],selectedOrder:null,profile:null};
+  const activeReadControllers = new Set();
   let pixCountdownTimer=null;
   let paymentStatusPollTimer=null;
   const isPaymentConfirmed=order=>["confirmed","processed","recebido","paid","confirmado"].includes(normalize(order?.pagamento_status))||Boolean(order?.confirmed_at)||Boolean(order?.pagamentos?.length);
@@ -33,12 +34,13 @@
     const method=String(options.method||"GET").toUpperCase();
     const execute=async()=>{
       const controller=new AbortController();
+      if(method==="GET"&&!options.signal)activeReadControllers.add(controller);
       const timeout=window.setTimeout(()=>controller.abort(),12000);
       try{
         const response=await fetch(url,{...options,cache:method==="GET"?"no-store":options.cache,credentials:"same-origin",signal:options.signal||controller.signal,headers:{...authHeaders(),...(method==="GET"?{"Cache-Control":"no-store","Pragma":"no-cache"}:{}),...(options.headers||{})}});
         if(method==="GET"&&response.status>=500)throw new Error("Servidor temporariamente indisponível.");
         return response;
-      }finally{window.clearTimeout(timeout);}
+      }finally{window.clearTimeout(timeout);activeReadControllers.delete(controller);}
     };
     let response;
     try{
@@ -690,7 +692,7 @@
         try{const data=await api("/api/storefront/orders/"+encodeURIComponent(code));state.selectedOrder={...data.pedido,itens:data.itens||[],pagamentos:data.pagamentos||[]};await refreshDeliveryStatus(state.selectedOrder);renderTracking(state.selectedOrder)}catch{}
       }
     });
-    socket.addEventListener("close",()=>{if(orderRealtimeSocket===socket)orderRealtimeSocket=null;state.realtimeConnected=false;if(state.selectedOrder)startPaymentStatusPolling(state.selectedOrder.codigo);if(!$("accountArea")?.hidden)window.setTimeout(connectOrderRealtime,3000)});
+    socket.addEventListener("close",()=>{if(orderRealtimeSocket===socket)orderRealtimeSocket=null;state.realtimeConnected=false;if(state.selectedOrder)startPaymentStatusPolling(state.selectedOrder.codigo);if(!document.hidden&&!$("accountArea")?.hidden)window.setTimeout(connectOrderRealtime,3000)});
     socket.addEventListener("error",()=>socket.close());
   }
   async function refresh(){
@@ -714,6 +716,9 @@
     let accountRefreshTimer=null;
     const syncAccountRefresh=()=>{
       if(document.hidden||area.hidden){
+        activeReadControllers.forEach(controller=>controller.abort());
+        activeReadControllers.clear();
+        if(orderRealtimeSocket){const socket=orderRealtimeSocket;orderRealtimeSocket=null;try{socket.close(1000,"Aba em segundo plano");}catch(_error){}}
         if(accountRefreshTimer){window.clearInterval(accountRefreshTimer);accountRefreshTimer=null;}
         if(paymentStatusPollTimer){window.clearInterval(paymentStatusPollTimer);paymentStatusPollTimer=null;}
         return;
