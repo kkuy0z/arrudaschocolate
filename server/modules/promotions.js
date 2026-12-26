@@ -5,7 +5,7 @@ module.exports=function registerPromotions(app,pool,authenticate){
  const route=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
  const admin=authenticate;
  const optionalLimit=value=>{if(value===null||value===undefined||value==='')return null;const parsed=Number(value);if(!Number.isSafeInteger(parsed)||parsed<1)throw fail('Limites de uso devem ser inteiros positivos.');return parsed;};
- const seasonReady=pool.execute("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('promo_coupons','promo_coupon_redemptions','promo_offers','promo_offer_items','seasonal_settings','seasonal_windows')").then(([rows])=>{
+ const seasonReady=pool.execute("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('promo_coupons','promo_coupon_redemptions','promo_offers','promo_offer_items','seasonal_settings','seasonal_windows')").then(async ([rows])=>{
   const names=new Set(rows.map(row=>String(row.TABLE_NAME)));
   const required=['promo_coupons','promo_coupon_redemptions','promo_offers','promo_offer_items','seasonal_settings','seasonal_windows'];
   const missing=required.filter(name=>!names.has(name));
@@ -40,7 +40,7 @@ module.exports=function registerPromotions(app,pool,authenticate){
  app.put('/api/admin/promotions/coupons/:id',admin,route(async(req,res)=>{
   await requireSchema();const b=req.body||{},id=Number(req.params.id),code=String(b.code||'').trim().toUpperCase(),type=String(b.type||''),value=Number(b.value),minimum=Number(b.min_order_value||0);
   if(!Number.isSafeInteger(id)||id<1||!/^[A-Z0-9_-]{3,40}$/.test(code)||!['percent','fixed'].includes(type)||!Number.isFinite(value)||value<=0||(type==='percent'&&value>100)||!Number.isFinite(minimum)||minimum<0)throw fail('Dados do cupom inválidos.');
-  const [result]=await pool.execute("UPDATE promo_coupons SET code=?,type=?,value=?,min_order_value=?,starts_at=?,expires_at=?,total_limit=?,per_customer_limit=?,active=? WHERE id=?",[code,type,value,minimum,b.starts_at||null,b.expires_at||null,b.total_limit===''||b.total_limit==null?null:Number(b.total_limit),b.per_customer_limit===''||b.per_customer_limit==null?null:Number(b.per_customer_limit),b.active===false?0:1,id]);
+  const [result]=await pool.execute("UPDATE promo_coupons SET code=?,type=?,value=?,min_order_value=?,starts_at=?,expires_at=?,total_limit=?,per_customer_limit=?,active=? WHERE id=?",[code,type,value,minimum,b.starts_at||null,b.expires_at||null,optionalLimit(b.total_limit),optionalLimit(b.per_customer_limit),b.active===false?0:1,id]);
   if(!result.affectedRows)throw fail('Cupom não encontrado.',404);res.json({updated:true});
  }));
  app.delete('/api/admin/promotions/coupons/:id',admin,route(async(req,res)=>{
