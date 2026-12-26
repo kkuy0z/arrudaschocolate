@@ -59,9 +59,9 @@
 .category.active{box-shadow:inset 3px 0 var(--season-accent)}
 :where(.filter-open,.menu-button):focus-visible{outline-color:var(--season-accent)}
 /* Contraste dos botões principais acompanha a paleta sazonal. */
-:where(.btn-primary){background:var(--season-primary);border-color:var(--season-primary);color:var(--season-on-primary)}
-:where(.btn-primary:hover){background:var(--season-primary);border-color:var(--season-primary);color:var(--season-on-primary);filter:brightness(.94)}
-:where(.btn-secondary){border-color:var(--season-primary);color:var(--season-primary)}
+:where(.hero-buttons .btn-primary){background:var(--season-primary);border-color:var(--season-primary);color:var(--season-on-primary)}
+:where(.hero-buttons .btn-primary:hover){background:var(--season-primary);border-color:var(--season-primary);color:var(--season-on-primary);filter:brightness(.94)}
+:where(.hero-buttons .btn-secondary){border-color:var(--season-primary);color:var(--season-primary)}
 
 /* Ícones tipográficos mínimos, sem imagens grandes ou animação. */
 :root[data-season="pascoa"] .brand-badge::before{content:"✧"}
