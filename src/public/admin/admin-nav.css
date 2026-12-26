@@ -20,3 +20,21 @@ body:has(.sidebar .nav button) .sidebar .nav button{width:60px!important;min-wid
 body:has(.sidebar .nav button) .sidebar .nav button svg{width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important}
 body:has(.sidebar .nav button) .sidebar .nav button span{color:inherit!important;font-size:10px!important;line-height:1.1!important}
 body:has(.sidebar .nav button) .sidebar .nav button:hover,body:has(.sidebar .nav button) .sidebar .nav button.active{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.3)!important;color:#fff!important}
+
+
+/* Normalização final: todos os painéis usam a mesma composição da Gestão comercial. */
+.admin-app>.sidebar .sidebar-more-trigger,#app>.sidebar .sidebar-more-trigger{display:none!important}
+.admin-app>.sidebar .sidebar-more-menu,#app>.sidebar .sidebar-more-menu{position:static;display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:space-evenly;gap:7px;width:100%;margin:0;padding:0;border:0;background:transparent;box-shadow:none;opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.admin-app>.sidebar .sidebar-more-menu .logout,#app>.sidebar .sidebar-more-menu .logout{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:60px;min-width:60px;min-height:52px;margin-top:auto;padding:8px 3px;border:1px solid transparent;border-top:1px solid rgba(255,255,255,.22);border-radius:0 0 12px 12px;background:transparent;color:#fff;font:600 10px/1.1 "DM Sans",Arial,sans-serif}
+.admin-app>.sidebar .sidebar-more-menu .logout svg,#app>.sidebar .sidebar-more-menu .logout svg{width:19px;height:19px;flex:none}
+.admin-app>.sidebar .sidebar-more-menu .logout span,#app>.sidebar .sidebar-more-menu .logout span{display:block;width:100%;color:inherit;font-size:10px;line-height:1.1;text-align:center}
+.admin-app>.sidebar .sidebar-more-menu .logout:hover,#app>.sidebar .sidebar-more-menu .logout:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}
+@media(max-width:650px){
+ .admin-app>.sidebar .sidebar-more-trigger,#app>.sidebar .sidebar-more-trigger{display:flex!important;width:52px;min-width:52px;min-height:48px;padding:7px 3px;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid transparent;border-radius:14px;background:transparent;color:#fff;font:600 10px/1.1 "DM Sans",Arial,sans-serif}
+ .admin-app>.sidebar .sidebar-more-menu,#app>.sidebar .sidebar-more-menu{position:absolute;top:calc(100% + 8px);right:0;left:auto;z-index:120;display:flex;align-items:stretch;width:min(280px,calc(100vw - 24px));max-height:min(65vh,420px);overflow:auto;padding:9px;border:1px solid #ddd;border-radius:13px;background:#fff;box-shadow:0 16px 38px rgba(34,11,0,.16);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px)}
+ .admin-app>.sidebar .sidebar-more-menu.is-open,#app>.sidebar .sidebar-more-menu.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+ .admin-app>.sidebar .sidebar-more-menu>a,#app>.sidebar .sidebar-more-menu>a,.admin-app>.sidebar .sidebar-more-menu>button,#app>.sidebar .sidebar-more-menu>button{width:100%;min-width:0;min-height:46px;flex-direction:row;justify-content:flex-start;padding:10px 12px;border-radius:9px;color:#76675f;text-align:left}
+ .admin-app>.sidebar .sidebar-more-menu span,#app>.sidebar .sidebar-more-menu span{text-align:left}
+ .admin-app>.sidebar .sidebar-more-menu .logout,#app>.sidebar .sidebar-more-menu .logout{width:100%;min-width:0;min-height:46px;margin-top:4px;flex-direction:row;justify-content:flex-start;padding:10px 12px;border-top:0;border-radius:9px;color:#76675f}
+ .admin-app>.sidebar .sidebar-more-menu .logout span,#app>.sidebar .sidebar-more-menu .logout span{text-align:left}
+}
