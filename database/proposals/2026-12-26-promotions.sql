@@ -75,14 +75,14 @@ CREATE TABLE promo_offer_items (
 CREATE TABLE seasonal_settings (
   id TINYINT UNSIGNED NOT NULL,
   mode ENUM('auto','force','off') NOT NULL DEFAULT 'auto',
-  forced_season ENUM('padrao','pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','natal') NOT NULL DEFAULT 'padrao',
+  forced_season ENUM('padrao','pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','dia_das_criancas','natal') NOT NULL DEFAULT 'padrao',
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE seasonal_windows (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  season ENUM('pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','natal') NOT NULL,
+  season ENUM('pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','dia_das_criancas','natal') NOT NULL,
   label VARCHAR(120) NOT NULL,
   start_date DATE NOT NULL,
   end_date DATE NOT NULL,
