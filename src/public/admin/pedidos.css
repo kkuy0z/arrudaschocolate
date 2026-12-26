@@ -9,5 +9,39 @@
 @media(max-width:760px){.admin-main.shell{width:min(100% - 28px,680px);padding:22px 0 48px}.top-actions{width:100%;gap:8px}.top-actions a,.top-actions button{flex:1 1 0}}
 
 
-/* Filtros de pedidos: mantém apenas os botões, sem painel de fundo ao redor. */
-.admin-main .tabs{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+
+/* Filtros de status: wrapper neutro; somente os botões recebem estados visuais. */
+html[data-season] .admin-app>.admin-main nav.tabs,
+html:not([data-season]) .admin-app>.admin-main nav.tabs{
+  display:flex!important;
+  gap:8px!important;
+  flex-wrap:wrap!important;
+  margin:0 0 8px!important;
+  padding:0!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+html[data-season] .admin-app>.admin-main nav.tabs .tab,
+html:not([data-season]) .admin-app>.admin-main nav.tabs .tab{
+  background:#FFFFFF!important;
+  color:#3A302B!important;
+  border:1px solid #8A786D!important;
+  box-shadow:none!important;
+}
+html[data-season] .admin-app>.admin-main nav.tabs .tab[aria-pressed="true"],
+html:not([data-season]) .admin-app>.admin-main nav.tabs .tab[aria-pressed="true"]{
+  background:#23140D!important;
+  color:#FFFFFF!important;
+  border:1px solid #23140D!important;
+  box-shadow:none!important;
+}
+html[data-season] .admin-app>.admin-main nav.tabs .tab:focus-visible,
+html:not([data-season]) .admin-app>.admin-main nav.tabs .tab:focus-visible{
+  outline:3px solid #6B4938!important;
+  outline-offset:3px!important;
+}
