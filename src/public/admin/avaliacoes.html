@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Avaliações e destaques | Arruda's Chocolates</title>
+<link rel="stylesheet" href="/performance.css?v=20261225-skeleton-system-1">
+<style>
+:root{font-family:"DM Sans",Arial,sans-serif;color:#2c1d14;background:#f8f5f1}*{box-sizing:border-box}body{margin:0;padding:clamp(16px,4vw,42px)}main{max-width:1120px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid #eadfd8}.top h1{margin:0;font:600 clamp(25px,4vw,36px)/1.15 "Playfair Display",Georgia,serif}.top a{color:#563522}.panel{padding:22px;margin:0 0 20px;background:#fff;border:1px solid #eadfd8}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:700}.field input,.field textarea,.field select{width:100%;min-width:0;padding:11px;border:1px solid #d9c8bc;border-radius:6px;background:#fff;color:#2c1d14;font:inherit}.field textarea{min-height:75px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btn{min-height:40px;padding:9px 14px;border:1px solid #563522;border-radius:6px;background:#563522;color:#fff;font-weight:700;cursor:pointer}.btn.secondary{background:#fff;color:#563522}.btn.danger{background:#a43e36;border-color:#a43e36}.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.filters select{min-height:40px;padding:8px;border:1px solid #d9c8bc;background:#fff}.entry{padding:16px 0;border-top:1px solid #eee4dd;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}.entry strong{display:block;margin-bottom:5px}.entry p{margin:7px 0;line-height:1.6;overflow-wrap:anywhere}.meta{color:#806e63;font-size:12px}.entry-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.entry-actions .btn{font-size:11px}.message{min-height:22px;margin:10px 0;color:#604b40;font-size:13px}@media(max-width:640px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.entry{grid-template-columns:1fr}.entry-actions{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><h1>Avaliações e destaques</h1><p>Modere os comentários e gerencie as ofertas exibidas no início.</p></div><a href="/admin/">Voltar ao painel</a></header>
+<p id="admin-message" class="message" role="status" aria-live="polite"></p>
+<section class="panel">
+<h2>Curadoria de avaliações</h2>
+<div class="filters"><label for="review-filter">Status</label><select id="review-filter"><option value="">Todas</option><option value="pending">Pendentes</option><option value="approved">Aprovadas</option><option value="rejected">Rejeitadas</option></select><label for="featured-filter">Destaque</label><select id="featured-filter"><option value="">Todos</option><option value="true">Destacados</option><option value="false">Não destacados</option></select><button id="review-reload" class="btn secondary" type="button">Atualizar</button></div>
+<div id="review-list"></div>
+</section>
+<section class="panel">
+<h2 id="offer-form-title">Cadastrar oferta em destaque</h2><p>Esta área controla os destaques exibidos na página inicial. Para criar e validar cupons aplicáveis ao checkout, use <a href="/admin/promocoes.html">Gerenciar promoções e cupons</a>.</p>
+<form id="offer-form">
+<input id="offer-id" type="hidden">
+<div class="form-grid">
+<div class="field"><label for="offer-title">Título</label><input id="offer-title" maxlength="100" required></div>
+<div class="field"><label for="offer-coupon">Código do cupom (opcional)</label><input id="offer-coupon" maxlength="32" aria-describedby="offer-coupon-help"><small id="offer-coupon-help" class="meta">O cupom precisa estar cadastrado em Promoções e cupons para aparecer no destaque.</small></div>
+<div class="field full"><label for="offer-description">Descrição curta</label><textarea id="offer-description" maxlength="220" required></textarea></div>
+<div class="field"><label for="offer-rule">Desconto ou regra</label><input id="offer-rule" maxlength="100" required placeholder="Ex.: 10% em pedidos acima de R$ 80"></div>
+<div class="field"><label for="offer-priority">Prioridade</label><input id="offer-priority" type="number" min="0" max="999" value="0"></div>
+<div class="field"><label for="offer-start">Início da validade</label><input id="offer-start" type="datetime-local" required></div>
+<div class="field"><label for="offer-end">Fim da validade</label><input id="offer-end" type="datetime-local" required></div>
+<div class="field"><label for="offer-active">Ativa</label><select id="offer-active"><option value="true">Sim</option><option value="false">Não</option></select></div>
+</div>
+<div class="actions"><button class="btn" type="submit">Salvar oferta</button><button class="btn secondary" id="offer-clear" type="button">Limpar</button></div>
+</form>
+</section>
+<section class="panel"><h2>Ofertas cadastradas</h2><div id="offer-list"></div></section>
+</main>
+<script src="/admin/avaliacoes.js?v=20261226-reviews-offers-admin-1" defer></script>
+</body>
+</html>

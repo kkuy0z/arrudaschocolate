@@ -88,11 +88,11 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com", "https://www.googletagmanager.com"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
         imgSrc: ["'self'", "data:", "https:"],
-        connectSrc: ["'self'", "wss://www.arrudaschocolates.com.br", "wss://arrudaschocolates.com.br", "ws://localhost:3000", "ws://127.0.0.1:3000"],
+        connectSrc: ["'self'", "wss://www.arrudaschocolates.com.br", "wss://arrudaschocolates.com.br", "ws://localhost:3000", "ws://127.0.0.1:3000", "https://www.google-analytics.com", "https://analytics.google.com", "https://region1.google-analytics.com"],
         frameSrc: ["'self'"],
       },
     },
@@ -268,7 +268,7 @@ app.get(["/admin", "/admin/", "/admin/index.html", "/admin/login"], async (req, 
   } catch (error) { next(error); }
 });
 
-app.get(["/admin/pedidos.html", "/admin/pix-confirmacao.html", "/admin/promocoes.html"], async (req, res, next) => {
+app.get(["/admin/pedidos.html", "/admin/pix-confirmacao.html", "/admin/promocoes.html", "/admin/avaliacoes.html"], async (req, res, next) => {
   setNoStore(res);
   try {
     if (!await readAdminSession(req)) return res.redirect(302, "/admin/login");
@@ -622,6 +622,7 @@ require("./server/modules/channels")(app, pool, autenticar);
 require("./server/modules/payment-methods")(app, pool, autenticar);
 require("./server/modules/storefront")(app, pool, autenticar);
 require("./server/modules/promotions")(app, pool, autenticar);
+require("./server/modules/reviews-offers")(app, pool, autenticar);
 require("./server/modules/pix-email-webhook").registerPixEmailWebhook(app, pool);
 require("./server/modules/gmail-pix-integration").registerGmailIntegration(app, pool, autenticar);
 require("./server/modules/whatsapp-meta-webhook").registerWhatsAppMetaWebhook(app);

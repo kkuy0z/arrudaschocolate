@@ -320,6 +320,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
   ]
 }
 </script>
+  <script src="/analytics.js?v=20261226-ga4-consent-2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#catalogo">Pular para o conteúdo</a>
@@ -931,6 +932,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         deliveryFee=deliveryFeeConfigured?Math.max(0,Number(config.deliveryFee)||0):0;
         storefrontAddresses=await storefrontRequest("/api/storefront/addresses").catch(()=>[]);
         if(!Array.isArray(storefrontAddresses))storefrontAddresses=[];
+        window.dispatchEvent(new Event("arruda:checkout-start"));
         storefrontShow('<header class="sf-checkout-header"><div class="sf-checkout-heading"><h2>Finalizar pedido</h2><p>Olá, '+esc(storefrontCustomer.nome)+'. Confira os itens e o recebimento.</p></div><button class="storefront-close" type="button" data-store-close aria-label="Fechar">×</button></header><div class="sf-checkout-scroll"><div id="storefrontCheckoutForm"><div class="storefront-field"><label for="sfDelivery">Recebimento</label><select id="sfDelivery" name="tipo_entrega"><option value="entrega">Entrega</option><option value="retirada">Retirada na loja</option></select></div><div class="storefront-field" id="sfSavedAddressWrap"><label for="sfSavedAddress">Endereço salvo</label><select id="sfSavedAddress"><option value="">Usar outro endereço</option></select></div><div id="sfAddressWrap"><div class="storefront-field"><label for="sfAddressCep">CEP</label><div class="sf-cep-row"><input id="sfAddressCep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"><button type="button" class="storefront-secondary" id="sfLookupCep">Consultar</button></div><small id="sfAddressFeedback" class="storefront-muted" role="status"></small></div><div class="storefront-field"><label for="sfAddressStreet">Rua / logradouro</label><input id="sfAddressStreet" autocomplete="address-line1"></div><div class="sf-address-grid"><div class="storefront-field"><label for="sfAddressNumber">Número</label><input id="sfAddressNumber" placeholder="Nº ou S/N"></div><div class="storefront-field"><label for="sfAddressComplement">Complemento</label><input id="sfAddressComplement"></div></div><div class="storefront-field"><label for="sfAddressDistrict">Bairro</label><input id="sfAddressDistrict"></div><div class="sf-address-grid"><div class="storefront-field"><label for="sfAddressCity">Cidade</label><input id="sfAddressCity"></div><div class="storefront-field"><label for="sfAddressState">UF</label><input id="sfAddressState" maxlength="2"></div></div></div><section class="sf-order-summary"><h3>Resumo do pedido</h3><div id="sfOrderSummary"></div></section><div class="sf-coupon-entry"><label for="sfCouponCode">Cupom de desconto</label><div class="sf-coupon-row"><input id="sfCouponCode" maxlength="40" autocomplete="off" placeholder="Digite seu cupom"><button type="button" id="sfApplyCoupon">Aplicar</button></div><small id="sfCouponFeedback" class="sf-coupon-feedback" role="status" aria-live="polite"></small></div><div class="storefront-field"><label>Forma de pagamento</label><div class="sf-payment-card"><div class="sf-payment-heading"><span class="sf-pix-mark" aria-hidden="true">◇</span><strong>Pix Nubank PJ</strong><span class="sf-manual-badge">Acompanhamento automático</span></div><p>Este é o único método de pagamento da loja. Depois de pagar, acompanhe a confirmação diretamente neste modal: o status será atualizado assim que o recebimento do Pix for identificado. Se preferir, você também pode pagar este QR Code usando o limite do cartão pelo aplicativo do seu banco (Pix no crédito). Essa opção depende das condições do seu banco e não gera taxa adicional para a loja.</p></div></div><p id="sfCheckoutError" role="alert"></p></div><div id="sfPaymentResult"></div></div><footer class="sf-checkout-footer" id="sfCheckoutActions"><div class="storefront-actions"><button class="storefront-primary" type="button" id="sfPixButton">Gerar Pix</button></div></footer>');
         storefrontModal().querySelector("[data-store-close]").addEventListener("click",storefrontClose);
         const savedSelect=$("sfSavedAddress");
@@ -1080,6 +1082,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       const showConfirmed=(confirmedOrder=order)=>{
         if(confirmationAnimated)return;
         confirmationAnimated=true;
+        window.dispatchEvent(new Event("arruda:checkout-complete"));
         currentStatus="confirmed";
         const status=$("sfPaymentStatus"),live=$("sfLiveStatus"),card=$("sfConfirmationCard");
         const orderCode=String(confirmedOrder?.codigo||order.codigo||"");

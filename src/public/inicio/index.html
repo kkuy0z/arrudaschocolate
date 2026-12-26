@@ -82,9 +82,13 @@
   ]
 }
 </script>
+  <link rel="stylesheet" href="/spotlight.css?v=20261226-reviews-offers-1">
+  <script src="/analytics.js?v=20261226-ga4-consent-2" defer></script>
+  <script src="/spotlight.js?v=20261226-reviews-offers-1" defer></script>
 </head>
 
   <body>
+    
     <a class="skip-link" href="#hero">Pular para o conteúdo</a>
     <!-- HEADER -->
 
@@ -411,7 +415,11 @@
     </section>
 
     <!-- FOOTER -->
-    <footer class="site-footer">
+    
+    <section id="active-offers" class="spotlight-section" aria-labelledby="active-offers-title" hidden><h2 id="active-offers-title">Ofertas e condições especiais</h2></section>
+    <section id="customer-reviews" class="spotlight-section" aria-labelledby="customer-reviews-title" hidden><h2 id="customer-reviews-title">Avaliações de clientes</h2></section>
+    <section class="spotlight-section" aria-labelledby="review-submit-title"><h2 id="review-submit-title">Conte como foi sua experiência</h2><p class="review-submit-intro">Avalie um pedido concluído. É necessário entrar na sua conta para enviar a avaliação. <a href="/minha-conta.html?returnTo=%2F">Entrar na minha conta</a>.</p><form id="review-submit-form" class="review-submit"><label for="review-order-code">Código do pedido</label><input id="review-order-code" name="order_code" maxlength="40" required autocomplete="off"><label for="review-rating">Nota</label><select id="review-rating" name="rating" required><option value="">Selecione</option><option value="5">5 - Excelente</option><option value="4">4 - Muito bom</option><option value="3">3 - Bom</option><option value="2">2 - Regular</option><option value="1">1 - Ruim</option></select><label for="review-comment">Comentário</label><textarea id="review-comment" name="comment" minlength="8" maxlength="500" required></textarea><button type="submit">Enviar avaliação</button><p id="review-submit-message" class="review-submit-message" role="status" aria-live="polite"></p></form></section>
+<footer class="site-footer">
       <a class="footer-brand" href="#hero" aria-label="Arruda's Chocolates — início">
         <img src="/assets/logo.jpg" alt="" loading="lazy" decoding="async">
         <span>Arruda's <strong>Chocolates</strong></span>
