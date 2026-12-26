@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     revealTargets.forEach((element, index) => {
       element.classList.add("reveal-on-scroll");
-      element.style.transitionDelay = (Math.min(index % 4, 3) * 75) + "ms";
+      element.style.transitionDelay = (Math.min(index % 3, 2) * 35) + "ms";
       revealObserver.observe(element);
     });
   }
