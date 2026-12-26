@@ -114,6 +114,59 @@
   function safeText(tag,text,className){
     const el=document.createElement(tag);if(className)el.className=className;el.textContent=text??"";return el;
   }
+  async function openReviewModal(order, trigger){
+    if(!order?.codigo)return;
+    try{
+      const status=await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/review");
+      if(!status.eligible)return;
+      if(status.submitted){
+        if(trigger){trigger.disabled=true;trigger.textContent="Avaliação enviada para moderação";}
+        return;
+      }
+      if(document.querySelector(".review-modal"))return;
+      const dialog=document.createElement("dialog");
+      dialog.className="review-modal";
+      dialog.setAttribute("aria-labelledby","review-modal-title");
+      const shell=safeText("div","","review-modal-shell");
+      const heading=safeText("div","","review-modal-heading");
+      const title=safeText("h2","Como foi receber seu pedido?");title.id="review-modal-title";
+      const close=safeText("button","Fechar","review-modal-close");close.type="button";close.setAttribute("aria-label","Fechar avaliação");
+      close.addEventListener("click",()=>dialog.close());
+      heading.append(title,close);
+      const intro=safeText("p","Sua avaliação ajuda outras pessoas a conhecerem a loja. Ela será publicada somente após análise.");
+      const form=safeText("form","","review-modal-form");
+      const ratingLabel=safeText("label","Sua nota");ratingLabel.htmlFor="review-modal-rating";
+      const rating=document.createElement("select");rating.id="review-modal-rating";rating.name="rating";rating.required=true;
+      [["","Selecione uma nota"],["5","5 — Excelente"],["4","4 — Muito bom"],["3","3 — Bom"],["2","2 — Regular"],["1","1 — Ruim"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;rating.append(option);});
+      const commentLabel=safeText("label","Comentário (opcional)");commentLabel.htmlFor="review-modal-comment";
+      const comment=document.createElement("textarea");comment.id="review-modal-comment";comment.name="comment";comment.maxLength=300;comment.rows=3;comment.placeholder="Conte brevemente como foi sua experiência.";
+      const feedback=safeText("p","","review-modal-feedback");feedback.setAttribute("role","status");feedback.setAttribute("aria-live","polite");
+      const actions=safeText("div","","review-modal-actions");
+      const submit=safeText("button","Enviar avaliação","review-modal-submit");submit.type="submit";
+      const cancel=safeText("button","Agora não","review-modal-cancel");cancel.type="button";cancel.addEventListener("click",()=>dialog.close());
+      actions.append(cancel,submit);
+      form.append(ratingLabel,rating,commentLabel,comment,feedback,actions);
+      form.addEventListener("submit",async(event)=>{
+        event.preventDefault();
+        if(!rating.value){rating.focus();return;}
+        submit.disabled=true;feedback.textContent="Enviando para análise…";
+        try{
+          await api("/api/storefront/reviews",{method:"POST",body:JSON.stringify({order_code:order.codigo,rating:Number(rating.value),comment:comment.value.trim()})});
+          window.dispatchEvent(new CustomEvent("arruda:review-submitted",{detail:{rating:Number(rating.value)}}));
+          feedback.textContent="Avaliação enviada. Ela ficará pendente até a moderação.";
+          if(trigger){trigger.disabled=true;trigger.textContent="Avaliação enviada para moderação";}
+          window.setTimeout(()=>{dialog.close();dialog.remove();},900);
+        }catch(error){feedback.textContent=error.message;submit.disabled=false;}
+      });
+      shell.append(heading,intro,form);dialog.append(shell);document.body.append(dialog);
+      dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+      dialog.showModal();
+      rating.focus();
+    }catch(error){
+      if(trigger){trigger.disabled=false;trigger.textContent="Avaliar este pedido";}
+      window.ArrudaPerformance?.toast(error.message||"Não foi possível abrir a avaliação.");
+    }
+  }
   async function loadOrders(){
     const rows=await api("/api/storefront/orders");
     state.orders=Array.isArray(rows)?rows:[];
@@ -195,7 +248,7 @@
       if(deliveryState==="out_for_delivery"){
         panel.append(safeText("strong","Seu pedido está a caminho!"),safeText("p","Quando receber, confirme aqui. Se houver algum problema, avise nossa equipe.","muted"));
         const primary=safeText("button","Confirmar recebimento","primary");primary.type="button";primary.style.cssText="min-height:46px;width:100%;margin:8px 0";
-        primary.addEventListener("click",async()=>{primary.disabled=true;primary.textContent="Confirmando…";try{await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/confirm-delivery",{method:"POST",body:"{}"});await refreshDeliveryStatus(order);renderTracking(order);}catch(error){primary.disabled=false;primary.textContent="Confirmar recebimento";panel.append(safeText("p",error.message,"feedback error"));}});
+        primary.addEventListener("click",async()=>{primary.disabled=true;primary.textContent="Confirmando…";try{await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/confirm-delivery",{method:"POST",body:"{}"});await refreshDeliveryStatus(order);renderTracking(order);if(normalize(order.delivery_status)==="delivered")void openReviewModal(order);}catch(error){primary.disabled=false;primary.textContent="Confirmar recebimento";panel.append(safeText("p",error.message,"feedback error"));}});
         const secondary=safeText("button","Não recebi / Relatar problema","inline-action");secondary.type="button";secondary.style.cssText="min-height:42px;margin-top:4px";
         const form=safeText("form","","delivery-issue-form");form.hidden=true;form.style.cssText="display:grid;gap:10px;margin-top:12px";
         const label=safeText("label","Motivo do problema");label.style.cssText="display:grid;gap:6px;font-size:13px;font-weight:700";
@@ -208,7 +261,12 @@
         form.append(label,noteLabel,submit,whatsapp);
         form.addEventListener("submit",async event=>{event.preventDefault();if(!select.value){select.focus();return;}submit.disabled=true;submit.textContent="Enviando…";try{await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/delivery-issue",{method:"POST",body:JSON.stringify({reason:select.value,note:note.value.trim()})});await refreshDeliveryStatus(order);renderTracking(order);}catch(error){submit.disabled=false;submit.textContent="Enviar ocorrência";form.append(safeText("p",error.message,"feedback error"));}});
         secondary.addEventListener("click",()=>{form.hidden=!form.hidden;if(!form.hidden)select.focus();});panel.append(primary,secondary,form);
-      }else if(deliveryState==="delivered")panel.append(safeText("strong","Recebimento confirmado"),safeText("p","Obrigado por confirmar que seu pedido chegou!","muted"));
+      }else if(deliveryState==="delivered"){
+        panel.append(safeText("strong","Recebimento confirmado"),safeText("p","Obrigado por confirmar que seu pedido chegou!","muted"));
+        const reviewButton=safeText("button","Avaliar este pedido","inline-action");reviewButton.type="button";reviewButton.style.cssText="min-height:42px;margin-top:8px";
+        reviewButton.addEventListener("click",()=>openReviewModal(order,reviewButton));
+        panel.append(reviewButton);
+      }
       else if(deliveryState==="delivery_issue"){panel.append(safeText("strong","Ocorrência registrada"),safeText("p","Nossa equipe recebeu seu relato e está verificando o que aconteceu.","muted"));const whatsapp=safeText("a","Falar pelo WhatsApp · "+order.codigo,"inline-action");whatsapp.href="https://wa.me/?text="+encodeURIComponent("Olá! Estou entrando em contato sobre a ocorrência do pedido "+order.codigo+".");whatsapp.target="_blank";whatsapp.rel="noopener noreferrer";panel.append(whatsapp);}
       else if(deliveryState==="resolved")panel.append(safeText("strong","Ocorrência atualizada"),safeText("p",order.delivery_issue_resolution_note||"A equipe atualizou a situação do seu pedido.","muted"));
       if(panel.childNodes.length)host.append(panel);
