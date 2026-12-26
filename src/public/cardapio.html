@@ -363,9 +363,10 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       <section class="catalog-main" aria-label="Produtos">
         <div class="mobile-search"><input class="search-mobile" id="searchMobile" type="search" placeholder="Buscar produto..." aria-label="Buscar produto"></div>
         <div class="catalog-toolbar">
-          <div class="catalog-toolbar-left"><button class="filter-open" id="filterOpen" type="button">☷ Filtros</button><div class="results-count" id="resultCount" aria-live="polite">Carregando produtos...</div></div>
+          <button class="filter-open" id="filterOpen" type="button">☷ Filtros</button>
           <select class="sort-select" id="sortOrder" aria-label="Ordenar produtos"><option value="relevance">Mais relevantes</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option><option value="name">Nome A–Z</option></select>
         </div>
+        <div class="results-count" id="resultCount" aria-live="polite">Carregando produtos...</div>
         <section class="grid" id="products"><div class="empty">Carregando nosso cardápio...</div></section>
       </section>
       <aside class="cart-drawer desktop-cart" id="cartDrawer" aria-label="Sua sacola" aria-hidden="true" tabindex="-1">
@@ -1364,7 +1365,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
 <script src="/storefront-session.js?v=20261225-orders-live-1" defer></script>
   <script src="/performance.js?v=20261226-perf-metrics-1" defer></script>
   <link rel="stylesheet" href="/responsive.css?v=20261225-orders-live-1">
-  <link rel="stylesheet" href="/cardapio-responsive.css?v=20261226-hero-contrast-5">
+  <link rel="stylesheet" href="/cardapio-responsive.css?v=20261226-natal-controls-1">
 
 <style>
 /* Drawer de compra abaixo do header fixo, sem conteúdo escondido sob a navegação. */
@@ -1425,6 +1426,6 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
   }
   @media(max-width:520px){.sf-confirmation-card{gap:12px;padding:14px}.sf-confirmation-icon{width:64px;height:64px;flex-basis:64px}.sf-confirmation-icon svg{width:58px;height:58px}.sf-confirmation-card strong{font-size:18px}}
 </style>
-  <link rel="stylesheet" href="/cardapio-responsive.css?v=20261226-hero-contrast-5">
+  <link rel="stylesheet" href="/cardapio-responsive.css?v=20261226-natal-controls-1">
 </body>
 </html>
