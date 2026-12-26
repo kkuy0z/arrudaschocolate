@@ -193,26 +193,16 @@
   };
 
   window.ArrudaPerformance = { toast, prefetch, retryRequest, startProgress, attachPrefetch, dedupeRequest };
+  // As páginas usam lazy-loading nativo e componentes dinâmicos já definem
+  // seus próprios atributos. Evita observar todo o DOM e revarrer a árvore
+  // a cada atualização do catálogo.
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => { attachPrefetch(); enhanceImages(); }, { once: true });
-  } else { attachPrefetch(); enhanceImages(); }
-
-  const observer = new MutationObserver(records => {
-    for (const record of records) {
-      record.addedNodes.forEach(node => {
-        if (node.nodeType !== 1) return;
-        if (node.matches?.("img")) enhanceImages(node.parentElement || document);
-        attachPrefetch(node);
-        enhanceImages(node);
-      });
-    }
-  });
-  function observeMutations() {
-    observer.observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener("DOMContentLoaded", () => enhanceImages(), { once: true });
+  } else {
+    enhanceImages();
   }
-  observeMutations();
+
   function suspendPageWork() {
-    observer.disconnect();
     window.clearTimeout(toastTimer);
     window.clearInterval(progressTimer);
     window.clearTimeout(progressFinishTimer);
@@ -220,9 +210,6 @@
   }
   function resumePageWork() {
     if (document.visibilityState === "hidden") return;
-    observeMutations();
-    attachPrefetch();
-    enhanceImages();
     lifecycleObservers.forEach(item => { try { item.observer.observe(item.options); } catch {} });
   }
   document.addEventListener("visibilitychange", () => {
