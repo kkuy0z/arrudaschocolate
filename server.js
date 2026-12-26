@@ -181,10 +181,93 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
     res.setHeader("Cache-Control", "public, max-age=86400");
   },
 }));
-app.use(express.static(path.join(__dirname, "src", "public"), staticOptions));
 
 // Página inicial original da loja.
 app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "src", "public", "inicio", "index.html")));
+
+// Sessões de painel são verificadas antes de servir qualquer HTML privado.
+function readSessionCookie(req, name) {
+  const prefix = name + "=";
+  const item = String(req.headers.cookie || "").split(";").map(value => value.trim()).find(value => value.startsWith(prefix));
+  if (!item) return "";
+  try { return decodeURIComponent(item.slice(prefix.length)); } catch { return ""; }
+}
+function setNoStore(res) {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+  res.setHeader("Surrogate-Control", "no-store");
+}
+function appendSessionCookie(res, value) {
+  const current = res.getHeader("Set-Cookie");
+  res.setHeader("Set-Cookie", current ? [...(Array.isArray(current) ? current : [current]), value] : value);
+}
+function setAdminSessionCookie(res, token) {
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  appendSessionCookie(res, "arruda_admin_session=" + encodeURIComponent(token) + "; HttpOnly; SameSite=Lax; Path=/; Max-Age=28800" + secure);
+}
+function clearAdminSessionCookie(res) {
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  appendSessionCookie(res, "arruda_admin_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0" + secure);
+}
+async function readAdminSession(req) {
+  const token = readSessionCookie(req, "arruda_admin_session");
+  if (!token) return null;
+  try {
+    const payload = jwt.verify(token, jwtSecret);
+    if (payload.role !== "admin" || !Number.isSafeInteger(Number(payload.id))) return null;
+    const [rows] = await pool.execute("SELECT id,nome,email FROM administradores WHERE id=? AND ativo=TRUE LIMIT 1", [Number(payload.id)]);
+    return rows[0] ? { ...payload, id: Number(payload.id) } : null;
+  } catch { return null; }
+}
+async function readCustomerSession(req) {
+  const token = readSessionCookie(req, "arruda_customer_session");
+  if (!token) return null;
+  try {
+    const payload = jwt.verify(token, jwtSecret);
+    if (payload.role !== "customer" || !Number.isSafeInteger(Number(payload.id)) || !payload.jti) return null;
+    const [[session]] = await pool.execute(
+      "SELECT jti FROM storefront_customer_sessions WHERE jti=? AND cliente_id=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP() LIMIT 1",
+      [String(payload.jti), Number(payload.id)],
+    );
+    if (!session) return null;
+    const [[customer]] = await pool.execute(
+      "SELECT id,nome,email FROM clientes WHERE id=? AND ativo=TRUE LIMIT 1",
+      [Number(payload.id)],
+    );
+    return customer ? { ...customer, role: "customer" } : null;
+  } catch { return null; }
+}
+
+app.get("/minha-conta.html", async (req, res, next) => {
+  setNoStore(res);
+  // O retorno do OAuth precisa trocar o código de uso único antes de existir cookie.
+  if (req.query.google_code || req.query.auth_error) {
+    return res.sendFile(path.join(__dirname, "src", "public", "minha-conta.html"));
+  }
+  try {
+    const customer = await readCustomerSession(req);
+    const params = new URLSearchParams(req.query);
+    const expectedState = customer ? "customer" : "login";
+    if (params.get("auth") !== expectedState) {
+      params.set("auth", expectedState);
+      return res.redirect(302, "/minha-conta.html?" + params.toString());
+    }
+    return res.sendFile(path.join(__dirname, "src", "public", "minha-conta.html"));
+  } catch (error) { next(error); }
+});
+
+app.get(["/admin", "/admin/", "/admin/index.html", "/admin/login"], async (req, res, next) => {
+  setNoStore(res);
+  try {
+    const admin = await readAdminSession(req);
+    const loginPath = req.path === "/admin/login";
+    if (admin && loginPath) return res.redirect(302, "/admin/");
+    if (!admin && !loginPath) return res.redirect(302, "/admin/login");
+    return res.sendFile(path.join(__dirname, "src", "public", "admin", "index.html"));
+  } catch (error) { next(error); }
+});
+
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -196,7 +279,7 @@ const loginLimiter = rateLimit({
 
 async function autenticar(req, res, next) {
   const header = req.headers.authorization || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : readSessionCookie(req, "arruda_admin_session");
   if (!token) return res.status(401).json({ erro: "Autenticação necessária." });
   try {
     const payload = jwt.verify(token, jwtSecret);
@@ -276,6 +359,7 @@ app.post("/api/admin/login", loginLimiter, async (req, res, next) => {
       jwtSecret,
       { expiresIn: process.env.JWT_EXPIRES_IN || "8h" },
     );
+    setAdminSessionCookie(res, token);
     res.json({
       token,
       administrador: { id: admin.id, nome: admin.nome, email: admin.email },
@@ -284,6 +368,12 @@ app.post("/api/admin/login", loginLimiter, async (req, res, next) => {
     error.operation = "admin_login";
     next(error);
   }
+});
+
+app.post("/api/admin/logout", (_req, res) => {
+  setNoStore(res);
+  clearAdminSessionCookie(res);
+  res.json({ encerrada: true });
 });
 
 app.get("/api/categorias", async (_req, res, next) => {
@@ -527,6 +617,9 @@ require("./server/modules/promotions")(app, pool, autenticar);
 require("./server/modules/pix-email-webhook").registerPixEmailWebhook(app, pool);
 require("./server/modules/gmail-pix-integration").registerGmailIntegration(app, pool, autenticar);
 require("./server/modules/whatsapp-meta-webhook").registerWhatsAppMetaWebhook(app);
+
+// Arquivos públicos só são servidos depois dos guards de páginas privadas e das rotas da API.
+app.use(express.static(path.join(__dirname, "src", "public"), staticOptions));
 
 // Rotas inexistentes: API responde JSON; páginas web recebem uma tela amigável.
 app.use((req, res, next) => {
