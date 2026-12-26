@@ -24,6 +24,7 @@
     } catch (error) {
       console.warn("[Cookies] Não foi possível salvar a preferência:", error);
     }
+    window.dispatchEvent(new CustomEvent("arruda:cookie-consent", { detail: { choice } }));
     render();
   };
   const style = document.createElement("style");
