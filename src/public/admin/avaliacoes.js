@@ -12,13 +12,13 @@
   }
   const formatDate = (value) => value ? new Date(String(value).replace(" ", "T") + (String(value).includes("Z") ? "" : "Z")).toLocaleString("pt-BR") : "—";
   async function loadReviews() {
-    const rows = await api("/api/admin/reviews?status=" + encodeURIComponent($("review-filter").value) + "&featured=" + encodeURIComponent($("featured-filter").value) + "&limit=100");
+    const rows = await api("/api/admin/reviews?status=" + encodeURIComponent($("review-filter").value) + "&featured_on_home=" + encodeURIComponent($("featured-filter").value) + "&limit=100");
     const host = $("review-list"); host.replaceChildren();
     if (!rows.length) { host.append(el("p", "Nenhuma avaliação nesta categoria.", "meta")); return; }
     rows.forEach((row) => {
       const item = el("article", undefined, "entry");
       const body = el("div");
-      body.append(el("strong", row.customer_name + " · " + row.rating + "/5"), el("span", "Pedido " + row.order_code + " · " + formatDate(row.created_at), "meta"), el("p", row.comment), el("span", "Status: " + row.status + (row.featured_on_home ? " · Exibida no início" : ""), "meta"));
+      body.append(el("strong", row.customer_name + " · " + row.rating + "/5"), el("span", "Pedido " + row.order_code + " · " + formatDate(row.created_at), "meta"), el("p", row.comment || "Sem comentário"), el("span", "Status: " + row.status + (row.featured_on_home ? " · Exibida no início" : ""), "meta"));
       const actions = el("div", undefined, "entry-actions");
       if (row.status !== "approved") actions.append(actionButton("Aprovar", "approve", row.id));
       if (row.status !== "rejected") actions.append(actionButton("Rejeitar", "reject", row.id));
