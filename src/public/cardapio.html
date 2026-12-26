@@ -610,34 +610,48 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     }
     function cartUnitPrice(item){return tierUnitPrice(item.tiers,item.quantity,item.price);}
     function cartItemSubtotal(item){return Math.round(cartUnitPrice(item)*item.quantity*100)/100;}
-    let toastRemaining=2200,toastStartedAt=0,toastPaused=false;
-    function scheduleToastClose(){
-      clearTimeout(toastTimer);
-      if(toastPaused)return;
-      toastStartedAt=Date.now();
-      toastTimer=setTimeout(()=>$("toast").classList.remove("show"),toastRemaining);
+    const toastStack=document.createElement("div");
+    toastStack.className="toast-stack";
+    toastStack.setAttribute("aria-label","Notificações");
+    $("toast").parentNode.insertBefore(toastStack,$("toast"));
+    toastStack.appendChild($("toast"));
+    const toastStates=new WeakMap();
+    function closeToast(node){
+      const state=toastStates.get(node);if(!state||state.closed)return;
+      state.closed=true;clearTimeout(state.timer);
+      node.classList.remove("show");node.classList.add("is-leaving");
+      setTimeout(()=>{node.remove();toastStates.delete(node);},180);
     }
-    function pauseToastClose(){
-      if(toastPaused||!$("toast").classList.contains("show"))return;
-      toastPaused=true;
-      toastRemaining=Math.max(0,toastRemaining-(Date.now()-toastStartedAt));
-      clearTimeout(toastTimer);
+    function scheduleToastClose(node){
+      const state=toastStates.get(node);if(!state||state.paused||state.closed)return;
+      clearTimeout(state.timer);state.started=Date.now();
+      state.timer=setTimeout(()=>closeToast(node),state.remaining);
     }
-    function resumeToastClose(){
-      if(!toastPaused)return;
-      toastPaused=false;
-      if($("toast").classList.contains("show"))scheduleToastClose();
+    function pauseToast(node){
+      const state=toastStates.get(node);if(!state||state.paused||state.closed)return;
+      state.paused=true;state.remaining=Math.max(0,state.remaining-(Date.now()-state.started));clearTimeout(state.timer);
     }
-    $("toast").addEventListener("mouseenter",pauseToastClose);
-    $("toast").addEventListener("mouseleave",resumeToastClose);
-    $("toast").addEventListener("focusin",pauseToastClose);
-    $("toast").addEventListener("focusout",event=>{if(!event.currentTarget.contains(event.relatedTarget))resumeToastClose();});
+    function resumeToast(node){
+      const state=toastStates.get(node);if(!state||!state.paused||state.closed)return;
+      state.paused=false;scheduleToastClose(node);
+    }
+    function bindToast(node){
+      node.addEventListener("mouseenter",()=>pauseToast(node));
+      node.addEventListener("mouseleave",()=>resumeToast(node));
+      node.addEventListener("focusin",()=>pauseToast(node));
+      node.addEventListener("focusout",event=>{if(!event.currentTarget.contains(event.relatedTarget))resumeToast(node);});
+    }
+    bindToast($("toast"));
     function showToast(message){
-      $("toast").textContent = message;
-      $("toast").classList.add("show");
-      toastRemaining=2200;
-      toastPaused=false;
-      scheduleToastClose();
+      let node=toastStack.querySelector(".toast:not(.is-leaving):not(.show)");
+      if(!node){node=$("toast").cloneNode(false);node.removeAttribute("id");node.setAttribute("role","status");node.setAttribute("aria-live","polite");bindToast(node);}
+      node.textContent=String(message||"");
+      node.classList.remove("is-leaving");node.classList.add("show");
+      if(!node.parentNode)toastStack.appendChild(node);
+      const active=[...toastStack.querySelectorAll(".toast.show")];
+      while(active.length>3){const oldest=active.shift();closeToast(oldest);}
+      toastStates.set(node,{remaining:2600,started:0,timer:0,paused:false,closed:false});
+      scheduleToastClose(node);
     }
     let cartOpener=null,filterOpener=null;
     function openCart(){
@@ -819,13 +833,32 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       if(item.quantity<=0)cart=cart.filter(entry=>entry!==item);
       persistCart();renderCart();
     }
+    const cartNumberFrames=new WeakMap();
+    const cartReducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+    function animateCartNumber(element,target,formatter){
+      if(!element)return;
+      const value=Number(target)||0,previous=Number(element.dataset.animatedValue);
+      const start=Number.isFinite(previous)?previous:value;
+      element.dataset.animatedValue=String(value);
+      const oldFrame=cartNumberFrames.get(element);if(oldFrame)cancelAnimationFrame(oldFrame);
+      element.classList.add("cart-odometer");
+      if(cartReducedMotion.matches||!Number.isFinite(previous)){element.textContent=formatter(value);return;}
+      const began=performance.now(),duration=180;
+      const tick=now=>{
+        const progress=Math.min(1,(now-began)/duration),eased=1-Math.pow(1-progress,3);
+        element.textContent=formatter(start+(value-start)*eased);
+        if(progress<1)cartNumberFrames.set(element,requestAnimationFrame(tick));
+        else{cartNumberFrames.delete(element);element.textContent=formatter(value);}
+      };
+      cartNumberFrames.set(element,requestAnimationFrame(tick));
+    }
     function renderCart(){
       const count = cart.reduce((sum,item)=>sum+item.quantity,0);
       const total = cart.reduce((sum,item)=>sum+cartItemSubtotal(item),0);
-      $("cartCount").textContent = count;
+      animateCartNumber($("cartCount"),count,value=>String(Math.round(value)));
       $("mobileBagCount").textContent = count+" "+(count===1?"item":"itens");
-      $("mobileBagTotal").textContent = money(total);
-      $("cartTotal").textContent = money(total);
+      animateCartNumber($("mobileBagTotal"),total,value=>money(value));
+      animateCartNumber($("cartTotal"),total,value=>money(value));
       $("checkoutButton").disabled = count===0;
       $("cartItems").innerHTML = cart.length ? cart.map(item=>{
         const unitPrice=cartUnitPrice(item);
@@ -1430,7 +1463,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
 <script src="/storefront-session.js?v=20261225-orders-live-1" defer></script>
   <script src="/performance.js?v=20261226-perf-metrics-1" defer></script>
   <link rel="stylesheet" href="/responsive.css?v=20261225-orders-live-1">
-  <link rel="stylesheet" href="/cardapio-responsive.css?v=20261226-header-price-layout-1">
+  <link rel="stylesheet" href="/cardapio-responsive.css?v=20261226-toast-stack-odometer-1">
 
 <style>
 /* Drawer de compra abaixo do header fixo, sem conteúdo escondido sob a navegação. */
