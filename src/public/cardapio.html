@@ -1053,7 +1053,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
             heading.textContent="Seu pedido está a caminho!";
             copy.textContent="Quando receber, confirme aqui. Se houver algum problema, relate à equipe.";
             const confirm=document.createElement("button");confirm.type="button";confirm.className="storefront-primary";confirm.textContent="Confirmar recebimento";confirm.style.cssText="min-height:44px;width:100%;margin:8px 0";
-            confirm.addEventListener("click",async()=>{confirm.disabled=true;confirm.textContent="Confirmando…";try{await storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/confirm-delivery",{method:"POST",body:"{}"});await refreshDeliveryPanel();}catch(error){confirm.disabled=false;confirm.textContent="Confirmar recebimento";copy.textContent=error.message;}});
+            confirm.addEventListener("click",async()=>{confirm.disabled=true;confirm.textContent="Confirmando…";try{await storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/confirm-delivery",{method:"POST",body:"{}"});await refreshDeliveryPanel();window.ArrudaReviews?.open(order.codigo);}catch(error){confirm.disabled=false;confirm.textContent="Confirmar recebimento";copy.textContent=error.message;}});
             const report=document.createElement("button");report.type="button";report.className="sf-refresh-payment";report.textContent="Não recebi / Relatar problema";report.style.cssText="min-height:42px;margin-top:4px";
             const form=document.createElement("form");form.hidden=true;form.style.cssText="display:grid;gap:9px;margin-top:10px";
             const select=document.createElement("select");select.required=true;select.style.cssText="min-height:44px;padding:8px;border:1px solid #d8c9bf;border-radius:8px;background:#fff;color:#23140d";
@@ -1065,7 +1065,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
             report.addEventListener("click",()=>{form.hidden=!form.hidden;if(!form.hidden)select.focus();});
             form.addEventListener("submit",async event=>{event.preventDefault();if(!select.value){select.focus();return;}submit.disabled=true;try{await storefrontRequest("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/delivery-issue",{method:"POST",body:JSON.stringify({reason:select.value,note:note.value.trim()})});await refreshDeliveryPanel();}catch(error){copy.textContent=error.message;submit.disabled=false;}});
             panel.append(heading,copy,confirm,report,form);
-          }else if(status==="delivered"){heading.textContent="Recebimento confirmado";copy.textContent="Obrigado por confirmar que seu pedido chegou!";panel.append(heading,copy);}
+          }else if(status==="delivered"){heading.textContent="Recebimento confirmado";copy.textContent="Obrigado por confirmar que seu pedido chegou!";const reviewButton=document.createElement("button");reviewButton.type="button";reviewButton.className="storefront-primary";reviewButton.textContent="Avaliar este pedido";reviewButton.style.cssText="min-height:44px;width:100%;margin:8px 0";reviewButton.addEventListener("click",()=>window.ArrudaReviews?.open(order.codigo));panel.append(heading,copy,reviewButton);}
           else if(status==="delivery_issue"){heading.textContent="Ocorrência registrada";copy.textContent="Nossa equipe recebeu seu relato e está verificando o que aconteceu.";const whatsapp=document.createElement("a");whatsapp.href="https://wa.me/?text="+encodeURIComponent("Olá! Preciso de ajuda com o pedido "+order.codigo+".");whatsapp.target="_blank";whatsapp.rel="noopener noreferrer";whatsapp.textContent="Falar pelo WhatsApp · "+order.codigo;panel.append(heading,copy,whatsapp);}
           else if(status==="resolved"){heading.textContent="Ocorrência atualizada";copy.textContent=data.delivery_issue_resolution_note||"A equipe atualizou a situação do seu pedido.";panel.append(heading,copy);}
         }catch(error){console.warn("[Delivery] atualização do modal indisponível:",error.message);}
@@ -1452,5 +1452,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
   <link rel="stylesheet" href="/namorados-theme.css?v=20261226-love-red-gold-4">
   <link rel="stylesheet" href="/footer-unified.css?v=20261226-footer-responsive-all-seasons-1">
 
+  <link rel="stylesheet" href="/review-modal.css?v=20261226-post-delivery-reviews-3">
+  <script src="/review-modal.js?v=20261226-post-delivery-reviews-2" defer></script>
 </body>
 </html>

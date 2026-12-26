@@ -1,42 +1,47 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const token = () => localStorage.getItem("arruda_admin_token") || "";
   const message = (value) => { $("admin-message").textContent = value; };
   const el = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = String(text); if (className) node.className = className; return node; };
   async function api(url, options = {}) {
-    const response = await fetch(url, { ...options, cache: "no-store", headers: { Authorization: "Bearer " + token(), ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) } });
+    const response = await fetch(url, { ...options, cache: "no-store", credentials: "same-origin", headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) } });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) { if (response.status === 401 || response.status === 403) location.href = "/admin/"; throw new Error(data.erro || "Não foi possível concluir."); }
     return data;
   }
   const formatDate = (value) => value ? new Date(String(value).replace(" ", "T") + (String(value).includes("Z") ? "" : "Z")).toLocaleString("pt-BR") : "—";
   async function loadReviews() {
-    const rows = await api("/api/admin/reviews?status=" + encodeURIComponent($("review-filter").value) + "&featured=" + encodeURIComponent($("featured-filter").value) + "&limit=100");
+    const rows = await api("/api/admin/reviews?status=" + encodeURIComponent($("review-filter").value) + "&limit=100");
     const host = $("review-list"); host.replaceChildren();
     if (!rows.length) { host.append(el("p", "Nenhuma avaliação nesta categoria.", "meta")); return; }
     rows.forEach((row) => {
       const item = el("article", undefined, "entry");
       const body = el("div");
-      body.append(el("strong", row.customer_name + " · " + row.rating + "/5"), el("span", "Pedido " + row.order_code + " · " + formatDate(row.created_at), "meta"), el("p", row.comment), el("span", "Status: " + row.status + (row.show_on_home ? " · Destaque na página inicial" : ""), "meta"));
+      body.append(el("strong", row.customer_name + " · " + row.rating + "/5"), el("span", "Pedido " + row.order_code + (row.item_summary ? " · " + row.item_summary : "") + " · " + formatDate(row.created_at), "meta"), el("p", row.comment || "Sem comentário"), el("span", "Status: " + row.status + (row.featured_on_home ? " · Exibida no início" : ""), "meta"));
       const actions = el("div", undefined, "entry-actions");
       if (row.status !== "approved") actions.append(actionButton("Aprovar", "approve", row.id));
       if (row.status !== "rejected") actions.append(actionButton("Rejeitar", "reject", row.id));
-      if (row.status === "approved") actions.append(actionButton(row.show_on_home ? "Remover destaque" : "Mostrar no início", "featured", row.id, row.show_on_home));
+      if (row.status === "approved") {
+        actions.append(actionButton(row.featured_on_home ? "Remover destaque" : "Mostrar no início", "featured", row.id, row.featured_on_home));
+        const orderInput = el("input"); orderInput.type = "number"; orderInput.min = "1"; orderInput.max = "6"; orderInput.value = String(row.featured_order || 0); orderInput.dataset.order = "true"; orderInput.setAttribute("aria-label", "Ordem de exibição"); orderInput.style.cssText = "width:76px;min-height:40px;padding:6px;border:1px solid #d9c8bc;border-radius:6px";
+        actions.append(orderInput, actionButton("Salvar ordem", "order", row.id, row.featured_on_home));
+      }
       actions.append(actionButton("Excluir", "delete", row.id));
       item.append(body, actions); host.append(item);
     });
   }
   function actionButton(label, action, id, current) { const button = el("button", label, "btn " + (action === "delete" || action === "reject" ? "danger" : "secondary")); button.type = "button"; button.dataset.action = action; button.dataset.id = id; if (current !== undefined) button.dataset.current = String(current); return button; }
   $("review-filter").addEventListener("change", () => loadReviews().catch((e) => message(e.message)));
-  $("featured-filter").addEventListener("change", () => loadReviews().catch((e) => message(e.message)));
   $("review-reload").addEventListener("click", () => loadReviews().catch((e) => message(e.message)));
   $("review-list").addEventListener("click", async (event) => {
     const button = event.target.closest("button[data-action]"); if (!button) return;
     const { action, id, current } = button.dataset;
     try {
       if (action === "approve" || action === "reject") await api("/api/admin/reviews/" + id + "/moderation", { method: "PATCH", body: JSON.stringify({ status: action === "approve" ? "approved" : "rejected" }) });
-      if (action === "featured") await api("/api/admin/reviews/" + id + "/featured", { method: "PATCH", body: JSON.stringify({ show_on_home: current !== "true" }) });
+      if (action === "featured" || action === "order") {
+        const orderInput = button.closest(".entry")?.querySelector("[data-order]");
+        await api("/api/admin/reviews/" + id + "/featured", { method: "PATCH", body: JSON.stringify({ featured_on_home: action === "featured" ? current !== "true" : current === "true", featured_order: Number(orderInput?.value || 0) }) });
+      }
       if (action === "delete" && !confirm("Excluir esta avaliação permanentemente?")) return;
       if (action === "delete") await api("/api/admin/reviews/" + id, { method: "DELETE" });
       await loadReviews(); message("Curadoria atualizada.");
@@ -79,6 +84,5 @@
       await api("/api/admin/spotlight-offers/" + id, { method: "DELETE" }); await loadOffers(); message("Oferta excluída.");
     } catch (error) { message(error.message); }
   });
-  if (!token()) { location.href = "/admin/"; return; }
   Promise.all([loadReviews(), loadOffers()]).catch((error) => message(error.message));
 })();
