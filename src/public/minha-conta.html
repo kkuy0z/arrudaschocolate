@@ -280,6 +280,25 @@
               </form>
             </div>
           </section>
+
+    <div class="account-deletion-modal-backdrop" id="accountDeletionModal" hidden>
+      <section class="account-deletion-modal" role="dialog" aria-modal="true" aria-labelledby="accountDeletionModalTitle" aria-describedby="accountDeletionModalDescription">
+        <span class="account-deletion-modal-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.8 19a1.4 1.4 0 0 0 1.2 2h16a1.4 1.4 0 0 0 1.2-2L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>
+        </span>
+        <div class="account-deletion-modal-copy">
+          <span class="eyebrow">SEGURANÇA DA CONTA</span>
+          <h2 id="accountDeletionModalTitle">Confirmar exclusão da conta</h2>
+          <p id="accountDeletionModalDescription">Esta ação desativará sua conta e removerá seus dados pessoais. O histórico financeiro será preservado de forma anonimizada. Deseja continuar?</p>
+          <p id="accountDeletionModalFeedback" class="feedback" role="status" aria-live="polite"></p>
+        </div>
+        <div class="account-deletion-modal-actions">
+          <button class="secondary" id="cancelAccountDeletion" type="button">Cancelar</button>
+          <button class="danger-button" id="confirmAccountDeletion" type="button">Sim, excluir conta</button>
+        </div>
+      </section>
+    </div>
+
     <div class="payment-modal-backdrop" id="paymentReceiptModal" hidden>
       <section class="payment-modal receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
         <div class="payment-modal-head"><div><span class="eyebrow">ARRUDA’S CHOCOLATES</span><h2 id="receiptTitle">Comprovante</h2></div><button type="button" class="payment-modal-close" data-close-receipt aria-label="Fechar">×</button></div>
@@ -301,6 +320,7 @@
     .account-content button:focus-visible,.account-content a:focus-visible,.account-content input:focus-visible{outline:3px solid #5e8b7e;outline-offset:3px}
     .auth-methods-list{display:grid;gap:9px;margin-top:12px}.auth-method-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #e5d9cc;border-radius:12px;background:#faf6f2}.auth-method-row strong{font-size:13px}.auth-method-row small{display:block;color:#6f5c50;font-size:11px;margin-top:3px}.auth-method-row button{min-height:38px;padding:7px 12px}
     .account-deletion-card{margin-top:18px;border:1px solid #e2c9c2}.account-deletion-card h3{margin:5px 0;font-family:"Playfair Display",serif;font-size:23px}.deletion-notes{padding-left:20px;color:#5d4a40;font-size:12px;line-height:1.7}.delete-account-form{display:grid;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid #eadbd4}.danger-button{min-height:44px;padding:10px 16px;border:1px solid #9a4b40;border-radius:10px;background:#fff7f4;color:#7e3027;font-weight:700;cursor:pointer}.danger-button:disabled{opacity:.55;cursor:wait}
+    .account-deletion-modal-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:20px;background:rgba(25,16,12,.62);backdrop-filter:blur(5px)}.account-deletion-modal-backdrop[hidden]{display:none!important}.account-deletion-modal{width:min(100%,460px);padding:28px;border:1px solid #eadbd4;border-radius:18px;background:#fffdfa;color:#23140d;box-shadow:0 24px 70px rgba(20,10,5,.28);animation:accountDeletionModalIn .2s ease}.account-deletion-modal-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:16px;border-radius:50%;background:#fff0eb;color:#9a4035}.account-deletion-modal-icon svg{width:24px;height:24px}.account-deletion-modal-copy h2{margin:6px 0 10px;font-family:"Playfair Display",serif;font-size:25px}.account-deletion-modal-copy>p:not(.feedback){margin:0;color:#6f5c50;font-size:13px;line-height:1.65}.account-deletion-modal-copy .feedback{min-height:0;margin:10px 0 0;font-size:12px}.account-deletion-modal-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:22px}.account-deletion-modal-actions button{min-height:44px}.account-deletion-modal-actions .danger-button{background:#9a4035;color:#fff;border-color:#9a4035}.account-deletion-modal-actions button:disabled{opacity:.6;cursor:wait}@keyframes accountDeletionModalIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:480px){.account-deletion-modal{padding:22px 18px;border-radius:16px}.account-deletion-modal-actions{flex-direction:column-reverse}.account-deletion-modal-actions button{width:100%}}@media(prefers-reduced-motion:reduce){.account-deletion-modal{animation:none}}
     .google-success-toast{position:fixed;z-index:1000;top:20px;right:20px;display:flex;align-items:center;gap:13px;width:min(420px,calc(100vw - 32px));padding:16px 17px;border:1px solid #d8e2d0;border-radius:15px;background:#fffdfa;color:#23140d;box-shadow:0 14px 38px rgba(35,20,13,.18);animation:googleToastIn .28s ease}
     .google-success-toast[hidden]{display:none!important}.google-success-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:#eaf0e5;color:#526b43;font-size:20px;font-weight:700}
     .google-success-toast strong,.google-success-toast small{display:block}.google-success-toast strong{font-size:13px}.google-success-toast small{margin-top:4px;color:#806f62;font-size:11px;line-height:1.45}
