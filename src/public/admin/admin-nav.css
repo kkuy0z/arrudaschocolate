@@ -140,7 +140,7 @@ html[data-season="pascoa"] #app>.sidebar .sidebar-brand img{border-color:rgba(19
 
 
 /* Acentos do painel e abas: mesma linguagem visual da sidebar de Páscoa. */
-html[data-season="pascoa"] .admin-app .tabs{
+html[data-season="pascoa"] .admin-app .tabs:not(nav){
   background:#F3EAE0!important;
   border-color:#DCC8B5!important;
 }
@@ -205,7 +205,7 @@ html:is([data-season="dia_das_maes"],[data-season="dia_dos_namorados"]) :is(.adm
   background:#7A304B!important;
   border:1px solid #E1BE85!important;
 }
-html:is([data-season="dia_das_maes"],[data-season="dia_dos_namorados"]) :is(.admin-app,#app) .tabs{
+html:is([data-season="dia_das_maes"],[data-season="dia_dos_namorados"]) :is(.admin-app,#app) .tabs:not(nav){
   background:#F6E9EC!important;
   border:1px solid #D9B5BF!important;
 }
