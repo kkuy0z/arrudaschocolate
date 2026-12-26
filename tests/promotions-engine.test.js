@@ -122,3 +122,41 @@ test('não mantém fallback sazonal pelo mês inteiro fora da janela',async()=>{
   const result=await getSeason(seasonConn([]),new Date('2027-05-25T15:00:00.000Z'));
   assert.equal(result.season,'padrao');
 });
+
+test('período específico de Páscoa prevalece no intervalo e depois retorna ao calendário automático',async()=>{
+  const windows=[{
+    id:21,
+    season:'pascoa',
+    label:'Páscoa especial 2027',
+    start_date:'2027-03-10',
+    end_date:'2027-03-20',
+    year_override:2027
+  }];
+  const queries=[];
+  const conn={async execute(sql,params){
+    queries.push({sql,params});
+    if(sql.includes('SELECT mode,forced_season'))return [[{mode:'auto',forced_season:'padrao'}]];
+    if(sql.includes('FROM seasonal_windows'))return [windows];
+    throw new Error('SQL não esperado no teste: '+sql);
+  }};
+
+  const inside=await getSeason(conn,new Date('2027-03-15T15:00:00.000Z'));
+  assert.equal(inside.season,'pascoa');
+  assert.equal(inside.label,'Páscoa especial 2027');
+  assert.equal(inside.reason,'window');
+  assert.equal(inside.windowId,21);
+
+  const afterSpecificButDuringAnnual=await getSeason(conn,new Date('2027-03-25T15:00:00.000Z'));
+  assert.equal(afterSpecificButDuringAnnual.season,'pascoa');
+  assert.equal(afterSpecificButDuringAnnual.reason,'month');
+  assert.equal(afterSpecificButDuringAnnual.windowId,undefined);
+
+  const afterAnnual=await getSeason(conn,new Date('2027-03-30T15:00:00.000Z'));
+  assert.equal(afterAnnual.season,'padrao');
+  assert.equal(afterAnnual.reason,'month');
+
+  const windowQuery=queries.find(entry=>entry.sql.includes('FROM seasonal_windows'));
+  assert.match(windowQuery.sql,/year_override IS NULL OR year_override=\?/);
+  assert.deepEqual(windowQuery.params,[2027]);
+  assert.doesNotMatch(queries.map(entry=>entry.sql).join(' '),/\\b(?:CREATE|ALTER|DROP)\\s+TABLE\\b/i);
+});
