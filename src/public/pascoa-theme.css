@@ -9,7 +9,8 @@
 html[data-season="pascoa"]{background:var(--season-bg);color:var(--season-ink);color-scheme:light}
 html[data-season="pascoa"] body{background:var(--season-bg)!important;color:var(--season-ink)!important}
 html[data-season="pascoa"] :where(h1,h2,h3,h4,p,li,label,small,strong){text-decoration-color:var(--season-secondary)}
-html[data-season="pascoa"] :where(h1,h2,h3,h4,.section-label,.eyebrow,.hero-label,.hero-kicker,.product-category,.price,p,.description,.results-count,.sidebar-hint){color:var(--season-ink)}
+html[data-season="pascoa"] :where(h1,h2,h3,h4,.section-label,.eyebrow,.hero-label,.hero-kicker,.product-category,.price){color:var(--season-ink)!important}
+html[data-season="pascoa"] :where(p,.description,.results-count,.sidebar-hint){color:var(--season-ink)!important}
 /* Navbar */
 html[data-season="pascoa"] :where(.site-header,#site-header){background:var(--season-surface)!important;color:var(--season-ink)!important;border-top:2px solid var(--season-accent)!important;border-bottom:1px solid rgba(74,59,71,.22)!important;box-shadow:0 5px 18px rgba(74,59,71,.08)}
 html[data-season="pascoa"] :where(.site-header,#site-header) :where(a,button,.brand-name,.header-nav){color:var(--season-ink)!important}
