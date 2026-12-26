@@ -705,13 +705,14 @@
     catch(error){
       console.error("Painel do cliente:",error);
       if(error.message.toLowerCase().includes("sessão"))$("trackingContent").textContent=error.message;
-      else window.ArrudaPerformance?.toast("Não foi possível atualizar todos os dados. Você pode continuar navegando.");
+      else if(!document.hidden)window.ArrudaPerformance?.toast("Não foi possível atualizar todos os dados. Você pode continuar navegando.");
     }finally{finish?.();}
   }
   function boot(){
     const area=$("accountArea");if(!area)return;
     const observer=new MutationObserver(()=>{if(!area.hidden){observer.disconnect();refresh();}});
     observer.observe(area,{attributes:true,attributeFilter:["hidden"]});
+    window.addEventListener("pagehide",()=>observer.disconnect(),{once:true});
     if(!area.hidden)refresh();
     let accountRefreshTimer=null;
     const syncAccountRefresh=()=>{
