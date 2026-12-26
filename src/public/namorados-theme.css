@@ -57,7 +57,7 @@ html[data-season="dia-dos-namorados"] #hero{position:relative;isolation:isolate}
 html[data-season="dia_dos_namorados"] #hero::before,
 html[data-season="dia-dos-namorados"] #hero::before{
   background:linear-gradient(90deg,rgba(45,25,16,.94) 0%,rgba(67,24,39,.86) 42%,rgba(67,24,39,.28) 78%,rgba(45,25,16,.08) 100%)!important;
-  opacity:1!important;z-index:-1;
+  opacity:1!important;z-index:1;
 }
 html[data-season="dia_dos_namorados"] #hero .hero-content,
 html[data-season="dia-dos-namorados"] #hero .hero-content{position:relative;z-index:1}
