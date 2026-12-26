@@ -10,7 +10,7 @@ const mysql = require("mysql2/promise");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const path = require("path");
-const { randomUUID } = require("crypto");
+const { randomUUID, randomBytes } = require("crypto");
 const fs = require("fs");
 const multer = require("multer");
 
@@ -31,8 +31,12 @@ app.use((req, res, next) => {
   next();
 });
 
-// O Hostless atua como proxy reverso e encaminha o IP em X-Forwarded-For.
-app.set("trust proxy", 1);
+// Por padrão, não confia em cabeçalhos de encaminhamento enviados pelo cliente.
+// Configure TRUST_PROXY_HOPS somente se a origem estiver protegida para aceitar
+// conexões exclusivamente do proxy confiável correspondente.
+const configuredProxyHops = String(process.env.TRUST_PROXY_HOPS || "").trim();
+const trustProxyHops = /^[1-5]$/.test(configuredProxyHops) ? Number(configuredProxyHops) : 0;
+app.set("trust proxy", trustProxyHops || false);
 const port = Number(process.env.PORT || 3000);
 const jwtSecret = process.env.JWT_SECRET;
 
@@ -443,7 +447,7 @@ app.post("/api/admin/categorias", autenticar, async (req, res, next) => {
     const invalid = validarCategoria(req.body);
     if (invalid) return res.status(400).json({ erro: invalid });
     const nome = String(req.body.nome).trim();
-    const slug = slugify(req.body.slug || nome) + "-" + Date.now().toString(36);
+    const slug = slugify(req.body.slug || nome) + "-" + randomBytes(4).toString("hex");
     const [result] = await pool.execute(
       "INSERT INTO categorias (nome, slug, descricao, imagem, ativa, ordem) VALUES (?, ?, ?, ?, ?, ?)",
       [
@@ -516,7 +520,7 @@ app.post("/api/admin/produtos", autenticar, async (req, res, next) => {
     const invalid = validarProduto(req.body);
     if (invalid) return res.status(400).json({ erro: invalid });
     const nome = String(req.body.nome).trim();
-    const slug = slugify(req.body.slug || nome) + "-" + Date.now().toString(36);
+    const slug = slugify(req.body.slug || nome) + "-" + randomBytes(4).toString("hex");
     const categoriaId = req.body.categoria_id
       ? Number(req.body.categoria_id)
       : null;
