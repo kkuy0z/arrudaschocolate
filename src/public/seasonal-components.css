@@ -1,0 +1,257 @@
+/* Arruda's Chocolates — continuidade do tema sazonal nas áreas internas.
+   Camada exclusivamente visual; ativada apenas quando a API define data-season="natal". */
+html[data-season="natal"]{
+  color-scheme:light;
+  --ac-season-primary:#1B4332;
+  --ac-season-red:#9B2226;
+  --ac-season-gold:#C59B43;
+  --ac-season-gold-light:#DFC07A;
+  --ac-season-paper:#FFFCF7;
+  --ac-season-line:#E4D5B7;
+  --ac-season-ink:#183629;
+  --ac-season-muted:#6F786F;
+}
+html[data-season="natal"] body{
+  background-color:#f7f3e9;
+  color:var(--ac-season-ink);
+}
+
+/* Cardápio: produtos, filtros, carrinho, opções e modais. */
+html[data-season="natal"] .site-header{
+  background:#1B4332!important;
+  border-bottom:1px solid #DFC07A!important;
+  color:#FFFCF7!important;
+}
+html[data-season="natal"] .site-header .brand-name,
+html[data-season="natal"] .site-header .header-nav,
+html[data-season="natal"] .site-header .header-nav a,
+html[data-season="natal"] .site-header .header-actions{color:#FFFCF7!important}
+html[data-season="natal"] .site-header .header-nav a:hover,
+html[data-season="natal"] .site-header .header-nav a[aria-current="page"]{color:#DFC07A!important}
+html[data-season="natal"] .site-header .bag-button,
+html[data-season="natal"] .site-header .menu-button{
+  border-color:rgba(223,192,122,.72)!important;
+  background:rgba(255,252,247,.1)!important;
+  color:#FFFCF7!important;
+}
+html[data-season="natal"] .bag-count{background:#9B2226!important;color:#FFFCF7!important}
+html[data-season="natal"] .catalog-layout .sidebar,
+html[data-season="natal"] .catalog-layout .card,
+html[data-season="natal"] .catalog-layout .sort-select,
+html[data-season="natal"] .catalog-layout .price-field input{
+  border-color:#E4D5B7!important;
+  background:#FFFCF7!important;
+}
+html[data-season="natal"] .catalog-layout .sidebar-heading h3,
+html[data-season="natal"] .catalog-layout .card h3{color:#1B4332!important}
+html[data-season="natal"] .catalog-layout .category.active,
+html[data-season="natal"] .catalog-layout .add-button,
+html[data-season="natal"] .catalog-layout .bag-count{
+  background:#1B4332!important;color:#FFFCF7!important;
+}
+html[data-season="natal"] .catalog-layout .category:hover,
+html[data-season="natal"] .catalog-layout .favorite-button[aria-pressed="true"]{
+  background:rgba(197,155,67,.15)!important;color:#1B4332!important;
+}
+html[data-season="natal"] .catalog-layout .product-category,
+html[data-season="natal"] .catalog-layout .filter-title button{color:#8B672A!important}
+html[data-season="natal"] .benefits{
+  border-color:#E4D5B7!important;background:#F5EFE2!important;
+}
+html[data-season="natal"] .benefit,
+html[data-season="natal"] .benefit-icon{color:#1B4332!important}
+html[data-season="natal"] .cart-drawer,
+html[data-season="natal"] .storefront-dialog,
+html[data-season="natal"] .product-option-dialog,
+html[data-season="natal"] .checkout-modal,
+html[data-season="natal"] .checkout-card{
+  border-color:#E4D5B7!important;background:#FFFCF7!important;color:#183629!important;
+}
+html[data-season="natal"] .cart-drawer h2,
+html[data-season="natal"] .storefront-dialog h2,
+html[data-season="natal"] .product-option-dialog h2,
+html[data-season="natal"] .checkout-modal h2{color:#1B4332!important}
+html[data-season="natal"] .cart-drawer button.primary,
+html[data-season="natal"] .storefront-dialog button.primary,
+html[data-season="natal"] .product-option-dialog button.primary,
+html[data-season="natal"] .checkout-modal button.primary,
+html[data-season="natal"] .checkout-button,
+html[data-season="natal"] .storefront-primary,
+html[data-season="natal"] .product-option-confirm{
+  border-color:#1B4332!important;background:#1B4332!important;color:#FFFCF7!important;
+}
+html[data-season="natal"] .cart-drawer button.secondary,
+html[data-season="natal"] .storefront-secondary,
+html[data-season="natal"] .product-option-dialog button.secondary{
+  border-color:#D8C49A!important;background:#F5EFE2!important;color:#1B4332!important;
+}
+html[data-season="natal"] .storefront-modal,
+html[data-season="natal"] .product-option-backdrop,
+html[data-season="natal"] .checkout-modal-backdrop,
+html[data-season="natal"] .payment-modal-backdrop{
+  background:rgba(13,35,26,.72)!important;
+}
+
+/* Painel administrativo principal e módulos internos. */
+html[data-season="natal"] body:has(#app) .app,
+html[data-season="natal"] body:has(#app) .main,
+html[data-season="natal"] body:has(#app) .login-wrap{
+  background-color:#F7F3E9!important;
+}
+html[data-season="natal"] body:has(#app) .login-wrap{
+  background-image:radial-gradient(circle at 15% 15%,rgba(197,155,67,.16),transparent 32%),radial-gradient(circle at 85% 85%,rgba(27,67,50,.12),transparent 34%)!important;
+}
+html[data-season="natal"] body:has(#app) .login-card{
+  border:1px solid #E4D5B7!important;border-radius:16px!important;
+  background:#FFFCF7!important;box-shadow:0 20px 55px rgba(16,38,29,.1)!important;
+}
+html[data-season="natal"] body:has(#app) #app>.sidebar{
+  border:1px solid rgba(223,192,122,.5)!important;
+  background:linear-gradient(165deg,rgba(27,67,50,.97),rgba(16,45,33,.98))!important;
+  color:#FFFCF7!important;box-shadow:0 12px 32px rgba(16,38,29,.18)!important;
+}
+html[data-season="natal"] body:has(#app) #app>.sidebar .nav button,
+html[data-season="natal"] body:has(#app) #app>.sidebar .logout{color:rgba(255,252,247,.82)!important}
+html[data-season="natal"] body:has(#app) #app>.sidebar .nav button.active,
+html[data-season="natal"] body:has(#app) #app>.sidebar .nav button:hover,
+html[data-season="natal"] body:has(#app) #app>.sidebar .logout:hover{
+  border-color:rgba(223,192,122,.5)!important;
+  background:rgba(255,252,247,.12)!important;color:#DFC07A!important;
+}
+html[data-season="natal"] body:has(#app) .top{border-color:#E4D5B7!important}
+html[data-season="natal"] body:has(#app) .top h1,
+html[data-season="natal"] body:has(#app) .panel h2,
+html[data-season="natal"] body:has(#app) .panel-head h2{color:#1B4332!important}
+html[data-season="natal"] body:has(#app) .panel,
+html[data-season="natal"] body:has(#app) .stat,
+html[data-season="natal"] body:has(#app) .login-card,
+html[data-season="natal"] body:has(#app) .leave-card{
+  border-color:#E4D5B7!important;background:#FFFCF7!important;
+  box-shadow:0 8px 24px rgba(16,38,29,.055)!important;
+}
+html[data-season="natal"] body:has(#app) .btn:not(.danger),
+html[data-season="natal"] body:has(#app) .btn:not(.danger):hover,
+html[data-season="natal"] body:has(#app) .btn.primary{
+  border-color:#1B4332!important;background:#1B4332!important;color:#FFFCF7!important;
+}
+html[data-season="natal"] body:has(#app) .btn.soft{
+  border-color:#E4D5B7!important;background:#F5EFE2!important;color:#1B4332!important;
+}
+html[data-season="natal"] body:has(#app) .btn.danger{border-color:#9B2226!important;background:#9B2226!important;color:#FFFCF7!important}
+html[data-season="natal"] body:has(#app) .field input:focus,
+html[data-season="natal"] body:has(#app) .field textarea:focus,
+html[data-season="natal"] body:has(#app) .field select:focus{
+  border-color:#C59B43!important;box-shadow:0 0 0 3px rgba(197,155,67,.16)!important;
+}
+html[data-season="natal"] body:has(#app) .draft-bar{
+  border-color:#C59B43!important;background:#FFFCF7!important;
+}
+
+/* Área do cliente: autenticação, navegação, cartões e ações. */
+html[data-season="natal"] body:has(.account-shell),
+html[data-season="natal"] body.auth-view{background-color:#F7F3E9!important}
+html[data-season="natal"] body:has(.account-shell) .top,
+html[data-season="natal"] body.auth-view .top{background:#1B4332!important;color:#FFFCF7!important;border-bottom:1px solid #DFC07A!important}
+html[data-season="natal"] body:has(.account-shell) .top a,
+html[data-season="natal"] body.auth-view .top a{color:#FFFCF7!important}
+html[data-season="natal"] .account-header,
+html[data-season="natal"] .account-nav,
+html[data-season="natal"] .summary-card,
+html[data-season="natal"] .data-card,
+html[data-season="natal"] .quick-card,
+html[data-season="natal"] .address-card{
+  border-color:#E4D5B7!important;background:#FFFCF7!important;
+  box-shadow:0 8px 24px rgba(16,38,29,.055)!important;
+}
+html[data-season="natal"] .account-welcome h1,
+html[data-season="natal"] .section-heading h2,
+html[data-season="natal"] .saved-cards h3{color:#1B4332!important}
+html[data-season="natal"] .account-nav-item{color:#42604E!important}
+html[data-season="natal"] .account-nav-item:hover,
+html[data-season="natal"] .account-nav-item.active{
+  border-color:rgba(197,155,67,.35)!important;background:#1B4332!important;color:#FFFCF7!important;
+}
+html[data-season="natal"] .quick-card>span,
+html[data-season="natal"] .primary-tag,
+html[data-season="natal"] .status-chip{
+  border-color:#E4D5B7!important;background:#F5EFE2!important;color:#1B4332!important;
+}
+html[data-season="natal"] .primary,
+html[data-season="natal"] .primary:hover{
+  border:1px solid #1B4332!important;background:#1B4332!important;color:#FFFCF7!important;
+}
+html[data-season="natal"] .secondary{
+  border:1px solid #E4D5B7!important;background:#F5EFE2!important;color:#1B4332!important;
+}
+html[data-season="natal"] .inline-action,
+html[data-season="natal"] .address-actions button{color:#1B4332!important}
+html[data-season="natal"] .track-step.done .track-dot,
+html[data-season="natal"] .track-step.current .track-dot{border-color:#1B4332!important;background:#1B4332!important;color:#FFFCF7!important}
+html[data-season="natal"] .track-step.done:not(:last-child):before{background:#1B4332!important}
+
+/* Pedidos, conferência Pix e campanhas administrativas. */
+html[data-season="natal"] body:has(.shell) .shell{color:#183629}
+html[data-season="natal"] body:has(.orders) .top,
+html[data-season="natal"] body:has(#payments) .top{
+  border-color:#E4D5B7!important;
+}
+html[data-season="natal"] body:has(.orders) .toolbar,
+html[data-season="natal"] body:has(.orders) .order,
+html[data-season="natal"] body:has(#payments) .card,
+html[data-season="natal"] body:has(#payments) .notice,
+html[data-season="natal"] body:has(main .tabs) .panel,
+html[data-season="natal"] body:has(main .tabs) .entry{
+  border-color:#E4D5B7!important;background:#FFFCF7!important;
+  box-shadow:0 8px 24px rgba(16,38,29,.05)!important;
+}
+html[data-season="natal"] body:has(.orders) .top h1,
+html[data-season="natal"] body:has(#payments) .intro h1,
+html[data-season="natal"] body:has(main .tabs) .top h1{color:#1B4332!important}
+html[data-season="natal"] body:has(.orders) .tab[aria-pressed="true"],
+html[data-season="natal"] body:has(.orders) .status-button.is-current,
+html[data-season="natal"] body:has(#payments) .btn,
+html[data-season="natal"] body:has(main .tabs) .tabs button[aria-selected="true"],
+html[data-season="natal"] body:has(main .tabs) .btn.primary{
+  border-color:#1B4332!important;background:#1B4332!important;color:#FFFCF7!important;
+}
+html[data-season="natal"] body:has(.orders) .top-actions button{border-color:#1B4332!important;background:#1B4332!important;color:#FFFCF7!important}
+html[data-season="natal"] body:has(.orders) .search:focus,
+html[data-season="natal"] body:has(#payments) input:focus,
+html[data-season="natal"] body:has(#payments) textarea:focus{
+  border-color:#C59B43!important;box-shadow:0 0 0 3px rgba(197,155,67,.16)!important;
+}
+html[data-season="natal"] body:has(main .tabs) .tabs button[aria-selected="false"],
+html[data-season="natal"] body:has(main .tabs) .btn:not(.primary):not(.danger){
+  border-color:#E4D5B7!important;background:#F5EFE2!important;color:#1B4332!important;
+}
+html[data-season="natal"] body:has(main .tabs) .btn.danger{border-color:#9B2226!important;background:#9B2226!important;color:#FFFCF7!important}
+
+/* Modais, diálogos, alertas e toasts — sem alterar estados ou temporizadores. */
+html[data-season="natal"] :where(.toast,#toast,[role="status"].toast){
+  border:1px solid rgba(223,192,122,.72)!important;
+  background:#1B4332!important;color:#FFFCF7!important;
+  box-shadow:0 12px 32px rgba(16,38,29,.24)!important;
+}
+html[data-season="natal"] :where(.modal,.modal-dialog,.modal-card,.dialog,.dialog-card,
+.storefront-dialog,.payment-modal,.leave-card,.drawer-panel){
+  border-color:#E4D5B7!important;background:#FFFCF7!important;color:#183629!important;
+}
+html[data-season="natal"] :where(.payment-modal-head,.modal-header,.dialog-header){
+  border-color:#E4D5B7!important;
+}
+html[data-season="natal"] :where(.payment-modal h2,.modal h2,.modal-dialog h2,.dialog h2,.leave-card h2){color:#1B4332!important}
+html[data-season="natal"] :where(.modal-close,.payment-modal-close){
+  border-color:#E4D5B7!important;background:#F5EFE2!important;color:#1B4332!important;
+}
+html[data-season="natal"] :where(.modal-backdrop,.dialog-backdrop,.payment-modal-backdrop,.leave-dialog){
+  background:rgba(13,35,26,.72)!important;
+}
+html[data-season="natal"] :where([role="dialog"] input,[role="dialog"] select,[role="dialog"] textarea){
+  border-color:#E4D5B7!important;
+}
+html[data-season="natal"] :where([role="dialog"] input:focus,[role="dialog"] select:focus,[role="dialog"] textarea:focus){
+  border-color:#C59B43!important;box-shadow:0 0 0 3px rgba(197,155,67,.16)!important;outline:0!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-season="natal"] :where(.account-section.active,.order){animation:none!important}
+}
