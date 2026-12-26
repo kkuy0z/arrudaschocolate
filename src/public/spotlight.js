@@ -53,9 +53,10 @@
       const response = await fetch("/api/storefront/reviews", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order_code: $("review-order-code").value.trim(), rating: Number($("review-rating").value), comment: $("review-comment").value.trim() }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.erro || "Não foi possível enviar a avaliação.");
+      const submittedRating = Number($("review-rating").value);
       form.reset();
       message.textContent = "Avaliação enviada. Ela será exibida somente após a moderação.";
-      track("submit_review", { rating: Number($("review-rating").value) || 0 });
+      window.dispatchEvent(new CustomEvent("arruda:review-submitted", { detail: { rating: submittedRating } }));
     } catch (error) { message.textContent = error.message; }
     finally { submit.disabled = false; }
   });
