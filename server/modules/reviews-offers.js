@@ -6,7 +6,7 @@ const asyncRoute = (handler) => (req, res, next) => Promise.resolve(handler(req,
 const reviewsHomeLimit = Math.max(1, Math.min(6, Number(process.env.REVIEWS_HOME_LIMIT) || 6));
 const cleanText = (value, max) => String(value ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
 const positiveId = (value) => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : 0;
-const isMissingReviewSchema = (error) => ["ER_NO_SUCH_TABLE","ER_BAD_FIELD_ERROR","ER_TABLEACCESS_DENIED_ERROR"].includes(String(error?.code || ""));
+const isMissingReviewSchema = (error) => ["ER_NO_SUCH_TABLE","ER_BAD_FIELD_ERROR"].includes(String(error?.code || ""));
 
 module.exports = function registerReviewsOffers(app, pool, authenticate) {
   const customerAuth = asyncRoute(async (req, res, next) => {
