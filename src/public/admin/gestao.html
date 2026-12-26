@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/performance.css?v=20261226-admin-hub-1">
   <link rel="stylesheet" href="/pascoa-panels.css?v=20261226-panels-1">
   <link rel="stylesheet" href="/namorados-panels.css?v=20261226-love-panels-3">
-<link rel="stylesheet" href="/admin/gestao.css?v=20261226-season-windows-priority-1">
+<link rel="stylesheet" href="/admin/gestao.css?v=20261226-a11y-field-validation-1">
   <link rel="stylesheet" href="/seasonal-components.css?v=20261226-admin-sidebar-aa-1">
 
 <script src="/seasonal.js?v=20261226-no-theme-flash-1"></script>
@@ -68,4 +68,48 @@
 sidebar.addEventListener('click',event=>{const item=event.target.closest('button[data-view],button[data-module]');if(!item)return;const view=item.dataset.view,module=item.dataset.module;const views=['overview','products','categories'],modules=['orders','production','company'];if(view&&views.includes(view))location.assign('/admin/?view='+encodeURIComponent(view));else if(module&&modules.includes(module))location.assign('/admin/?module='+encodeURIComponent(module));});
 const logout=sidebar.querySelector('#logout');logout?.addEventListener('click',async()=>{logout.disabled=true;try{await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});}catch(e){}localStorage.removeItem('arruda_admin_token');location.replace('/admin/login');});
 })();
-</script><script src="/admin/promocoes.js?v=20261226-season-windows-priority-1" defer></script><script src="/admin/avaliacoes.js?v=20261226-radial-micro-1" defer></script></body></html>
+</script><script src="/admin/promocoes.js?v=20261226-season-windows-priority-1" defer></script><script src="/admin/avaliacoes.js?v=20261226-radial-micro-1" defer></script>
+<script>
+(()=>{'use strict';
+const forms=[...document.querySelectorAll('#couponForm,#offerForm,#seasonForm,#windowForm')];
+const messageFor=field=>{
+ if(field.validity.valueMissing)return 'Preencha este campo.';
+ if(field.validity.typeMismatch)return 'Confira o formato informado.';
+ if(field.validity.rangeUnderflow)return 'Informe um valor dentro do mínimo permitido.';
+ if(field.validity.rangeOverflow)return 'Informe um valor dentro do máximo permitido.';
+ if(field.validity.stepMismatch)return 'Ajuste o valor informado.';
+ if(field.validity.tooLong)return 'O texto ultrapassa o limite permitido.';
+ return '';
+};
+const validate=field=>{
+ if(!(field instanceof HTMLInputElement||field instanceof HTMLSelectElement||field instanceof HTMLTextAreaElement)||field.disabled||field.type==='hidden')return true;
+ const message=messageFor(field),id=field.id;
+ field.setAttribute('aria-invalid',message?'true':'false');
+ let error=id?document.getElementById(id+'-field-error'):null;
+ if(message){
+  if(!error){error=document.createElement('small');error.id=id+'-field-error';error.className='field-error';error.setAttribute('role','alert');field.insertAdjacentElement('afterend',error);}
+  error.textContent=message;field.setAttribute('aria-describedby',[field.getAttribute('aria-describedby'),error.id].filter(Boolean).join(' '));
+ }else if(error){error.remove();field.removeAttribute('aria-describedby');}
+ return !message;
+};
+forms.forEach(form=>{
+ form.addEventListener('blur',event=>validate(event.target),true);
+ form.addEventListener('input',event=>{const field=event.target;if(field.getAttribute('aria-invalid')==='true'&&field.checkValidity())validate(field);},true);
+ form.addEventListener('change',event=>{const field=event.target;if(field.getAttribute('aria-invalid')==='true')validate(field);},true);
+ form.addEventListener('submit',event=>{
+  const invalid=[...form.querySelectorAll('input,select,textarea')].filter(field=>!validate(field));
+  if(invalid.length){event.preventDefault();invalid[0].focus();}
+ });
+});
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Enter'||event.isComposing||event.defaultPrevented)return;
+ const field=event.target;
+ if(!(field instanceof HTMLInputElement)||field.type==='submit'||field.type==='button'||field.type==='checkbox'||field.type==='radio'||field.type==='file'||field.type==='hidden')return;
+ const form=field.form;
+ if(!form||field.closest('textarea')||field.dataset.enterSubmit==='false')return;
+ if(form.querySelector('textarea:focus'))return;
+ event.preventDefault();form.requestSubmit();
+});
+})();
+</script>
+</body></html>
