@@ -89,7 +89,7 @@ const validate=field=>{
  if(message){
   if(!error){error=document.createElement('small');error.id=id+'-field-error';error.className='field-error';error.setAttribute('role','alert');field.insertAdjacentElement('afterend',error);}
   error.textContent=message;field.setAttribute('aria-describedby',[field.getAttribute('aria-describedby'),error.id].filter(Boolean).join(' '));
- }else if(error){error.remove();field.removeAttribute('aria-describedby');}
+ }else if(error){error.remove();const described=(field.getAttribute('aria-describedby')||'').split(/\\s+/).filter(token=>token&&token!==error.id);if(described.length)field.setAttribute('aria-describedby',described.join(' '));else field.removeAttribute('aria-describedby');}
  return !message;
 };
 forms.forEach(form=>{
