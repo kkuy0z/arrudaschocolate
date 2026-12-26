@@ -22,7 +22,7 @@
 
   <title>Cardápio de Chocolates e Doces Artesanais | Arruda’s Chocolates</title>
   <link rel="stylesheet" href="/performance.css?v=20261225-orders-live-1">
-  <link rel="stylesheet" href="/seasonal.css?v=20261226-kids-clean-menu-12">
+  <link rel="stylesheet" href="/seasonal.css?v=20261226-ux-microinteractions-1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap">
@@ -321,6 +321,27 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
 }
 </script>
   <script src="/analytics.js?v=20261226-ga4-consent-2" defer></script>
+
+  <style id="ux-microinteractions">
+    :where(.site-header a,.site-header button,.category,.filter-title button,.sort-select,.filter-open,.favorite-button,.add-button,.drawer-close,.quantity button,.remove-item,.checkout-button,.marketplace-checkouts button,.storefront-dialog button,.product-option-dialog button,.storefront-primary,.storefront-secondary,.review-dialog button,[data-review] button){min-height:44px}
+    .category{padding-block:7px}
+    .filter-title button{padding:8px 10px}
+    .sort-select{height:44px}
+    .filter-open,.bag-button,.menu-button{min-height:44px}
+    .favorite-button,.add-button,.drawer-close{width:44px;height:44px;min-width:44px;flex-basis:44px}
+    .product-actions{gap:10px}
+    .quantity button{width:32px;height:32px;min-width:32px}
+    .card{transition:border-color 160ms ease,box-shadow 160ms ease,transform 160ms ease}
+    .card:focus-within{border-color:#b88e70;box-shadow:0 8px 22px rgba(48,30,18,.09)}
+    .favorite-button,.add-button{transition:color 160ms ease,background-color 160ms ease,border-color 160ms ease,filter 160ms ease,transform 160ms ease}
+    .favorite-button[aria-pressed="true"],.add-button:active{filter:blur(.25px);transform:scale(.97)}
+    .sf-payment-steps li.is-current{animation:sf-pending-pulse 1.8s ease-in-out infinite}
+    @keyframes sf-pending-pulse{0%,100%{box-shadow:0 0 0 0 rgba(184,142,112,0)}50%{box-shadow:0 0 0 3px rgba(184,142,112,.16)}}
+    :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #8b6a52;outline-offset:3px;box-shadow:0 0 0 2px #fffdfa}
+    @media(prefers-reduced-motion:reduce){
+      .card,.favorite-button,.add-button,.sf-payment-steps li.is-current{transition:none!important;animation:none!important;transform:none!important;filter:none!important}
+    }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#catalogo">Pular para o conteúdo</a>
