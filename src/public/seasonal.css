@@ -1303,3 +1303,34 @@ html[data-season="natal"] #site-header .menu-toggle[aria-expanded="true"] span{
     transform:scaleX(1)!important;
   }
 }
+
+
+/* NAVBAR NATAL — seis posições de largura idêntica para espaçamento óptico uniforme. */
+@media(min-width:801px){
+  html[data-season="natal"] #site-header #main-navigation{
+    width:min(760px,calc(100vw - 160px))!important;
+    max-width:calc(100% - 128px)!important;
+  }
+  html[data-season="natal"] #site-header #main-navigation ul{
+    display:grid!important;
+    grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    align-items:center!important;
+    justify-items:stretch!important;
+    gap:0!important;
+    width:100%!important;
+  }
+  html[data-season="natal"] #site-header #main-navigation li{
+    display:flex!important;
+    justify-content:center!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  html[data-season="natal"] #site-header #main-navigation a{
+    display:inline-flex!important;
+    justify-content:center!important;
+    width:100%!important;
+    min-width:0!important;
+    padding-inline:4px!important;
+    text-align:center!important;
+  }
+}
