@@ -9,7 +9,28 @@ html[data-season="dia_dos_pais"]{--spotlight-surface:rgba(255,255,255,.95)}
 .spotlight-section{width:min(1180px,calc(100% - 40px));margin:0 auto 28px;padding:clamp(18px,3vw,30px);border:1px solid var(--spotlight-border);border-radius:18px;background:var(--spotlight-surface);color:var(--spotlight-ink);box-shadow:0 10px 32px rgba(20,15,12,.06)}
 .spotlight-section[hidden]{display:none!important}
 .spotlight-section h2{margin:0 0 16px;font:600 clamp(22px,3vw,30px)/1.2 "Playfair Display",serif}
-.spotlight-offers-list,.customer-reviews-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.spotlight-offers-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.customer-reviews-editorial{color:#2c1d14}
+.customer-reviews-header{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:22px}
+.customer-reviews-kicker{display:block;margin-bottom:7px;color:var(--spotlight-accent);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.customer-reviews-header h2{margin:0}
+.customer-reviews-summary{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0;color:#51443b;font-size:12px}
+.customer-reviews-average{color:#2c1d14;font-size:15px}
+.customer-reviews-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.customer-review{display:flex;min-width:0;flex-direction:column;gap:13px;padding:20px;border:1px solid var(--spotlight-border);border-radius:12px;background:#f5eee7;color:#2c1d14}
+.customer-review-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.review-stars{display:block;width:104px;height:20px;flex:0 0 auto;overflow:visible}
+.review-stars .is-filled{fill:var(--spotlight-accent)}
+.review-stars .is-empty{fill:#d7c9be}
+.customer-review-rating{color:var(--spotlight-accent);font-size:12px;font-weight:800}
+.customer-review-comment{min-height:4.8em;margin:0!important;color:#33261e;font-size:14px;line-height:1.7}
+.customer-review-verified{display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;padding:5px 8px;border:1px solid rgba(60,104,76,.24);border-radius:4px;background:#e8f0e9;color:#315d3d;font-size:10px;font-weight:800;letter-spacing:.02em}
+.customer-review-verified svg{width:14px;height:14px;flex:0 0 auto}
+.customer-review-order{display:grid;gap:3px;padding-top:10px;border-top:1px solid rgba(72,49,34,.13)}
+.customer-review-order strong{overflow:hidden;color:#382a21;font-size:11px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.customer-review-order span{color:#77675c;font-size:10px}
+.customer-review-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;color:#5f5046;font-size:11px}
+.customer-review-footer time{color:#77675c;font-size:10px}
 .spotlight-offer,.customer-review{min-width:0;padding:17px;border:1px solid var(--spotlight-border);border-radius:13px;background:rgba(255,255,255,.88)}
 .spotlight-offer h3{margin:0 0 8px;font-size:16px}
 .spotlight-offer p,.customer-review p{margin:0 0 10px;line-height:1.6;overflow-wrap:anywhere}
@@ -25,5 +46,7 @@ html[data-season="dia_dos_pais"]{--spotlight-surface:rgba(255,255,255,.95)}
 .review-submit button{min-height:44px;padding:10px 16px;border:0;border-radius:8px;background:var(--spotlight-accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .review-submit button:disabled{opacity:.6;cursor:wait}
 .review-submit-message{min-height:1.4em;font-size:13px}
+@media(max-width:800px){.customer-reviews-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.customer-reviews-header{align-items:flex-start;flex-direction:column;gap:10px}.customer-reviews-summary{justify-content:flex-start}.customer-reviews-list{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 12px;scrollbar-width:thin}.customer-review{flex:0 0 min(84vw,330px);scroll-snap-align:start}}
 @media(max-width:520px){.spotlight-section{width:calc(100% - 24px);padding:16px;border-radius:13px}.spotlight-offer,.customer-review{padding:14px}}
 @media(prefers-reduced-motion:reduce){.spotlight-section *{scroll-behavior:auto!important;transition:none!important}}
