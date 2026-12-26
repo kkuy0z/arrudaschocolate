@@ -172,7 +172,7 @@
   border-bottom:1px solid #C7A35B;
 }
 :root[data-season="natal"] .catalog-section::before{
-  content:"✦  ❄  ✧  ❄  ✦";
+  content:"";
   display:block;
   padding:12px 16px 0;
   color:#8E2B2F;
@@ -204,7 +204,7 @@
   border-bottom:1px solid #C7A35B;
 }
 :root[data-season="natal"] .destaques-header::before{
-  content:"✧  ✦  ✧";
+  content:"";
   display:block;
   margin-bottom:10px;
   color:#C7A35B;
@@ -237,7 +237,7 @@
   border-bottom:3px solid #8E2B2F;
 }
 :root[data-season="natal"] #encomenda::before{
-  content:"🎄  ✦  ❄  ✦  🎁";
+  content:"";
   display:block;
   padding:18px 12px 0;
   color:#1F4A38;
@@ -278,7 +278,7 @@
   border-top:1px solid #C7A35B;
 }
 :root[data-season="natal"] #contato::before{
-  content:"❄  ✦  FELIZ NATAL  ✦  ❄";
+  content:"";
   display:block;
   margin:0 auto 18px;
   color:#1F4A38;
@@ -304,7 +304,7 @@
   color:#C7A35B;
 }
 :root[data-season="natal"] .hero-content::before{
-  content:"❄  ✧  ❄";
+  content:"";
   display:block;
   margin-bottom:14px;
   color:#C7A35B;
@@ -1132,7 +1132,7 @@ html[data-season="natal"] .catalog-record .record-link {
   z-index:90!important;
   bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;
 }
-:root[data-season="natal"] html{scroll-padding-bottom:150px}
+html[data-season="natal"]{scroll-padding-bottom:150px}
 @media(max-width:800px){
   :root[data-season="natal"] .site-footer{
     padding-bottom:calc(136px + env(safe-area-inset-bottom,0px))!important;
