@@ -25,7 +25,7 @@ async function loadPromotionItems(conn, items, lock = false) {
   }
   return result;
 }
-const emailValid = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const emailValid = (value) => typeof value === "string" && value.length <= 190 && /^[\x21-\x7e]+$/.test(value) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 const { buildPixPayload, normalizePixCity } = require("./pix-utils");
 const { confirmPixPayment } = require("./pix-manual-confirmation");
@@ -121,7 +121,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
         [String(payload.jti), Number(payload.id)]
       );
       if (!session) {
-        console.warn("[Auth 401] " + req.method + " " + req.originalUrl + " reason=session_missing_or_expired");
+        console.warn("[Auth 401] " + req.method + " " + req.path + " reason=session_missing_or_expired");
         return res.status(401).json({ erro: "Sessão encerrada ou expirada. Entre novamente." });
       }
       const [[customer]] = await pool.execute(
@@ -129,7 +129,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
         [Number(payload.id)]
       );
       if (!customer) {
-        console.warn("[Auth 401] " + req.method + " " + req.originalUrl + " reason=customer_inactive_or_missing");
+        console.warn("[Auth 401] " + req.method + " " + req.path + " reason=customer_inactive_or_missing");
         return res.status(401).json({ erro: "Sessão inválida. Entre novamente." });
       }
       req.customer = customer;
