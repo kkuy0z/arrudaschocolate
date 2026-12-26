@@ -1,4 +1,13 @@
 (()=>{'use strict';
+async function collapseAdminItem(element){
+ if(!element)return;
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){element.remove();return;}
+ const height=Math.max(1,element.getBoundingClientRect().height);
+ element.style.setProperty('--admin-collapse-height',height+'px');
+ element.classList.add('admin-collapse');
+ await new Promise(resolve=>requestAnimationFrame(()=>{element.classList.add('is-collapsing');setTimeout(resolve,190);}));
+ element.remove();
+}
 const $=id=>document.getElementById(id),token=()=>localStorage.getItem('arruda_admin_token')||'';
 const message=(text,error=false)=>{$('message').textContent=text;$('message').classList.toggle('error',error)};
 const successMessage=text=>{message(text);const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 20 20');icon.setAttribute('aria-hidden','true');icon.classList.add('admin-success-check');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M3.5 10.5 8 15l8.5-10');icon.append(path);$('message').prepend(icon)};
