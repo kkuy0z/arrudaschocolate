@@ -1,0 +1,130 @@
+/* Identidade editorial de Páscoa para os painéis internos. Escopo isolado do tema. */
+html[data-season="pascoa"] {
+  --pascoa-paper:#f5f0e7;
+  --pascoa-cream:#fffaf0;
+  --pascoa-cocoa:#39251d;
+  --pascoa-muted:#887568;
+  --pascoa-line:#e5d8c7;
+  --pascoa-sage:#78866a;
+  --pascoa-terracotta:#b87961;
+  --pascoa-lilac:#aaa0b4;
+  --pascoa-butter:#e8d6a8;
+}
+html[data-season="pascoa"] body,
+html[data-season="pascoa"] body:not(.auth-view) {
+  background-color:var(--pascoa-paper)!important;
+  color:var(--pascoa-cocoa);
+}
+html[data-season="pascoa"] :is(.panel,.data-card,.summary-card,.quick-card,.login-card,.order,.toolbar,.card,.entry,.notice,.account-header,.account-nav,.address-card,.empty,.loading) {
+  border-color:var(--pascoa-line)!important;
+  box-shadow:0 8px 24px rgba(57,37,29,.055);
+}
+html[data-season="pascoa"] :is(.panel,.data-card,.summary-card,.login-card,.order,.toolbar,.card,.entry,.account-header,.account-nav,.address-card,.empty,.loading) {
+  background:var(--pascoa-cream)!important;
+}
+html[data-season="pascoa"] :is(h1,h2,h3,.brand,.top h1,.panel h2,.section-heading h2) {
+  color:var(--pascoa-cocoa);
+}
+html[data-season="pascoa"] :is(.eyebrow,.muted,.login-intro,.top p:last-child,.summary-label,.order-main small,.date,.count,.meta,.reference) {
+  color:var(--pascoa-muted)!important;
+}
+html[data-season="pascoa"] :is(input,textarea,select,.field input,.field textarea,.field select,.form-field input,.search) {
+  border-color:var(--pascoa-line)!important;
+  background:#fffdf8!important;
+  color:var(--pascoa-cocoa)!important;
+}
+html[data-season="pascoa"] :is(input,textarea,select,button,a):focus-visible {
+  outline-color:var(--pascoa-sage)!important;
+}
+html[data-season="pascoa"] :is(.btn,.primary,.top-actions button,.btn.primary,.tab[aria-pressed=true],.tabs button.active,.account-nav-item.active,.nav button.active) {
+  background:var(--pascoa-cocoa)!important;
+  border-color:var(--pascoa-cocoa)!important;
+  color:#fffaf0!important;
+}
+html[data-season="pascoa"] :is(.btn:hover,.primary:hover,.top-actions button:hover) {
+  background:#51372b!important;
+  border-color:#51372b!important;
+}
+html[data-season="pascoa"] :is(.btn.soft,.secondary,.actions button,.tabs button:not(.active),.tab:not([aria-pressed=true])) {
+  background:#eee8dc!important;
+  border-color:var(--pascoa-line)!important;
+  color:var(--pascoa-cocoa)!important;
+}
+html[data-season="pascoa"] :is(.btn.soft:hover,.secondary:hover,.actions button:hover,.tabs button:not(.active):hover,.tab:not([aria-pressed=true]):hover) {
+  background:#e4e8dc!important;
+}
+html[data-season="pascoa"] :is(.sidebar,.nav button.active,.nav button:hover,.logout:hover) {
+  background-color:rgba(255,250,240,.94)!important;
+  border-color:var(--pascoa-line)!important;
+}
+html[data-season="pascoa"] .sidebar {
+  background-image:linear-gradient(rgba(255,250,240,.91),rgba(255,250,240,.91)),url('/assets/pattern.jpg')!important;
+}
+html[data-season="pascoa"] .nav button:hover,
+html[data-season="pascoa"] .logout:hover {
+  color:var(--pascoa-cocoa)!important;
+}
+html[data-season="pascoa"] :is(.stat:before,.stat-icon) {
+  background:var(--pascoa-sage)!important;
+}
+html[data-season="pascoa"] :is(.summary-card,.data-card,.quick-card,.stat,.order,.card) {
+  border-radius:12px!important;
+}
+html[data-season="pascoa"] :is(.status-chip,.status,.badge) {
+  background:#eee8dc!important;
+  color:#655044!important;
+}
+html[data-season="pascoa"] :is(.status-chip,.status,.badge).paid,
+html[data-season="pascoa"] :is(.badge.paid,.track-step.done .track-dot,.track-step.current .track-dot) {
+  background:#e5eadf!important;
+  color:#526548!important;
+}
+html[data-season="pascoa"] :is(.badge.pending,.status.expired) {
+  background:#f3e8d8!important;
+  color:#8a5b35!important;
+}
+html[data-season="pascoa"] .account-nav-item:hover {
+  background:#e9e9df!important;
+  color:var(--pascoa-cocoa)!important;
+}
+html[data-season="pascoa"] .quick-card>span,
+html[data-season="pascoa"] .stat-icon {
+  background:#e9e9df!important;
+  color:var(--pascoa-sage)!important;
+}
+html[data-season="pascoa"] :is(.inline-action,.address-actions button,.text-button,.top a) {
+  color:#657653!important;
+}
+html[data-season="pascoa"] :is(.security-note,.notice) {
+  background:#f0ecdf!important;
+  border-color:var(--pascoa-line)!important;
+  color:#695747!important;
+}
+html[data-season="pascoa"] :is(.top,.account-header) {
+  background:rgba(255,250,240,.94)!important;
+  border-color:var(--pascoa-line)!important;
+}
+html[data-season="pascoa"] .account-nav-item.active {
+  background:var(--pascoa-cocoa)!important;
+}
+html[data-season="pascoa"] .track-step.done .track-dot,
+html[data-season="pascoa"] .track-step.current .track-dot {
+  border-color:var(--pascoa-sage)!important;
+  background:var(--pascoa-sage)!important;
+  color:white!important;
+}
+html[data-season="pascoa"] .track-step.done:not(:last-child):before {
+  background:var(--pascoa-sage)!important;
+}
+html[data-season="pascoa"] .toast {
+  background:var(--pascoa-cocoa)!important;
+  color:#fffaf0!important;
+}
+html[data-season="pascoa"] .login-wrap {
+  background:radial-gradient(circle at 15% 15%,rgba(184,121,97,.13),transparent 32%),radial-gradient(circle at 85% 85%,rgba(120,134,106,.16),transparent 34%),var(--pascoa-paper)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-season="pascoa"] *,
+  html[data-season="pascoa"] *::before,
+  html[data-season="pascoa"] *::after {scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
