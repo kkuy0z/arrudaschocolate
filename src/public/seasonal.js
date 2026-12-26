@@ -43,6 +43,7 @@ function applySeason(value){
     const defaultTitle=homeTitle.dataset.defaultTitle||"Feito com carinho. Pensado para surpreender.";
     homeTitle.textContent=homeTitles[season]||defaultTitle;
   }
+  syncSeasonalFall(season);
   const catalogTitle=document.getElementById('heroTitle');
   if(catalogTitle){
     if(!catalogTitle.dataset.defaultHtml)catalogTitle.dataset.defaultHtml=catalogTitle.innerHTML;
@@ -50,6 +51,53 @@ function applySeason(value){
     else catalogTitle.textContent=catalogTitles[season]||catalogTitles.pascoa;
   }
 }
+
+const fallIcons={
+  natal:'<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M24 4v40M6.7 14l34.6 20M6.7 34 41.3 14M18 9l6 5 6-5M18 39l6-5 6 5M8 21l7-1 1-7M40 27l-7 1-1 7M8 27l7 1 1 7M40 21l-7-1-1-7"/></g></svg>',
+  pascoa:'<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M24 3C15 3 7 20 7 34c0 12 7 19 17 19s17-7 17-19C41 20 33 3 24 3Z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="2"/><path d="M11 24c8 5 18 5 26 0M9 34c10-5 20-5 30 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="14" r="1.8" fill="currentColor"/><circle cx="30" cy="17" r="1.8" fill="currentColor"/></svg>',
+  dia_dos_namorados:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42 6.8 25.4C-3 14.8 11.4 1.2 22 11l2 2 2-2C36.6 1.2 51 14.8 41.2 25.4Z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+  dia_das_maes:'<svg viewBox="0 0 48 56" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 28c-9-5-12-14-5-19 5-4 9 1 5 7 0-8 8-11 12-5 4 7-2 14-12 17Z" fill="currentColor" fill-opacity=".18"/><path d="M24 28c-10-5-18 1-14 8 3 5 10 2 14-8Zm0 0c8-9 18-5 16 3-2 7-11 7-16-3Z" fill="currentColor" fill-opacity=".22"/><path d="M24 28v24m0-9c-7-8-13-4-12 1 4 4 8 3 12-1Zm0-5c7-8 13-4 12 1-4 4-8 3-12-1Z"/></g></svg>',
+  dia_dos_pais:'<svg viewBox="0 0 48 56" aria-hidden="true"><path d="m13 5 11 8L35 5l-4 16-7 6-7-6Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m17 21 7 6 7-6 3 27-10 5-10-5Z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m19 32 5 4 5-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  dia_das_criancas:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 29 17 44 17 32 26 37 41 24 32 11 41 16 26 4 17 19 17Z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
+};
+const fallPositions=[
+ [4,13,0,25],[11,17,2.4,20],[18,15,5.2,28],[25,19,1.1,18],
+ [32,14,7.1,24],[39,18,3.5,21],[46,16,8.4,27],[53,20,4.7,19],
+ [60,14,1.8,25],[67,18,6.3,20],[74,15,3.1,28],[81,19,8.8,18],
+ [88,13,5.5,23],[95,17,2.9,20],[28,21,9.5,17],[77,22,7.6,22]
+];
+function syncSeasonalFall(season){
+  const hero=document.querySelector('body > #hero');
+  if(!hero)return;
+  let layer=document.getElementById('seasonal-fall');
+  if(season==='padrao'||!fallIcons[season]){
+    if(layer)layer.remove();
+    return;
+  }
+  if(!layer){
+    layer=document.createElement('div');
+    layer.id='seasonal-fall';
+    layer.setAttribute('aria-hidden','true');
+    hero.prepend(layer);
+  }
+  layer.dataset.season=season;
+  if(layer.dataset.built===season)return;
+  layer.replaceChildren();
+  fallPositions.forEach((item,index)=>{
+    const [left,duration,delay,size]=item;
+    const particle=document.createElement('span');
+    particle.className='seasonal-fall-item';
+    particle.style.left=left+'%';
+    particle.style.width=size+'px';
+    particle.style.animationDuration=duration+'s';
+    particle.style.animationDelay=(-delay)+'s';
+    particle.style.setProperty('--fall-drift',((index%2?1:-1)*(12+(index%4)*7))+'px');
+    particle.innerHTML=fallIcons[season];
+    layer.appendChild(particle);
+  });
+  layer.dataset.built=season;
+}
+
 function applyTitles(){
   if(hasPreview)applySeason(requestedSeason);
 }
