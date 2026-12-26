@@ -60,4 +60,5 @@ test('calcula Páscoa móvel por ano e permite janela anual fixa',()=>{
   const window=annualWindow('pascoa',2027);
   assert.equal(window.start,'2027-03-07');
   assert.equal(window.end,'2027-03-29');
+  assert.deepEqual(annualWindow('dia_das_criancas',2027),{start:'2027-10-01',end:'2027-10-15'});
 });
