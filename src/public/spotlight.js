@@ -1,8 +1,77 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const node = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text != null) el.textContent = String(text); return el; };
+  const node = (tag, className, text) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined && text !== null) element.textContent = String(text);
+    return element;
+  };
+  const svgIcon = (kind) => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    if (kind === "star") {
+      const path = document.createElementNS(svg.namespaceURI, "path");
+      path.setAttribute("d", "M12 2.8l2.82 5.72 6.31.92-4.56 4.45 1.08 6.28L12 17.2l-5.65 2.97 1.08-6.28-4.56-4.45 6.31-.92L12 2.8z");
+      path.setAttribute("fill", "currentColor");
+      svg.append(path);
+    } else {
+      const path = document.createElementNS(svg.namespaceURI, "path");
+      path.setAttribute("d", "M5 12.5l4.1 4.1L19.5 6.8");
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", "currentColor");
+      path.setAttribute("stroke-width", "2");
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+      svg.append(path);
+    }
+    return svg;
+  };
   const track = (name, params) => window.ArrudaAnalytics?.track(name, params);
+  const formatDate = (value) => {
+    if (!value) return "";
+    const date = new Date(String(value).replace(" ", "T") + (String(value).includes("Z") ? "" : "Z"));
+    return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).format(date);
+  };
+  function renderReviews(section, reviews, summary) {
+    if (!reviews.length) return;
+    const header = section.querySelector(".customer-reviews-header");
+    const summaryNode = section.querySelector("#customer-reviews-summary");
+    const list = section.querySelector("#customer-reviews-list");
+    const average = Number(summary?.average) || 0;
+    const total = Number(summary?.total) || 0;
+    summaryNode.textContent = total
+      ? average.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " de 5 · " + total + (total === 1 ? " avaliação aprovada" : " avaliações aprovadas")
+      : "";
+    reviews.forEach((review) => {
+      const card = node("article", "customer-review");
+      const top = node("div", "customer-review-top");
+      const name = node("strong", "customer-review-name", review.customer_name || "Cliente");
+      const date = node("time", "customer-review-date", formatDate(review.created_at));
+      if (review.created_at) date.dateTime = new Date(String(review.created_at).replace(" ", "T") + (String(review.created_at).includes("Z") ? "" : "Z")).toISOString();
+      top.append(name, date);
+      const rating = Math.max(1, Math.min(5, Number(review.rating) || 1));
+      const stars = node("div", "customer-review-stars");
+      stars.setAttribute("role", "img");
+      stars.setAttribute("aria-label", "Avaliação: " + rating + " de 5");
+      for (let i = 1; i <= 5; i++) {
+        const star = svgIcon("star");
+        star.classList.toggle("is-muted", i > rating);
+        stars.append(star);
+      }
+      const comment = node("p", "customer-review-comment", review.comment || "Avaliação enviada após o recebimento do pedido.");
+      const verified = node("span", "customer-review-verified");
+      verified.append(svgIcon("check"), node("span", "", "Compra verificada"));
+      const order = node("span", "customer-review-order", [review.item_summary, "Pedido " + review.order_code].filter(Boolean).join(" · "));
+      const footer = node("div", "customer-review-footer");
+      footer.append(verified, order);
+      card.append(top, stars, comment, footer);
+      list.append(card);
+    });
+    section.hidden = false;
+  }
   async function load() {
     const offersHost = $("active-offers");
     const reviewsHost = $("customer-reviews");
@@ -12,53 +81,21 @@
       if (!response.ok) return;
       const data = await response.json();
       const offers = Array.isArray(data.offers) ? data.offers : [];
-      const reviews = Array.isArray(data.reviews) ? data.reviews : [];
       if (offers.length) {
         const list = node("div", "spotlight-offers-list");
         offers.forEach((offer) => {
           const card = node("article", "spotlight-offer");
           card.append(node("h3", "", offer.title), node("p", "", offer.description), node("p", "spotlight-rule", offer.discount_rule));
-          if (offer.coupon_code) {
-            const code = node("span", "spotlight-code", "Cupom: " + offer.coupon_code);
-            card.append(code);
-          }
+          if (offer.coupon_code) card.append(node("span", "spotlight-code", "Cupom: " + offer.coupon_code));
           list.append(card);
           track("view_promotion", { promotion_id: String(offer.id), promotion_name: String(offer.title).slice(0, 80) });
         });
         offersHost.append(list);
         offersHost.hidden = false;
       }
-      if (reviews.length) {
-        const list = node("div", "customer-reviews-list");
-        reviews.forEach((review) => {
-          const card = node("article", "customer-review");
-          const heading = node("div", "customer-review-heading");
-          heading.append(node("strong", "", review.customer_name || "Cliente"), node("span", "customer-review-rating", Number(review.rating) + "/5"));
-          card.append(heading, node("p", "", review.comment));
-          list.append(card);
-        });
-        reviewsHost.append(list);
-        reviewsHost.hidden = false;
-      }
-    } catch { /* Silent fallback: sections stay hidden and page layout remains unchanged. */ }
+      renderReviews(reviewsHost, Array.isArray(data.reviews) ? data.reviews : [], data.reviewSummary || {});
+    } catch { /* Seções opcionais permanecem ocultas em caso de falha. */ }
   }
-  const form = $("review-submit-form");
-  if (form) form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const message = $("review-submit-message");
-    const submit = form.querySelector('button[type="submit"]');
-    submit.disabled = true;
-    message.textContent = "Enviando para moderação…";
-    try {
-      const response = await fetch("/api/storefront/reviews", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order_code: $("review-order-code").value.trim(), rating: Number($("review-rating").value), comment: $("review-comment").value.trim() }) });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.erro || "Não foi possível enviar a avaliação.");
-      const submittedRating = Number($("review-rating").value);
-      form.reset();
-      message.textContent = "Avaliação enviada. Ela será exibida somente após a moderação.";
-      window.dispatchEvent(new CustomEvent("arruda:review-submitted", { detail: { rating: submittedRating } }));
-    } catch (error) { message.textContent = error.message; }
-    finally { submit.disabled = false; }
-  });
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true }); else load();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true });
+  else load();
 })();
