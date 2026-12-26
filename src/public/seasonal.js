@@ -113,13 +113,49 @@ function scheduleSeason(value){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});
   else apply();
 }
-root.dataset.season=hasPreview?requestedSeason:'padrao';
-if(hasPreview){
-  scheduleSeason(requestedSeason);
-}else{
-  fetch('/api/storefront/season',{cache:'no-store'})
-    .then(response=>response.ok?response.json():null)
-    .then(data=>scheduleSeason(data?.season))
-    .catch(()=>scheduleSeason('padrao'));
+const channelName='arruda-seasonal-theme';
+const storageKey='arruda:seasonal-theme:update';
+let channel=null,lastAppliedVersion=0,refreshInFlight=false;
+try{if('BroadcastChannel' in window)channel=new BroadcastChannel(channelName);}catch(_error){}
+function applyRemote(payload){
+  if(hasPreview||!payload||!validSeasons.has(payload.season))return;
+  const version=Number(payload.version||payload.timestamp||0);
+  if(version&&version<=lastAppliedVersion)return;
+  if(version)lastAppliedVersion=version;
+  scheduleSeason(payload.season);
 }
+async function refreshSeason(){
+  if(hasPreview||refreshInFlight||document.visibilityState==='hidden')return null;
+  refreshInFlight=true;
+  try{
+    const response=await fetch('/api/storefront/season',{cache:'no-store',credentials:'same-origin',headers:{'Cache-Control':'no-cache'}});
+    if(!response.ok)throw new Error('Não foi possível consultar o tema ativo.');
+    const data=await response.json();
+    if(!validSeasons.has(data?.season))throw new Error('A API retornou um tema sazonal inválido.');
+    applySeason(data.season);
+    return data;
+  }catch(_error){return null;}
+  finally{refreshInFlight=false;}
+}
+function publishSeason(value){
+  if(!validSeasons.has(value))throw new Error('Tema sazonal inválido para sincronização.');
+  const payload={version:Date.now(),timestamp:Date.now(),season:value};
+  if(!hasPreview)applySeason(value);
+  try{channel?.postMessage(payload);}catch(_error){}
+  try{localStorage.setItem(storageKey,JSON.stringify(payload));}catch(_error){}
+  return payload;
+}
+if(channel)channel.addEventListener('message',event=>applyRemote(event.data));
+window.addEventListener('storage',event=>{
+  if(event.key!==storageKey||!event.newValue)return;
+  try{applyRemote(JSON.parse(event.newValue));}catch(_error){}
+});
+window.addEventListener('focus',()=>{if(document.visibilityState!=='hidden')refreshSeason();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshSeason();});
+window.addEventListener('pageshow',()=>{if(document.visibilityState!=='hidden')refreshSeason();});
+window.setInterval(()=>{if(document.visibilityState==='visible')refreshSeason();},25000);
+window.ArrudaSeasonal={apply:value=>{if(!hasPreview&&validSeasons.has(value))applySeason(value);},refresh:refreshSeason,publish:publishSeason,isPreview:hasPreview};
+root.dataset.season=hasPreview?requestedSeason:'padrao';
+if(hasPreview)scheduleSeason(requestedSeason);
+else refreshSeason();
 })();
