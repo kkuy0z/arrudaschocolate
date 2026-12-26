@@ -317,10 +317,15 @@ module.exports = function registerStorefront(app, pool, authenticate) {
     return result;
   };
 
-  const findOrCreateCustomer = async ({ email, nome, telefone }) => {
+  const findOrCreateCustomer = async ({ email, nome, telefone, updateExistingName = false }) => {
     let [[customer]] = await pool.execute("SELECT id,nome,email,telefone,ativo FROM clientes WHERE email=? LIMIT 1", [email]);
     if (customer) {
       if (!customer.ativo) throw Object.assign(new Error("Esta conta está desativada. Entre em contato com a loja."), { status: 403 });
+      if (updateExistingName && customerNameValid(nome)) {
+        const displayName = normalizeCustomerName(nome).slice(0, 80);
+        await pool.execute("UPDATE clientes SET nome=? WHERE id=?", [displayName, customer.id]);
+        customer.nome = displayName;
+      }
       return customer;
     }
     const displayName = String(nome || email.split("@")[0]).trim().slice(0, 160) || "Cliente";
@@ -423,7 +428,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       }
       let customer;
       if (challenge.nome) {
-        customer = await findOrCreateCustomer({ email, nome: challenge.nome, telefone: challenge.telefone });
+        customer = await findOrCreateCustomer({ email, nome: challenge.nome, telefone: challenge.telefone, updateExistingName: true });
       } else {
         [[customer]] = await pool.execute("SELECT id,nome,email,telefone,ativo FROM clientes WHERE email=? LIMIT 1", [email]);
         if (!customer || !customer.ativo) return res.status(401).json({ erro: "Não foi possível validar esta conta. Confira o e-mail ou crie uma conta." });
