@@ -218,9 +218,10 @@ function applyRemote(payload){
 async function refreshSeason(){
   if(hasPreview||refreshInFlight||document.visibilityState==='hidden')return null;
   refreshInFlight=true;
+  const controller=new AbortController();
+  refreshController=controller;
   try{
-    refreshController=new AbortController();
-    const response=await fetch('/api/storefront/season',{cache:'no-store',credentials:'same-origin',signal:refreshController.signal,headers:{'Cache-Control':'no-cache'}});
+    const response=await fetch('/api/storefront/season',{cache:'no-store',credentials:'same-origin',signal:controller.signal,headers:{'Cache-Control':'no-cache'}});
     if(!response.ok)throw new Error('Não foi possível consultar o tema ativo.');
     const data=await response.json();
     if(!validSeasons.has(data?.season))throw new Error('A API retornou um tema sazonal inválido.');
@@ -229,7 +230,7 @@ async function refreshSeason(){
     try{localStorage.setItem(storageKey,JSON.stringify({version:Date.now(),timestamp:Date.now(),season:data.season}));}catch(_error){}
     return data;
   }catch(_error){return null;}
-  finally{refreshInFlight=false;refreshController=null;}
+  finally{if(refreshController===controller){refreshInFlight=false;refreshController=null;}}
 }
 function publishSeason(value,point=null){
   if(!validSeasons.has(value))throw new Error('Tema sazonal inválido para sincronização.');
