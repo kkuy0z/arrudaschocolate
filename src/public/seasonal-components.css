@@ -116,7 +116,7 @@ html[data-season="natal"] body:has(#app) #app>.sidebar .nav button.active,
 html[data-season="natal"] body:has(#app) #app>.sidebar .nav button:hover,
 html[data-season="natal"] body:has(#app) #app>.sidebar .logout:hover{
   border-color:rgba(223,192,122,.5)!important;
-  background:rgba(255,252,247,.12)!important;color:#DFC07A!important;
+  background:rgba(255,252,247,.12)!important;color:#FFFCF7!important;
 }
 html[data-season="natal"] body:has(#app) .top{border-color:#E4D5B7!important}
 html[data-season="natal"] body:has(#app) .top h1,
@@ -255,3 +255,32 @@ html[data-season="natal"] :where([role="dialog"] input:focus,[role="dialog"] sel
 @media(prefers-reduced-motion:reduce){
   html[data-season="natal"] :where(.account-section.active,.order){animation:none!important}
 }
+
+
+/* Navegação administrativa de Natal — contraste WCAG AA em todos os estados. */
+html[data-season="natal"] body:has(.main-content) .sidebar{
+  border:1px solid rgba(223,192,122,.5)!important;
+  background:linear-gradient(165deg,#1B4332 0%,#102D21 100%)!important;
+  color:#FFFCF7!important;
+  box-shadow:0 12px 32px rgba(16,38,29,.18)!important;
+}
+html[data-season="natal"] body:has(.main-content) .sidebar-brand,
+html[data-season="natal"] body:has(.main-content) .side-link,
+html[data-season="natal"] body:has(.main-content) .side-exit{
+  color:#FFFCF7!important;
+}
+html[data-season="natal"] body:has(.main-content) .side-link:hover,
+html[data-season="natal"] body:has(.main-content) .side-link:focus-visible,
+html[data-season="natal"] body:has(.main-content) .side-link.active,
+html[data-season="natal"] body:has(.main-content) .side-exit:hover,
+html[data-season="natal"] body:has(.main-content) .side-exit:focus-visible{
+  color:#FFFCF7!important;
+  background:rgba(255,252,247,.12)!important;
+  border-color:rgba(223,192,122,.72)!important;
+}
+html[data-season="natal"] body:has(.main-content) .side-link:focus-visible,
+html[data-season="natal"] body:has(.main-content) .side-exit:focus-visible{
+  outline:3px solid #FFFCF7!important;outline-offset:3px!important;
+}
+html[data-season="natal"] body:has(.main-content) .side-link svg,
+html[data-season="natal"] body:has(.main-content) .side-exit svg{stroke:currentColor!important}
