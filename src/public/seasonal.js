@@ -190,8 +190,24 @@ function scheduleSeason(value){
 }
 const channelName='arruda-seasonal-theme';
 const storageKey=seasonStorageKey;
-let channel=null,lastAppliedVersion=0,refreshInFlight=false;
-try{if('BroadcastChannel' in window)channel=new BroadcastChannel(channelName);}catch(_error){}
+let channel=null,lastAppliedVersion=0,refreshInFlight=false,refreshController=null,seasonRefreshTimer=null;
+function openSeasonChannel(){
+  if(channel||!('BroadcastChannel' in window))return;
+  try{channel=new BroadcastChannel(channelName);channel.addEventListener('message',event=>applyRemote(event.data));}catch(_error){channel=null;}
+}
+function stopSeasonWork(){
+  if(seasonRefreshTimer){window.clearInterval(seasonRefreshTimer);seasonRefreshTimer=null;}
+  if(refreshController){refreshController.abort();refreshController=null;}
+  refreshInFlight=false;
+  if(channel){try{channel.close();}catch(_error){}channel=null;}
+  if(activeSeasonTransition){try{activeSeasonTransition.skipTransition?.();}catch(_error){}activeSeasonTransition=null;clearSeasonTransition();}
+}
+function startSeasonWork(){
+  if(document.visibilityState==='hidden')return;
+  openSeasonChannel();
+  if(!hasPreview){refreshSeason();if(!seasonRefreshTimer)seasonRefreshTimer=window.setInterval(()=>{if(document.visibilityState==='visible')refreshSeason();},25000);}
+}
+openSeasonChannel();
 function applyRemote(payload){
   if(hasPreview||!payload||!validSeasons.has(payload.season))return;
   const version=Number(payload.version||payload.timestamp||0);
@@ -203,7 +219,8 @@ async function refreshSeason(){
   if(hasPreview||refreshInFlight||document.visibilityState==='hidden')return null;
   refreshInFlight=true;
   try{
-    const response=await fetch('/api/storefront/season',{cache:'no-store',credentials:'same-origin',headers:{'Cache-Control':'no-cache'}});
+    refreshController=new AbortController();
+    const response=await fetch('/api/storefront/season',{cache:'no-store',credentials:'same-origin',signal:refreshController.signal,headers:{'Cache-Control':'no-cache'}});
     if(!response.ok)throw new Error('Não foi possível consultar o tema ativo.');
     const data=await response.json();
     if(!validSeasons.has(data?.season))throw new Error('A API retornou um tema sazonal inválido.');
@@ -212,7 +229,7 @@ async function refreshSeason(){
     try{localStorage.setItem(storageKey,JSON.stringify({version:Date.now(),timestamp:Date.now(),season:data.season}));}catch(_error){}
     return data;
   }catch(_error){return null;}
-  finally{refreshInFlight=false;}
+  finally{refreshInFlight=false;refreshController=null;}
 }
 function publishSeason(value,point=null){
   if(!validSeasons.has(value))throw new Error('Tema sazonal inválido para sincronização.');
@@ -222,17 +239,16 @@ function publishSeason(value,point=null){
   try{localStorage.setItem(storageKey,JSON.stringify(payload));}catch(_error){}
   return payload;
 }
-if(channel)channel.addEventListener('message',event=>applyRemote(event.data));
 window.addEventListener('storage',event=>{
   if(event.key!==storageKey||!event.newValue)return;
   try{applyRemote(JSON.parse(event.newValue));}catch(_error){}
 });
 window.addEventListener('focus',()=>{if(document.visibilityState!=='hidden')refreshSeason();});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshSeason();});
-window.addEventListener('pageshow',()=>{if(document.visibilityState!=='hidden')refreshSeason();});
-window.setInterval(()=>{if(document.visibilityState==='visible')refreshSeason();},25000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stopSeasonWork();else startSeasonWork();});
+window.addEventListener('pagehide',stopSeasonWork);
+window.addEventListener('pageshow',startSeasonWork);
 window.ArrudaSeasonal={apply:value=>{if(!hasPreview&&validSeasons.has(value))transitionSeason(value,null);},refresh:refreshSeason,publish:publishSeason,isPreview:hasPreview};
 root.dataset.season=hasPreview?requestedSeason:cachedSeason;
 if(hasPreview)scheduleSeason(requestedSeason);
-else refreshSeason();
+else startSeasonWork();
 })();
