@@ -46,7 +46,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     if (!orderCode || !Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length < 8 || comment.length > 500) {
       return res.status(400).json({ erro: "Informe um pedido válido, nota de 1 a 5 e comentário entre 8 e 500 caracteres." });
     }
-    const [[order]] = await pool.execute("SELECT id FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' AND COALESCE(fulfillment_status,CASE WHEN status='concluido' THEN 'entregue' ELSE status END) IN ('entregue','concluido') LIMIT 1", [orderCode, req.customer.id]);
+    const [[order]] = await pool.execute("SELECT id FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' AND (fulfillment_status IN ('entregue','concluido') OR status='concluido') LIMIT 1", [orderCode, req.customer.id]);
     if (!order) return res.status(404).json({ erro: "Só é possível avaliar pedidos concluídos desta conta." });
     try {
       await pool.execute("INSERT INTO storefront_reviews (order_id,customer_id,rating,comment,status,show_on_home,created_at) VALUES (?,?,?,?,'pending',FALSE,UTC_TIMESTAMP())", [order.id, req.customer.id, rating, comment]);
