@@ -23,7 +23,7 @@
 <input id="offer-id" type="hidden">
 <div class="form-grid">
 <div class="field"><label for="offer-title">Título</label><input id="offer-title" maxlength="100" required></div>
-<div class="field"><label for="offer-coupon">Código do cupom (opcional)</label><input id="offer-coupon" maxlength="32"></div>
+<div class="field"><label for="offer-coupon">Código do cupom (opcional)</label><input id="offer-coupon" maxlength="32" aria-describedby="offer-coupon-help"><small id="offer-coupon-help" class="meta">O cupom precisa estar cadastrado em Promoções e cupons para aparecer no destaque.</small></div>
 <div class="field full"><label for="offer-description">Descrição curta</label><textarea id="offer-description" maxlength="220" required></textarea></div>
 <div class="field"><label for="offer-rule">Desconto ou regra</label><input id="offer-rule" maxlength="100" required placeholder="Ex.: 10% em pedidos acima de R$ 80"></div>
 <div class="field"><label for="offer-priority">Prioridade</label><input id="offer-priority" type="number" min="0" max="999" value="0"></div>
