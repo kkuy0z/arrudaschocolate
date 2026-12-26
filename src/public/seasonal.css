@@ -1897,3 +1897,72 @@ body > #hero > #seasonal-fall{
     background-position:center,62% center!important;
   }
 }
+
+
+/* AJUSTE FINAL — Dia das Crianças: patterns visíveis e degradê real sobre a foto. */
+:root[data-season="dia_das_criancas"] .catalog-section,
+:root[data-season="dia_das_criancas"] #encomenda,
+:root[data-season="dia_das_criancas"] .delivery-section,
+:root[data-season="dia_das_criancas"] .catalog-main,
+:root[data-season="dia_das_criancas"] .benefits{
+  background-color:#FFFEF8!important;
+  background-image:
+    linear-gradient(rgba(255,254,248,.88),rgba(255,254,248,.88)),
+    var(--kids-seamless-toys)!important;
+  background-repeat:repeat,repeat!important;
+  background-size:auto,180px 150px!important;
+  background-position:0 0,0 0!important;
+}
+/* A camada de leitura fica acima da foto, mas abaixo do conteúdo. */
+:root[data-season="dia_das_criancas"] #hero{
+  position:relative!important;
+  isolation:isolate!important;
+  background-image:url("/assets/hero.png")!important;
+  background-size:cover!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+}
+:root[data-season="dia_das_criancas"] #hero::before{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  z-index:1!important;
+  inset:0!important;
+  background:linear-gradient(
+    90deg,
+    rgba(255,255,255,.96) 0%,
+    rgba(255,255,255,.85) 38%,
+    rgba(255,255,255,.10) 100%
+  )!important;
+  pointer-events:none!important;
+}
+:root[data-season="dia_das_criancas"] #hero .hero-content{
+  position:relative!important;
+  z-index:2!important;
+}
+@media(max-width:650px){
+  :root[data-season="dia_das_criancas"] #hero{
+    background-position:62% center!important;
+  }
+  :root[data-season="dia_das_criancas"] #hero::before{
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255,250,244,.97) 0%,
+        rgba(255,250,244,.91) 34%,
+        rgba(255,250,244,.82) 68%,
+        rgba(255,250,244,.96) 100%
+      ),
+      linear-gradient(90deg,rgba(35,23,16,.12),rgba(44,29,20,.08))!important;
+  }
+}
+/* Footer: mantém o pattern perceptível sem prejudicar a leitura. */
+:root[data-season="dia_das_criancas"] .site-footer{
+  background-image:
+    linear-gradient(90deg,#2477B5 0 20%,#E53935 20% 40%,#FFFFFF 40% 60%,#278653 60% 80%,#F4C430 80% 100%),
+    linear-gradient(rgba(255,255,255,.91),rgba(255,255,255,.91)),
+    var(--kids-seamless-toys)!important;
+  background-repeat:no-repeat,no-repeat,repeat!important;
+  background-position:top center,center,left top!important;
+  background-size:100% 8px,100% 100%,180px 150px!important;
+}
