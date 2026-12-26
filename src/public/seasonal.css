@@ -269,7 +269,7 @@
   border-left:4px solid #8E2B2F;
   background:#FBFAF6;
 }
-:root[data-season="natal"] #encomenda .process-detail-link{color:#1F4A38}
+:root[data-season="natal"] #encomenda #process-detail-link{color:#1F4A38}
 
 /* Contato: moldura de festa, cartões alternados e detalhes dourados. */
 :root[data-season="natal"] #contato{
