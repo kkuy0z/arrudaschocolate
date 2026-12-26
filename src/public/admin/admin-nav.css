@@ -137,3 +137,48 @@ html[data-season="pascoa"] #app>.sidebar>.logout:focus-visible{
 }
 html[data-season="pascoa"] .admin-app>.sidebar .sidebar-brand img,
 html[data-season="pascoa"] #app>.sidebar .sidebar-brand img{border-color:rgba(198,151,73,.72)!important}
+
+
+/* Acentos do painel e abas: mesma linguagem visual da sidebar de Páscoa. */
+html[data-season="pascoa"] .admin-app .tabs{
+  background:#F3EAE0!important;
+  border-color:#DCC8B5!important;
+}
+html[data-season="pascoa"] .admin-app .tabs button,
+html[data-season="pascoa"] .admin-app .btn{
+  color:#3B2216!important;
+  background:#FFFDF9!important;
+  border-color:#D8C3AE!important;
+}
+html[data-season="pascoa"] .admin-app .tabs button[aria-selected="true"],
+html[data-season="pascoa"] .admin-app .btn.primary{
+  color:#FFFDF9!important;
+  background:#4A2C1D!important;
+  border-color:#C69749!important;
+}
+html[data-season="pascoa"] .admin-app .tabs button:hover:not([aria-selected="true"]),
+html[data-season="pascoa"] .admin-app .btn:hover:not(:disabled){
+  color:#3B2216!important;
+  background:#FFF!important;
+  border-color:#C69749!important;
+}
+html[data-season="pascoa"] .admin-app .btn.primary:hover{
+  color:#FFFDF9!important;
+  background:#3E251B!important;
+  border-color:#C69749!important;
+}
+html[data-season="pascoa"] .admin-app .top>a,
+html[data-season="pascoa"] .admin-app .top-back{
+  color:#684326!important;
+  text-decoration-color:#C69749!important;
+}
+html[data-season="pascoa"] .admin-app .season-status{
+  color:#4A2C1D!important;
+  background:#F3E8D6!important;
+  border:1px solid #C69749!important;
+}
+html[data-season="pascoa"] .admin-app :is(.tabs button,.btn,.top>a,.top-back,input,select,textarea):focus-visible{
+  outline:3px solid #B68443!important;
+  outline-offset:3px!important;
+  box-shadow:0 0 0 2px #FFFDF9!important;
+}
