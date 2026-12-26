@@ -25,7 +25,9 @@ async function loadPromotionItems(conn, items, lock = false) {
   }
   return result;
 }
-const emailValid = (value) => typeof value === "string" && value.length <= 190 && /^[\x21-\x7e]+$/.test(value) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const normalizeCustomerName = value => String(value || "").normalize("NFC").trim().replace(/\s+/g, " ");
+const customerNameValid = value => { const n=normalizeCustomerName(value); return n.length >= 2 && n.length <= 160 && /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(n); };
+const normalizeCustomerPhone = value => { const raw=String(value || "").trim(); if(!raw)return ""; if(!/^[+\d\s().-]+$/.test(raw))return null; const d=raw.replace(/\D/g,""); return [10,11].includes(d.length)?d:null; };
 
 const { buildPixPayload, normalizePixCity } = require("./pix-utils");
 const { confirmPixPayment } = require("./pix-manual-confirmation");
@@ -325,9 +327,12 @@ module.exports = function registerStorefront(app, pool, authenticate) {
     try {
       await authTablesReady;
       const email = String(req.body?.email || "").trim().toLowerCase();
-      const nome = String(req.body?.nome || "").trim().slice(0, 160);
-      const telefone = String(req.body?.telefone || "").trim().slice(0, 40) || null;
+      const nome = normalizeCustomerName(req.body?.nome);
+      const telefoneDigits = normalizeCustomerPhone(req.body?.telefone);
       if (!emailValid(email) || email.length > 190) return res.status(400).json({ erro: "Informe um e-mail válido." });
+      if (!customerNameValid(nome)) return res.status(400).json({ erro: "Informe um nome válido, usando somente letras, espaços, hífen ou apóstrofo." });
+      if (telefoneDigits === null) return res.status(400).json({ erro: "Informe um telefone válido com DDD e 10 ou 11 números." });
+      const telefone = telefoneDigits || null;
       const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
       await pool.execute("DELETE FROM storefront_auth_codes WHERE email=?", [email]);
       await pool.execute("INSERT INTO storefront_auth_codes(email,code_hash,nome,telefone,expires_at) VALUES(?,?,?,?,DATE_ADD(UTC_TIMESTAMP(), INTERVAL 10 MINUTE))", [email, hashCode(code + secret), nome || null, telefone]);
@@ -578,9 +583,10 @@ module.exports = function registerStorefront(app, pool, authenticate) {
   app.get("/api/storefront/me", customerAuth, (req, res) => res.json({ cliente: req.customer }));
   app.put("/api/storefront/me", customerAuth, async (req, res, next) => {
     try {
-      const nome = String(req.body?.nome || "").trim().slice(0,160);
-      const telefone = String(req.body?.telefone || "").trim().slice(0,40);
-      if (nome.length < 2) return res.status(400).json({ erro: "Informe seu nome completo." });
+      const nome = normalizeCustomerName(req.body?.nome);
+      const telefone = normalizeCustomerPhone(req.body?.telefone);
+      if (!customerNameValid(nome)) return res.status(400).json({ erro: "Informe um nome válido, usando somente letras, espaços, hífen ou apóstrofo." });
+      if (telefone === null) return res.status(400).json({ erro: "Informe um telefone válido com DDD e 10 ou 11 números." });
       await pool.execute("UPDATE clientes SET nome=?,telefone=? WHERE id=?", [nome, telefone || null, req.customer.id]);
       const [[cliente]] = await pool.execute("SELECT id,nome,email,telefone FROM clientes WHERE id=? LIMIT 1", [req.customer.id]);
       res.json({ cliente });
