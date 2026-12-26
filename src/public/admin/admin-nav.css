@@ -67,3 +67,42 @@ html[data-season="natal"] .admin-app>.sidebar *,html[data-season="natal"] #app>.
 html[data-season="natal"] .admin-app>.sidebar svg,html[data-season="natal"] #app>.sidebar svg{
   stroke:currentColor!important;fill:none!important;
 }
+
+
+/* Sidebar administrativa: a cor acompanha exclusivamente o tema ativo. */
+:root{
+  --admin-sidebar-background:linear-gradient(155deg,#7B2340 0%,#4E142B 100%);
+  --admin-sidebar-border:rgba(255,255,255,.24);
+}
+html[data-season="padrao"]{
+  --admin-sidebar-background:linear-gradient(155deg,#7B2340 0%,#4E142B 100%);
+  --admin-sidebar-border:rgba(255,255,255,.24);
+}
+html[data-season="natal"]{
+  --admin-sidebar-background:linear-gradient(155deg,#1B4332 0%,#102D21 100%);
+  --admin-sidebar-border:rgba(223,192,122,.5);
+}
+html[data-season="pascoa"]{
+  --admin-sidebar-background:linear-gradient(155deg,#594234 0%,#39251D 100%);
+  --admin-sidebar-border:rgba(232,214,168,.55);
+}
+html[data-season="dia_dos_namorados"]{
+  --admin-sidebar-background:linear-gradient(155deg,#6E1732 0%,#35101F 100%);
+  --admin-sidebar-border:rgba(215,179,106,.62);
+}
+.admin-app>.sidebar,#app>.sidebar{
+  background:var(--admin-sidebar-background)!important;
+  border-color:var(--admin-sidebar-border)!important;
+  color:#FFFFFF!important;
+}
+.admin-app>.sidebar :is(a,button,span),#app>.sidebar :is(a,button,span){color:#FFFFFF!important}
+.admin-app>.sidebar svg,#app>.sidebar svg{color:#FFFFFF!important;stroke:#FFFFFF!important;fill:none!important}
+.admin-app>.sidebar .sidebar-brand,#app>.sidebar .sidebar-brand{flex-direction:column!important;align-items:center!important;justify-content:center!important}
+.admin-app>.sidebar .sidebar-more-menu,#app>.sidebar .sidebar-more-menu{color:#FFFFFF!important}
+@media(max-width:650px){
+  .admin-app>.sidebar .sidebar-more-menu,#app>.sidebar .sidebar-more-menu{
+    background:var(--admin-sidebar-background)!important;
+    border-color:var(--admin-sidebar-border)!important;
+  }
+  .admin-app>.sidebar .sidebar-more-menu :is(a,button,span),#app>.sidebar .sidebar-more-menu :is(a,button,span){color:#FFFFFF!important}
+}
