@@ -1210,7 +1210,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       }
       if(isConfirmed(payment)||isConfirmed(order))showConfirmed({...order,...payment});
     }
-    function checkout(){if(!cart.length)return;window.dispatchEvent(new Event("arruda:checkout-start"));openOnlineCheckout();}
+    function checkout(){if(!cart.length)return;openOnlineCheckout();}
     async function loadCatalog(){
       $("products").innerHTML = Array.from({length:6},()=>'<article class="ac-skeleton-card" aria-hidden="true"><div class="ac-skeleton ac-skeleton-photo"></div><div class="ac-skeleton-line"></div><div class="ac-skeleton-line short"></div><div class="ac-skeleton-line"></div></article>').join("");
       $("resultCount").textContent = "Preparando o cardápio…";
