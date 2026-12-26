@@ -7,20 +7,19 @@ const asyncRoute=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(nex
 module.exports=function registerChannelOrders(app,pool,autenticar){
  let ready;
  const ensure=()=>ready||(ready=(async()=>{
-  await pool.execute(`CREATE TABLE IF NOT EXISTS channel_orders(
-   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, channel ENUM('ifood','99food','keeta','direct','manual') NOT NULL,
-   external_order_id VARCHAR(190) NULL, customer_name VARCHAR(190) NOT NULL, items JSON NOT NULL,
-   delivery_type VARCHAR(40) NULL, total DECIMAL(12,2) NOT NULL DEFAULT 0, notes TEXT NULL,
-   status ENUM('new','confirmed','preparing','ready','dispatched','completed','cancelled') NOT NULL DEFAULT 'new',
-   raw_payload JSON NULL, source_params JSON NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-   PRIMARY KEY(id), UNIQUE KEY uq_channel_external(channel,external_order_id), KEY idx_channel_status(status,created_at)
-  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
-  await pool.execute(`CREATE TABLE IF NOT EXISTS channel_redirect_events(
-   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, channel ENUM('ifood','99food','keeta') NOT NULL,
-   source_params JSON NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-   PRIMARY KEY(id), KEY idx_redirect_channel(channel,created_at)
-  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+  const required=["channel_orders","channel_redirect_events"];
+  const placeholders=required.map(()=>"?").join(",");
+  const [rows]=await pool.execute(
+   `SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN (${placeholders})`,
+   required
+  );
+  const existing=new Set(rows.map(row=>String(row.TABLE_NAME)));
+  const missing=required.filter(name=>!existing.has(name));
+  if(missing.length){
+   const error=new Error("Schema de canais incompleto: faltam "+missing.join(", ")+". Aplique manualmente database/migrations/2026-12-22-channel-orders.sql; a aplicação não cria tabelas em runtime.");
+   error.status=503;
+   throw error;
+  }
  })());
  const safeUrl=value=>{const s=String(value||'').trim();if(!s)return null;const u=new URL(s);if(!['https:','http:'].includes(u.protocol))throw Object.assign(new Error('URL de loja inválida.'),{status:400});return u.toString()};
  const insert=async(order,sourceParams=null)=>{
@@ -65,7 +64,7 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
  }));
  app.post('/api/tracking/redirect',asyncRoute(async(req,res)=>{
   await ensure();const channel=String(req.body.channel||'');if(!channels.includes(channel))return res.status(400).json({erro:'Canal inválido.'});
-  const incoming=req.body.sourceParams&&typeof req.body.sourceParams==='object'?req.body.sourceParams:{};const params=Object.fromEntries(Object.entries(incoming).slice(0,20).filter(([key,value])=>/^[a-zA-Z0-9_]{1,50}$/.test(key)&&['string','number','boolean'].includes(typeof value)).map(([key,value])=>[key,String(value).slice(0,200)]));
+  const incoming=req.body.sourceParams&&typeof req.body.sourceParams==='object'&&!Array.isArray(req.body.sourceParams)?req.body.sourceParams:{};  const params=Object.create(null);  for(const [key,value] of Object.entries(incoming).slice(0,20)){   if(!/^[a-zA-Z0-9_]{1,50}$/.test(key)||["__proto__","prototype","constructor"].includes(key)||!["string","number","boolean"].includes(typeof value))continue;   params[key]=String(value).slice(0,200);  }
   const [[settings]]=await pool.execute('SELECT link_ifood,link_99,link_keeta FROM empresa_config WHERE id=1');
   const url=settings?.[{ifood:'link_ifood','99food':'link_99',keeta:'link_keeta'}[channel]]||'';
   if(!url)return res.status(404).json({erro:'Link desta loja ainda não foi configurado.'});
