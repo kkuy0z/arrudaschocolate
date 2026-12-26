@@ -38,7 +38,8 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
       "SELECT COUNT(*) AS total,ROUND(AVG(rating),1) AS average FROM storefront_reviews WHERE status='approved'"
     );
     const [reviews] = await pool.execute(
-      "SELECT r.id,r.rating,r.comment,r.created_at,r.featured_order,p.codigo AS order_code,(SELECT LEFT(GROUP_CONCAT(DISTINCT pi.produto_nome ORDER BY pi.id SEPARATOR ', '),100) FROM pedido_itens pi WHERE pi.pedido_id=r.order_id) AS item_summary,CONCAT(LEFT(SUBSTRING_INDEX(c.nome,' ',1),1),'.') AS customer_initials FROM storefront_reviews r INNER JOIN clientes c ON c.id=r.customer_id INNER JOIN pedidos p ON p.id=r.order_id WHERE r.status='approved' AND r.featured_on_home=TRUE ORDER BY r.featured_order ASC,r.approved_at DESC,r.id DESC LIMIT ${reviewsHomeLimit}"
+      "SELECT r.id,r.rating,r.comment,r.created_at,r.featured_order,p.codigo AS order_code,(SELECT LEFT(GROUP_CONCAT(DISTINCT pi.produto_nome ORDER BY pi.id SEPARATOR ', '),100) FROM pedido_itens pi WHERE pi.pedido_id=r.order_id) AS item_summary,CONCAT(LEFT(SUBSTRING_INDEX(c.nome,' ',1),1),'.') AS customer_initials FROM storefront_reviews r INNER JOIN clientes c ON c.id=r.customer_id INNER JOIN pedidos p ON p.id=r.order_id WHERE r.status='approved' AND r.featured_on_home=TRUE ORDER BY r.featured_order ASC,r.approved_at DESC,r.id DESC LIMIT ?",
+      [reviewsHomeLimit]
     );
     res.setHeader("Cache-Control", "no-store");
     res.json({ offers, reviews, review_summary: { total: Number(reviewSummary?.total || 0), average: Number(reviewSummary?.average || 0) } });
@@ -65,9 +66,9 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
   app.post("/api/storefront/reviews", customerAuth, asyncRoute(async (req, res) => {
     const orderCode = cleanText(req.body?.order_code, 40);
     const rating = Number(req.body?.rating);
-    const rawComment = cleanText(req.body?.comment, 301);
-    if (!orderCode || !Number.isInteger(rating) || rating < 1 || rating > 5 || (rawComment && (rawComment.length < 8 || rawComment.length > 300))) {
-      return res.status(400).json({ erro: "Informe o pedido, uma nota de 1 a 5 e, se desejar, um comentário de 8 a 300 caracteres." });
+    const rawComment = cleanText(req.body?.comment, 501);
+    if (!orderCode || !Number.isInteger(rating) || rating < 1 || rating > 5 || (rawComment && (rawComment.length < 8 || rawComment.length > 500))) {
+      return res.status(400).json({ erro: "Informe o pedido, uma nota de 1 a 5 e, se desejar, um comentário de 8 a 500 caracteres." });
     }
     const comment = rawComment || null;
     const [[order]] = await pool.execute(
