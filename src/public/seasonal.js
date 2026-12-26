@@ -17,6 +17,13 @@ const catalogTitles={
   pascoa:"Sabores para uma Páscoa mais doce."
 };
 const root=document.documentElement;
+  const seasonThemes={
+    pascoa:'/pascoa-theme.css?v=20261226-seasonal-lazy-1',
+    dia_dos_namorados:'/namorados-theme.css?v=20261226-seasonal-lazy-1',
+    dia_das_maes:'/maes-theme.css?v=20261226-mothers-pastel-1',
+    dia_dos_pais:'/pais-theme.css?v=20261226-fathers-blue-yellow-1'
+  };
+
 const seasonStorageKey='arruda:seasonal-theme:update';
 let cachedSeason='padrao';
 try{
@@ -52,12 +59,6 @@ function applySeason(value){
   root.dataset.season=season;
   document.body?.removeAttribute('data-season');
   document.querySelectorAll('.admin-app>.sidebar[data-season],#app>.sidebar[data-season]').forEach(sidebar=>sidebar.removeAttribute('data-season'));
-  const seasonThemes={
-    pascoa:'/pascoa-theme.css?v=20261226-seasonal-lazy-1',
-    dia_dos_namorados:'/namorados-theme.css?v=20261226-seasonal-lazy-1',
-    dia_das_maes:'/maes-theme.css?v=20261226-mothers-pastel-1',
-    dia_dos_pais:'/pais-theme.css?v=20261226-fathers-blue-yellow-1'
-  };
   document.querySelectorAll('link[data-season-theme]').forEach(link=>{
     if(link.dataset.seasonTheme!==season)link.remove();
   });
