@@ -89,12 +89,12 @@ module.exports=function registerPromotions(app,pool,authenticate){
  }));
  app.put('/api/admin/promotions/season',admin,route(async(req,res)=>{
   await requireSchema();const b=req.body||{},mode=String(b.mode||'auto'),season=String(b.forced_season||'padrao');
-  if(!['auto','force','off'].includes(mode)||!['padrao','pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','natal'].includes(season))throw fail('Configuração sazonal inválida.');
+  if(!['auto','force','off'].includes(mode)||!['padrao','pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','dia_das_criancas','natal'].includes(season))throw fail('Configuração sazonal inválida.');
   await pool.execute("UPDATE seasonal_settings SET mode=?,forced_season=? WHERE id=1",[mode,season]);res.json({saved:true});
  }));
  app.post('/api/admin/promotions/season/windows',admin,route(async(req,res)=>{
   await requireSchema();const b=req.body||{},season=String(b.season||''),label=String(b.label||'').slice(0,120),start=String(b.start_date||''),end=String(b.end_date||''),year=b.year_override===''||b.year_override==null?null:Number(b.year_override);
-  if(!['pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','natal'].includes(season)||!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||end<start||(year!==null&&(!Number.isInteger(year)||year<2024||year>2100)))throw fail('Período sazonal inválido.');
+  if(!['pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','dia_das_criancas','natal'].includes(season)||!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||end<start||(year!==null&&(!Number.isInteger(year)||year<2024||year>2100)))throw fail('Período sazonal inválido.');
   const [result]=await pool.execute("INSERT INTO seasonal_windows(season,label,start_date,end_date,year_override,active) VALUES(?,?,?,?,?,1)",[season,label||season,start,end,year]);res.status(201).json({id:result.insertId});
  }));
  app.delete('/api/admin/promotions/season/windows/:id',admin,route(async(req,res)=>{

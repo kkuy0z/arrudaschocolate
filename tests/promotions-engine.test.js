@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { priceCart, easterSunday, annualWindow } = require('../server/modules/promotions-engine');
+const { priceCart, easterSunday, annualWindow, getSeason } = require('../server/modules/promotions-engine');
 
 function dbStub({offers=[],combos=[],coupon=null,totalUses=0,customerUses=0}={}) {
   return {
@@ -60,4 +60,26 @@ test('calcula Páscoa móvel por ano e permite janela anual fixa',()=>{
   const window=annualWindow('pascoa',2027);
   assert.equal(window.start,'2027-03-07');
   assert.equal(window.end,'2027-03-29');
+  assert.deepEqual(annualWindow('dia_das_criancas',2027),{start:'2027-10-01',end:'2027-10-15'});
+});
+
+test('ativa Dia das Crianças automaticamente na janela de outubro',async()=>{
+  const conn={async execute(sql){
+    if(sql.includes('SELECT mode,forced_season'))return [[{mode:'auto',forced_season:'padrao'}]];
+    if(sql.includes('FROM seasonal_windows'))return [[]];
+    throw new Error('SQL não esperado no teste: '+sql);
+  }};
+  const result=await getSeason(conn,new Date('2027-10-10T12:00:00.000Z'));
+  assert.equal(result.season,'dia_das_criancas');
+  assert.equal(result.mode,'auto');
+});
+
+test('respeita override manual de Dia das Crianças',async()=>{
+  const conn={async execute(sql){
+    if(sql.includes('SELECT mode,forced_season'))return [[{mode:'force',forced_season:'dia_das_criancas'}]];
+    throw new Error('Não deveria consultar janelas quando há override manual.');
+  }};
+  const result=await getSeason(conn,new Date('2027-02-10T12:00:00.000Z'));
+  assert.equal(result.season,'dia_das_criancas');
+  assert.equal(result.mode,'force');
 });

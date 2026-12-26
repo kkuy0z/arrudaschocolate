@@ -1,21 +1,46 @@
-/* Identidade fixa Arruda's: creme, cacau e caramelo. As temporadas mudam apenas os acentos. */
+/* Base artesanal Arruda's: creme, cacau e caramelo. Cada temporada altera apenas os acentos. */
 :root{
-  --season-accent:#8b674d;
-  --season-accent-soft:#f1e6dc;
-  --season-badge-bg:#ead9c9;
-  --season-badge-text:#4b3022;
-  --season-border:#dcc6b4;
-  --season-detail:#b28a63;
-  --season-ornament:#b28a63;
-  --season-secondary:#8b674d;
-  --season-ink:#3b281e;
+  --season-primary:#8B674D;
+  --season-secondary:#B28A63;
+  --season-soft:#F1E6DC;
+  --season-border:#DCC6B4;
+  --season-on-primary:#FFFDF9;
+  --season-accent:var(--season-primary);
+  --season-accent-soft:var(--season-soft);
+  --season-badge-bg:var(--season-soft);
+  --season-badge-text:#3B281E;
+  --season-detail:var(--season-secondary);
+  --season-ornament:var(--season-secondary);
+  --season-ink:#3B281E;
 }
-:root[data-season="padrao"]{--season-accent:#8b674d;--season-accent-soft:#f1e6dc;--season-badge-bg:#ead9c9;--season-badge-text:#4b3022;--season-border:#dcc6b4;--season-detail:#b28a63;--season-ornament:#b28a63;--season-secondary:#8b674d;--season-ink:#3b281e}
-:root[data-season="pascoa"]{--season-accent:#9a8050;--season-accent-soft:#f3efdf;--season-badge-bg:#e7eadc;--season-badge-text:#46513c;--season-border:#d8d4ba;--season-detail:#d3a88f;--season-ornament:#c6b0c8;--season-secondary:#9a8050;--season-ink:#463c2d}
-:root[data-season="dia_das_maes"]{--season-accent:#a86f73;--season-accent-soft:#f5e9e7;--season-badge-bg:#f0dcda;--season-badge-text:#623c3d;--season-border:#e4c9c4;--season-detail:#b58a58;--season-ornament:#c58f91;--season-secondary:#a86f73;--season-ink:#553638}
-:root[data-season="dia_dos_namorados"]{--season-accent:#8e4653;--season-accent-soft:#f3e6e8;--season-badge-bg:#eed9de;--season-badge-text:#5c2835;--season-border:#dfc0c7;--season-detail:#b96d79;--season-ornament:#c78c98;--season-secondary:#8e4653;--season-ink:#512c34}
-:root[data-season="dia_dos_pais"]{--season-accent:#285a5a;--season-accent-soft:#e7efec;--season-badge-bg:#dce8e3;--season-badge-text:#254541;--season-border:#c2d3cc;--season-detail:#ad8958;--season-ornament:#ad8958;--season-secondary:#285a5a;--season-ink:#2c403d}
-:root[data-season="natal"]{--season-accent:#315a45;--season-accent-soft:#eaf0e8;--season-badge-bg:#dce8dc;--season-badge-text:#284432;--season-border:#c8d8c9;--season-detail:#c0a36a;--season-ornament:#c0a36a;--season-secondary:#9a5148;--season-ink:#304535}
+:root[data-season="padrao"]{
+  --season-primary:#8B674D;--season-secondary:#B28A63;--season-soft:#F1E6DC;--season-border:#DCC6B4;--season-on-primary:#FFFDF9;
+  --season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:var(--season-soft);--season-badge-text:#3B281E;--season-detail:var(--season-secondary);--season-ornament:var(--season-secondary);--season-ink:#3B281E
+}
+:root[data-season="natal"]{
+  --season-primary:#1F4A38;--season-secondary:#8E2B2F;--season-soft:#F4EFE6;--season-border:#C7A35B;--season-on-primary:#FFFDF9;
+  --season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#E9E2D5;--season-badge-text:#26392F;--season-detail:var(--season-secondary);--season-ornament:#C7A35B;--season-ink:#26392F
+}
+:root[data-season="dia_dos_namorados"]{
+  --season-primary:#6E2336;--season-secondary:#C97A82;--season-soft:#FDF4F5;--season-border:#E2B6BC;--season-on-primary:#FFFDFB;
+  --season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#F6E4E7;--season-badge-text:#542333;--season-detail:var(--season-secondary);--season-ornament:var(--season-secondary);--season-ink:#542333
+}
+:root[data-season="dia_das_maes"]{
+  --season-primary:#9E5A63;--season-secondary:#B67B56;--season-soft:#FAF3F0;--season-border:#D8B8A8;--season-on-primary:#FFFDFB;
+  --season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#F1E4DE;--season-badge-text:#603B3C;--season-detail:var(--season-secondary);--season-ornament:var(--season-secondary);--season-ink:#603B3C
+}
+:root[data-season="dia_dos_pais"]{
+  --season-primary:#233D4D;--season-secondary:#8C5A32;--season-soft:#EEF2F4;--season-border:#A3B4BE;--season-on-primary:#FFFDFB;
+  --season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#DDE7EC;--season-badge-text:#263D4A;--season-detail:var(--season-secondary);--season-ornament:var(--season-secondary);--season-ink:#263D4A
+}
+:root[data-season="dia_das_criancas"]{
+  --season-primary:#3B6E8C;--season-secondary:#D9822B;--season-soft:#FFF8EE;--season-border:#E7C28A;--season-on-primary:#FFFDFB;
+  --season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#F8E9D4;--season-badge-text:#294C61;--season-detail:var(--season-secondary);--season-ornament:var(--season-secondary);--season-ink:#294C61
+}
+:root[data-season="pascoa"]{
+  --season-primary:#6C7A5B;--season-secondary:#B8864B;--season-soft:#F6F5EE;--season-border:#C8C2A8;--season-on-primary:#FFFDFB;
+  --season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#E9EBDD;--season-badge-text:#3F4A35;--season-detail:var(--season-secondary);--season-ornament:var(--season-secondary);--season-ink:#3F4A35
+}
 
 /* A temporada aparece como detalhe, nunca como faixa que empurra o conteúdo. */
 :where(.seasonal-banner){display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 14px;background:var(--season-accent-soft);border-bottom:1px solid var(--season-border);color:var(--season-ink);font-size:11px;line-height:1.45;text-align:center}
@@ -33,11 +58,18 @@
 :where(.seasonal-accent){color:var(--season-accent)}
 .category.active{box-shadow:inset 3px 0 var(--season-accent)}
 :where(.filter-open,.menu-button):focus-visible{outline-color:var(--season-accent)}
+/* Contraste dos botões principais acompanha a paleta sazonal. */
+.hero-buttons .btn-primary{background:var(--season-primary);border-color:var(--season-primary);color:var(--season-on-primary)}
+.hero-buttons .btn-primary:hover{background:var(--season-primary);border-color:var(--season-primary);color:var(--season-on-primary);filter:brightness(.94)}
+.hero-buttons .btn-secondary{border-color:var(--season-primary);color:var(--season-primary)}
+.hero-buttons .btn-secondary:hover{background:var(--season-soft);border-color:var(--season-primary);color:var(--season-primary)}
+
 /* Ícones tipográficos mínimos, sem imagens grandes ou animação. */
 :root[data-season="pascoa"] .brand-badge::before{content:"✧"}
 :root[data-season="dia_das_maes"] .brand-badge::before{content:"❀"}
 :root[data-season="dia_dos_namorados"] .brand-badge::before{content:"♡"}
 :root[data-season="dia_dos_pais"] .brand-badge::before{content:"◇"}
+:root[data-season="dia_das_criancas"] .brand-badge::before{content:"✦"}
 :root[data-season="natal"] .brand-badge::before{content:"✦"}
 :root[data-season="natal"] .editorial-hero .hero-note::before{color:var(--season-secondary)}
 @media(prefers-reduced-motion:reduce){:where(.seasonal-badge,.seasonal-accent){transition:none!important}}
