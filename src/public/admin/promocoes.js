@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),token=()=>localStorage.getItem('arruda_admin_token')||'';
 const message=(text,error=false)=>{$('message').textContent=text;$('message').classList.toggle('error',error)};
-const esc=value=>String(value??'').replace(/[&<>\"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[char]));
+const esc=value=>String(value??'').replace(/[&<>"']/g,char=>{if(char==='&')return '&amp;';if(char==='<')return '&lt;';if(char==='>')return '&gt;';if(char==='"')return '&quot;';return '&#39;';});
 async function api(url,options={}){const response=await fetch(url,{...options,cache:'no-store',headers:{Authorization:'Bearer '+token(),...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok){if(response.status===401||response.status===403){location.href='/admin/';}throw new Error(data.erro||'Não foi possível concluir.');}return data;}
 const dt=value=>{if(!value)return '';const raw=String(value),date=new Date(raw.includes('T')?raw:raw.replace(' ','T')+'Z');return Number.isNaN(date.getTime())?'':new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);};
 const sqlDt=value=>value?new Date(value).toISOString().slice(0,19).replace('T',' '):null;
