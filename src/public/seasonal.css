@@ -326,3 +326,169 @@
   :root[data-season="natal"] #encomenda::before{letter-spacing:3px;font-size:15px}
   :root[data-season="natal"] #contato::before{letter-spacing:2px}
 }
+
+
+/* Ajuste visual de Natal — fundo minimalista, cabeçalho e rodapé estruturalmente estáveis. */
+:root[data-season="natal"] body{
+  background-color:#F7F8F4!important;
+  background-image:
+    radial-gradient(circle at 18px 22px,rgba(199,163,91,.22) 1px,transparent 1.8px),
+    radial-gradient(circle at 82px 76px,rgba(31,74,56,.10) 1px,transparent 1.8px),
+    radial-gradient(circle at 48px 112px,rgba(142,43,47,.08) 1px,transparent 1.8px),
+    linear-gradient(180deg,#FBFCF9 0%,#F4F7F2 100%)!important;
+  background-size:120px 140px,160px 180px,190px 210px,100% 100%!important;
+  background-attachment:fixed!important;
+}
+/* As áreas de conteúdo deixam o fundo aparecer sem perder contraste e leitura. */
+:root[data-season="natal"] #hero,
+:root[data-season="natal"] #categorias,
+:root[data-season="natal"] #destaque,
+:root[data-season="natal"] #encomenda,
+:root[data-season="natal"] #contato{
+  background-color:rgba(255,255,255,.84);
+}
+/* Cabeçalho verde-pinheiro, navegação branca e acabamento dourado. */
+:root[data-season="natal"] .site-header,
+:root[data-season="natal"] .site-header.header-scrolled{
+  background:#173D2E!important;
+  color:#FFFFFF!important;
+  border-top:3px solid #C7A35B!important;
+  border-bottom:1px solid rgba(199,163,91,.8)!important;
+  box-shadow:0 8px 24px rgba(23,61,46,.12)!important;
+}
+:root[data-season="natal"] .site-header nav a,
+:root[data-season="natal"] .site-header .logo-container,
+:root[data-season="natal"] .site-header .menu-toggle{
+  color:#FFFFFF!important;
+}
+:root[data-season="natal"] .site-header nav a:hover,
+:root[data-season="natal"] .site-header nav a.active{
+  color:#F0D58E!important;
+  background:rgba(255,255,255,.08)!important;
+}
+:root[data-season="natal"] .site-header nav a::after{background:#C7A35B!important}
+:root[data-season="natal"] .site-header .menu-toggle{
+  background:#FFFFFF!important;
+  border:1px solid #C7A35B!important;
+  color:#1F4A38!important;
+}
+:root[data-season="natal"] .site-header .menu-toggle span{background:#1F4A38!important}
+@media(max-width:650px){
+  :root[data-season="natal"] .site-header nav{
+    background:#173D2E!important;
+    border:1px solid #C7A35B!important;
+    box-shadow:0 16px 34px rgba(23,61,46,.22)!important;
+  }
+  :root[data-season="natal"] .site-header nav a{
+    color:#FFFFFF!important;
+  }
+  :root[data-season="natal"] .site-header nav a:hover,
+  :root[data-season="natal"] .site-header nav a.active{
+    color:#F0D58E!important;
+    background:rgba(255,255,255,.1)!important;
+  }
+}
+/* Rodapé: usa a classe real do HTML e fixa as áreas no grid, sem deslocamento por pseudo-elementos. */
+:root[data-season="natal"] .site-footer{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto auto!important;
+  grid-template-rows:auto auto auto auto!important;
+  align-items:center!important;
+  gap:18px 28px!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:30px clamp(18px,7%,96px) 18px!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  transform:none!important;
+  background:#173D2E!important;
+  color:#FFFFFF!important;
+  border-top:3px solid #C7A35B!important;
+}
+:root[data-season="natal"] .site-footer::before{
+  content:""!important;
+  position:absolute!important;
+  top:0!important;
+  left:7%!important;
+  width:86%!important;
+  height:1px!important;
+  margin:0!important;
+  padding:0!important;
+  background:linear-gradient(90deg,transparent,#E6C979,transparent)!important;
+  pointer-events:none!important;
+}
+:root[data-season="natal"] .site-footer .footer-brand{grid-column:1;grid-row:1;min-width:0}
+:root[data-season="natal"] .site-footer .footer-nav{grid-column:2;grid-row:1;justify-content:center;min-width:0}
+:root[data-season="natal"] .site-footer .footer-social{grid-column:3;grid-row:1;justify-self:end}
+:root[data-season="natal"] .site-footer .footer-legal{
+  grid-column:1/-1!important;
+  grid-row:2!important;
+  display:flex!important;
+  flex-wrap:wrap!important;
+  justify-content:center!important;
+  gap:9px 18px!important;
+  min-width:0!important;
+  padding-top:14px!important;
+  border-top:1px solid rgba(199,163,91,.35)!important;
+}
+:root[data-season="natal"] .site-footer .footer-email{
+  grid-column:1/-1!important;
+  grid-row:3!important;
+  margin:0!important;
+  text-align:center!important;
+  font-size:13px!important;
+}
+:root[data-season="natal"] .site-footer .footer-bottom{
+  grid-column:1/-1!important;
+  grid-row:4!important;
+  display:flex!important;
+  justify-content:space-between!important;
+  flex-wrap:wrap!important;
+  gap:8px 16px!important;
+  min-width:0!important;
+  padding-top:14px!important;
+  border-top:1px solid rgba(199,163,91,.35)!important;
+}
+:root[data-season="natal"] .site-footer,
+:root[data-season="natal"] .site-footer a,
+:root[data-season="natal"] .site-footer p,
+:root[data-season="natal"] .site-footer span,
+:root[data-season="natal"] .site-footer button{color:#FFFFFF!important}
+:root[data-season="natal"] .site-footer .footer-brand strong,
+:root[data-season="natal"] .site-footer a:hover,
+:root[data-season="natal"] .site-footer button:hover{color:#F0D58E!important}
+:root[data-season="natal"] .site-footer .footer-social a{
+  border:1px solid #C7A35B!important;
+  color:#FFFFFF!important;
+}
+:root[data-season="natal"] .site-footer .footer-social a:hover{
+  background:#8E2B2F!important;
+  border-color:#8E2B2F!important;
+}
+:root[data-season="natal"] .site-footer .footer-legal button{
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  font:inherit!important;
+  cursor:pointer;
+}
+@media(max-width:800px){
+  :root[data-season="natal"] .site-footer{
+    grid-template-columns:minmax(0,1fr) auto!important;
+    gap:16px 12px!important;
+    padding:26px 6% 18px!important;
+  }
+  :root[data-season="natal"] .site-footer .footer-brand{grid-column:1;grid-row:1}
+  :root[data-season="natal"] .site-footer .footer-social{grid-column:2;grid-row:1}
+  :root[data-season="natal"] .site-footer .footer-nav{
+    grid-column:1/-1!important;
+    grid-row:2!important;
+    justify-content:flex-start!important;
+  }
+  :root[data-season="natal"] .site-footer .footer-legal{grid-row:3!important;justify-content:flex-start!important}
+  :root[data-season="natal"] .site-footer .footer-email{grid-row:4!important;text-align:left!important}
+  :root[data-season="natal"] .site-footer .footer-bottom{grid-row:5!important;flex-direction:column!important}
+}
