@@ -337,7 +337,13 @@ module.exports = function registerStorefront(app, pool, authenticate) {
 
   app.post("/api/storefront/auth/email/send", customerLoginLimiter, async (req, res, next) => {
     try {
-      await authTablesReady;
+      try {
+        await authTablesReady;
+      } catch (schemaError) {
+        schemaError.status = 503;
+        schemaError.code = schemaError.code || "AUTH_SCHEMA_UNAVAILABLE";
+        throw schemaError;
+      }
       const email = String(req.body?.email || "").trim().toLowerCase();
       const nome = normalizeCustomerName(req.body?.nome);
       const isSignup = Object.prototype.hasOwnProperty.call(req.body || {}, "nome");
