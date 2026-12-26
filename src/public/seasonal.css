@@ -59,9 +59,10 @@
 .category.active{box-shadow:inset 3px 0 var(--season-accent)}
 :where(.filter-open,.menu-button):focus-visible{outline-color:var(--season-accent)}
 /* Contraste dos botões principais acompanha a paleta sazonal. */
-:where(.hero-buttons .btn-primary){background:var(--season-primary);border-color:var(--season-primary);color:var(--season-on-primary)}
-:where(.hero-buttons .btn-primary:hover){background:var(--season-primary);border-color:var(--season-primary);color:var(--season-on-primary);filter:brightness(.94)}
-:where(.hero-buttons .btn-secondary){border-color:var(--season-primary);color:var(--season-primary)}
+.hero-buttons .btn-primary{background:var(--season-primary);border-color:var(--season-primary);color:var(--season-on-primary)}
+.hero-buttons .btn-primary:hover{background:var(--season-primary);border-color:var(--season-primary);color:var(--season-on-primary);filter:brightness(.94)}
+.hero-buttons .btn-secondary{border-color:var(--season-primary);color:var(--season-primary)}
+.hero-buttons .btn-secondary:hover{background:var(--season-soft);border-color:var(--season-primary);color:var(--season-primary)}
 
 /* Ícones tipográficos mínimos, sem imagens grandes ou animação. */
 :root[data-season="pascoa"] .brand-badge::before{content:"✧"}
