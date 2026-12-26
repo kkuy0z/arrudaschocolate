@@ -84,6 +84,10 @@ module.exports = function registerStorefront(app, pool, authenticate) {
     const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
     appendCookie(res, "arruda_customer_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0" + secure);
   };
+  const setAdminCookie = (res, token) => {
+    const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+    appendCookie(res, "arruda_admin_session=" + encodeURIComponent(token) + "; HttpOnly; SameSite=Lax; Path=/; Max-Age=28800" + secure);
+  };
   const setCustomerSession = async (res, customer) => {
     await authTablesReady;
     const jti = crypto.randomUUID();
@@ -363,6 +367,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
         }
         if (!admin || !admin.ativo) return res.status(403).json({ erro: "A conta administrativa está desativada. Procure o responsável pelo sistema." });
         const adminToken = jwt.sign({id:Number(admin.id),nome:admin.nome,email:admin.email,role:"admin"}, secret, {expiresIn:process.env.JWT_EXPIRES_IN || "8h"});
+        setAdminCookie(res, adminToken);
         return res.json({token:adminToken,role:"admin",administrador:{id:admin.id,nome:admin.nome,email:admin.email}});
       }
       const customer = await findOrCreateCustomer({ email, nome: challenge.nome, telefone: challenge.telefone });
