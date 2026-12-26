@@ -1,179 +1,210 @@
-/* Dia dos Namorados — identidade editorial romântica, elegante e leve. */
-html[data-season="dia_dos_namorados"]{--namorados-red:#9f2338;--namorados-deep:#681b2d;--namorados-pink:#e8a1ad;--namorados-blush:#fae9ec;--namorados-paper:#fff9f8;--namorados-white:#fff;--namorados-gold:#c5a15b;--namorados-gold-soft:#ead9ad;--namorados-ink:#4a202b;--season-primary:var(--namorados-red);--season-secondary:var(--namorados-gold);--season-soft:var(--namorados-blush);--season-border:#e7c5ca;--season-on-primary:#fff;--season-accent:var(--namorados-red);--season-accent-soft:var(--namorados-blush);--season-badge-bg:#f7e4e7;--season-badge-text:var(--namorados-deep);--season-detail:var(--namorados-gold);--season-ornament:var(--namorados-gold);--season-ink:var(--namorados-ink)}
-html[data-season="dia_dos_namorados"] body{background:var(--namorados-paper);color:var(--namorados-ink)}
-html[data-season="dia_dos_namorados"] :is(.site-header,#site-header){border-top-color:var(--namorados-red);border-bottom-color:#efdde0}
-html[data-season="dia_dos_namorados"] :is(.header-nav a,.header-nav a:hover){color:var(--namorados-ink)}
-html[data-season="dia_dos_namorados"] .header-nav a:hover{text-decoration-color:var(--namorados-gold)}
-html[data-season="dia_dos_namorados"] .editorial-hero{background:radial-gradient(ellipse at 85% 18%,rgba(197,161,91,.22),transparent 34%),linear-gradient(115deg,#641b2d 0%,#8f263b 58%,#a63c50 100%);color:#fff}
-html[data-season="dia_dos_namorados"] .brand-badge{background:rgba(255,255,255,.09);border-color:rgba(234,217,173,.58);color:#fff1f0}
-html[data-season="dia_dos_namorados"] .brand-badge:before,html[data-season="dia_dos_namorados"] .hero-note:before{color:var(--namorados-gold)}
-html[data-season="dia_dos_namorados"] .hero-kicker{color:#f0c9cf}
-html[data-season="dia_dos_namorados"] .editorial-hero h1,html[data-season="dia_dos_namorados"] .editorial-hero h1 em{color:#fff9f8}
-html[data-season="dia_dos_namorados"] .editorial-hero h1 em .occasion-highlight{color:#f1c9a0}
-html[data-season="dia_dos_namorados"] .editorial-hero p{color:#f8e8e9}
-html[data-season="dia_dos_namorados"] .hero-note{color:#f2dfe1}
-html[data-season="dia_dos_namorados"] :is(.page-wrap,.catalog-section){background:var(--namorados-paper)}
-html[data-season="dia_dos_namorados"] :is(.eyebrow,.section-label,.product-category){color:var(--namorados-red)}
-html[data-season="dia_dos_namorados"] :is(.sidebar,.filter-panel,.category){background:#fff!important;border-color:#efd9dd!important}
-html[data-season="dia_dos_namorados"] .category.active{background:var(--namorados-blush)!important;box-shadow:inset 3px 0 var(--namorados-red)}
-html[data-season="dia_dos_namorados"] :is(.grid .card,.product-card,.catalog-card){background:#fff!important;border-color:#efdbde!important;box-shadow:0 8px 24px rgba(104,27,45,.055)}
-html[data-season="dia_dos_namorados"] :is(.bag-button,.menu-button,.header-search){border-color:#e8cbd0;background:#fff}
-html[data-season="dia_dos_namorados"] :is(.bag-count,.add-button,.btn-primary,.checkout-button){background:var(--namorados-red)!important;border-color:var(--namorados-red)!important;color:#fff!important}
-html[data-season="dia_dos_namorados"] :is(.product-badge,.seasonal-badge){background:#fbf1e2;color:#704c22;border-color:var(--namorados-gold)}
-html[data-season="dia_dos_namorados"] :is(.footer,.site-footer){background:#641b2d;color:#fff5f4}
-html[data-season="dia_dos_namorados"] :is(.footer a,.site-footer a){color:#f7dfe2}
-html[data-season="dia_dos_namorados"] :is(.cart-drawer,.checkout-modal,.modal-content){background:#fffafa;border-color:#e8cbd0}
-html[data-season="dia_dos_namorados"] :is(input,textarea,select):focus{border-color:var(--namorados-red);box-shadow:0 0 0 3px rgba(159,35,56,.12)}
-html[data-season="dia_dos_namorados"] :is(button,a):focus-visible{outline-color:var(--namorados-gold)}
-@media(max-width:720px){html[data-season="dia_dos_namorados"] .editorial-hero{background:linear-gradient(145deg,#641b2d,#9f2338)}}
-@media(prefers-reduced-motion:reduce){html[data-season="dia_dos_namorados"] *,html[data-season="dia_dos_namorados"] *:before,html[data-season="dia_dos_namorados"] *:after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
-
-/* Edição especial Dia dos Namorados — escopo exclusivo do tema. */
-html[data-season="dia_dos_namorados"],
-html[data-season="dia-dos-namorados"]{
-  --namorados-paper:#FAF5F4;
-  --namorados-white:#FFFFFF;
-  --namorados-wine:#6E2438;
-  --namorados-rose:#C97A8B;
-  --namorados-blush:#F4E1E4;
-  --namorados-cocoa:#2D1910;
-  --namorados-gold:#A97842;
-  --namorados-ink:#351923;
-  --season-primary:var(--namorados-wine);
-  --season-secondary:var(--namorados-gold);
-  --season-soft:var(--namorados-blush);
-  --season-border:#E6C8CE;
-  --season-on-primary:#FFFFFF;
-  --season-accent:var(--namorados-wine);
-  --season-accent-soft:var(--namorados-blush);
-  --season-ink:var(--namorados-ink);
+/* DIA DOS NAMORADOS — paixão, romance e confeitaria artesanal.
+   Escopo isolado: não interfere nos temas Natal e Páscoa. */
+html[data-season="dia_dos_namorados"]{
+  --love-wine:#6E1732;
+  --love-berry:#922443;
+  --love-rose:#C96F86;
+  --love-blush:#F5DDE3;
+  --love-petal:#FBECEF;
+  --love-paper:#FFF7F5;
+  --love-cocoa:#2D1910;
+  --love-gold:#D7B36A;
+  --love-gold-light:#F0D99F;
+  --love-ink:#451D2A;
+  --season-primary:var(--love-wine);
+  --season-secondary:var(--love-gold);
+  --season-soft:var(--love-blush);
+  --season-border:#E7B9C5;
+  --season-on-primary:#FFF9F1;
+  --season-accent:var(--love-wine);
+  --season-accent-soft:var(--love-blush);
+  --season-ink:var(--love-ink);
 }
-html[data-season="dia_dos_namorados"] body,
-html[data-season="dia-dos-namorados"] body{background:#FAF5F4;color:#351923}
-
-/* Hero inicial: camada direcional escura sobre a fotografia, sem alterar sua geometria. */
-html[data-season="dia_dos_namorados"] #hero,
-html[data-season="dia-dos-namorados"] #hero{position:relative;isolation:isolate}
-html[data-season="dia_dos_namorados"] #hero::before,
-html[data-season="dia-dos-namorados"] #hero::before{
-  background:linear-gradient(90deg,rgba(45,25,16,.94) 0%,rgba(67,24,39,.86) 42%,rgba(67,24,39,.28) 78%,rgba(45,25,16,.08) 100%)!important;
-  opacity:1!important;z-index:1;
+html[data-season="dia_dos_namorados"] body{
+  color:var(--love-ink);
+  background:linear-gradient(180deg,#F8E4E8 0%,#FFF7F5 36%,#F6DDE3 100%);
 }
-html[data-season="dia_dos_namorados"] #hero .hero-content,
-html[data-season="dia-dos-namorados"] #hero .hero-content{position:relative;z-index:1}
-html[data-season="dia_dos_namorados"] #hero .hero-content::before,
-html[data-season="dia-dos-namorados"] #hero .hero-content::before{
+
+/* Header: vinho profundo, filete dourado e navegação limpa. */
+html[data-season="dia_dos_namorados"] :is(.site-header,#site-header){
+  background:rgba(255,247,245,.97)!important;
+  border-top:3px solid var(--love-wine)!important;
+  border-bottom:1px solid #E8C2CB!important;
+  box-shadow:0 5px 24px rgba(75,18,39,.09)!important;
+}
+html[data-season="dia_dos_namorados"] :is(.header-nav a,.site-header .brand-name){color:var(--love-wine)!important}
+html[data-season="dia_dos_namorados"] .header-nav a:hover{color:var(--love-berry)!important;text-decoration-color:var(--love-gold)!important}
+html[data-season="dia_dos_namorados"] :is(.bag-button,.menu-button,.header-search){
+  color:var(--love-wine)!important;background:#FFF9F7!important;border-color:#DDAFBA!important;
+}
+html[data-season="dia_dos_namorados"] .bag-count{background:var(--love-wine)!important;color:#FFF!important}
+
+/* Hero da página inicial. O overlay fica acima da foto e abaixo do conteúdo. */
+html[data-season="dia_dos_namorados"] #hero{position:relative;isolation:isolate}
+html[data-season="dia_dos_namorados"] #hero::before{
+  z-index:1!important;opacity:1!important;
+  background:linear-gradient(90deg,rgba(45,13,26,.97) 0%,rgba(82,19,42,.91) 43%,rgba(110,23,50,.58) 72%,rgba(45,25,16,.16) 100%)!important;
+}
+html[data-season="dia_dos_namorados"] #hero .hero-content{z-index:2!important}
+html[data-season="dia_dos_namorados"] #hero .hero-content::before{
   content:"EDIÇÃO ESPECIAL  •  PARA COMPARTILHAR";
-  display:inline-flex;align-items:center;width:max-content;max-width:100%;
-  margin:0 0 20px;padding:8px 12px;border:1px solid rgba(244,225,228,.58);
-  border-radius:2px;background:rgba(45,25,16,.58);color:#FFF4F2;
-  font:600 9px/1.2 "DM Sans",sans-serif;letter-spacing:.16em;
+  display:inline-flex;max-width:100%;width:max-content;margin:0 0 18px;padding:9px 13px;
+  border:1px solid rgba(240,217,159,.7);background:rgba(45,25,16,.48);
+  color:var(--love-gold-light);font:700 9px/1.3 "DM Sans",sans-serif;letter-spacing:.15em;
 }
-html[data-season="dia_dos_namorados"] #hero .hero-content h1,
-html[data-season="dia_dos-namorados"] #hero .hero-content h1{color:#FFF9F7}
-html[data-season="dia_dos_namorados"] #hero .hero-content h1 span,
-html[data-season="dia-dos-namorados"] #hero .hero-content h1 span{color:#F4C9D1}
-html[data-season="dia_dos_namorados"] #hero .hero-content h2,
-html[data-season="dia-dos-namorados"] #hero .hero-content h2{color:#FFE9E9}
-html[data-season="dia_dos_namorados"] #hero .hero-content p,
-html[data-season="dia-dos-namorados"] #hero .hero-content p{color:#F9EDEF}
-html[data-season="dia_dos_namorados"] #hero .btn-primary,
-html[data-season="dia-dos-namorados"] #hero .btn-primary{background:#6E2438;border-color:#E3A9B4;color:#fff}
-html[data-season="dia_dos_namorados"] #hero .btn-secondary,
-html[data-season="dia-dos-namorados"] #hero .btn-secondary{background:rgba(45,25,16,.55);border-color:#E7C5CC;color:#FFF8F6}
+html[data-season="dia_dos_namorados"] #hero .hero-content :is(h1,h2){color:#FFF8F3!important}
+html[data-season="dia_dos_namorados"] #hero .hero-content h1 span{color:var(--love-gold-light)!important}
+html[data-season="dia_dos_namorados"] #hero .hero-content p{color:#FBE9EC!important}
+html[data-season="dia_dos_namorados"] #hero :is(.btn-primary,.btn-secondary){
+  border-color:var(--love-gold)!important;
+}
+html[data-season="dia_dos_namorados"] #hero .btn-primary{background:var(--love-wine)!important;color:#FFF9F1!important}
+html[data-season="dia_dos_namorados"] #hero .btn-secondary{background:rgba(45,25,16,.55)!important;color:#FFF9F1!important}
 
-/* Linguagem ornamental em SVG inline via data URI: leve, repetível e sem dependências. */
-html[data-season="dia_dos_namorados"] :is(#categorias,.destaques-section,#encomenda,.delivery-section),
-html[data-season="dia-dos-namorados"] :is(#categorias,.destaques-section,#encomenda,.delivery-section){
-  background-color:#FAF5F4;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='116' height='116' viewBox='0 0 116 116'%3E%3Cg fill='none' stroke='%23C97A8B' stroke-opacity='.12' stroke-width='1.15'%3E%3Cpath d='M58 24c-7-10-23-3-17 9 4 8 17 16 17 16s13-8 17-16c6-12-10-19-17-9Z'/%3E%3Cpath d='M16 83c9-9 18-9 27 0s18 9 27 0 18-9 27 0'/%3E%3Cpath d='M83 18c-7 5-7 13 0 18 7-5 7-13 0-18Zm0 18v12'/%3E%3C/g%3E%3C/svg%3E");
-  background-size:116px 116px;
+/* Cardápio hero: mesma assinatura cromática da home. */
+html[data-season="dia_dos_namorados"] .editorial-hero{
+  background-color:var(--love-wine)!important;
+  background-image:radial-gradient(ellipse at 82% 18%,rgba(215,179,106,.25),transparent 34%),
+    linear-gradient(105deg,rgba(45,13,26,.97) 0%,rgba(89,20,44,.91) 54%,rgba(110,23,50,.56) 100%),
+    url("/assets/hero.png")!important;
+  background-position:center,center,center!important;background-size:cover!important;
+  border-bottom:2px solid var(--love-gold)!important;color:#FFF8F3!important;
 }
-html[data-season="dia_dos_namorados"] :is(.catalog-record,.contact-card,.order-notes,.delivery-card),
-html[data-season="dia-dos-namorados"] :is(.catalog-record,.contact-card,.order-notes,.delivery-card){
-  border:1px solid #E4C2CA;
-  box-shadow:inset 0 0 0 1px rgba(169,120,66,.12),0 12px 30px rgba(74,25,42,.08);
-  position:relative;
+html[data-season="dia_dos_namorados"] .editorial-hero .brand-badge{
+  color:var(--love-gold-light)!important;background:rgba(45,25,16,.5)!important;
+  border:1px solid rgba(240,217,159,.68)!important;
 }
-html[data-season="dia_dos_namorados"] :is(.catalog-record,.contact-card,.order-notes,.delivery-card)::before,
-html[data-season="dia-dos-namorados"] :is(.catalog-record,.contact-card,.order-notes,.delivery-card)::before{
-  content:"";position:absolute;inset:7px;pointer-events:none;border:1px solid rgba(201,122,139,.34);
-  border-radius:inherit;z-index:1;
-}
-html[data-season="dia_dos_namorados"] .catalog-record :is(.record-index,.record-link),
-html[data-season="dia-dos-namorados"] .catalog-record :is(.record-index,.record-link){color:#6E2438}
-html[data-season="dia_dos_namorados"] :is(.section-label,.catalog-heading .section-label,.order-copy .section-label),
-html[data-season="dia-dos-namorados"] :is(.section-label,.catalog-heading .section-label,.order-copy .section-label){color:#8A354B}
-html[data-season="dia_dos_namorados"] :is(.btn-primary,#encomendar,.record-link:hover),
-html[data-season="dia-dos-namorados"] :is(.btn-primary,#encomendar,.record-link:hover){background-color:#6E2438;color:#fff;border-color:#6E2438}
-html[data-season="dia_dos_namorados"] :is(.destaques-section,.process-heading)::after,
-html[data-season="dia-dos-namorados"] :is(.destaques-section,.process-heading)::after{
-  content:"";display:block;width:min(180px,42vw);height:18px;margin:28px auto 0;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 18'%3E%3Cpath d='M2 9h66m44 0h66M82 9c-8-12-22-5-15 3 5 5 13 6 15 9 2-3 10-4 15-9 7-8-7-15-15-3Z' fill='none' stroke='%23A97842' stroke-width='1.2'/%3E%3C/svg%3E") center/contain no-repeat;
-}
+html[data-season="dia_dos_namorados"] .editorial-hero .hero-kicker{color:#F3C6D0!important}
+html[data-season="dia_dos_namorados"] .editorial-hero :is(h1,h1 em,p,.hero-note){color:#FFF5F1!important}
+html[data-season="dia_dos_namorados"] .editorial-hero h1 em .occasion-highlight{color:var(--love-gold-light)!important}
 
-/* Cardápio: overlay real sobre a imagem e textos em contraste AA. */
-html[data-season="dia_dos_namorados"] .editorial-hero,
-html[data-season="dia-dos-namorados"] .editorial-hero{
-  background-color:#2D1910!important;
-  background-image:linear-gradient(90deg,rgba(45,25,16,.97) 0%,rgba(67,24,39,.91) 43%,rgba(67,24,39,.34) 100%),url("/assets/hero.png")!important;
-  background-position:center,center!important;background-size:cover!important;color:#fff;
+/* Fundo romântico em camadas e patterns SVG repetíveis, sem imagens externas. */
+html[data-season="dia_dos_namorados"] :is(#categorias,#destaque,#encomenda,#contato,#onde-pedir,.page-wrap,.benefits){
+  background-color:var(--love-paper)!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132' viewBox='0 0 132 132'%3E%3Cg fill='none' stroke='%23B94D6B' stroke-width='1.15' stroke-opacity='.16'%3E%3Cpath d='M34 27c-8-11-24-4-18 9 4 8 18 17 18 17s14-9 18-17c6-13-10-20-18-9Z'/%3E%3Cpath d='M99 79c-6-8-18-3-14 7 3 6 14 13 14 13s11-7 14-13c4-10-8-15-14-7Z'/%3E%3Cpath d='M13 105c10-10 20-10 30 0s20 10 30 0 20-10 30 0'/%3E%3Cpath d='M83 18c-8 5-8 14 0 19 8-5 8-14 0-19Zm0 19v10'/%3E%3C/g%3E%3C/svg%3E")!important;
+  background-size:132px 132px!important;
 }
-html[data-season="dia_dos_namorados"] .brand-badge,
-html[data-season="dia-dos-namorados"] .brand-badge{
-  border-color:rgba(244,225,228,.72);background:rgba(45,25,16,.72);color:#FFF8F6;
+html[data-season="dia_dos_namorados"] :is(#destaque,#encomenda){
+  background-color:#F7E1E6!important;
+  background-image:linear-gradient(rgba(247,225,230,.82),rgba(247,225,230,.82)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112'%3E%3Cg fill='none' stroke='%236E1732' stroke-opacity='.14' stroke-width='1.2'%3E%3Cpath d='M56 18c-8-11-24-4-18 9 4 8 18 17 18 17s14-9 18-17c6-13-10-20-18-9Z'/%3E%3Cpath d='M12 78h28m32 0h28M56 68c-7-10-19-3-13 7 4 6 13 12 13 12s9-6 13-12c6-10-6-17-13-7Z'/%3E%3C/g%3E%3C/svg%3E")!important;
 }
-html[data-season="dia_dos_namorados"] .brand-badge:before,
-html[data-season="dia-dos-namorados"] .brand-badge:before{content:"";width:7px;height:7px;border:1px solid #E5BD83;transform:rotate(45deg)}
-html[data-season="dia_dos_namorados"] .hero-kicker,
-html[data-season="dia-dos-namorados"] .hero-kicker{color:#F4C9D1}
-html[data-season="dia_dos_namorados"] .editorial-hero h1,
-html[data-season="dia_dos-namorados"] .editorial-hero h1,
-html[data-season="dia_dos_namorados"] .editorial-hero h1 em,
-html[data-season="dia-dos-namorados"] .editorial-hero h1 em{color:#FFF9F7}
-html[data-season="dia_dos_namorados"] .editorial-hero h1 em .occasion-highlight,
-html[data-season="dia-dos-namorados"] .editorial-hero h1 em .occasion-highlight{color:#F1C99D}
-html[data-season="dia_dos_namorados"] .editorial-hero p,
-html[data-season="dia-dos-namorados"] .editorial-hero p{color:#F9EDEF}
-html[data-season="dia_dos_namorados"] .hero-note,
-html[data-season="dia-dos-namorados"] .hero-note{color:#F9EDEF}
-html[data-season="dia_dos_namorados"] :is(.page-wrap,.benefits),
-html[data-season="dia-dos-namorados"] :is(.page-wrap,.benefits){background-color:#FAF5F4}
-html[data-season="dia_dos_namorados"] :is(.sidebar,.grid .card,.card,.category),
-html[data-season="dia-dos-namorados"] :is(.sidebar,.grid .card,.card,.category){
-  background-color:#fff!important;border-color:#E8CDD2!important;color:#351923;
+html[data-season="dia_dos_namorados"] :is(.section-label,.eyebrow,.product-category,.catalog-heading .section-label){
+  color:var(--love-wine)!important;letter-spacing:.15em;
 }
-html[data-season="dia_dos_namorados"] .category.active,
-html[data-season="dia-dos-namorados"] .category.active{background:#6E2438!important;color:#fff!important;box-shadow:inset 3px 0 #A97842}
-html[data-season="dia_dos_namorados"] .footer,
-html[data-season="dia-dos-namorados"] .footer{
-  position:relative;isolation:isolate;overflow:hidden;background:#2D1910!important;color:#FFF8F6;
+html[data-season="dia_dos_namorados"] :is(.section-intro h2,.catalog-heading h2,#categorias h2,#destaque h2,#encomenda h2,#contato h2){
+  color:var(--love-wine)!important;
 }
-html[data-season="dia_dos_namorados"] .footer::before,
-html[data-season="dia-dos-namorados"] .footer::before{
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.22;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cg fill='none' stroke='%23D9A6AF' stroke-opacity='.8' stroke-width='1'%3E%3Cpath d='M46 17c-6-8-18-3-14 7 3 6 14 13 14 13s11-7 14-13c4-10-8-15-14-7Z'/%3E%3Cpath d='M10 68c8-8 16-8 24 0s16 8 24 0 16-8 24 0'/%3E%3C/g%3E%3C/svg%3E");
-  background-size:92px 92px;
+html[data-season="dia_dos_namorados"] :is(.section-intro p,#categorias p,#destaque p,#encomenda p,#contato p){color:#69414B}
+html[data-season="dia_dos_namorados"] :is(.catalog-record,.contact-card,.delivery-card,.order-notes,.sidebar,.grid .card,.product-card,.catalog-card){
+  background:#FFFBFA!important;border-color:#E5B9C4!important;
+  box-shadow:0 9px 26px rgba(87,22,45,.075),inset 0 1px rgba(255,255,255,.9)!important;
 }
-html[data-season="dia_dos_namorados"] .footer-legal,
-html[data-season="dia-dos-namorados"] .footer-legal{display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(8px,1.35vw,18px);white-space:nowrap;font-size:clamp(9px,.72vw,11px);margin-inline:auto;max-width:100%}
-html[data-season="dia_dos_namorados"] .footer-legal a,
-html[data-season="dia-dos-namorados"] .footer-legal a,
-html[data-season="dia_dos_namorados"] .footer-legal button,
-html[data-season="dia-dos-namorados"] .footer-legal button{white-space:nowrap;flex:0 0 auto}
-@media(max-width:760px){
-  html[data-season="dia_dos_namorados"] .editorial-hero,
-  html[data-season="dia-dos-namorados"] .editorial-hero{
-    background-image:linear-gradient(90deg,rgba(45,25,16,.96),rgba(67,24,39,.68)),url("/assets/hero.png")!important;
-  }
-  html[data-season="dia_dos_namorados"] .footer-legal,
-  html[data-season="dia-dos-namorados"] .footer-legal{justify-content:flex-start;overflow-x:auto;padding:0 4px 6px;scrollbar-width:thin}
+html[data-season="dia_dos_namorados"] :is(.catalog-record,.contact-card,.delivery-card){
+  position:relative;border-radius:14px;
+}
+html[data-season="dia_dos_namorados"] :is(.catalog-record,.contact-card,.delivery-card)::after{
+  content:"";position:absolute;inset:7px;pointer-events:none;border:1px solid rgba(201,111,134,.3);border-radius:inherit;
+}
+html[data-season="dia_dos_namorados"] :is(.category,.filter-open,.sort-select,.search-mobile){
+  color:var(--love-ink)!important;background:#FFF9F7!important;border-color:#E3B9C3!important;
+}
+html[data-season="dia_dos_namorados"] .category.active{
+  color:#FFF8F3!important;background:var(--love-wine)!important;
+  box-shadow:inset 3px 0 var(--love-gold)!important;
+}
+html[data-season="dia_dos_namorados"] :is(.btn-primary,.add-button,.checkout-button,.filter-open:hover,#encomendar){
+  background:var(--love-wine)!important;border-color:var(--love-gold)!important;color:#FFF8F3!important;
+}
+html[data-season="dia_dos_namorados"] :is(.price,.catalog-record .record-index,.catalog-record .record-link){color:var(--love-wine)!important}
+html[data-season="dia_dos_namorados"] :is(.benefit-icon,.contact-icon){color:var(--love-wine)!important;border-color:#DDAFBA!important;background:#F8E6E9!important}
+html[data-season="dia_dos_namorados"] :is(.section-divider,.love-divider){display:block;width:min(190px,45vw);height:22px;margin:24px auto;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 22'%3E%3Cpath d='M2 11h69m48 0h69M95 5c-8-11-22-3-15 5 5 5 13 7 15 10 2-3 10-5 15-10 7-8-7-16-15-5Z' fill='none' stroke='%23B58A48' stroke-width='1.35'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* Footer unificado: mesma hierarquia da home e do cardápio, agora em vinho e ouro.
+   Links legais em uma linha; em telas estreitas, rolagem horizontal sem quebrar o layout. */
+html[data-season="dia_dos_namorados"] :is(.site-footer,.footer){
+  position:relative;isolation:isolate;display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;gap:16px 26px;
+  padding:27px 7% 78px!important;
+  overflow:hidden;background:linear-gradient(125deg,#35101F 0%,#64172F 55%,#431323 100%)!important;
+  color:#FFF5F0!important;border-top:2px solid var(--love-gold)!important;
+}
+html[data-season="dia_dos_namorados"] :is(.site-footer,.footer)::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.32;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='104' viewBox='0 0 104 104'%3E%3Cg fill='none' stroke='%23E8C77E' stroke-width='1' stroke-opacity='.68'%3E%3Cpath d='M52 18c-7-10-21-4-16 8 4 7 16 15 16 15s12-8 16-15c5-12-9-18-16-8Z'/%3E%3Cpath d='M13 78c9-9 18-9 27 0s18 9 27 0 18-9 27 0'/%3E%3Cpath d='M83 16c-7 5-7 12 0 17 7-5 7-12 0-17Zm0 17v10'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:104px 104px;
+}
+html[data-season="dia_dos_namorados"] :is(.footer-brand,.footer-brand span,.footer-brand strong){color:var(--love-gold-light)!important}
+html[data-season="dia_dos_namorados"] .footer-brand img{border:1px solid rgba(240,217,159,.65)}
+html[data-season="dia_dos_namorados"] :is(.footer-nav,.footer-links){display:flex;justify-content:center;flex-wrap:wrap;gap:9px 17px}
+html[data-season="dia_dos_namorados"] :is(.footer-nav a,.footer-links a){
+  color:#F8E2E5!important;font-size:11px;text-decoration:none;
+}
+html[data-season="dia_dos_namorados"] :is(.footer-nav a:hover,.footer-links a:hover){color:var(--love-gold-light)!important}
+html[data-season="dia_dos_namorados"] .footer-social{display:flex;gap:8px}
+html[data-season="dia_dos_namorados"] .footer-social a{
+  width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(240,217,159,.48);
+  border-radius:50%;color:var(--love-gold-light)!important;background:rgba(255,255,255,.04);
+}
+html[data-season="dia_dos_namorados"] .footer-social a:hover{background:var(--love-gold);color:#35101F!important}
+html[data-season="dia_dos_namorados"] .footer-social svg{width:16px;height:16px}
+html[data-season="dia_dos_namorados"] .footer-legal{
+  grid-column:1/-1;display:flex!important;flex-wrap:nowrap!important;justify-content:center;align-items:center;
+  gap:clamp(8px,1.45vw,19px)!important;width:100%;max-width:100%;margin:2px auto 0!important;
+  padding:0 0 10px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;
+  scrollbar-color:rgba(240,217,159,.45) transparent;font-size:clamp(9px,.78vw,11px)!important;
+}
+html[data-season="dia_dos_namorados"] .footer-legal :is(a,button){
+  flex:0 0 auto;white-space:nowrap;color:#F4DCE0!important;text-decoration:none!important;
+  background:transparent!important;border:0!important;padding:4px 0!important;font:inherit;cursor:pointer;
+}
+html[data-season="dia_dos_namorados"] .footer-legal :is(a:hover,button:hover){
+  color:var(--love-gold-light)!important;text-decoration:underline!important;text-underline-offset:4px;
+}
+html[data-season="dia_dos_namorados"] :is(.footer-email,.footer > div[style*="text-align:center"]){
+  grid-column:1/-1;margin:0!important;text-align:center;font-size:12px!important;
+}
+html[data-season="dia_dos_namorados"] :is(.footer-email a,.footer > div[style*="text-align:center"] a){
+  color:var(--love-gold-light)!important;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;
+}
+html[data-season="dia_dos_namorados"] .footer-bottom{
+  grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;
+  padding-top:13px;border-top:1px solid rgba(240,217,159,.3);
+  color:#E9C9CF!important;font-size:10px;
+}
+html[data-season="dia_dos_namorados"] .footer p{color:#F1DDE0!important}
+
+/* Modais mantêm superfícies claras e o comportamento estrutural original. */
+html[data-season="dia_dos_namorados"] :is(.cart-drawer,.checkout-modal,.modal-content,.storefront-dialog,.product-option-dialog){
+  background:#FFFBFA;border-color:#E7C2CA;
+}
+html[data-season="dia_dos_namorados"] :is(input,textarea,select):focus{
+  border-color:var(--love-rose);box-shadow:0 0 0 3px rgba(201,111,134,.16);
+}
+html[data-season="dia_dos_namorados"] :is(button,a):focus-visible{outline-color:var(--love-gold)}
+html[data-season="dia_dos_namorados"] .whatsapp-float{
+  background:var(--love-wine)!important;border:1px solid var(--love-gold)!important;color:#FFF8F3!important;
+  box-shadow:0 8px 24px rgba(45,13,26,.28)!important;
+}
+@media(max-width:900px){
+  html[data-season="dia_dos_namorados"] :is(.site-footer,.footer){grid-template-columns:1fr auto;gap:14px 12px;padding-inline:5%!important}
+  html[data-season="dia_dos_namorados"] .footer-nav{grid-column:1/-1;grid-row:2;justify-content:flex-start}
+  html[data-season="dia_dos_namorados"] .footer-legal{justify-content:flex-start!important}
 }
 @media(max-width:650px){
-  html[data-season="dia_dos_namorados"] #hero::before,
-  html[data-season="dia-dos-namorados"] #hero::before{background:linear-gradient(180deg,rgba(45,25,16,.76),rgba(45,25,16,.96))!important}
+  html[data-season="dia_dos_namorados"] #hero::before{
+    background:linear-gradient(180deg,rgba(45,13,26,.68) 0%,rgba(45,13,26,.96) 100%)!important;
+  }
+  html[data-season="dia_dos_namorados"] .editorial-hero{
+    background-image:linear-gradient(145deg,rgba(45,13,26,.95),rgba(110,23,50,.78)),url("/assets/hero.png")!important;
+  }
+  html[data-season="dia_dos_namorados"] :is(.site-footer,.footer){padding:23px 18px 88px!important}
+  html[data-season="dia_dos_namorados"] .footer-legal{justify-content:flex-start!important;gap:8px 14px!important}
+  html[data-season="dia_dos_namorados"] .footer-bottom{flex-direction:column;gap:5px}
 }
 @media(prefers-reduced-motion:reduce){
-  html[data-season="dia_dos_namorados"] :is(.catalog-record,.contact-card,.order-notes,.delivery-card),
-  html[data-season="dia-dos-namorados"] :is(.catalog-record,.contact-card,.order-notes,.delivery-card){transition:none!important}
+  html[data-season="dia_dos_namorados"] *,html[data-season="dia_dos_namorados"] *::before,html[data-season="dia_dos_namorados"] *::after{
+    scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;
+  }
 }
