@@ -14,6 +14,7 @@ function annualWindow(season, year) {
     dia_das_maes:{start:[5,1],end:[5,15]},
     dia_dos_namorados:{start:[6,1],end:[6,15]},
     dia_dos_pais:{start:[8,1],end:[8,15]},
+    dia_das_criancas:{start:[10,1],end:[10,15]},
     natal:{start:[12,1],end:[12,26]}
   }[season];
   if(fixed)return {start:isoDate(new Date(Date.UTC(year,fixed.start[0]-1,fixed.start[1]))),end:isoDate(new Date(Date.UTC(year,fixed.end[0]-1,fixed.end[1])))};
@@ -25,7 +26,7 @@ function parseJson(value, fallback) { if(value&&typeof value==='object')return v
 async function getSeason(conn, now = new Date()) {
   const [[settings]] = await conn.execute("SELECT mode,forced_season FROM seasonal_settings WHERE id=1");
   if(settings?.mode==='off')return {season:'padrao',label:'',mode:'off'};
-  if(settings?.mode==='force'&&['padrao','pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','natal'].includes(settings.forced_season))return {season:settings.forced_season,label:settings.forced_season==='padrao'?'':settings.forced_season,mode:'force'};
+  if(settings?.mode==='force'&&['padrao','pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','dia_das_criancas','natal'].includes(settings.forced_season))return {season:settings.forced_season,label:settings.forced_season==='padrao'?'':settings.forced_season,mode:'force'};
   const localParts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).reduce((out,part)=>{out[part.type]=part.value;return out;},{});
   const today=localParts.year+'-'+localParts.month+'-'+localParts.day;
   const year=Number(localParts.year);
@@ -36,7 +37,7 @@ async function getSeason(conn, now = new Date()) {
     return row.year_override!==null?today>=String(row.start_date).slice(0,10)&&today<=String(row.end_date).slice(0,10):(start<=end?monthDay>=start&&monthDay<=end:monthDay>=start||monthDay<=end);
   });
   if(matching)return {season:matching.season,label:matching.label||matching.season,mode:'auto'};
-  const seasons=['pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','natal'];
+  const seasons=['pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','dia_das_criancas','natal'];
   for(const season of seasons){const window=annualWindow(season,year);if(window&&today>=window.start&&today<=window.end)return {season,label:season,mode:'auto'};}
   return {season:'padrao',label:'',mode:'auto'};
 }
