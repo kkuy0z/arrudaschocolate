@@ -180,3 +180,15 @@ test("e-mails HTML escapam valores externos antes de interpolar templates", () =
   assert.match(notifications, /const code = escapeHtml\(orderCode/);
   assert.match(notifications, /const url = escapeHtml\(finalAccountUrl\)/);
 });
+
+
+test("upload multipart usa Multer corrigido e limites explícitos de parsing", () => {
+  const pkg = JSON.parse(read("package.json"));
+  const lock = JSON.parse(read("package-lock.json"));
+  const server = read("server.js");
+  assert.equal(pkg.dependencies.multer, "^2.5.0");
+  assert.equal(lock.packages["node_modules/multer"].version, "2.5.0");
+  assert.match(server, /fieldSize: 16 \* 1024/);
+  assert.match(server, /fieldNestingDepth: 2/);
+  assert.match(server, /fileSize: 5 \* 1024 \* 1024, files: 1/);
+});
