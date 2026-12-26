@@ -333,3 +333,22 @@ html[data-season="pascoa"] .menu-toggle:focus-visible{
   outline-offset:3px;
   box-shadow:0 0 0 2px #FFFDF9;
 }
+
+
+/* UX operacional: hit-area consistente, feedback curto e expansão sem deslocar a página. */
+:where(.tabs button,.btn,.menu-toggle,.side-link,.side-subnav a,.sidebar .nav a,.sidebar .nav button,.logout,#reviewsPanel .filters select){
+  min-height:44px;
+}
+.tabs{gap:8px}
+.tabs button{padding:11px 14px;transition:background-color 150ms ease,color 150ms ease,border-color 150ms ease,box-shadow 150ms ease}
+.btn{min-height:44px;padding:10px 14px;transition:background-color 150ms ease,color 150ms ease,border-color 150ms ease,transform 150ms ease}
+.btn:active{transform:translateY(1px)}
+.entry{transition:border-color 150ms ease,box-shadow 150ms ease}
+.entry:focus-within{border-color:var(--accent);box-shadow:0 5px 16px rgba(35,23,16,.07)}
+.entry .actions{gap:8px}
+#message[aria-live],#admin-message[aria-live]{min-height:1.5em}
+form[aria-busy="true"]{opacity:.82}
+form[aria-busy="true"] [type="submit"]{cursor:progress}
+@media(prefers-reduced-motion:reduce){
+  .tabs button,.btn,.entry{transition:none!important;transform:none!important;animation:none!important}
+}
