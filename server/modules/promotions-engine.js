@@ -23,23 +23,32 @@ function annualWindow(season, year) {
 }
 function parseJson(value, fallback) { if(value&&typeof value==='object')return value;try{return JSON.parse(value)}catch{return fallback;} }
 
-async function getSeason(conn, now = new Date()) {
+async function getSeason(conn, now = new Date(), explicitOverride = null) {
+  const valid = new Set(['padrao','pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','dia_das_criancas','natal']);
+  const override = String(explicitOverride || '').trim().replace(/-/g, '_');
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now).reduce((out, part) => { out[part.type] = part.value; return out; }, {});
+  const today = parts.year + '-' + parts.month + '-' + parts.day;
+  const referenceDate = today;
+  if (valid.has(override)) return { season: override, label: override === 'padrao' ? '' : override, mode: 'override', reason: 'override', referenceDate };
   const [[settings]] = await conn.execute("SELECT mode,forced_season FROM seasonal_settings WHERE id=1");
-  if(settings?.mode==='off')return {season:'padrao',label:'',mode:'off'};
-  if(settings?.mode==='force'&&['padrao','pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','dia_das_criancas','natal'].includes(settings.forced_season))return {season:settings.forced_season,label:settings.forced_season==='padrao'?'':settings.forced_season,mode:'force'};
-  const localParts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).reduce((out,part)=>{out[part.type]=part.value;return out;},{});
-  const today=localParts.year+'-'+localParts.month+'-'+localParts.day;
-  const year=Number(localParts.year);
-  const [windows]=await conn.execute("SELECT season,label,DATE_FORMAT(start_date,'%Y-%m-%d') AS start_date,DATE_FORMAT(end_date,'%Y-%m-%d') AS end_date,year_override FROM seasonal_windows WHERE active=1 AND (year_override IS NULL OR year_override=?) ORDER BY year_override DESC,id DESC LIMIT 100",[year]);
-  const monthDay=today.slice(5);
-  const matching=windows.find(row=>{
-    const start=String(row.start_date).slice(5,10),end=String(row.end_date).slice(5,10);
-    return row.year_override!==null?today>=String(row.start_date).slice(0,10)&&today<=String(row.end_date).slice(0,10):(start<=end?monthDay>=start&&monthDay<=end:monthDay>=start||monthDay<=end);
+  if (settings?.mode === 'off') return { season: 'padrao', label: '', mode: 'off', reason: 'configured', referenceDate };
+  if (settings?.mode === 'force' && valid.has(settings.forced_season)) return { season: settings.forced_season, label: settings.forced_season === 'padrao' ? '' : settings.forced_season, mode: 'force', reason: 'configured', referenceDate };
+  const year = Number(parts.year);
+  const [windows] = await conn.execute("SELECT season,label,DATE_FORMAT(start_date,'%Y-%m-%d') AS start_date,DATE_FORMAT(end_date,'%Y-%m-%d') AS end_date,year_override FROM seasonal_windows WHERE active=1 AND (year_override IS NULL OR year_override=?) ORDER BY year_override DESC,id DESC LIMIT 100", [year]);
+  const monthDay = today.slice(5);
+  const matching = windows.find(row => {
+    const start = String(row.start_date).slice(5, 10), end = String(row.end_date).slice(5, 10);
+    return row.year_override !== null ? today >= String(row.start_date).slice(0, 10) && today <= String(row.end_date).slice(0, 10) : (start <= end ? monthDay >= start && monthDay <= end : monthDay >= start || monthDay <= end);
   });
-  if(matching)return {season:matching.season,label:matching.label||matching.season,mode:'auto'};
-  const seasons=['pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','dia_das_criancas','natal'];
-  for(const season of seasons){const window=annualWindow(season,year);if(window&&today>=window.start&&today<=window.end)return {season,label:season,mode:'auto'};}
-  return {season:'padrao',label:'',mode:'auto'};
+  if (matching) return { season: matching.season, label: matching.label || matching.season, mode: 'auto', reason: 'window', referenceDate };
+  for (const season of ['pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','dia_das_criancas','natal']) {
+    const window = annualWindow(season, year);
+    if (window && today >= window.start && today <= window.end) return { season, label: season, mode: 'auto', reason: 'month', referenceDate };
+  }
+  const month = Number(parts.month);
+  const monthly = { 5: 'dia_das_maes', 6: 'dia_dos_namorados', 8: 'dia_dos_pais', 10: 'dia_das_criancas', 12: 'natal' };
+  if (monthly[month]) return { season: monthly[month], label: monthly[month], mode: 'auto', reason: 'month', referenceDate };
+  return { season: 'padrao', label: '', mode: 'auto', reason: 'month', referenceDate };
 }
 
 async function calculateOffers(conn, items, subtotal) {
