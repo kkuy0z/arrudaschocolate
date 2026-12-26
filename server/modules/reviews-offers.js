@@ -12,16 +12,16 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     if (!cookie) return res.status(401).json({ erro: "Entre na sua conta para enviar uma avaliação." });
     let token;
     try { token = decodeURIComponent(cookie.slice("arruda_customer_session=".length)); } catch { return res.status(401).json({ erro: "Sessão inválida." }); }
-    try {
-      const payload = jwt.verify(token, process.env.JWT_SECRET);
-      if (payload.role !== "customer" || !positiveId(payload.id) || !payload.jti) return res.status(401).json({ erro: "Sessão inválida." });
-      const [[session]] = await pool.execute("SELECT jti FROM storefront_customer_sessions WHERE jti=? AND cliente_id=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP() LIMIT 1", [String(payload.jti), Number(payload.id)]);
-      if (!session) return res.status(401).json({ erro: "Sessão expirada." });
-      const [[customer]] = await pool.execute("SELECT id,nome FROM clientes WHERE id=? AND ativo=TRUE LIMIT 1", [Number(payload.id)]);
-      if (!customer) return res.status(401).json({ erro: "Conta não encontrada." });
-      req.customer = customer;
-      next();
-    } catch { return res.status(401).json({ erro: "Sessão inválida ou expirada." }); }
+    let payload;
+    try { payload = jwt.verify(token, process.env.JWT_SECRET); }
+    catch { return res.status(401).json({ erro: "Sessão inválida ou expirada." }); }
+    if (payload.role !== "customer" || !positiveId(payload.id) || !payload.jti) return res.status(401).json({ erro: "Sessão inválida." });
+    const [[session]] = await pool.execute("SELECT jti FROM storefront_customer_sessions WHERE jti=? AND cliente_id=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP() LIMIT 1", [String(payload.jti), Number(payload.id)]);
+    if (!session) return res.status(401).json({ erro: "Sessão expirada." });
+    const [[customer]] = await pool.execute("SELECT id,nome FROM clientes WHERE id=? AND ativo=TRUE LIMIT 1", [Number(payload.id)]);
+    if (!customer) return res.status(401).json({ erro: "Conta não encontrada." });
+    req.customer = customer;
+    next();
   });
 
   app.get("/api/public/analytics-config", (_req, res) => {
@@ -31,7 +31,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
 
   app.get("/api/public/spotlight", asyncRoute(async (_req, res) => {
     const [offers] = await pool.execute(
-      "SELECT id,title,description,coupon_code,discount_rule,starts_at,ends_at FROM storefront_spotlight_offers WHERE active=TRUE AND starts_at<=UTC_TIMESTAMP() AND ends_at>UTC_TIMESTAMP() ORDER BY priority DESC,starts_at ASC,id DESC LIMIT 3"
+      "SELECT id,title,description,coupon_code,discount_rule,starts_at,ends_at FROM storefront_spotlight_offers WHERE active=TRUE AND starts_at<=UTC_TIMESTAMP() AND ends_at>UTC_TIMESTAMP() AND (coupon_code IS NULL OR EXISTS (SELECT 1 FROM promo_coupons c WHERE c.code=storefront_spotlight_offers.coupon_code AND c.active=TRUE AND (c.starts_at IS NULL OR c.starts_at<=UTC_TIMESTAMP()) AND (c.expires_at IS NULL OR c.expires_at>UTC_TIMESTAMP()))) ORDER BY priority DESC,starts_at ASC,id DESC LIMIT 3"
     );
     const [reviews] = await pool.execute(
       "SELECT r.id,r.rating,r.comment,r.created_at,SUBSTRING_INDEX(c.nome,' ',1) AS customer_name FROM storefront_reviews r INNER JOIN clientes c ON c.id=r.customer_id WHERE r.status='approved' AND r.show_on_home=TRUE ORDER BY r.featured_order ASC,r.approved_at DESC,r.id DESC LIMIT 6"
@@ -46,7 +46,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     if (!orderCode || !Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length < 8 || comment.length > 500) {
       return res.status(400).json({ erro: "Informe um pedido válido, nota de 1 a 5 e comentário entre 8 e 500 caracteres." });
     }
-    const [[order]] = await pool.execute("SELECT id FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' AND status='concluido' LIMIT 1", [orderCode, req.customer.id]);
+    const [[order]] = await pool.execute("SELECT id FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' AND COALESCE(fulfillment_status,CASE WHEN status='concluido' THEN 'entregue' ELSE status END) IN ('entregue','concluido') LIMIT 1", [orderCode, req.customer.id]);
     if (!order) return res.status(404).json({ erro: "Só é possível avaliar pedidos concluídos desta conta." });
     try {
       await pool.execute("INSERT INTO storefront_reviews (order_id,customer_id,rating,comment,status,show_on_home,created_at) VALUES (?,?,?,?,'pending',FALSE,UTC_TIMESTAMP())", [order.id, req.customer.id, rating, comment]);
@@ -57,7 +57,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     res.status(201).json({ status: "pending", message: "Avaliação enviada para moderação." });
   }));
 
-  const adminNoStore = (_req, res, next) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate"); res.setHeader("Pragma", "no-cache"); res.setHeader("Expires", "0"); next(); };
+  const adminNoStore = (_req, res, next) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate"); res.setHeader("Pragma", "no-cache"); res.setHeader("Expires", "0"); res.setHeader("Surrogate-Control", "no-store"); next(); };
 
   app.get("/api/admin/reviews", adminNoStore, authenticate, asyncRoute(async (req, res) => {
     const status = ["pending", "approved", "rejected"].includes(String(req.query.status)) ? String(req.query.status) : "";
@@ -108,8 +108,24 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     const discountRule = cleanText(body?.discount_rule, 100);
     const startsAt = String(body?.starts_at || "");
     const endsAt = String(body?.ends_at || "");
-    if (!title || !description || !discountRule || !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(startsAt) || !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(endsAt) || new Date(endsAt) <= new Date(startsAt)) return null;
+    const parseDate = (value) => {
+      const match = /^(\\d{4})-(\\d{2})-(\\d{2})[T ](\\d{2}):(\\d{2})(?::(\\d{2}))?$/.exec(value);
+      if (!match) return NaN;
+      const [, year, month, day, hour, minute, second = "00"] = match;
+      const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second)));
+      if (date.getUTCFullYear() !== Number(year) || date.getUTCMonth() !== Number(month) - 1 || date.getUTCDate() !== Number(day) || date.getUTCHours() !== Number(hour) || date.getUTCMinutes() !== Number(minute) || date.getUTCSeconds() !== Number(second)) return NaN;
+      return date.getTime();
+    };
+    const startTime = parseDate(startsAt);
+    const endTime = parseDate(endsAt);
+    if (!title || !description || !discountRule || !Number.isFinite(startTime) || !Number.isFinite(endTime) || endTime <= startTime) return null;
+    if (couponCode && !/^[A-Z0-9_-]{3,32}$/.test(couponCode)) return null;
     return { title, description, couponCode, discountRule, startsAt: startsAt.replace("T", " "), endsAt: endsAt.replace("T", " "), active: body.active === true, priority: Math.max(0, Math.min(999, Number(body.priority) || 0)) };
+  };
+  const ensureCouponExists = async (couponCode) => {
+    if (!couponCode) return true;
+    const [[coupon]] = await pool.execute("SELECT id FROM promo_coupons WHERE code=? LIMIT 1", [couponCode]);
+    return Boolean(coupon);
   };
 
   app.get("/api/admin/spotlight-offers", adminNoStore, authenticate, asyncRoute(async (_req, res) => {
@@ -121,6 +137,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
   app.post("/api/admin/spotlight-offers", adminNoStore, authenticate, asyncRoute(async (req, res) => {
     const offer = validateOffer(req.body);
     if (!offer) return res.status(400).json({ erro: "Revise título, descrição, regra e período de validade." });
+    if (!await ensureCouponExists(offer.couponCode)) return res.status(400).json({ erro: "O cupom informado não existe. Cadastre-o primeiro em Promoções e cupons." });
     await pool.execute("INSERT INTO storefront_spotlight_offers (title,description,coupon_code,discount_rule,starts_at,ends_at,active,priority,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())", [offer.title,offer.description,offer.couponCode,offer.discountRule,offer.startsAt,offer.endsAt,offer.active,offer.priority]);
     res.status(201).json({ success: true });
   }));
@@ -129,6 +146,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     const id = positiveId(req.params.id);
     const offer = validateOffer(req.body);
     if (!id || !offer) return res.status(400).json({ erro: "Revise os dados da oferta." });
+    if (!await ensureCouponExists(offer.couponCode)) return res.status(400).json({ erro: "O cupom informado não existe. Cadastre-o primeiro em Promoções e cupons." });
     await pool.execute("UPDATE storefront_spotlight_offers SET title=?,description=?,coupon_code=?,discount_rule=?,starts_at=?,ends_at=?,active=?,priority=?,updated_at=UTC_TIMESTAMP() WHERE id=?", [offer.title,offer.description,offer.couponCode,offer.discountRule,offer.startsAt,offer.endsAt,offer.active,offer.priority,id]);
     res.json({ success: true });
   }));
