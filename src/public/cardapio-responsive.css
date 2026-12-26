@@ -658,3 +658,100 @@ html[data-season="natal"] .editorial-hero .brand-badge {
 html[data-season="natal"] .editorial-hero .brand-badge::before {
   color:#DFC07A !important;
 }
+
+
+/* Barra de filtros e ordenação — somente no tema natalino. */
+html[data-season="natal"] .catalog-main > .catalog-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:0 0 12px;
+}
+html[data-season="natal"] .catalog-main > .catalog-toolbar .filter-open,
+html[data-season="natal"] .catalog-main > .catalog-toolbar .sort-select {
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:44px;
+  min-height:44px;
+  border:1px solid #B9A77F;
+  border-radius:10px;
+  background:#FFFCF7;
+  color:#1B4332;
+  font-size:12px;
+  font-weight:650;
+}
+html[data-season="natal"] .catalog-main > .catalog-toolbar .filter-open {
+  gap:8px;
+  padding:0 16px;
+}
+html[data-season="natal"] .catalog-main > .catalog-toolbar .sort-select {
+  min-width:170px;
+  max-width:100%;
+  padding:0 36px 0 13px;
+  text-align:left;
+  cursor:pointer;
+}
+html[data-season="natal"] .catalog-main > .catalog-toolbar .filter-open:hover,
+html[data-season="natal"] .catalog-main > .catalog-toolbar .sort-select:hover {
+  border-color:#1B4332;
+  background:#E4D5B7;
+  color:#1B4332;
+}
+html[data-season="natal"] .catalog-main > .catalog-toolbar .filter-open:focus-visible,
+html[data-season="natal"] .catalog-main > .catalog-toolbar .sort-select:focus-visible {
+  border-color:#1B4332;
+  outline:2px solid #1B4332;
+  outline-offset:2px;
+  box-shadow:0 0 0 3px rgba(27,67,50,.14);
+}
+html[data-season="natal"] .catalog-main > .results-count {
+  display:block;
+  margin:0 0 16px;
+  color:#2B1B12;
+  font-size:12px;
+  line-height:1.5;
+}
+html[data-season="natal"] .catalog-main > .results-count strong {
+  color:#1B4332;
+  font-weight:750;
+}
+html[data-season="natal"] .catalog-main > #products {
+  margin-top:0;
+}
+html[data-season="natal"] .catalog-main > #products > .empty {
+  margin-top:0;
+  border-radius:14px;
+}
+@media(max-width:650px) {
+  html[data-season="natal"] .catalog-main > .catalog-toolbar {
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  html[data-season="natal"] .catalog-main > .catalog-toolbar .filter-open,
+  html[data-season="natal"] .catalog-main > .catalog-toolbar .sort-select {
+    height:44px;
+    min-height:44px;
+    font-size:11px;
+  }
+  html[data-season="natal"] .catalog-main > .catalog-toolbar .sort-select {
+    flex:0 1 190px;
+    min-width:0;
+  }
+  html[data-season="natal"] .catalog-main > .results-count {
+    margin-bottom:14px;
+    font-size:11px;
+  }
+}
+@media(max-width:360px) {
+  html[data-season="natal"] .catalog-main > .catalog-toolbar .filter-open {
+    padding-inline:12px;
+  }
+  html[data-season="natal"] .catalog-main > .catalog-toolbar .sort-select {
+    flex:1 1 150px;
+  }
+}
