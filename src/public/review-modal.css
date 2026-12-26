@@ -1,0 +1,19 @@
+.review-modal{width:min(92vw,480px);max-width:480px;max-height:min(88vh,720px);padding:0;border:1px solid #d9c9bf;border-radius:16px;background:#fffaf6;color:#2c211b;box-shadow:0 24px 80px rgba(28,17,12,.28)}
+.review-modal::backdrop{background:rgba(28,17,12,.58);backdrop-filter:blur(2px)}
+.review-modal-shell{padding:clamp(18px,4vw,26px)}
+.review-modal-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.review-modal-heading h2{margin:0;color:#2c211b;font:600 clamp(21px,5vw,26px)/1.2 "Playfair Display",Georgia,serif}
+.review-modal-close{flex:none;min-width:40px;min-height:40px;border:1px solid #d9c9bf;border-radius:50%;background:#fff;color:#2c211b;font:600 12px "DM Sans",Arial,sans-serif;cursor:pointer}
+.review-modal-shell>p{margin:12px 0 18px;color:#55443b;font:14px/1.6 "DM Sans",Arial,sans-serif}
+.review-modal-form{display:grid;gap:9px}
+.review-modal-form label{margin-top:5px;color:#352820;font:700 13px "DM Sans",Arial,sans-serif}
+.review-modal-form select,.review-modal-form textarea{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:11px;border:1px solid #cbb9ad;border-radius:8px;background:#fff;color:#2c211b;font:14px "DM Sans",Arial,sans-serif}
+.review-modal-form textarea{min-height:92px;resize:vertical}
+.review-modal-feedback{min-height:1.4em;margin:4px 0;color:#315d4b;font:13px/1.5 "DM Sans",Arial,sans-serif}
+.review-modal-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:4px}
+.review-modal-actions button{min-height:44px;padding:10px 16px;border:1px solid #6e4938;border-radius:8px;font:700 13px "DM Sans",Arial,sans-serif;cursor:pointer}
+.review-modal-submit{background:#6e4938;color:#fff}
+.review-modal-cancel{background:#fff;color:#4b3429}
+.review-modal-actions button:disabled{opacity:.6;cursor:wait}
+@media(max-width:420px){.review-modal{width:calc(100vw - 24px);border-radius:13px}.review-modal-actions{display:grid;grid-template-columns:1fr 1fr}.review-modal-actions button{padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){.review-modal::backdrop{backdrop-filter:none}}
