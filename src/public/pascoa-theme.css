@@ -1,66 +1,408 @@
-/* Páscoa Pastel Picnic — estilos visuais exclusivos desta temporada. */
+/* Páscoa editorial — paleta chocolateira, isolada do restante dos temas. */
 :root[data-season="pascoa"]{
- --season-bg:#BFE7FF;--season-surface:#C9F2D5;--season-primary:#F9B4C7;
- --season-text:#8D7B8A;--season-accent:#FFF6C7;--season-ink:#4A3B47;
- --season-on-primary:#4A3B47;--season-secondary:#8D7B8A;--season-soft:#C9F2D5;
- --season-border:#8D7B8A;--season-badge-bg:#FFF6C7;--season-badge-text:#4A3B47;
- --season-detail:#4A3B47;--season-ornament:#8D7B8A;--season-accent-soft:#FFF6C7;
+  --season-bg:#FAF6F0;
+  --season-surface:#FFFFFF;
+  --season-surface-soft:#F2EAE1;
+  --season-primary:#5C3A21;
+  --season-primary-hover:#462B18;
+  --season-text:#2E1E17;
+  --season-text-muted:#655046;
+  --season-gold:#B88A44;
+  --season-accent:#6E8068;
+  --season-on-primary:#FFFCF7;
+  --season-border:#E6DDD2;
+  --season-shadow:0 5px 18px rgba(46,30,23,.055);
+  --season-shadow-hover:0 9px 24px rgba(46,30,23,.09);
+  --season-ink:var(--season-text);
+  --season-secondary:var(--season-text-muted);
+  --season-soft:var(--season-surface-soft);
+  --season-detail:var(--season-gold);
+  --season-ornament:var(--season-accent);
+  --season-badge-bg:#F0F3ED;
+  --season-badge-text:var(--season-text);
+  --season-accent-soft:#F0F3ED;
 }
-html[data-season="pascoa"]{background:var(--season-bg);color:var(--season-ink);color-scheme:light}
-html[data-season="pascoa"] body{background:var(--season-bg)!important;color:var(--season-ink)!important}
-html[data-season="pascoa"] :where(h1,h2,h3,h4,p,li,label,small,strong){text-decoration-color:var(--season-secondary)}
-html[data-season="pascoa"] :where(h1,h2,h3,h4,.section-label,.eyebrow,.hero-label,.hero-kicker,.product-category,.price){color:var(--season-ink)!important}
-html[data-season="pascoa"] :where(p,.description,.results-count,.sidebar-hint){color:var(--season-ink)!important}
-/* Navbar */
-html[data-season="pascoa"] :where(.site-header,#site-header){background:var(--season-surface)!important;color:var(--season-ink)!important;border-top:2px solid var(--season-accent)!important;border-bottom:1px solid rgba(74,59,71,.22)!important;box-shadow:0 5px 18px rgba(74,59,71,.08)}
-html[data-season="pascoa"] :where(.site-header,#site-header) :where(a,button,.brand-name,.header-nav){color:var(--season-ink)!important}
-html[data-season="pascoa"] :where(.header-nav a:hover,.header-nav a:focus-visible,#main-navigation a:hover,#main-navigation a:focus-visible){background:var(--season-accent)!important;color:var(--season-ink)!important}
-html[data-season="pascoa"] :where(.bag-button,.menu-button,.menu-toggle){border:1px solid var(--season-ink)!important;background:var(--season-primary)!important;color:var(--season-ink)!important}
-html[data-season="pascoa"] .bag-count{background:var(--season-ink)!important;color:#fff!important}
-html[data-season="pascoa"] :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--season-ink)!important;outline-offset:3px;box-shadow:0 0 0 3px rgba(255,246,199,.92)!important}
-/* Hero da página inicial: fotografia preservada sob overlay azul claro de alto contraste. */
-html[data-season="pascoa"] #hero{background-color:var(--season-bg)!important}
-html[data-season="pascoa"] #hero::before{background:linear-gradient(90deg,rgba(191,231,255,.97) 0%,rgba(191,231,255,.93) 48%,rgba(191,231,255,.78) 76%,rgba(191,231,255,.48) 100%)!important}
-html[data-season="pascoa"] :where(.hero-content h1,.hero-content h1 span,.hero-content h2,.hero-content p){color:var(--season-ink)!important}
-html[data-season="pascoa"] .hero-label{background:var(--season-accent)!important;color:var(--season-ink)!important;border:1px solid rgba(74,59,71,.35)}
-html[data-season="pascoa"] .hero-content .linha{background:var(--season-secondary)!important}
-html[data-season="pascoa"] :where(.hero-buttons .btn-primary,.hero-buttons .btn-primary:hover,.hero-buttons .btn-secondary:hover){background:var(--season-primary)!important;border:1px solid var(--season-ink)!important;color:var(--season-ink)!important}
-html[data-season="pascoa"] .hero-buttons .btn-secondary{background:var(--season-surface)!important;border:1px solid var(--season-ink)!important;color:var(--season-ink)!important}
-/* Hero do cardápio. O gradiente mantém a imagem legível caso seja adicionada como fundo. */
-html[data-season="pascoa"] .editorial-hero{background-color:var(--season-bg)!important;background-image:linear-gradient(90deg,rgba(191,231,255,.97),rgba(191,231,255,.91) 58%,rgba(191,231,255,.76))!important;color:var(--season-ink)!important}
-html[data-season="pascoa"] .editorial-hero :where(h1,h1 em,h1 em .occasion-highlight,p,.hero-kicker,.hero-note){color:var(--season-ink)!important;text-shadow:none!important}
-html[data-season="pascoa"] .brand-badge{background:var(--season-accent)!important;border:1px solid rgba(74,59,71,.45)!important;color:var(--season-ink)!important}
-html[data-season="pascoa"] :where(.brand-badge::before,.editorial-hero .hero-note::before,.seasonal-banner::before){
- content:""!important;display:inline-block;width:15px;height:19px;flex:0 0 15px;margin-right:5px;
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26' fill='none' stroke='%234A3B47' stroke-width='1.35'%3E%3Cpath d='M10 1.8C6.4 1.8 2.7 8.5 2.7 15.2c0 5.3 2.9 8.7 7.3 8.7s7.3-3.4 7.3-8.7C17.3 8.5 13.6 1.8 10 1.8Z'/%3E%3Cpath d='M5.5 10.5c2.8 1.2 6.2 1.2 9 0M4.3 16.2c3.7 1.4 7.7 1.4 11.4 0' stroke='%238D7B8A'/%3E%3C/svg%3E") center/contain no-repeat;
+html[data-season="pascoa"]{
+  color-scheme:light;
+  color:var(--season-text);
+  background:var(--season-bg);
 }
-html[data-season="pascoa"] .seasonal-banner{background:var(--season-surface)!important;color:var(--season-ink)!important;border-color:rgba(74,59,71,.2)!important}
-/* Áreas de catálogo e superfícies. */
-html[data-season="pascoa"] :where(.catalog-section,#categorias,#destaque,#encomenda,.page-wrap,.catalog-main){background:var(--season-bg);color:var(--season-ink)}
-html[data-season="pascoa"] :where(.catalog-heading,.catalog-record,.gallery-cell,.delivery-card,.testimonial,.contact-card,.sidebar,.card,.product-option-dialog,.cart-drawer,.storefront-dialog,.checkout-modal,.checkout-card){background:var(--season-surface)!important;color:var(--season-ink)!important;border-color:rgba(74,59,71,.24)!important}
-html[data-season="pascoa"] :where(.card h3,.sidebar-heading h3,.drawer-head h2,.cart-empty strong,.storefront-dialog h2,.product-option-dialog h2){color:var(--season-ink)!important}
-html[data-season="pascoa"] :where(.description,.sidebar-hint,.price small,.cart-item-price,.cart-note,.marketplace-label,.benefit small){color:#5E4B5B!important}
-html[data-season="pascoa"] .card{box-shadow:0 5px 16px rgba(74,59,71,.06);transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease}
-html[data-season="pascoa"] .card:hover{border-color:var(--season-secondary)!important;background:var(--season-accent)!important;box-shadow:0 9px 22px rgba(74,59,71,.1)}
-html[data-season="pascoa"] :where(.category:hover,.category.active,.filter-open:hover,.sort-select:hover){background:var(--season-accent)!important;color:var(--season-ink)!important}
-html[data-season="pascoa"] .category.active{border:1px solid var(--season-ink);box-shadow:inset 3px 0 var(--season-ink)}
-html[data-season="pascoa"] :where(.sort-select,.filter-open,.search-mobile,.header-search,.price-field input){border-color:rgba(74,59,71,.42)!important;background:var(--season-surface)!important;color:var(--season-ink)!important}
-html[data-season="pascoa"] :where(.sort-select:focus,.filter-open:focus,.search-mobile:focus,.header-search:focus,.price-field input:focus){border-color:var(--season-ink)!important;box-shadow:0 0 0 3px rgba(255,246,199,.95)!important}
+html[data-season="pascoa"] body{
+  background:var(--season-bg)!important;
+  color:var(--season-text)!important;
+}
+html[data-season="pascoa"] :where(h1,h2,h3,h4,strong,b){
+  color:var(--season-text);
+  text-decoration-color:var(--season-gold);
+}
+html[data-season="pascoa"] :where(p,li,label,small,.description,.results-count,.sidebar-hint,.marketplace-label){
+  color:var(--season-text-muted);
+}
+html[data-season="pascoa"] :where(a,button,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid var(--season-primary)!important;
+  outline-offset:3px!important;
+  box-shadow:0 0 0 3px rgba(184,138,68,.22)!important;
+}
+/* Cabeçalho e navegação */
+html[data-season="pascoa"] :where(.site-header,#site-header){
+  background:var(--season-surface)!important;
+  color:var(--season-text)!important;
+  border-top:2px solid var(--season-gold)!important;
+  border-bottom:1px solid var(--season-border)!important;
+  box-shadow:0 4px 16px rgba(46,30,23,.045)!important;
+}
+html[data-season="pascoa"] :where(.site-header,#site-header) :where(a,button,.brand-name,.header-nav){
+  color:var(--season-text)!important;
+}
+html[data-season="pascoa"] :where(.header-nav a:hover,.header-nav a:focus-visible,#main-navigation a:hover,#main-navigation a:focus-visible){
+  color:var(--season-primary)!important;
+  background:var(--season-surface-soft)!important;
+}
+html[data-season="pascoa"] :where(.bag-button,.menu-button,.menu-toggle){
+  border:1px solid var(--season-border)!important;
+  background:var(--season-surface)!important;
+  color:var(--season-primary)!important;
+}
+html[data-season="pascoa"] .bag-count{
+  background:var(--season-primary)!important;
+  color:var(--season-on-primary)!important;
+}
+/* Hero da página inicial: fotografia preservada e texto com contraste. */
+html[data-season="pascoa"] #hero{
+  background-color:var(--season-text)!important;
+  background-image:url("../../assets/hero.png")!important;
+  background-position:center!important;
+  background-size:cover!important;
+}
+html[data-season="pascoa"] #hero::before{
+  background:linear-gradient(90deg,rgba(46,30,23,.88) 0%,rgba(46,30,23,.76) 42%,rgba(46,30,23,.28) 76%,rgba(46,30,23,.08) 100%)!important;
+}
+html[data-season="pascoa"] :where(.hero-content h1,.hero-content h1 span,.hero-content h2,.hero-content p){
+  color:#FFFCF7!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.32);
+}
+html[data-season="pascoa"] .hero-content h1 span{
+  color:#DFC07A!important;
+}
+html[data-season="pascoa"] .hero-content .linha{
+  border-color:var(--season-gold)!important;
+  background:var(--season-gold)!important;
+}
+html[data-season="pascoa"] .hero-label{
+  background:rgba(46,30,23,.88)!important;
+  color:#FFFCF7!important;
+  border:1px solid var(--season-gold)!important;
+}
+html[data-season="pascoa"] .hero-buttons .btn-primary{
+  background:var(--season-primary)!important;
+  border:1px solid var(--season-gold)!important;
+  color:var(--season-on-primary)!important;
+}
+html[data-season="pascoa"] .hero-buttons .btn-primary:hover{
+  background:var(--season-primary-hover)!important;
+}
+html[data-season="pascoa"] .hero-buttons .btn-secondary{
+  background:rgba(255,252,247,.96)!important;
+  border:1px solid var(--season-border)!important;
+  color:var(--season-primary)!important;
+}
+html[data-season="pascoa"] .hero-buttons .btn-secondary:hover{
+  border-color:var(--season-gold)!important;
+  background:var(--season-surface-soft)!important;
+}
+/* Hero do cardápio: foto de chocolate visível à direita, leitura protegida à esquerda. */
+html[data-season="pascoa"] .editorial-hero{
+  background-color:var(--season-text)!important;
+  background-image:
+    linear-gradient(90deg,rgba(46,30,23,.72) 0%,rgba(46,30,23,.64) 40%,rgba(46,30,23,.34) 72%,rgba(46,30,23,.08) 100%),
+    url("/assets/hero.png")!important;
+  background-repeat:no-repeat!important;
+  background-position:center right!important;
+  background-size:cover!important;
+  color:#FFFCF7!important;
+}
+html[data-season="pascoa"] .editorial-hero .hero-copy{
+  position:relative;
+  z-index:2;
+  max-width:650px;
+}
+html[data-season="pascoa"] .editorial-hero :where(h1,h1 em,h1 em .occasion-highlight,p,.hero-kicker,.hero-note){
+  color:#FFFCF7!important;
+  text-shadow:0 1px 4px rgba(0,0,0,.48)!important;
+}
+html[data-season="pascoa"] .editorial-hero h1 em,
+html[data-season="pascoa"] .editorial-hero h1 em .occasion-highlight{
+  color:#DFC07A!important;
+}
+html[data-season="pascoa"] .editorial-hero .hero-kicker{
+  font-weight:700;
+}
+html[data-season="pascoa"] .editorial-hero .brand-badge{
+  border:1px solid var(--season-gold)!important;
+  background:rgba(46,30,23,.88)!important;
+  color:#FFFCF7!important;
+}
+html[data-season="pascoa"] .editorial-hero .brand-badge::before,
+html[data-season="pascoa"] .brand-badge::before{
+  content:""!important;
+  display:inline-block!important;
+  width:14px!important;
+  height:14px!important;
+  flex:0 0 14px!important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B88A44' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 2.5 2.5 6.2 6.5 2.8-6.5 2.6-2.5 6.4-2.6-6.4L3 11.5l6.4-2.8L12 2.5Z'/%3E%3C/svg%3E") center/contain no-repeat!important;
+}
+html[data-season="pascoa"] .editorial-hero .hero-note{
+  color:#DFC07A!important;
+}
+/* Ornamentação sazonal leve: SVG em traço, sem caracteres decorativos ou emojis. */
+html[data-season="pascoa"] :where(.editorial-hero .hero-note::before,.seasonal-banner::before){
+  content:""!important;
+  display:inline-block;
+  width:14px;
+  height:18px;
+  margin-right:6px;
+  vertical-align:middle;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26' fill='none' stroke='%23B88A44' stroke-width='1.25' stroke-linecap='round'%3E%3Cpath d='M10 1.8C6.4 1.8 2.7 8.5 2.7 15.2c0 5.3 2.9 8.7 7.3 8.7s7.3-3.4 7.3-8.7C17.3 8.5 13.6 1.8 10 1.8Z'/%3E%3Cpath d='M10 4.5c-1.8 4.2-1.8 11.5 0 16.5M6 11c1.1 1 2.4 1.5 4 1.6m4-5.2c-1.1 1.2-2.4 1.8-4 1.9' stroke='%236E8068'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+html[data-season="pascoa"] .seasonal-banner{
+  background:var(--season-surface)!important;
+  color:var(--season-text)!important;
+  border-color:var(--season-border)!important;
+}
+/* Superfícies, cards, catálogo e campos. */
+html[data-season="pascoa"] :where(.catalog-section,#categorias,#destaque,#encomenda,.page-wrap,.catalog-main){
+  background-color:var(--season-bg);
+  color:var(--season-text);
+}
+html[data-season="pascoa"] :where(.catalog-heading,.catalog-record,.gallery-cell,.delivery-card,.testimonial,.contact-card,.sidebar,.card,.product-option-dialog,.cart-drawer,.storefront-dialog,.checkout-modal,.checkout-card){
+  background-color:var(--season-surface)!important;
+  color:var(--season-text)!important;
+  border-color:var(--season-border)!important;
+  box-shadow:var(--season-shadow)!important;
+}
+html[data-season="pascoa"] :where(.card h3,.sidebar-heading h3,.drawer-head h2,.cart-empty strong,.storefront-dialog h2,.product-option-dialog h2){
+  color:var(--season-text)!important;
+}
+html[data-season="pascoa"] :where(.description,.sidebar-hint,.price small,.cart-item-price,.cart-note,.marketplace-label,.benefit small){
+  color:var(--season-text-muted)!important;
+}
+html[data-season="pascoa"] .card{
+  border:1px solid var(--season-border)!important;
+  transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease;
+}
+html[data-season="pascoa"] .card:hover{
+  border-color:var(--season-gold)!important;
+  background:var(--season-surface)!important;
+  box-shadow:var(--season-shadow-hover)!important;
+}
+html[data-season="pascoa"] :where(.category:hover,.category.active,.filter-open:hover,.sort-select:hover){
+  background:var(--season-surface-soft)!important;
+  color:var(--season-text)!important;
+}
+html[data-season="pascoa"] .category.active{
+  border:1px solid var(--season-gold)!important;
+  box-shadow:inset 3px 0 var(--season-gold);
+}
+html[data-season="pascoa"] :where(.sort-select,.filter-open,.search-mobile,.header-search,.price-field input){
+  border:1px solid var(--season-border)!important;
+  background:var(--season-surface)!important;
+  color:var(--season-text)!important;
+}
+html[data-season="pascoa"] :where(.sort-select:focus,.filter-open:focus,.search-mobile:focus,.header-search:focus,.price-field input:focus){
+  border-color:var(--season-primary)!important;
+  box-shadow:0 0 0 3px rgba(92,58,33,.14)!important;
+}
 html[data-season="pascoa"] :where(.filter-open,.sort-select){border-radius:10px}
-html[data-season="pascoa"] :where(.product-badge,.seasonal-badge,.record-mark,.hero-label){background:var(--season-accent)!important;color:var(--season-ink)!important;border-color:rgba(74,59,71,.35)!important}
-html[data-season="pascoa"] :where(.add-button,.checkout-button,.storefront-primary,.product-option-confirm,.btn-primary,.whatsapp-float){background:var(--season-primary)!important;border:1px solid var(--season-ink)!important;color:var(--season-ink)!important}
-html[data-season="pascoa"] :where(.add-button:hover,.checkout-button:hover,.storefront-primary:hover,.product-option-confirm:hover,.btn-primary:hover,.whatsapp-float:hover){background:var(--season-accent)!important;color:var(--season-ink)!important;border-color:var(--season-ink)!important}
-html[data-season="pascoa"] :where(.favorite-button,.drawer-close,.sidebar-close,.storefront-close){background:var(--season-surface)!important;color:var(--season-ink)!important;border-color:rgba(74,59,71,.4)!important}
-html[data-season="pascoa"] :where(.benefits,.benefit){background:var(--season-surface)!important;color:var(--season-ink)!important;border-color:rgba(74,59,71,.2)!important}
-html[data-season="pascoa"] .benefit-icon{border-color:var(--season-secondary)!important;color:var(--season-ink)!important}
-html[data-season="pascoa"] .benefit-icon svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
-/* Rodapé: conserva flex, espaçamentos, cookies e safe-area já existentes. */
-html[data-season="pascoa"] :where(.site-footer,.footer){background:var(--season-ink)!important;color:#fff!important;border-top:2px solid var(--season-secondary)}
-html[data-season="pascoa"] :where(.site-footer a,.site-footer p,.site-footer span,.footer a,.footer p,.footer-bottom,.footer-legal a,.footer-legal button){color:#fff!important}
-html[data-season="pascoa"] :where(.footer-brand strong,.footer-brand span){color:var(--season-accent)!important}
-html[data-season="pascoa"] .whatsapp-float{background:var(--season-primary)!important;color:var(--season-ink)!important;border:1px solid var(--season-ink)!important;box-shadow:0 8px 22px rgba(74,59,71,.22)}
-@media(max-width:650px){
- html[data-season="pascoa"] #hero::before{background:linear-gradient(180deg,rgba(191,231,255,.96),rgba(191,231,255,.9) 68%,rgba(191,231,255,.82))!important}
- html[data-season="pascoa"] .editorial-hero{background-image:linear-gradient(115deg,rgba(191,231,255,.97),rgba(191,231,255,.84))!important}
+html[data-season="pascoa"] :where(.product-badge,.seasonal-badge,.record-mark,.hero-label){
+  background:var(--season-badge-bg)!important;
+  color:var(--season-badge-text)!important;
+  border:1px solid rgba(110,128,104,.48)!important;
 }
-@media(prefers-reduced-motion:reduce){html[data-season="pascoa"] .card{transition:none!important}}
+html[data-season="pascoa"] :where(.add-button,.checkout-button,.storefront-primary,.product-option-confirm,.btn-primary,.whatsapp-float){
+  background:var(--season-primary)!important;
+  border:1px solid var(--season-primary)!important;
+  color:var(--season-on-primary)!important;
+}
+html[data-season="pascoa"] :where(.add-button:hover,.checkout-button:hover,.storefront-primary:hover,.product-option-confirm:hover,.btn-primary:hover,.whatsapp-float:hover){
+  background:var(--season-primary-hover)!important;
+  border-color:var(--season-gold)!important;
+  color:var(--season-on-primary)!important;
+}
+html[data-season="pascoa"] :where(.favorite-button,.drawer-close,.sidebar-close,.storefront-close){
+  background:var(--season-surface)!important;
+  color:var(--season-primary)!important;
+  border-color:var(--season-border)!important;
+}
+html[data-season="pascoa"] :where(.benefits,.benefit){
+  background:var(--season-surface)!important;
+  color:var(--season-text)!important;
+  border-color:var(--season-border)!important;
+}
+html[data-season="pascoa"] .benefit-icon{
+  border-color:var(--season-accent)!important;
+  color:var(--season-accent)!important;
+}
+html[data-season="pascoa"] .benefit-icon svg{
+  width:19px;
+  height:19px;
+  display:block;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.45;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+/* Slide Delícias no copo: reforço da camada escura e da tipografia clara. */
+html[data-season="pascoa"] .gallery-cell::after{
+  background:linear-gradient(to top,rgba(46,30,23,.9) 0%,rgba(46,30,23,.58) 48%,rgba(46,30,23,.08) 100%)!important;
+}
+html[data-season="pascoa"] .gallery-info,
+html[data-season="pascoa"] .gallery-info :where(span,h3,p){
+  color:#FFFCF7!important;
+  text-shadow:0 1px 4px rgba(0,0,0,.62);
+}
+html[data-season="pascoa"] .gallery-info span{
+  color:#DFC07A!important;
+}
+/* Contato: seção clara e três cartões alinhados em desktop e tablet. */
+html[data-season="pascoa"] #contato{
+  background-color:var(--season-bg)!important;
+  background-image:linear-gradient(rgba(250,246,240,.94),rgba(250,246,240,.94)),url("../../assets/contato.jpg")!important;
+}
+html[data-season="pascoa"] #contato > :where(h1,h2){
+  color:var(--season-text)!important;
+}
+html[data-season="pascoa"] #contato > h2{
+  color:var(--season-text-muted)!important;
+}
+html[data-season="pascoa"] #contato > #container{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch;
+  gap:clamp(12px,2vw,22px);
+  width:100%;
+  max-width:1040px;
+}
+html[data-season="pascoa"] #contato .contact-card{
+  min-width:0;
+  min-height:220px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  border:1px solid var(--season-border)!important;
+  background:var(--season-surface)!important;
+  box-shadow:var(--season-shadow)!important;
+}
+html[data-season="pascoa"] #contato .contact-card h2{
+  color:var(--season-text)!important;
+}
+html[data-season="pascoa"] #contato .contact-card p{
+  color:var(--season-text-muted)!important;
+  overflow-wrap:anywhere;
+}
+html[data-season="pascoa"] #contato .contact-card > a{
+  margin-top:auto;
+  border-bottom:1px solid var(--season-gold)!important;
+  color:var(--season-primary)!important;
+}
+html[data-season="pascoa"] #contato .contact-card > a:hover{
+  color:var(--season-primary-hover)!important;
+}
+html[data-season="pascoa"] .contact-icon{
+  background:var(--season-surface-soft)!important;
+  color:var(--season-accent)!important;
+  border:1px solid var(--season-border);
+}
+html[data-season="pascoa"] .contact-icon--whatsapp,
+html[data-season="pascoa"] .contact-icon--instagram,
+html[data-season="pascoa"] .contact-icon--tiktok{
+  color:var(--season-accent)!important;
+}
+/* Rodapé: links legais em linha e área inferior livre para o botão flutuante. */
+html[data-season="pascoa"] :where(.site-footer,.footer){
+  background:var(--season-text)!important;
+  color:#FFFCF7!important;
+  border-top:2px solid var(--season-gold)!important;
+}
+html[data-season="pascoa"] :where(.site-footer a,.site-footer p,.site-footer span,.footer a,.footer p,.footer-bottom,.footer-legal a,.footer-legal button){
+  color:#FFFCF7!important;
+}
+html[data-season="pascoa"] :where(.footer-brand strong,.footer-brand span){
+  color:#DFC07A!important;
+}
+html[data-season="pascoa"] .footer-legal{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:clamp(7px,1.2vw,16px)!important;
+  width:100%;
+  max-width:100%;
+  white-space:nowrap;
+  font-size:clamp(9px,1.05vw,12px)!important;
+}
+html[data-season="pascoa"] .footer-legal > :where(a,button){
+  display:inline-flex!important;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  min-height:32px;
+  margin:0!important;
+  padding:3px 0!important;
+  border:0!important;
+  background:transparent!important;
+  color:#FFFCF7!important;
+  font:inherit;
+  line-height:1.35;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  cursor:pointer;
+}
+html[data-season="pascoa"] .footer-legal > :where(a,button):hover{
+  color:#DFC07A!important;
+}
+html[data-season="pascoa"] .site-footer{
+  padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+}
+html[data-season="pascoa"] .whatsapp-float{
+  background:var(--season-primary)!important;
+  color:var(--season-on-primary)!important;
+  border:1px solid var(--season-gold)!important;
+  box-shadow:0 7px 20px rgba(46,30,23,.22)!important;
+}
+@media(max-width:900px) and (min-width:651px){
+  html[data-season="pascoa"] #contato > #container{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:12px;
+  }
+  html[data-season="pascoa"] #contato .contact-card{
+    padding:22px 14px;
+  }
+}
+@media(max-width:650px){
+  html[data-season="pascoa"] #hero::before{
+    background:linear-gradient(180deg,rgba(46,30,23,.88) 0%,rgba(46,30,23,.78) 58%,rgba(46,30,23,.54) 100%)!important;
+  }
+  html[data-season="pascoa"] .editorial-hero{
+    background-image:
+      linear-gradient(110deg,rgba(46,30,23,.82) 0%,rgba(46,30,23,.68) 58%,rgba(46,30,23,.3) 100%),
+      url("/assets/hero.png")!important;
+    background-position:58% center!important;
+  }
+  html[data-season="pascoa"] #contato > #container{
+    grid-template-columns:1fr!important;
+    max-width:460px;
+  }
+  html[data-season="pascoa"] .footer-legal{
+    flex-wrap:wrap!important;
+    white-space:normal;
+    column-gap:14px!important;
+    row-gap:4px!important;
+    font-size:11px!important;
+  }
+  html[data-season="pascoa"] .site-footer{
+    padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-season="pascoa"] .card{transition:none!important}
+}
