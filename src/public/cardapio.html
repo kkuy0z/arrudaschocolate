@@ -620,7 +620,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       const state=toastStates.get(node);if(!state||state.closed)return;
       state.closed=true;clearTimeout(state.timer);
       node.classList.remove("show");node.classList.add("is-leaving");
-      setTimeout(()=>{node.remove();toastStates.delete(node);},180);
+      setTimeout(()=>{node.classList.remove("is-leaving");if(node.id==="toast")node.textContent="";else node.remove();toastStates.delete(node);},180);
     }
     function scheduleToastClose(node){
       const state=toastStates.get(node);if(!state||state.paused||state.closed)return;
