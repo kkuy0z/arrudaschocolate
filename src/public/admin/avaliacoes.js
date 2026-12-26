@@ -43,7 +43,7 @@
     } catch (error) { message(error.message); }
   });
   const dateInput = (value) => { if (!value) return ""; const d = new Date(String(value).replace(" ", "T") + "Z"); if (Number.isNaN(d.getTime())) return ""; const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return local.toISOString().slice(0, 16); };
-  const sqlDate = (value) => value ? value.replace("T", " ") + ":00" : "";
+  const sqlDate = (value) => value ? new Date(value).toISOString().slice(0, 19).replace("T", " ") : "";
   const clearForm = () => { $("offer-form").reset(); $("offer-id").value = ""; $("offer-priority").value = "0"; $("offer-active").value = "true"; $("offer-form-title").textContent = "Cadastrar oferta ou cupom"; };
   const payload = () => ({ title: $("offer-title").value.trim(), description: $("offer-description").value.trim(), coupon_code: $("offer-coupon").value.trim(), discount_rule: $("offer-rule").value.trim(), priority: Number($("offer-priority").value), starts_at: sqlDate($("offer-start").value), ends_at: sqlDate($("offer-end").value), active: $("offer-active").value === "true" });
   let offers = [];
