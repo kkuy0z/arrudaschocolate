@@ -1693,3 +1693,39 @@ body > #hero > #seasonal-fall{
     var(--kids-seamless-toys)!important;
   background-size:auto,180px 150px!important;
 }
+
+
+/* DIA DAS CRIANÇAS — patterns alternados, sem sobreposição e com baixa opacidade. */
+:root[data-season="dia_das_criancas"] #hero{
+  background-image:url("/assets/hero.png")!important;
+  background-size:cover!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+}
+/* Seções com pattern: apenas uma camada SVG, suavizada a 6%. */
+:root[data-season="dia_das_criancas"] .catalog-section,
+:root[data-season="dia_das_criancas"] #encomenda,
+:root[data-season="dia_das_criancas"] .delivery-section,
+:root[data-season="dia_das_criancas"] .catalog-main,
+:root[data-season="dia_das_criancas"] .benefits{
+  background-color:#FFFEF8!important;
+  background-image:
+    linear-gradient(rgba(255,254,248,.94),rgba(255,254,248,.94)),
+    var(--kids-seamless-toys)!important;
+  background-repeat:repeat!important;
+  background-size:auto,180px 150px!important;
+}
+/* Seções intermediárias sem pattern para criar respiro visual. */
+:root[data-season="dia_das_criancas"] .destaques-section,
+:root[data-season="dia_das_criancas"] #contato,
+:root[data-season="dia_das_criancas"] #products{
+  background-color:#FFFFFF!important;
+  background-image:none!important;
+}
+/* Hero usa exclusivamente a fotografia original; sem ilustração/pattern adicional. */
+:root[data-season="dia_das_criancas"] #hero::before,
+:root[data-season="dia_das_criancas"] #hero::after,
+:root[data-season="dia_das_criancas"] .editorial-hero::before,
+:root[data-season="dia_das_criancas"] .editorial-hero::after{
+  background-image:none!important;
+}
