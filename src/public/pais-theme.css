@@ -205,3 +205,10 @@ html[data-season="dia_dos_pais"] :is(.site-footer,.footer){
 html[data-season="dia_dos_pais"] :is(.section-divider,.love-divider){
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 22'%3E%3Cpath d='M2 11h65m56 0h65M95 2l4 7 8 1-6 5 2 7-8-4-8 4 2-7-6-5 8-1Z' fill='none' stroke='%23C79A2B' stroke-width='1.3'/%3E%3C/svg%3E")!important;
 }
+
+
+/* O tile do catálogo permanece na mesma origem do pattern das demais seções. */
+html[data-season="dia_dos_pais"] .page-wrap{
+  background-position:0 0,0 0!important;
+  background-attachment:scroll,fixed!important;
+}
