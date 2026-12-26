@@ -21,10 +21,7 @@
   --season-primary:#1F4A38;--season-secondary:#8E2B2F;--season-soft:#F4EFE6;--season-border:#C7A35B;--season-on-primary:#FFFDF9;
   --season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#E9E2D5;--season-badge-text:#26392F;--season-detail:var(--season-secondary);--season-ornament:#C7A35B;--season-ink:#26392F
 }
-:root[data-season="dia_dos_namorados"]{
-  --season-primary:#6E2336;--season-secondary:#C97A82;--season-soft:#FDF4F5;--season-border:#E2B6BC;--season-on-primary:#FFFDFB;
-  --season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#F6E4E7;--season-badge-text:#542333;--season-detail:var(--season-secondary);--season-ornament:var(--season-secondary);--season-ink:#542333
-}
+:root[data-season="dia_dos_namorados"]{--season-primary:#9F2338;--season-secondary:#C5A15B;--season-soft:#FAE9EC;--season-border:#E7C5CA;--season-on-primary:#FFFDFB;--season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#F7E4E7;--season-badge-text:#681B2D;--season-detail:#C5A15B;--season-ornament:#C5A15B;--season-ink:#4A202B}
 :root[data-season="dia_das_maes"]{
   --season-primary:#9E5A63;--season-secondary:#B67B56;--season-soft:#FAF3F0;--season-border:#D8B8A8;--season-on-primary:#FFFDFB;
   --season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#F1E4DE;--season-badge-text:#603B3C;--season-detail:var(--season-secondary);--season-ornament:var(--season-secondary);--season-ink:#603B3C
