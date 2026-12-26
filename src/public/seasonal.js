@@ -136,11 +136,20 @@ function syncSeasonalFall(season){
   layer.dataset.built=season;
 }
 
+let activeSeasonTransition=null;
+function clearSeasonTransition(){
+  delete root.dataset.seasonTransition;
+  root.style.removeProperty('--season-origin-x');
+  root.style.removeProperty('--season-origin-y');
+}
 function transitionSeason(value,point=null){
   const season=validSeasons.has(value)?value:'padrao';
   if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||root.dataset.season===season){applySeason(season);return;}
   const hasPoint=point&&Number.isFinite(point.x)&&Number.isFinite(point.y);
-  if(typeof document.startViewTransition!=='function'){applySeason(season);return;}
+  if(typeof document.startViewTransition!=='function'||document.visibilityState!=='visible'||activeSeasonTransition){
+    applySeason(season);
+    return;
+  }
   root.dataset.seasonTransition=hasPoint?'radial':'fade';
   if(hasPoint){
     root.style.setProperty('--season-origin-x',Math.max(0,point.x)+'px');
@@ -150,14 +159,30 @@ function transitionSeason(value,point=null){
     root.style.removeProperty('--season-origin-y');
   }
   let transition;
-  try{transition=document.startViewTransition(()=>applySeason(season));}
-  catch(_error){applySeason(season);delete root.dataset.seasonTransition;return;}
-  Promise.resolve(transition.finished).catch(()=>{}).finally(()=>{
-    delete root.dataset.seasonTransition;
-    root.style.removeProperty('--season-origin-x');
-    root.style.removeProperty('--season-origin-y');
+  try{
+    transition=document.startViewTransition(()=>applySeason(season));
+    activeSeasonTransition=transition;
+  }catch(_error){
+    applySeason(season);
+    clearSeasonTransition();
+    activeSeasonTransition=null;
+    return;
+  }
+  // Both promises are observed: navigation/OAuth can abort a transition when the
+  // document becomes hidden, and that abort must never become an unhandled rejection.
+  Promise.resolve(transition.updateCallbackDone).catch(()=>{});
+  Promise.resolve(transition.finished).catch(()=>{}).then(()=>{
+    if(activeSeasonTransition===transition)activeSeasonTransition=null;
+    clearSeasonTransition();
   });
 }
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'&&activeSeasonTransition){
+    Promise.resolve(activeSeasonTransition.finished).catch(()=>{}).then(()=>{
+      if(activeSeasonTransition){activeSeasonTransition=null;clearSeasonTransition();}
+    });
+  }
+});
 function scheduleSeason(value){
   const apply=()=>applySeason(value);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});
