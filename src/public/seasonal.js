@@ -8,9 +8,9 @@ const titles={
   dia_das_criancas:"Dia das Crianças na Arruda's Chocolates",
   pascoa:"Páscoa na Arruda's Chocolates"
 };
-const defaultTitle="Feito com carinho. Pensado para surpreender.";
 const root=document.documentElement;
 const homeTitle=document.getElementById('home-title');
+const defaultTitle=homeTitle?.dataset.defaultTitle||"Feito com carinho. Pensado para surpreender.";
 function applySeason(value){
   const season=validSeasons.has(value)?value:'padrao';
   root.dataset.season=season;
