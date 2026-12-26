@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),token=()=>localStorage.getItem('arruda_admin_token')||'';
 const message=(text,error=false)=>{$('message').textContent=text;$('message').classList.toggle('error',error)};
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>{if(char==='&')return '&amp;';if(char==='<')return '&lt;';if(char==='>')return '&gt;';if(char==='"')return '&quot;';return '&#39;';});
-async function api(url,options={}){const response=await fetch(url,{...options,cache:'no-store',headers:{Authorization:'Bearer '+token(),...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok){if(response.status===401||response.status===403){location.href='/admin/';}throw new Error(data.erro||'Não foi possível concluir.');}return data;}
+async function api(url,options={}){const authToken=token();const response=await fetch(url,{...options,cache:'no-store',credentials:'same-origin',headers:{...(authToken?{Authorization:'Bearer '+authToken}:{}),...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok){if(response.status===401||response.status===403){location.href='/admin/';}throw new Error(data.erro||'Não foi possível concluir.');}return data;}
 const dt=value=>{if(!value)return '';const raw=String(value),date=new Date(raw.includes('T')?raw:raw.replace(' ','T')+'Z');return Number.isNaN(date.getTime())?'':new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);};
 const sqlDt=value=>value?new Date(value).toISOString().slice(0,19).replace('T',' '):null;
 function clearCoupon(){$('couponForm').reset();$('couponId').value='';$('couponMinimum').value='0';$('couponActive').value='1';$('couponHeading').textContent='Cadastrar cupom';}
@@ -24,7 +24,10 @@ async function loadSeason(){const data=await api('/api/admin/promotions/season')
 $('seasonForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/admin/promotions/season',{method:'PUT',body:JSON.stringify({mode:$('seasonMode').value,forced_season:$('seasonForced').value})});message('Tema sazonal atualizado.');}catch(error){message(error.message,true);}});
 $('windowForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/admin/promotions/season/windows',{method:'POST',body:JSON.stringify({season:$('windowSeason').value,label:$('windowLabel').value,start_date:$('windowStart').value,end_date:$('windowEnd').value,year_override:$('windowYear').value||null})});$('windowForm').reset();await loadSeason();message('Período sazonal adicionado.');}catch(error){message(error.message,true);}});
 $('windowList').addEventListener('click',async e=>{const id=e.target.dataset.disableWindow;if(id&&confirm('Desativar este período?'))try{await api('/api/admin/promotions/season/windows/'+id,{method:'DELETE'});await loadSeason();message('Período desativado.');}catch(error){message(error.message,true);}});
-document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{const tab=button.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',String(x===button)));['coupons','offers','season'].forEach(name=>$(name+'Panel').classList.toggle('hidden',name!==tab));}));
-if(!token()){location.href='/admin/';return;}
+const tabNames=['reviews','offers','coupons','season'];
+function activateTab(tab,updateUrl=false){if(!tabNames.includes(tab))tab='coupons';document.querySelectorAll('.tabs [data-tab]').forEach(button=>button.setAttribute('aria-selected',String(button.dataset.tab===tab)));tabNames.forEach(name=>$(name+'Panel')?.classList.toggle('hidden',name!==tab));if(updateUrl){const url=new URL(location.href);url.searchParams.set('tab',tab);history.replaceState(null,'',url);}}
+document.querySelectorAll('.tabs [data-tab]').forEach(button=>button.addEventListener('click',()=>activateTab(button.dataset.tab,true)));
+activateTab(new URLSearchParams(location.search).get('tab')||'coupons');
+if(!token() && !document.cookie.includes('arruda_admin_session=')){location.href='/admin/login';return;}
 Promise.all([loadCoupons(),loadOffers(),loadSeason(),loadCatalog()]).catch(error=>message(error.message,true));
 })();

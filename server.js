@@ -268,11 +268,19 @@ app.get(["/admin", "/admin/", "/admin/index.html", "/admin/login"], async (req, 
   } catch (error) { next(error); }
 });
 
-app.get(["/admin/pedidos.html", "/admin/pix-confirmacao.html", "/admin/promocoes.html", "/admin/avaliacoes.html"], async (req, res, next) => {
+app.get(["/admin/promocoes.html", "/admin/avaliacoes.html"], async (req, res, next) => {
   setNoStore(res);
   try {
     if (!await readAdminSession(req)) return res.redirect(302, "/admin/login");
-    return res.sendFile(path.join(__dirname, "src", "public", req.path.slice(1)));
+    return res.redirect(302, "/admin/gestao.html?tab=" + (req.path === "/admin/avaliacoes.html" ? "reviews" : "coupons"));
+  } catch (error) { next(error); }
+});
+app.get(["/admin/pedidos.html", "/admin/pix-confirmacao.html", "/admin/gestao.html"], async (req, res, next) => {
+  setNoStore(res);
+  try {
+    if (!await readAdminSession(req)) return res.redirect(302, "/admin/login");
+    const file = req.path === "/admin/gestao.html" ? "admin/gestao.html" : req.path.slice(1);
+    return res.sendFile(path.join(__dirname, "src", "public", file));
   } catch (error) { next(error); }
 });
 
