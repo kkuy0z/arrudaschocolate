@@ -192,3 +192,167 @@ html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-s
 @media(max-width:360px){
   html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-bottom{flex-wrap:wrap!important;justify-content:flex-start!important}
 }
+
+
+/* ESTRUTURA CANÔNICA DO RODAPÉ — todas as temporadas e tema original.
+   As folhas sazonais continuam responsáveis somente pelas cores e grafismos. */
+html body > footer.site-footer{
+  position:relative!important;
+  inset-inline:auto!important;
+  align-self:stretch!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:auto auto auto auto auto!important;
+  align-items:center!important;
+  justify-items:stretch!important;
+  gap:16px clamp(14px,2.4vw,30px)!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin: auto 0 0!important;
+  padding:28px clamp(18px,6vw,88px) calc(34px + env(safe-area-inset-bottom,0px))!important;
+  box-sizing:border-box!important;
+  overflow:visible!important;
+  transform:none!important;
+  border-left:0!important;
+  border-right:0!important;
+  border-bottom:0!important;
+  flex:0 0 auto!important;
+}
+html body > footer.site-footer > *{
+  box-sizing:border-box!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+html body > footer.site-footer .footer-brand{
+  grid-column:1!important;grid-row:1!important;
+  display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:10px!important;width:max-content!important;max-width:100%!important;
+  min-width:0!important;margin:0!important;padding:0!important;
+  white-space:nowrap!important;flex:0 1 auto!important;
+}
+html body > footer.site-footer .footer-brand img{
+  display:block!important;flex:0 0 40px!important;
+  inline-size:40px!important;block-size:40px!important;
+  min-inline-size:40px!important;min-block-size:40px!important;
+  max-inline-size:40px!important;max-block-size:40px!important;
+  aspect-ratio:1/1!important;object-fit:cover!important;border-radius:50%!important;
+}
+html body > footer.site-footer .footer-nav{
+  grid-column:1!important;grid-row:2!important;
+  display:flex!important;flex-flow:row wrap!important;
+  align-items:center!important;justify-content:flex-start!important;
+  gap:8px clamp(12px,1.8vw,24px)!important;
+  width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
+}
+html body > footer.site-footer .footer-social{
+  grid-column:2!important;grid-row:1!important;
+  display:flex!important;flex-flow:row nowrap!important;
+  align-items:center!important;justify-content:flex-end!important;
+  gap:8px!important;width:max-content!important;min-width:0!important;
+  margin:0!important;padding:0!important;
+}
+html body > footer.site-footer .footer-social a{
+  box-sizing:border-box!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 40px!important;inline-size:40px!important;block-size:40px!important;
+  min-inline-size:40px!important;min-block-size:40px!important;
+  max-inline-size:40px!important;max-block-size:40px!important;
+  aspect-ratio:1/1!important;padding:0!important;margin:0!important;
+  border-radius:50%!important;line-height:1!important;text-decoration:none!important;
+}
+html body > footer.site-footer .footer-social a svg{
+  display:block!important;flex:0 0 17px!important;
+  inline-size:17px!important;block-size:17px!important;
+  min-inline-size:17px!important;min-block-size:17px!important;
+  max-inline-size:17px!important;max-block-size:17px!important;
+  aspect-ratio:1/1!important;margin:0!important;overflow:visible!important;
+}
+html body > footer.site-footer .footer-legal{
+  grid-column:1/-1!important;grid-row:3!important;
+  display:flex!important;flex-flow:row nowrap!important;
+  align-items:center!important;justify-content:center!important;
+  gap:clamp(9px,1.6vw,20px)!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+  margin:4px 0 0!important;padding:14px 0 0!important;
+  border:0!important;border-top:1px solid var(--footer-line,var(--season-border,#ffffff55))!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  white-space:nowrap!important;scrollbar-width:thin!important;
+}
+html body > footer.site-footer .footer-legal a,
+html body > footer.site-footer .footer-legal button{
+  display:inline-flex!important;flex:0 0 auto!important;
+  align-items:center!important;justify-content:center!important;
+  max-width:none!important;margin:0!important;padding:3px 0!important;
+  border:0!important;background:transparent!important;
+  white-space:nowrap!important;text-decoration:none!important;cursor:pointer!important;
+}
+html body > footer.site-footer .footer-email{
+  grid-column:1/-1!important;grid-row:4!important;
+  display:block!important;width:100%!important;max-width:none!important;
+  margin:0!important;padding:0 8px!important;box-sizing:border-box!important;
+  text-align:center!important;overflow-wrap:anywhere!important;
+}
+html body > footer.site-footer .footer-email a{
+  display:inline-block!important;max-width:100%!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+  text-align:center!important;text-decoration:underline!important;text-underline-offset:3px!important;
+}
+html body > footer.site-footer .footer-bottom{
+  grid-column:1/-1!important;grid-row:5!important;
+  display:flex!important;flex-flow:row nowrap!important;
+  align-items:center!important;justify-content:space-between!important;
+  gap:12px!important;width:100%!important;min-width:0!important;max-width:none!important;
+  margin:4px 0 0!important;padding:14px 0 0!important;
+  border:0!important;border-top:1px solid var(--footer-line,var(--season-border,#ffffff55))!important;
+}
+html body > footer.site-footer .footer-bottom span{min-width:0!important;max-width:100%!important}
+
+@media(max-width:900px){
+  html body > footer.site-footer{
+    grid-template-columns:minmax(0,1fr) auto!important;
+    grid-template-rows:auto auto auto auto auto!important;
+    gap:14px 12px!important;padding:24px 5% calc(30px + env(safe-area-inset-bottom,0px))!important;
+  }
+  html body > footer.site-footer .footer-brand{grid-column:1!important;grid-row:1!important}
+  html body > footer.site-footer .footer-social{grid-column:2!important;grid-row:1!important}
+  html body > footer.site-footer .footer-nav{
+    grid-column:1/-1!important;grid-row:2!important;
+    justify-content:flex-start!important;gap:8px 18px!important;
+  }
+  html body > footer.site-footer .footer-legal{
+    grid-row:3!important;justify-content:flex-start!important;
+    margin:2px 0 0!important;padding-top:12px!important;
+  }
+  html body > footer.site-footer .footer-email{grid-row:4!important;text-align:center!important}
+  html body > footer.site-footer .footer-bottom{grid-row:5!important}
+}
+@media(max-width:520px){
+  html body > footer.site-footer{padding:22px 16px calc(26px + env(safe-area-inset-bottom,0px))!important;gap:13px 10px!important}
+  html body > footer.site-footer .footer-brand{font-size:15px!important}
+  html body > footer.site-footer .footer-brand img{
+    flex-basis:36px!important;inline-size:36px!important;block-size:36px!important;
+    min-inline-size:36px!important;min-block-size:36px!important;
+    max-inline-size:36px!important;max-block-size:36px!important;
+  }
+  html body > footer.site-footer .footer-social a{
+    flex-basis:36px!important;inline-size:36px!important;block-size:36px!important;
+    min-inline-size:36px!important;min-block-size:36px!important;
+    max-inline-size:36px!important;max-block-size:36px!important;
+  }
+  html body > footer.site-footer .footer-nav{gap:8px 14px!important}
+  html body > footer.site-footer .footer-email{padding-inline:0!important;font-size:11px!important}
+  html body > footer.site-footer .footer-email a{font-size:11px!important}
+  html body > footer.site-footer .footer-bottom{
+    font-size:9px!important;gap:8px!important;align-items:flex-start!important;
+  }
+}
+@media(max-width:360px){
+  html body > footer.site-footer .footer-social{gap:5px!important}
+  html body > footer.site-footer .footer-social a{
+    flex-basis:32px!important;inline-size:32px!important;block-size:32px!important;
+    min-inline-size:32px!important;min-block-size:32px!important;
+    max-inline-size:32px!important;max-block-size:32px!important;
+  }
+  html body > footer.site-footer .footer-bottom{flex-wrap:wrap!important;justify-content:flex-start!important}
+}
