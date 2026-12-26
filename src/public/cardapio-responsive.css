@@ -638,3 +638,23 @@ html[data-season="natal"] .footer-legal > button {
     row-gap:4px;
   }
 }
+
+/* Contraste final do hero natalino: texto e selo legíveis sobre o overlay escuro. */
+html[data-season="natal"] .editorial-hero h1 {
+  color:#FFFCF7 !important;
+  text-shadow:0 2px 5px rgba(0,0,0,.58);
+}
+html[data-season="natal"] .editorial-hero .hero-kicker {
+  color:#FFFCF7 !important;
+  font-weight:700;
+  text-shadow:0 1px 4px rgba(0,0,0,.72);
+}
+html[data-season="natal"] .editorial-hero .brand-badge {
+  color:#FFFCF7 !important;
+  background:rgba(10,29,21,.96) !important;
+  border-color:#DFC07A !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.65);
+}
+html[data-season="natal"] .editorial-hero .brand-badge::before {
+  color:#DFC07A !important;
+}
