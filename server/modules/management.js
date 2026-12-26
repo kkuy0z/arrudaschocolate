@@ -208,7 +208,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
   const ops=req.body?.operacoes;
   if(!Array.isArray(ops)||!ops.length||ops.length>200)return res.status(400).json({erro:'Lista de alterações inválida.'});
   const needsRecalculation=ops.some(op=>{const url=String(op.url||'');return url==='/api/admin/quadro-dados'||url==='/api/admin/insumos'||url.startsWith('/api/admin/insumos/')||url==='/api/admin/receitas'||url.startsWith('/api/admin/receitas/')||url==='/api/admin/importar/insumos'||url==='/api/admin/importar/precofacil'||(/^\/api\/admin\/produtos\/\d+\/(?:composicao|precificacao|custo)$/.test(url))||(/^\/api\/admin\/produtos\/composicao\/\d+$/.test(url))});
-  const c=await pool.getConnection();const results=[];const validarProdutoBatch=b=>{const nome=String(b.nome||'').trim(),preco=Number(b.preco);return !nome||nome.length>160?'Informe um nome válido (até 160 caracteres).':!Number.isFinite(preco)||preco<0?'Informe um preço válido.':null};const validarCategoriaBatch=b=>{const nome=String(b.nome||'').trim();return !nome||nome.length>100?'Informe um nome válido (até 100 caracteres).':null};const batchSlug=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const c=await pool.getConnection();const results=[];const validarProdutoBatch=b=>{const nome=String(b.nome||'').trim(),preco=Number(b.preco);return !nome||nome.length>160?'Informe um nome válido (até 160 caracteres).':!Number.isFinite(preco)||preco<0?'Informe um preço válido.':null};const validarCategoriaBatch=b=>{const nome=String(b.nome||'').trim();return !nome||nome.length>100?'Informe um nome válido (até 100 caracteres).':null};const batchSlug=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   try{
    await c.beginTransaction();
    for(const op of ops){
@@ -348,7 +348,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
    for(const x of productGroups){
     const name=String(x.nome||'').trim(),key=clean(name);
     if(!name||!key||productMap.has(key)){skipped++;continue}
-    const slug=key.replace(/\s+/g,'-')+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const slug=key.replace(/\s+/g,'-')+'-'+Date.now().toString(36)+crypto.randomBytes(3).toString('hex');
     const [r]=await c.execute('INSERT INTO produtos(categoria_id,nome,slug,descricao,preco,imagem,disponivel,destaque,ordem,aceita_encomenda,custo_producao,preco_sugerido,fator_margem_lucro,peso_bruto_gramas,rendimento_precificacao) VALUES(NULL,?,?,NULL,0,NULL,0,0,0,0,0,NULL,?,?,?)',[name,slug,n(x.fator_margem_lucro),n(x.peso_bruto_gramas),Math.max(n(x.rendimento)||1,0.0001)]);
     const id=Number(r.insertId);productMap.set(key,id);newProducts.push({id,...x});createdProducts++;
    }
