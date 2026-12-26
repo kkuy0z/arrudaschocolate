@@ -23,7 +23,7 @@ function applySeason(value){
   const season=validSeasons.has(value)?value:'padrao';
   root.dataset.season=season;
   if(season==='dia_das_maes'&&!document.querySelector('link[data-season-theme="dia_das_maes"]')){
-    const theme=document.createElement('link');theme.rel='stylesheet';theme.href='/maes-theme.css?v=20261226-fathers-blue-yellow-1';theme.dataset.seasonTheme='dia_das_maes';document.head.appendChild(theme);
+    const theme=document.createElement('link');theme.rel='stylesheet';theme.href='/maes-theme.css?v=20261226-mothers-pastel-1';theme.dataset.seasonTheme='dia_das_maes';document.head.appendChild(theme);
   }
   if(season==='dia_dos_pais'&&!document.querySelector('link[data-season-theme="dia_dos_pais"]')){
     const theme=document.createElement('link');theme.rel='stylesheet';theme.href='/pais-theme.css?v=20261226-fathers-blue-yellow-1';theme.dataset.seasonTheme='dia_dos_pais';document.head.appendChild(theme);
