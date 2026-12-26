@@ -2781,3 +2781,13 @@ html[data-season="padrao"] #hero .hero-content h1 span{color:#8B674D!important}
     animation: none!important;
   }
 }
+
+/* Estabilidade visual, navegação por âncoras e hit areas. */
+html{scroll-padding-top:calc(88px + env(safe-area-inset-top,0px))}
+:where(#hero,#categorias,#destaque,#encomenda,#contato){scroll-margin-top:calc(88px + env(safe-area-inset-top,0px))}
+#destaque .gallery-cell{aspect-ratio:16/9}
+#destaque .gallery-cell img{width:100%;height:100%;aspect-ratio:16/9;object-fit:cover}
+.catalog-record .record-image{width:100%;height:100%;object-fit:cover}
+:where(header nav a,.menu-toggle,.hero-buttons a,#encomendar,.gallery-controls button,.process-step,.contact-card a){min-height:44px}
+@media(max-width:800px){html{scroll-padding-top:calc(66px + env(safe-area-inset-top,0px))}:where(#hero,#categorias,#destaque,#encomenda,#contato){scroll-margin-top:calc(66px + env(safe-area-inset-top,0px))}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
