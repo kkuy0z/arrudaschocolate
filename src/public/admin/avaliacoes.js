@@ -4,8 +4,7 @@
   const message = (value) => { $("admin-message").textContent = value; };
   const el = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = String(text); if (className) node.className = className; return node; };
   async function api(url, options = {}) {
-    const legacyToken = localStorage.getItem("arruda_admin_token") || "";
-    const response = await fetch(url, { ...options, cache: "no-store", credentials: "same-origin", headers: { ...(legacyToken ? { Authorization: "Bearer " + legacyToken } : {}), ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) } });
+    const response = await fetch(url, { ...options, cache: "no-store", credentials: "same-origin", headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) } });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) { if (response.status === 401 || response.status === 403) location.href = "/admin/"; throw new Error(data.erro || "Não foi possível concluir."); }
     return data;
@@ -22,9 +21,11 @@
       const actions = el("div", undefined, "entry-actions");
       if (row.status !== "approved") actions.append(actionButton("Aprovar", "approve", row.id));
       if (row.status !== "rejected") actions.append(actionButton("Rejeitar", "reject", row.id));
-      if (row.status === "approved") actions.append(actionButton(row.featured_on_home ? "Remover destaque" : "Mostrar no início", "featured", row.id, row.featured_on_home));
-      const orderInput = el("input"); orderInput.type = "number"; orderInput.min = "0"; orderInput.max = "999"; orderInput.value = String(row.featured_order || 0); orderInput.dataset.order = "true"; orderInput.setAttribute("aria-label", "Ordem de exibição"); orderInput.style.cssText = "width:76px;min-height:40px;padding:6px;border:1px solid #d9c8bc;border-radius:6px";
-      actions.append(orderInput, actionButton("Salvar ordem", "order", row.id));
+      if (row.status === "approved") {
+        actions.append(actionButton(row.featured_on_home ? "Remover destaque" : "Mostrar no início", "featured", row.id, row.featured_on_home));
+        const orderInput = el("input"); orderInput.type = "number"; orderInput.min = "0"; orderInput.max = "999"; orderInput.value = String(row.featured_order || 0); orderInput.dataset.order = "true"; orderInput.setAttribute("aria-label", "Ordem de exibição"); orderInput.style.cssText = "width:76px;min-height:40px;padding:6px;border:1px solid #d9c8bc;border-radius:6px";
+        actions.append(orderInput, actionButton("Salvar ordem", "order", row.id, row.featured_on_home));
+      }
       actions.append(actionButton("Excluir", "delete", row.id));
       item.append(body, actions); host.append(item);
     });
