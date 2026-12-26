@@ -1,1 +1,29 @@
-.spotlight-section{width:min(1180px,calc(100% - 40px));margin:0 auto 28px;padding:clamp(18px,3vw,30px);border:1px solid rgba(132,91,66,.22);border-radius:18px;background:rgba(255,250,246,.94);color:#2c1d14}.spotlight-section[hidden]{display:none!important}.spotlight-section h2{margin:0 0 16px;font:600 clamp(22px,3vw,30px)/1.2 "Playfair Display",serif}.spotlight-offers-list,.customer-reviews-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}.spotlight-offer,.customer-review{min-width:0;padding:17px;border:1px solid #e8d9ce;border-radius:13px;background:#fff}.spotlight-offer h3{margin:0 0 8px;font-size:16px}.spotlight-offer p,.customer-review p{margin:0 0 10px;line-height:1.6;overflow-wrap:anywhere}.spotlight-rule{font-weight:700;color:#74452f}.spotlight-code{display:inline-block;padding:7px 10px;border:1px dashed #9d735d;border-radius:7px;font-size:12px;font-weight:800;letter-spacing:.06em}.customer-review-heading{display:flex;justify-content:space-between;gap:12px;margin-bottom:9px}.customer-review-rating{font-weight:800;white-space:nowrap}.review-submit{display:grid;gap:12px;max-width:640px;margin-top:22px;padding-top:20px;border-top:1px solid #e8d9ce}.review-submit label{display:grid;gap:6px;font-size:13px;font-weight:700}.review-submit input,.review-submit select,.review-submit textarea{box-sizing:border-box;width:100%;min-width:0;padding:11px;border:1px solid #d9c8bc;border-radius:8px;background:#fff;color:#2c1d14;font:inherit}.review-submit textarea{min-height:90px;resize:vertical}.review-submit button{min-height:44px;padding:10px 16px;border:0;border-radius:8px;background:#563522;color:#fff;font:inherit;font-weight:700;cursor:pointer}.review-submit button:disabled{opacity:.6;cursor:wait}.review-submit-message{min-height:1.4em;font-size:13px}@media(max-width:520px){.spotlight-section{width:calc(100% - 24px);padding:16px;border-radius:13px}.spotlight-offer,.customer-review{padding:14px}}
+:root{--spotlight-accent:#74452f;--spotlight-border:rgba(116,69,47,.25);--spotlight-surface:rgba(255,255,255,.94);--spotlight-ink:inherit}
+html[data-season="natal"]{--spotlight-accent:#9c2633;--spotlight-border:rgba(156,38,51,.35);--spotlight-surface:rgba(255,255,255,.94)}
+html[data-season="pascoa"]{--spotlight-accent:#7651a8;--spotlight-border:rgba(118,81,168,.32);--spotlight-surface:rgba(255,255,255,.94)}
+html[data-season="dia_dos_namorados"]{--spotlight-accent:#a72e45;--spotlight-border:rgba(167,46,69,.34);--spotlight-surface:rgba(255,250,250,.95)}
+html[data-season="dia_das_criancas"]{--spotlight-accent:#2469a8;--spotlight-border:rgba(36,105,168,.3);--spotlight-surface:rgba(255,255,255,.94)}
+html[data-season="dia_das_maes"]{--spotlight-accent:#a64f75;--spotlight-border:rgba(166,79,117,.3)}
+html[data-season="dia_dos_pais"]{--spotlight-accent:#315d88;--spotlight-border:rgba(49,93,136,.3)}
+html[data-season="dia_dos_pais"]{--spotlight-surface:rgba(255,255,255,.95)}
+.spotlight-section{width:min(1180px,calc(100% - 40px));margin:0 auto 28px;padding:clamp(18px,3vw,30px);border:1px solid var(--spotlight-border);border-radius:18px;background:var(--spotlight-surface);color:var(--spotlight-ink);box-shadow:0 10px 32px rgba(20,15,12,.06)}
+.spotlight-section[hidden]{display:none!important}
+.spotlight-section h2{margin:0 0 16px;font:600 clamp(22px,3vw,30px)/1.2 "Playfair Display",serif}
+.spotlight-offers-list,.customer-reviews-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.spotlight-offer,.customer-review{min-width:0;padding:17px;border:1px solid var(--spotlight-border);border-radius:13px;background:rgba(255,255,255,.88)}
+.spotlight-offer h3{margin:0 0 8px;font-size:16px}
+.spotlight-offer p,.customer-review p{margin:0 0 10px;line-height:1.6;overflow-wrap:anywhere}
+.spotlight-rule{font-weight:700;color:var(--spotlight-accent)}
+.spotlight-code{display:inline-block;padding:7px 10px;border:1px dashed var(--spotlight-accent);border-radius:7px;font-size:12px;font-weight:800;letter-spacing:.06em}
+.customer-review-heading{display:flex;justify-content:space-between;gap:12px;margin-bottom:9px}
+.customer-review-rating{font-weight:800;white-space:nowrap;color:var(--spotlight-accent)}
+.review-submit{display:grid;gap:12px;max-width:640px;margin-top:22px;padding-top:20px;border-top:1px solid var(--spotlight-border)}
+.review-submit-intro{margin:0;line-height:1.6}
+.review-submit label{display:grid;gap:6px;font-size:13px;font-weight:700}
+.review-submit input,.review-submit select,.review-submit textarea{box-sizing:border-box;width:100%;min-width:0;padding:11px;border:1px solid var(--spotlight-border);border-radius:8px;background:#fff;color:#2c1d14;font:inherit}
+.review-submit textarea{min-height:90px;resize:vertical}
+.review-submit button{min-height:44px;padding:10px 16px;border:0;border-radius:8px;background:var(--spotlight-accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.review-submit button:disabled{opacity:.6;cursor:wait}
+.review-submit-message{min-height:1.4em;font-size:13px}
+@media(max-width:520px){.spotlight-section{width:calc(100% - 24px);padding:16px;border-radius:13px}.spotlight-offer,.customer-review{padding:14px}}
+@media(prefers-reduced-motion:reduce){.spotlight-section *{scroll-behavior:auto!important;transition:none!important}}
