@@ -28,6 +28,7 @@ function itemHtml(item){
 function orderHtml(order){
  const status=currentStatus(order),items=parseItems(order.itens||order.itens_snapshot),digits=phone(order.cliente_telefone),whatsapp=digits?'https://wa.me/'+digits:'';
  const paid=order.pagamento_status==='confirmed',method=order.metodo_pagamento||'Pix Nubank PJ';
+ const discount=Number(order.discount_amount||0),coupon=String(order.coupon_code||'');
  const financeLabel=paid?'Confirmado':(String(method).toLowerCase().includes('pix')?'Pix Pendente':'Pagamento pendente');
  const customerPhone=whatsapp?'<a class="phone" href="'+whatsapp+'" target="_blank" rel="noopener noreferrer">'+esc(order.cliente_telefone||'Abrir WhatsApp')+' · WhatsApp</a>':'<span class="item-meta">Telefone não informado</span>';
  const terminal=['entregue','cancelado'].includes(status),busy=pendingUpdates.has(String(order.id));
@@ -38,6 +39,7 @@ function orderHtml(order){
  '<div class="order-head"><div><div class="code">'+esc(order.codigo)+'</div><div class="date">'+date(order.criado_em)+'</div></div><div class="total">'+money(order.total)+'</div></div>'+
  '<div class="status-grid"><section class="status-panel financial-panel"><div class="panel-kicker">Pagamento</div><div class="finance-row"><span class="badge '+(paid?'paid':'pending')+'">'+financeLabel+'</span><span class="badge method">'+esc(method)+'</span></div>'+(paid?'<div class="received">Valor recebido: <strong>'+money(order.valor_recebido||0)+'</strong></div>':'')+'</section>'+
  '<section class="status-panel operational-panel"><div class="panel-kicker">Andamento do pedido</div><span class="badge fulfillment">'+statusLabel(status)+'</span>'+(order.delivery_status==='delivery_issue'?'<span class="badge pending">Problema de entrega</span>':'')+'</section></div>'+
+ '<div class="order-pricing-summary" style="display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 12px;margin:0 0 14px;border:1px solid #eadfd8;border-radius:9px;background:#fffdfa;font-size:11px"><span>Subtotal: <strong>'+money(order.subtotal||0)+'</strong></span>'+(discount>0?'<span>Desconto'+(coupon?' · '+esc(coupon):'')+': <strong>−'+money(discount)+'</strong></span>':'')+'<strong style="margin-left:auto">Total: '+money(order.total)+'</strong></div>'+
  '<div class="details"><section class="customer"><h2 class="section-title">Cliente</h2><strong>'+esc(order.cliente_nome||'Cliente não informado')+'</strong>'+customerPhone+'</section>'+
  '<section><h2 class="section-title">Itens do pedido</h2><div class="items">'+(items.map(itemHtml).join('')||'<div class="item-meta">Itens não informados.</div>')+'</div></section></div>'+
  addressHtml(order)+(order.observacoes?'<div class="note">Observações do pedido: '+esc(order.observacoes)+'</div>':'')+

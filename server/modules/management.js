@@ -2,6 +2,7 @@ const { notifyOrderStatus } = require('./email-notifications');
 
 module.exports = function registerManagement(app, pool, autenticar) {
  const asyncRoute = fn => (req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
+ const promotionsReady=async()=>{try{if(typeof app.locals.promotionsSchemaReady!=="function")return false;await app.locals.promotionsSchemaReady();return true;}catch(error){if(String(error.message||"").includes("[Promotions] Schema ausente"))return false;throw error;}};
  const n = v => { const x=Number(v); return Number.isFinite(x)?x:0; };
  const round = v => Math.round((n(v)+Number.EPSILON)*10000)/10000;
  const units = {g:1,kg:1000,ml:1,L:1000,un:1,min:1};
@@ -103,8 +104,9 @@ module.exports = function registerManagement(app, pool, autenticar) {
   const clause=where.length?' WHERE '+where.join(' AND '):'';
   const limit=Math.min(100,Math.max(1,Number.parseInt(req.query.limit,10)||50));
   const offset=Math.min(1000000,Math.max(0,Number.parseInt(req.query.offset,10)||0));
+  const promotionSelect=await promotionsReady()?"p.discount_amount,p.coupon_code,p.discount_snapshot,p.offer_snapshot":"0 AS discount_amount,NULL AS coupon_code,NULL AS discount_snapshot,NULL AS offer_snapshot";
   const [rows]=await pool.execute(
-   "SELECT p.id,p.codigo,p.criado_em,p.total,p.subtotal,p.taxa_entrega,p.status AS order_status,p.fulfillment_status,"+
+   "SELECT p.id,p.codigo,p.criado_em,p.total,p.subtotal,"+promotionSelect+",p.taxa_entrega,p.status AS order_status,p.fulfillment_status,"+
    fulfillmentExpression+" AS operational_status,p.fulfillment_updated_at,p.cliente_nome,p.cliente_telefone,p.cliente_email,"+
    "p.tipo_entrega,p.endereco,p.endereco_rua,p.endereco_numero,p.endereco_complemento,p.endereco_bairro,p.endereco_cep,p.endereco_referencia,p.observacoes,"+
    "CASE WHEN EXISTS(SELECT 1 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND (a.confirmed_at IS NOT NULL OR a.payment_recorded_at IS NOT NULL OR a.status IN ('processed','confirmed'))) THEN 'confirmed' "+

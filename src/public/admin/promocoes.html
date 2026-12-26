@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#23140d"><title>Cupons e campanhas | Arruda's Chocolates</title>
+<link rel="stylesheet" href="/performance.css?v=20261226-promotions-1">
+<style>
+:root{font-family:"DM Sans",Arial,sans-serif;color:#23140d;background:#faf6f2}*{box-sizing:border-box}body{margin:0;padding:24px}main{width:min(1120px,100%);margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}.top h1{font:600 clamp(24px,4vw,34px) Georgia,serif;margin:0}.top a{color:#477657;font-size:13px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button,.btn{min-height:42px;padding:10px 15px;border:1px solid #dfcfc5;border-radius:8px;background:#fff;color:#23140d;font:600 12px inherit;cursor:pointer}.tabs button[aria-selected=true],.btn.primary{background:#23140d;color:#fff;border-color:#23140d}.panel{background:#fff;border:1px solid #eadfd8;border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 5px 18px #23140d08}.panel h2{font:600 20px Georgia,serif;margin:0 0 15px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px;min-width:0}.field label{font-size:11px;font-weight:700;color:#685445}.field input,.field select,.field textarea{width:100%;min-width:0;min-height:42px;padding:10px;border:1px solid #dfcfc5;border-radius:7px;background:#fff;color:#23140d;font:13px inherit}.field textarea{min-height:80px;resize:vertical}.wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btn.danger{color:#9b352d;border-color:#e7c9c5}.muted{color:#806f62;font-size:12px;line-height:1.5}.list{display:grid;gap:8px}.entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #eee5de;border-radius:9px}.entry strong{font-size:13px}.entry small{display:block;color:#806f62;margin-top:4px}.hidden{display:none!important}#message{min-height:22px;color:#477657;font-size:12px;margin:8px 0}#message.error{color:#a43e36}@media(max-width:720px){body{padding:14px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.panel{padding:15px}.entry{align-items:flex-start;flex-direction:column}.entry .actions{margin-top:0}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><h1>Campanhas e temas</h1><p class="muted">Cupons, ofertas e decoração sazonal da loja.</p></div><a href="/admin/">← Voltar ao painel</a></header>
+<div id="message" role="status" aria-live="polite"></div>
+<nav class="tabs" aria-label="Seções de promoções"><button type="button" data-tab="coupons" aria-selected="true">Cupons</button><button type="button" data-tab="offers" aria-selected="false">Ofertas</button><button type="button" data-tab="season" aria-selected="false">Temas sazonais</button></nav>
+<section id="couponsPanel">
+<div class="panel"><h2 id="couponHeading">Cadastrar cupom</h2><form id="couponForm"><input type="hidden" id="couponId"><div class="grid">
+<div class="field"><label for="couponCode">Código</label><input id="couponCode" maxlength="40" required placeholder="EX: PASCOA10"></div>
+<div class="field"><label for="couponType">Tipo</label><select id="couponType"><option value="percent">Percentual (%)</option><option value="fixed">Valor fixo (R$)</option></select></div>
+<div class="field"><label for="couponValue">Valor</label><input id="couponValue" type="number" min="0.01" step="0.01" required></div>
+<div class="field"><label for="couponMinimum">Pedido mínimo (R$)</label><input id="couponMinimum" type="number" min="0" step="0.01" value="0"></div>
+<div class="field"><label for="couponStarts">Início</label><input id="couponStarts" type="datetime-local"></div>
+<div class="field"><label for="couponExpires">Validade até</label><input id="couponExpires" type="datetime-local"></div>
+<div class="field"><label for="couponLimit">Limite total (vazio = ilimitado)</label><input id="couponLimit" type="number" min="1" step="1"></div>
+<div class="field"><label for="couponCustomerLimit">Limite por cliente</label><input id="couponCustomerLimit" type="number" min="1" step="1"></div>
+<div class="field"><label for="couponActive">Situação</label><select id="couponActive"><option value="1">Ativo</option><option value="0">Inativo</option></select></div>
+</div><div class="actions"><button class="btn primary" type="submit">Salvar cupom</button><button class="btn" id="couponClear" type="button">Limpar</button></div></form></div>
+<div class="panel"><h2>Cupons cadastrados</h2><div class="list" id="couponList"></div></div></section>
+<section id="offersPanel" class="hidden">
+<div class="panel"><h2 id="offerHeading">Cadastrar oferta</h2><form id="offerForm"><input type="hidden" id="offerId"><div class="grid">
+<div class="field"><label for="offerName">Nome</label><input id="offerName" maxlength="120" required></div>
+<div class="field"><label for="offerTarget">Aplicação</label><select id="offerTarget"><option value="all">Todos os produtos</option><option value="product">Produto específico</option><option value="category">Categoria</option><option value="combo">Combo de produtos</option></select></div>
+<div class="field"><label for="offerKind">Regra</label><select id="offerKind"><option value="percent">Desconto percentual</option><option value="fixed">Desconto fixo por unidade</option><option value="price">Preço promocional por unidade</option></select></div>
+<div class="field" id="offerProductWrap"><label for="offerProduct">ID do produto</label><select id="offerProduct"><option value="">Selecione um produto</option></select></div>
+<div class="field" id="offerCategoryWrap"><label for="offerCategory">ID da categoria</label><select id="offerCategory"><option value="">Selecione uma categoria</option></select></div>
+<div class="field"><label for="offerValue">Valor (%, R$ ou preço/un.)</label><input id="offerValue" type="number" min="0.01" step="0.01" value="10"></div>
+<div class="field"><label for="offerPromoPrice">Preço total do combo (R$)</label><input id="offerPromoPrice" type="number" min="0.01" step="0.01"></div>
+<div class="field"><label for="offerStarts">Início</label><input id="offerStarts" type="datetime-local"></div>
+<div class="field"><label for="offerEnds">Fim</label><input id="offerEnds" type="datetime-local"></div>
+<div class="field"><label for="offerActive">Situação</label><select id="offerActive"><option value="1">Ativa</option><option value="0">Inativa</option></select></div>
+<div class="field wide" id="offerItemsWrap"><label for="offerItems">Itens do combo (um por linha: ID do produto,quantidade)</label><textarea id="offerItems" placeholder="12,2&#10;18,1"></textarea></div>
+</div><p class="muted">A oferta por produto/categoria usa o preço vigente no cardápio. Para combos, informe ao menos dois produtos e o preço total do conjunto.</p><div class="actions"><button class="btn primary" type="submit">Salvar oferta</button><button class="btn" id="offerClear" type="button">Limpar</button></div></form></div>
+<div class="panel"><h2>Ofertas cadastradas</h2><div class="list" id="offerList"></div></div></section>
+<section id="seasonPanel" class="hidden">
+<div class="panel"><h2>Decoração automática</h2><form id="seasonForm"><div class="grid"><div class="field"><label for="seasonMode">Modo</label><select id="seasonMode"><option value="auto">Automático pelas datas</option><option value="force">Forçar um tema</option><option value="off">Desligar decoração</option></select></div><div class="field"><label for="seasonForced">Tema forçado</label><select id="seasonForced"><option value="padrao">Padrão</option><option value="pascoa">Páscoa</option><option value="dia_das_maes">Dia das Mães</option><option value="dia_dos_namorados">Dia dos Namorados</option><option value="dia_dos_pais">Dia dos Pais</option><option value="natal">Natal</option></select></div></div><div class="actions"><button class="btn primary" type="submit">Salvar tema</button></div></form></div>
+<div class="panel"><h2>Períodos personalizados</h2><form id="windowForm"><div class="grid">
+<div class="field"><label for="windowSeason">Tema</label><select id="windowSeason"><option value="pascoa">Páscoa</option><option value="dia_das_maes">Dia das Mães</option><option value="dia_dos_namorados">Dia dos Namorados</option><option value="dia_dos_pais">Dia dos Pais</option><option value="natal">Natal</option></select></div>
+<div class="field"><label for="windowLabel">Rótulo</label><input id="windowLabel" maxlength="120" placeholder="Campanha de Páscoa"></div>
+<div class="field"><label for="windowYear">Ano específico (vazio = recorrente)</label><input id="windowYear" type="number" min="2024" max="2100"></div>
+<div class="field"><label for="windowStart">Início</label><input id="windowStart" type="date" required></div>
+<div class="field"><label for="windowEnd">Fim</label><input id="windowEnd" type="date" required></div>
+</div><div class="actions"><button class="btn primary" type="submit">Adicionar período</button></div></form><p class="muted">Páscoa é calculada automaticamente por ano. Um período com ano específico substitui o cálculo naquele intervalo.</p><div class="list" id="windowList"></div></div></section>
+</main><script src="/admin/promocoes.js?v=20261226-promotions-1" defer></script></body></html>

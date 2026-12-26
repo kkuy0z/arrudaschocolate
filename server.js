@@ -523,6 +523,7 @@ require("./server/modules/management")(app, pool, autenticar);
 require("./server/modules/channels")(app, pool, autenticar);
 require("./server/modules/payment-methods")(app, pool, autenticar);
 require("./server/modules/storefront")(app, pool, autenticar);
+require("./server/modules/promotions")(app, pool, autenticar);
 require("./server/modules/pix-email-webhook").registerPixEmailWebhook(app, pool);
 require("./server/modules/gmail-pix-integration").registerGmailIntegration(app, pool, autenticar);
 require("./server/modules/whatsapp-meta-webhook").registerWhatsAppMetaWebhook(app);
