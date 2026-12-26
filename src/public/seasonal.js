@@ -132,7 +132,8 @@ async function refreshSeason(){
     if(!response.ok)throw new Error('Não foi possível consultar o tema ativo.');
     const data=await response.json();
     if(!validSeasons.has(data?.season))throw new Error('A API retornou um tema sazonal inválido.');
-    applySeason(data.season);
+    root.dataset.season=data.season;
+    scheduleSeason(data.season);
     return data;
   }catch(_error){return null;}
   finally{refreshInFlight=false;}
