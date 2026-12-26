@@ -352,3 +352,15 @@ form[aria-busy="true"] [type="submit"]{cursor:progress}
 @media(prefers-reduced-motion:reduce){
   .tabs button,.btn,.entry{transition:none!important;transform:none!important;animation:none!important}
 }
+
+@media(prefers-reduced-motion:no-preference){
+  .is-entering{animation:admin-panel-enter 150ms ease-out both}
+  @keyframes admin-panel-enter{from{opacity:.82;transform:translateY(3px)}to{opacity:1;transform:none}}
+  #review-list.is-loading{position:relative;min-height:54px}
+  #review-list.is-loading:before{content:"";display:block;width:100%;height:3px;margin:4px 0 12px;border-radius:4px;background:linear-gradient(90deg,#eadfd8 0%,#b99b88 50%,#eadfd8 100%);background-size:200% 100%;animation:review-loading 900ms linear infinite}
+  @keyframes review-loading{to{background-position:-200% 0}}
+}
+@media(prefers-reduced-motion:reduce){
+  .is-entering{animation:none!important}
+  #review-list.is-loading:before{animation:none!important;background:#b99b88}
+}
