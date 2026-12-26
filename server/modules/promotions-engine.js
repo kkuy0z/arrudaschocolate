@@ -62,7 +62,7 @@ async function calculateOffers(conn, items, subtotal) {
       if(chosen.discount_type==='percent')discount=money(line*Math.min(100,Math.max(0,Number(chosen.value)))/100);
       else if(chosen.discount_type==='fixed')discount=money(Math.min(line,Number(chosen.value)*item.quantity));
       else if(chosen.discount_type==='price')discount=money(Math.max(0,(item.unitPrice-Number(chosen.value))*item.quantity));
-      if(discount>0){lineDiscounts.set(item.productId,{discount,offer});applied.push({id:Number(chosen.id),name:chosen.name,discount});}
+      if(discount>0){lineDiscounts.set(item,{discount,offer});applied.push({id:Number(chosen.id),name:chosen.name,discount});}
     }
   }
   // Combos use an explicit list of products and a promotional total price.
@@ -78,7 +78,7 @@ async function calculateOffers(conn, items, subtotal) {
     const original=selected.reduce((sum,row)=>sum+row.item.unitPrice*row.required.quantity,0);
     if(original>combo.promoPrice){
       const discount=money(original-combo.promoPrice);
-      for(const row of selected)lineDiscounts.delete(row.item.productId);
+      for(const row of selected)lineDiscounts.delete(row.item);
       applied.push({id:combo.id,name:combo.name,discount,combo:true});
       break;
     }
