@@ -733,3 +733,25 @@ html[data-season="pascoa"] #categorias .catalog-record .record-mark{
   width:35px!important;height:35px!important;transform:translate(-50%,-50%)!important;
  }
 }
+
+
+/* Números da Páscoa: mesma dimensão e estrutura dos círculos do tema Natal,
+   com acabamento em baunilha e cacau da paleta de Páscoa. */
+html[data-season="pascoa"] #categorias .catalog-record .record-mark{
+ position:absolute!important;z-index:6!important;top:50%!important;left:50%!important;
+ right:auto!important;bottom:auto!important;
+ display:grid!important;place-items:center!important;
+ width:55px!important;height:55px!important;box-sizing:border-box!important;
+ border:1px solid rgba(169,201,184,.85)!important;border-radius:50%!important;
+ background:var(--pascoa-vanilla,#FBF1C9)!important;
+ color:var(--pascoa-cocoa,#4D3224)!important;
+ font:500 25px var(--fonte-titulo)!important;line-height:1!important;
+ text-shadow:none!important;box-shadow:0 3px 12px rgba(45,25,16,.16)!important;
+ transform:translate(-50%,-50%)!important;
+ transition:transform .9s cubic-bezier(.22,.61,.36,1)!important;
+ visibility:visible!important;opacity:1!important;
+}
+html[data-season="pascoa"] #categorias .catalog-record:hover .record-mark,
+html[data-season="pascoa"] #categorias .catalog-record:focus-visible .record-mark{
+ transform:translate(-50%,-50%) scale(1.08)!important;
+}
