@@ -335,7 +335,7 @@
   const otpInputs = Array.from(document.querySelectorAll("[data-otp-index]"));
   const syncOtpCode = () => { $("code").value = otpInputs.map(input => input.value).join(""); };
   const fillOtpFromText = (text, startAt = 0) => {
-    const digits = String(text || "").replace(/\\D/g, "").slice(0, 6 - startAt);
+    const digits = String(text || "").replace(/\D/g, "").slice(0, 6 - startAt);
     digits.split("").forEach((digit, offset) => { if (otpInputs[startAt + offset]) otpInputs[startAt + offset].value = digit; });
     syncOtpCode();
     const next = Math.min(startAt + digits.length, 5);
@@ -343,7 +343,7 @@
   };
   otpInputs.forEach((input, index) => {
     input.addEventListener("input", () => {
-      const digits = input.value.replace(/\\D/g, "");
+      const digits = input.value.replace(/\D/g, "");
       if (digits.length > 1) {
         otpInputs.forEach(item => { item.value = ""; });
         fillOtpFromText(digits, 0);
@@ -445,7 +445,7 @@
       return;
     }
 
-    if (!/^\\d{6}$/.test($("code").value)) {
+    if (!/^\d{6}$/.test($("code").value)) {
       $("authError").textContent = "Digite os seis números do código recebido por e-mail.";
       const firstEmpty = otpInputs.find(input => !input.value);
       (firstEmpty || otpInputs[0])?.focus();
