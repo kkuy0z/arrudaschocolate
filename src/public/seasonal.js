@@ -27,11 +27,11 @@ function applySeason(value){
   const menuBadge=document.querySelector('.editorial-hero .brand-badge');
   const menuKicker=document.querySelector('.editorial-hero .hero-kicker');
   const menuNote=document.querySelector('.editorial-hero .hero-note');
-  if(homeSubtitle)homeSubtitle.textContent=season==='pascoa'?'Celebre a Páscoa com sabores feitos à mão.':'Momentos especiais merecem doces especiais.';
-  if(homeDescription)homeDescription.textContent=season==='pascoa'?'Ovos de chocolate, doces artesanais e presentes preparados com carinho para deixar sua Páscoa ainda mais especial.':'Descubra nossa variedade de chocolates, bolos, doces e salgados preparados artesanalmente para adoçar seus melhores momentos.';
-  if(menuBadge)menuBadge.textContent=season==='pascoa'?"Edição especial de Páscoa · Arruda's Chocolates":"Arruda's Chocolates · feito com carinho";
-  if(menuKicker)menuKicker.textContent=season==='pascoa'?'Chocolate, carinho e renovação':'Pequenos detalhes, grandes momentos';
-  if(menuNote)menuNote.textContent=season==='pascoa'?'Uma Páscoa feita à mão':'Produção artesanal';
+  if(homeSubtitle)homeSubtitle.textContent=season==='pascoa'?'Celebre a Páscoa com sabores feitos à mão.':season==='dia_dos_namorados'?'Celebre o amor com chocolates feitos para compartilhar.':'Momentos especiais merecem doces especiais.';
+  if(homeDescription)homeDescription.textContent=season==='pascoa'?'Ovos de chocolate, doces artesanais e presentes preparados com carinho para deixar sua Páscoa ainda mais especial.':season==='dia_dos_namorados'?'Chocolates, doces e presentes artesanais para transformar pequenos gestos em lembranças especiais.':'Descubra nossa variedade de chocolates, bolos, doces e salgados preparados artesanalmente para adoçar seus melhores momentos.';
+  if(menuBadge)menuBadge.textContent=season==='pascoa'?"Edição especial de Páscoa · Arruda's Chocolates":season==='dia_dos_namorados'?"Edição Dia dos Namorados · Arruda's Chocolates":"Arruda's Chocolates · feito com carinho";
+  if(menuKicker)menuKicker.textContent=season==='pascoa'?'Chocolate, carinho e renovação':season==='dia_dos_namorados'?'Presentes que dizem muito':'Pequenos detalhes, grandes momentos';
+  if(menuNote)menuNote.textContent=season==='pascoa'?'Uma Páscoa feita à mão':season==='dia_dos_namorados'?'Feito para compartilhar a dois':'Produção artesanal';
   const homeTitle=document.getElementById('home-title');
   if(homeTitle){
     const defaultTitle=homeTitle.dataset.defaultTitle||"Feito com carinho. Pensado para surpreender.";
