@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const tokenKey='arruda_admin_token';
-let activeStatus='',searchTimer=0,orders=[],loading=false,loadRequested=false,orderSocket=null,pageOffset=0;const pageSize=50;
+let activeStatus='',searchTimer=0,orders=[],loading=false,loadRequested=false,orderSocket=null,pageOffset=0,refreshTimer=null,eventRefreshTimer=null,reconnectTimer=null;const pageSize=50;
 const pendingUpdates=new Set();
 const statuses=[
  {id:'em_preparo',label:'Em preparo'},
@@ -66,7 +66,7 @@ async function load(){
  if($('search').value.trim())params.set('busca',$('search').value.trim());
  try{const data=await api(activeStatus==='delivery_issue'?'/api/admin/orders/delivery-issues':'/api/admin/orders?'+params.toString());orders=Array.isArray(data)?data:[];draw()}
  catch(error){$('orders').innerHTML='<div class="empty">'+esc(error.message)+'</div>';$('count').textContent='Não foi possível carregar os pedidos.'}
- finally{loading=false;$('refresh').disabled=false;$('orders').setAttribute('aria-busy','false');if(loadRequested){loadRequested=false;queueMicrotask(load)}}
+ finally{loading=false;$('refresh').disabled=false;$('orders').setAttribute('aria-busy','false');if(loadRequested){loadRequested=false;if(!document.hidden)window.setTimeout(load,0)}}
 }
 async function changeStatus(button){
  const card=button.closest('[data-order-id]'),id=card?.dataset.orderId,next=button.dataset.nextStatus;
@@ -89,14 +89,22 @@ async function changeStatus(button){
   if(failed?.querySelector('.feedback'))failed.querySelector('.feedback').textContent=error.message;
  }
 }
-let reconnectTimer=null;
 function connectOrderRealtime(){
  const token=localStorage.getItem(tokenKey)||'';
  if(!token||orderSocket&&[WebSocket.CONNECTING,WebSocket.OPEN].includes(orderSocket.readyState))return;
  const scheme=location.protocol==='https:'?'wss:':'ws:';
  const socket=new WebSocket(scheme+'//'+location.host+'/ws',['arruda-admin','auth.'+token]);orderSocket=socket;
- socket.addEventListener('message',event=>{let message;try{message=JSON.parse(event.data)}catch{return}if(['order:updated','order:created','payment:confirmed'].includes(message.type))load()});
- socket.addEventListener('close',()=>{if(orderSocket===socket)orderSocket=null;if(!document.hidden)reconnectTimer=window.setTimeout(connectOrderRealtime,3000)});
+ socket.addEventListener('open',()=>{if(orderSocket===socket&&!document.hidden)load()});
+ socket.addEventListener('message',event=>{
+  let message;try{message=JSON.parse(event.data)}catch{return}
+  if(!['order:updated','order:created','payment:confirmed'].includes(message.type))return;
+  if(eventRefreshTimer)window.clearTimeout(eventRefreshTimer);
+  eventRefreshTimer=window.setTimeout(()=>{eventRefreshTimer=null;if(!document.hidden)load()},100);
+ });
+ socket.addEventListener('close',()=>{
+  if(orderSocket===socket)orderSocket=null;
+  if(!document.hidden&&!reconnectTimer)reconnectTimer=window.setTimeout(()=>{reconnectTimer=null;connectOrderRealtime()},3000);
+ });
  socket.addEventListener('error',()=>socket.close());
 }
 async function resolveDeliveryIssue(button){
@@ -114,11 +122,17 @@ $('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=
 document.querySelectorAll('[data-status]').forEach(button=>button.addEventListener('click',()=>{activeStatus=button.dataset.status||'';pageOffset=0;document.querySelectorAll('[data-status]').forEach(tab=>tab.setAttribute('aria-pressed',String(tab===button)));load()}));
 if(!localStorage.getItem(tokenKey)){location.replace('/admin/');return}
 connectOrderRealtime();load();
-let refreshTimer=null;
 function syncAdminRefresh(){
- if(document.hidden){if(refreshTimer){window.clearInterval(refreshTimer);refreshTimer=null;}if(reconnectTimer){window.clearTimeout(reconnectTimer);reconnectTimer=null;}return;}
- if(!refreshTimer)refreshTimer=window.setInterval(()=>{if(!document.hidden)load()},30000);
+ if(document.hidden){
+  if(refreshTimer){window.clearInterval(refreshTimer);refreshTimer=null;}
+  if(reconnectTimer){window.clearTimeout(reconnectTimer);reconnectTimer=null;}
+  if(eventRefreshTimer){window.clearTimeout(eventRefreshTimer);eventRefreshTimer=null;}
+  return;
+ }
+ // O WebSocket é o canal principal; o polling de 8s é apenas fallback de consistência.
+ if(!refreshTimer)refreshTimer=window.setInterval(()=>{if(!document.hidden)load()},8000);
  if(!orderSocket)connectOrderRealtime();
+ load();
 }
 document.addEventListener('visibilitychange',syncAdminRefresh);syncAdminRefresh();
 })();
