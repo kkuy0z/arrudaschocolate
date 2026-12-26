@@ -68,7 +68,7 @@
 sidebar.addEventListener('click',event=>{const item=event.target.closest('button[data-view],button[data-module]');if(!item)return;const view=item.dataset.view,module=item.dataset.module;const views=['overview','products','categories'],modules=['orders','production','company'];if(view&&views.includes(view))location.assign('/admin/?view='+encodeURIComponent(view));else if(module&&modules.includes(module))location.assign('/admin/?module='+encodeURIComponent(module));});
 const logout=sidebar.querySelector('#logout');logout?.addEventListener('click',async()=>{logout.disabled=true;try{await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});}catch(e){}localStorage.removeItem('arruda_admin_token');location.replace('/admin/login');});
 })();
-</script><script src="/admin/promocoes.js?v=20261226-season-windows-priority-1" defer></script><script src="/admin/avaliacoes.js?v=20261226-radial-micro-1" defer></script>
+</script><script src="/admin/promocoes.js?v=20261226-delete-checkmark-1" defer></script><script src="/admin/avaliacoes.js?v=20261226-delete-checkmark-1" defer></script>
 <script>
 (()=>{'use strict';
 const forms=[...document.querySelectorAll('#couponForm,#offerForm,#seasonForm,#windowForm')];
