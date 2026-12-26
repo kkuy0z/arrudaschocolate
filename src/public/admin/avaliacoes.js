@@ -1,7 +1,17 @@
 (() => {
   "use strict";
+  const collapseAdminItem = async function collapseAdminItem(element){
+ if(!element)return;
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){element.remove();return;}
+ const height=Math.max(1,element.getBoundingClientRect().height);
+ element.style.setProperty('--admin-collapse-height',height+'px');
+ element.classList.add('admin-collapse');
+ await new Promise(resolve=>requestAnimationFrame(()=>{element.classList.add('is-collapsing');setTimeout(resolve,190);}));
+ element.remove();
+}
   const $ = (id) => document.getElementById(id);
   const message = (value) => { $("admin-message").textContent = value; };
+  const successMessage = (value) => { message(value); const icon=document.createElementNS("http://www.w3.org/2000/svg","svg");icon.setAttribute("viewBox","0 0 20 20");icon.setAttribute("aria-hidden","true");icon.classList.add("admin-success-check");const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M3.5 10.5 8 15l8.5-10");icon.append(path);$("admin-message").prepend(icon); };
   const el = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = String(text); if (className) node.className = className; return node; };
   async function api(url, options = {}) {
     const response = await fetch(url, { ...options, cache: "no-store", credentials: "same-origin", headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) } });
@@ -74,8 +84,8 @@
         await api("/api/admin/reviews/" + id + "/featured", { method: "PATCH", body: JSON.stringify({ featured_on_home: action === "featured" ? current !== "true" : current === "true", featured_order: Number(orderInput?.value || 0) }) });
       }
       
-      if (action === "delete") await api("/api/admin/reviews/" + id, { method: "DELETE" });
-      await loadReviews(); message("Curadoria atualizada.");
+      if (action === "delete") { await api("/api/admin/reviews/" + id, { method: "DELETE" }); await collapseAdminItem(button.closest(".entry")); }
+      await loadReviews(); successMessage("Curadoria atualizada.");
     } catch (error) { message(error.message); }
   });
   const dateInput = (value) => { if (!value) return ""; const d = new Date(String(value).replace(" ", "T") + "Z"); if (Number.isNaN(d.getTime())) return ""; const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return local.toISOString().slice(0, 16); };
@@ -115,7 +125,7 @@
           $("offer-id").value = row.id; $("offer-title").value = row.title; $("offer-description").value = row.description; $("offer-coupon").value = row.coupon_code || ""; $("offer-rule").value = row.discount_rule; $("offer-priority").value = row.priority; $("offer-start").value = dateInput(row.starts_at); $("offer-end").value = dateInput(row.ends_at); $("offer-active").value = row.active ? "true" : "false"; $("offer-form-title").textContent = "Editar oferta"; window.scrollTo({ top: 0, behavior: "smooth" }); return;
         }
         if (action === "delete-offer" && !confirm("Excluir esta oferta?")) return;
-        await api("/api/admin/spotlight-offers/" + id, { method: "DELETE" }); await loadOffers(); message("Oferta excluída.");
+        await api("/api/admin/spotlight-offers/" + id, { method: "DELETE" }); await collapseAdminItem(button.closest(".entry")); await loadOffers(); successMessage("Oferta excluída.");
       } catch (error) { message(error.message); }
     });
   
