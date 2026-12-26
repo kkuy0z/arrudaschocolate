@@ -63,7 +63,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
   const secret = process.env.JWT_SECRET;
   const applyPromotions=async(conn,items,customerId,code,options={})=>{
     try{if(!app.locals.promotionsSchemaReady)throw new Error("Promotions schema not registered.");await app.locals.promotionsSchemaReady;}
-    catch(error){if(String(code||"").trim())throw Object.assign(new Error("Cupons e ofertas ainda não estão disponíveis. O banco precisa receber o SQL manual de promoções."),{status:503});return {subtotal:money(items.reduce((sum,item)=>sum+item.unitPrice*item.quantity,0)),discount:0,coupon:null,offers:[],hasOffer:false};}
+    catch(error){if(!String(error.message||"").includes("[Promotions] Schema ausente"))throw error;if(String(code||"").trim())throw Object.assign(new Error("Cupons e ofertas ainda não estão disponíveis. O banco precisa receber o SQL manual de promoções."),{status:503});return {subtotal:money(items.reduce((sum,item)=>sum+item.unitPrice*item.quantity,0)),discount:0,coupon:null,offers:[],hasOffer:false};}
     return priceCart(conn,items,customerId,code,options);
   };
   const readCookie = (req, name) => {
