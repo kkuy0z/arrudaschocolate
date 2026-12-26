@@ -1,6 +1,12 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
+  const normalizeCustomerName = value => String(value || "").normalize("NFC").trim().replace(/\s+/g, " ");
+  const validCustomerName = value => { const n=normalizeCustomerName(value); return n.length >= 2 && n.length <= 160 && /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(n); };
+  const phoneDigits = value => String(value || "").replace(/\D/g, "").slice(0, 11);
+  const formatPhone = value => { const d=phoneDigits(value); if(!d)return ""; if(d.length<=2)return "(" + d; if(d.length<=6)return "(" + d.slice(0,2) + ") " + d.slice(2); if(d.length<=10)return "(" + d.slice(0,2) + ") " + d.slice(2,6) + "-" + d.slice(6); return "(" + d.slice(0,2) + ") " + d.slice(2,7) + "-" + d.slice(7); };
+  const validCustomerPhone = value => { const raw=String(value || "").trim(); return !raw || (/^[+\d\s().-]+$/.test(raw) && [10,11].includes(raw.replace(/\D/g,"").length)); };
+
   const money = value => Number(value || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
   const date = value => value ? new Date(value).toLocaleDateString("pt-BR",{dateStyle:"medium"}) : "—";
   const state = {orders:[],addresses:[],payments:[],selectedOrder:null,profile:null};
@@ -425,11 +431,17 @@
     $("customerEmail").textContent=data.cliente.email||"";
     $("profileName").value=data.cliente.nome||"";
     $("profileEmail").value=data.cliente.email||"";
-    $("profilePhone").value=data.cliente.telefone||"";
+    $("profilePhone").value=formatPhone(data.cliente.telefone||"");
   }
+  $("profileName")?.addEventListener("input",()=>{const el=$("profileName"),p=el.selectionStart;el.value=el.value.replace(/[^\p{L}\p{M} '\u2019-]/gu,"");try{el.setSelectionRange(Math.min(p,el.value.length),Math.min(p,el.value.length));}catch{}});
+  $("profilePhone")?.addEventListener("input",()=>{$("profilePhone").value=formatPhone($("profilePhone").value);});
   $("profileForm")?.addEventListener("submit",async event=>{
-    event.preventDefault();const feedback=$("profileFeedback"),button=event.submitter;feedback.textContent="Salvando…";button.disabled=true;
-    try{const data=await api("/api/storefront/me",{method:"PUT",body:JSON.stringify({nome:$("profileName").value.trim(),telefone:$("profilePhone").value.trim()})});state.profile=data.cliente;const firstName=(data.cliente.nome||"cliente").trim().split(/\s+/)[0];$("customerName").textContent=firstName;$("customerAvatar").textContent=(firstName.charAt(0)||"C").toLocaleUpperCase("pt-BR");feedback.textContent="Seus dados foram atualizados.";}
+    event.preventDefault();const feedback=$("profileFeedback"),button=event.submitter;
+    const nome=normalizeCustomerName($("profileName").value), telefone=$("profilePhone").value.trim();
+    if(!validCustomerName(nome)){feedback.textContent="Informe um nome válido, usando somente letras, espaços, hífen ou apóstrofo.";feedback.classList.add("error");$("profileName").focus();return;}
+    if(!validCustomerPhone(telefone)){feedback.textContent="Informe um telefone válido com DDD e 10 ou 11 números.";feedback.classList.add("error");$("profilePhone").focus();return;}
+    feedback.classList.remove("error");feedback.textContent="Salvando…";button.disabled=true;
+    try{const data=await api("/api/storefront/me",{method:"PUT",body:JSON.stringify({nome,telefone:phoneDigits(telefone)})});state.profile=data.cliente;const firstName=(data.cliente.nome||"cliente").trim().split(/\s+/)[0];$("customerName").textContent=firstName;$("customerAvatar").textContent=(firstName.charAt(0)||"C").toLocaleUpperCase("pt-BR");feedback.textContent="Seus dados foram atualizados.";}
     catch(error){feedback.textContent=error.message;feedback.classList.add("error");}
     finally{button.disabled=false;}
   });
