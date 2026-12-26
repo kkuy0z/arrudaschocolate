@@ -1142,3 +1142,164 @@ html[data-season="natal"]{scroll-padding-bottom:150px}
   :root[data-season="natal"] .record-mark{width:48px!important;height:48px!important;font-size:22px!important}
   :root[data-season="natal"] .record-index{top:12px!important;left:12px!important;padding:6px 8px!important;font-size:8px!important}
 }
+
+
+/* NAVBAR NATAL — cascata final para remover fundos irregulares e conter a largura. */
+html[data-season="natal"] body > #site-header.site-header{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100vw!important;
+  overflow-x:clip!important;
+  overflow-y:visible!important;
+  padding-inline:clamp(16px,4vw,64px)!important;
+  border-bottom:1px solid #DFC07A!important;
+}
+html[data-season="natal"] #site-header #main-navigation{
+  box-sizing:border-box!important;
+  max-width:calc(100% - 128px)!important;
+  min-width:0!important;
+}
+html[data-season="natal"] #site-header #main-navigation ul{
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:clamp(10px,1.65vw,24px)!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+html[data-season="natal"] #site-header #main-navigation li{
+  flex:0 0 auto!important;
+  min-width:0!important;
+}
+html[data-season="natal"] #site-header #main-navigation a{
+  position:relative!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:44px!important;
+  padding:0 clamp(4px,.55vw,8px)!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#FFFCF7!important;
+  font-size:clamp(12px,1.05vw,14px)!important;
+  font-weight:600!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  text-decoration:none!important;
+  transition:color .18s ease!important;
+}
+html[data-season="natal"] #site-header #main-navigation a:hover,
+html[data-season="natal"] #site-header #main-navigation a:focus-visible{
+  background:transparent!important;
+  color:#DFC07A!important;
+}
+html[data-season="natal"] #site-header #main-navigation a.active{
+  background:transparent!important;
+  color:#DFC07A!important;
+}
+html[data-season="natal"] #site-header #main-navigation a::after{
+  content:""!important;
+  position:absolute!important;
+  left:clamp(4px,.55vw,8px)!important;
+  right:clamp(4px,.55vw,8px)!important;
+  bottom:5px!important;
+  width:auto!important;
+  height:2px!important;
+  border-radius:999px!important;
+  background:#DFC07A!important;
+  opacity:0!important;
+  transform:scaleX(.35)!important;
+  transform-origin:center!important;
+  transition:opacity .18s ease,transform .18s ease!important;
+}
+html[data-season="natal"] #site-header #main-navigation a.active::after{
+  opacity:1!important;
+  transform:scaleX(1)!important;
+}
+html[data-season="natal"] #site-header #main-navigation a:hover::after,
+html[data-season="natal"] #site-header #main-navigation a:focus-visible::after{
+  opacity:.72!important;
+  transform:scaleX(1)!important;
+}
+html[data-season="natal"] #site-header .menu-toggle{
+  flex:0 0 44px!important;
+  width:44px!important;
+  height:44px!important;
+  padding:10px!important;
+  border:1px solid #DFC07A!important;
+  border-radius:50%!important;
+  background:rgba(255,252,247,.12)!important;
+  color:#FFFCF7!important;
+  box-shadow:0 2px 10px rgba(0,0,0,.12)!important;
+}
+html[data-season="natal"] #site-header .menu-toggle span{
+  background:#FFFCF7!important;
+}
+html[data-season="natal"] #site-header .menu-toggle[aria-expanded="true"]{
+  background:#DFC07A!important;
+  color:#1B4332!important;
+}
+html[data-season="natal"] #site-header .menu-toggle[aria-expanded="true"] span{
+  background:#1B4332!important;
+}
+@media(min-width:801px) and (max-width:1100px){
+  html[data-season="natal"] #site-header.site-header{padding-inline:18px!important}
+  html[data-season="natal"] #site-header #main-navigation{max-width:calc(100% - 96px)!important}
+  html[data-season="natal"] #site-header #main-navigation ul{gap:clamp(8px,1.25vw,14px)!important}
+  html[data-season="natal"] #site-header #main-navigation a{font-size:12px!important;padding-inline:3px!important}
+  html[data-season="natal"] #site-header #main-navigation a::after{left:3px!important;right:3px!important}
+}
+@media(max-width:800px){
+  html[data-season="natal"] body > #site-header.site-header{
+    padding-inline:16px!important;
+    overflow-x:clip!important;
+    overflow-y:visible!important;
+  }
+  html[data-season="natal"] #site-header #main-navigation{
+    width:min(92vw,420px)!important;
+    max-width:calc(100vw - 32px)!important;
+    padding:10px!important;
+    border:1px solid #DFC07A!important;
+    border-radius:14px!important;
+    background:#1B4332!important;
+    box-shadow:0 16px 34px rgba(16,38,29,.24)!important;
+  }
+  html[data-season="natal"] #site-header #main-navigation ul{
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:2px!important;
+  }
+  html[data-season="natal"] #site-header #main-navigation a{
+    display:flex!important;
+    width:100%!important;
+    min-height:44px!important;
+    justify-content:flex-start!important;
+    padding:10px 14px!important;
+    border-radius:8px!important;
+    background:transparent!important;
+    color:#FFFCF7!important;
+    font-size:14px!important;
+    line-height:1.2!important;
+  }
+  html[data-season="natal"] #site-header #main-navigation a:hover,
+  html[data-season="natal"] #site-header #main-navigation a:focus-visible,
+  html[data-season="natal"] #site-header #main-navigation a.active{
+    background:rgba(255,252,247,.07)!important;
+    color:#DFC07A!important;
+  }
+  html[data-season="natal"] #site-header #main-navigation a::after{
+    left:14px!important;
+    right:auto!important;
+    bottom:5px!important;
+    width:32px!important;
+    height:1px!important;
+  }
+  html[data-season="natal"] #site-header #main-navigation a.active::after{
+    opacity:1!important;
+    transform:scaleX(1)!important;
+  }
+}
