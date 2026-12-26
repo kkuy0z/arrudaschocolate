@@ -118,4 +118,4 @@ async function priceCart(conn, items, customerId, couponCode, options={}) {
   return {subtotal,discount,offerDiscount:offerResult.discount,couponDiscount:couponResult.discount,coupon:couponResult.coupon,offers:offerResult.offers,hasOffer:offerResult.hasOffer,totalBeforeDelivery:money(Math.max(0,subtotal-discount))};
 }
 
-module.exports={money,priceCart,getSeason,fail};
+module.exports={money,priceCart,getSeason,fail,easterSunday,annualWindow};
