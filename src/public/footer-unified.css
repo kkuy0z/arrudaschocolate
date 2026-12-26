@@ -502,7 +502,7 @@ html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.h
   text-underline-offset:6px!important;
 }
 html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.header-nav a,#main-navigation a)::after{
-  content:""!important;position:absolute!important;left:0!important;right:0!important;bottom:3px!important;
+  content:""!important;display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:3px!important;
   width:auto!important;height:2px!important;margin:0!important;padding:0!important;
   border:0!important;border-radius:2px!important;background:var(--site-header-accent)!important;
   transform:scaleX(0)!important;transform-origin:center!important;opacity:1!important;
@@ -517,8 +517,9 @@ html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.h
 html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.brand,.brand-name,.logo-container){
   color:var(--site-header-ink)!important;
 }
-html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.header-nav,#main-navigation ul){
-  display:flex!important;align-items:center!important;justify-content:center!important;
+html:is([data-season],:not([data-season])) :is(.site-header,#site-header) .header-nav,
+html:is([data-season],:not([data-season])) #site-header #main-navigation ul{
+  align-items:center!important;justify-content:center!important;
   gap:clamp(16px,2.1vw,30px)!important;margin:0!important;padding:0!important;list-style:none!important;
 }
 html:is([data-season],:not([data-season])) :is(.site-header,#site-header) #main-navigation ul li{margin:0!important;padding:0!important}
