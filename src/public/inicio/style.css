@@ -248,7 +248,7 @@ header nav ul li a.active::after {
 
 .hero-content h1 span {
   font-family: var(--fonte-titulo);
-  color: #2F6B45;
+  color: #8B674D;
   font-style: italic;
 }
 
@@ -2360,7 +2360,7 @@ button,.btn-primary,.btn-secondary,.hero-buttons a{max-width:100%;text-overflow:
     overflow-wrap: anywhere;
   }
   .hero-content h1 { line-height: 1.08; letter-spacing: -1px; }
-  .hero-content h1 span { color: #2F6B45; }
+  .hero-content h1 span { color: #8B674D; }
   .hero-content h2 { line-height: 1.25; }
   .hero-content p {
     max-width: 38ch;
@@ -2746,4 +2746,4 @@ button,.btn-primary,.btn-secondary,.hero-buttons a{max-width:100%;text-overflow:
 
 /* Hero: fallback explícito de alto contraste para o tema padrão. */
 html[data-season="padrao"] #hero .hero-content h1{color:#23140D!important}
-html[data-season="padrao"] #hero .hero-content h1 span{color:#2F6B45!important}
+html[data-season="padrao"] #hero .hero-content h1 span{color:#8B674D!important}
