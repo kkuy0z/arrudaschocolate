@@ -26,10 +26,7 @@
   --season-primary:#59456F;--season-secondary:#E8AFC5;--season-soft:#F8F1FA;--season-border:#E8DCEF;--season-on-primary:#FFFCFF;
   --season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#F5EDF9;--season-badge-text:#59456F;--season-detail:#A991C9;--season-ornament:#E8AFC5;--season-ink:#51445F
 }
-:root[data-season="dia_dos_pais"]{
-  --season-primary:#233D4D;--season-secondary:#8C5A32;--season-soft:#EEF2F4;--season-border:#A3B4BE;--season-on-primary:#FFFDFB;
-  --season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#DDE7EC;--season-badge-text:#263D4A;--season-detail:var(--season-secondary);--season-ornament:var(--season-secondary);--season-ink:#263D4A
-}
+:root[data-season="dia_dos_pais"]{--season-primary:#173B63;--season-secondary:#E8C04A;--season-soft:#F3F8FC;--season-border:#D7E5EF;--season-on-primary:#FFFFFF;--season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#FFF8DF;--season-badge-text:#173B63;--season-detail:#C49319;--season-ornament:#E8C04A;--season-ink:#243B53}
 :root[data-season="dia_das_criancas"]{
   --season-primary:#3B6E8C;--season-secondary:#D9822B;--season-soft:#FFF8EE;--season-border:#E7C28A;--season-on-primary:#FFFDFB;
   --season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#F8E9D4;--season-badge-text:#294C61;--season-detail:var(--season-secondary);--season-ornament:var(--season-secondary);--season-ink:#294C61
@@ -65,7 +62,7 @@
 :root[data-season="pascoa"] .brand-badge::before{content:"✧"}
 :root[data-season="dia_das_maes"] .brand-badge::before{content:"❀"}
 :root[data-season="dia_dos_namorados"] .brand-badge::before{content:"♡"}
-:root[data-season="dia_dos_pais"] .brand-badge::before{content:"◇"}
+:root[data-season="dia_dos_pais"] .brand-badge::before{content:"✦"}
 :root[data-season="dia_das_criancas"] .brand-badge::before{content:"✦"}
 :root[data-season="natal"] .brand-badge::before{content:"✦"}
 :root[data-season="natal"] .editorial-hero .hero-note::before{color:var(--season-secondary)}
