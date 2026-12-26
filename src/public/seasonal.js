@@ -108,16 +108,18 @@ function syncSeasonalFall(season){
   layer.dataset.built=season;
 }
 
-function applyTitles(){
-  if(hasPreview)applySeason(requestedSeason);
+function scheduleSeason(value){
+  const apply=()=>applySeason(value);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});
+  else apply();
 }
-if(hasPreview)root.dataset.season=requestedSeason;
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyTitles,{once:true});
-else applyTitles();
-if(!hasPreview){
+root.dataset.season=hasPreview?requestedSeason:'padrao';
+if(hasPreview){
+  scheduleSeason(requestedSeason);
+}else{
   fetch('/api/storefront/season',{cache:'no-store'})
     .then(response=>response.ok?response.json():null)
-    .then(data=>applySeason(data?.season))
-    .catch(()=>applySeason('padrao'));
+    .then(data=>scheduleSeason(data?.season))
+    .catch(()=>scheduleSeason('padrao'));
 }
 })();
