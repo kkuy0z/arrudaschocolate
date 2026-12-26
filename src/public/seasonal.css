@@ -1815,3 +1815,19 @@ body > #hero > #seasonal-fall{
   :root[data-season="dia_das_criancas"] .site-footer .footer-legal a,
   :root[data-season="dia_das_criancas"] .site-footer .footer-legal button{font-size:11px!important}
 }
+
+
+/* Dia das Crianças — reduz a decoração do cardápio.
+   Patterns permanecem somente no header, no hero e no footer. */
+:root[data-season="dia_das_criancas"] .page-wrap,
+:root[data-season="dia_das_criancas"] .catalog-main,
+:root[data-season="dia_das_criancas"] .catalog-section,
+:root[data-season="dia_das_criancas"] .benefits{
+  background-image:none!important;
+}
+:root[data-season="dia_das_criancas"] .page-wrap,
+:root[data-season="dia_das_criancas"] .catalog-main,
+:root[data-season="dia_das_criancas"] .catalog-section,
+:root[data-season="dia_das_criancas"] .benefits{
+  background-color:#FFFEF8!important;
+}
