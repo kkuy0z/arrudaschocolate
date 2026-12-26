@@ -21,11 +21,10 @@ html[data-season="pascoa"] ::selection{background:var(--pascoa-lavender);color:v
 
 /* Header */
 html[data-season="pascoa"] :where(.site-header,#site-header){
- position:relative;background:linear-gradient(100deg,#FBF8F4 0%,#F1EDF5 48%,#F2F7F2 100%)!important;
+ background:linear-gradient(100deg,#FBF8F4 0%,#F1EDF5 48%,#F2F7F2 100%)!important;
  color:var(--pascoa-ink)!important;border-top:3px solid var(--pascoa-lavender-deep)!important;
- border-bottom:1px solid var(--pascoa-border)!important;box-shadow:0 5px 20px rgba(52,40,59,.075)!important;
+ border-bottom:2px solid var(--pascoa-sage)!important;box-shadow:0 5px 20px rgba(52,40,59,.075)!important;
 }
-html[data-season="pascoa"] :where(.site-header,#site-header)::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:linear-gradient(90deg,var(--pascoa-lavender),var(--pascoa-sage),var(--pascoa-peach),var(--pascoa-butter));pointer-events:none}
 html[data-season="pascoa"] :where(.site-header,#site-header) :where(a,button,.brand-name,.header-nav,#main-navigation){color:var(--pascoa-ink)!important}
 html[data-season="pascoa"] :where(.site-header a:hover,.header-nav a:hover,#main-navigation a:hover,.header-nav a:focus-visible,#main-navigation a:focus-visible){color:var(--pascoa-plum-deep)!important;background:var(--pascoa-lavender)!important}
 html[data-season="pascoa"] :where(.menu-toggle,.menu-button,.bag-button){color:var(--pascoa-plum-deep)!important;background:#FBF8F4!important;border:1px solid #C8BED9!important}
