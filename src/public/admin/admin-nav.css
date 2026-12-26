@@ -182,3 +182,63 @@ html[data-season="pascoa"] .admin-app :is(.tabs button,.btn,.top>a,.top-back,inp
   outline-offset:3px!important;
   box-shadow:0 0 0 2px #FFFDF9!important;
 }
+
+
+/* Dia das Mães e Dia dos Namorados — contraste consistente em todos os painéis. */
+html:is([data-season="dia_das_maes"],[data-season="dia_dos_namorados"]) :is(.admin-app>.sidebar,#app>.sidebar){
+  background-image:linear-gradient(155deg,#642B40 0%,#351923 100%)!important;
+  background-color:#351923!important;
+  border:1px solid rgba(225,190,133,.72)!important;
+  box-shadow:0 14px 34px rgba(53,25,35,.24)!important;
+  color:#FFFFFF!important;
+}
+html:is([data-season="dia_das_maes"],[data-season="dia_dos_namorados"]) :is(.admin-app>.sidebar,#app>.sidebar) *{
+  color:#FFFFFF!important;
+}
+html:is([data-season="dia_das_maes"],[data-season="dia_dos_namorados"]) :is(.admin-app>.sidebar,#app>.sidebar) :is(.nav a,.nav button,.sidebar-more-menu a,.sidebar-more-menu button,.logout){
+  color:#FFF8F5!important;
+  background:transparent!important;
+  border-color:transparent!important;
+}
+html:is([data-season="dia_das_maes"],[data-season="dia_dos_namorados"]) :is(.admin-app>.sidebar,#app>.sidebar) :is(.nav a,.nav button,.sidebar-more-menu a,.sidebar-more-menu button,.logout):is(:hover,:focus-visible,.active,[aria-current="page"]){
+  color:#FFFFFF!important;
+  background:#7A304B!important;
+  border:1px solid #E1BE85!important;
+}
+html:is([data-season="dia_das_maes"],[data-season="dia_dos_namorados"]) :is(.admin-app,#app) .tabs{
+  background:#F6E9EC!important;
+  border:1px solid #D9B5BF!important;
+}
+html:is([data-season="dia_das_maes"],[data-season="dia_dos_namorados"]) :is(.admin-app,#app) .tabs :is(button){
+  color:#542437!important;
+  background:#FFF9F8!important;
+  border-color:#D7AEB9!important;
+}
+html:is([data-season="dia_das_maes"],[data-season="dia_dos_namorados"]) :is(.admin-app,#app) .tabs button:is([aria-selected="true"],.active,.is-active){
+  color:#FFFFFF!important;
+  background:#642B40!important;
+  border:1px solid #D7B36A!important;
+  box-shadow:0 3px 10px rgba(53,25,35,.16)!important;
+}
+html:is([data-season="dia_das_maes"],[data-season="dia_dos_namorados"]) :is(.admin-app,#app) .btn{
+  color:#542437!important;
+  background:#FFF9F8!important;
+  border-color:#D7AEB9!important;
+}
+html:is([data-season="dia_das_maes"],[data-season="dia_dos_namorados"]) :is(.admin-app,#app) .btn.primary{
+  color:#FFFFFF!important;
+  background:#642B40!important;
+  border:1px solid #D7B36A!important;
+  box-shadow:0 3px 10px rgba(53,25,35,.16)!important;
+}
+html:is([data-season="dia_das_maes"],[data-season="dia_dos_namorados"]) :is(.admin-app,#app) .btn.primary:hover:not(:disabled),
+html:is([data-season="dia_das_maes"],[data-season="dia_dos_namorados"]) :is(.admin-app,#app) .tabs button[aria-selected="true"]:hover{
+  color:#FFFFFF!important;
+  background:#451D2A!important;
+  border-color:#E8CC91!important;
+}
+html:is([data-season="dia_das_maes"],[data-season="dia_dos_namorados"]) :is(.admin-app,#app) :is(.tabs button,.btn,input,select,textarea):focus-visible{
+  outline:3px solid #9A6A36!important;
+  outline-offset:3px!important;
+  box-shadow:0 0 0 2px #FFF9F8!important;
+}
