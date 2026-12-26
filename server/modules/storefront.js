@@ -103,7 +103,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
   const customerAuth = async (req, res, next) => {
     const token = readCookie(req, "arruda_customer_session");
     if (!token) {
-      console.warn("[Auth 401] " + req.method + " " + req.originalUrl + " reason=missing_cookie");
+      console.warn("[Auth 401] " + req.method + " " + req.path + " reason=missing_cookie");
       return res.status(401).json({ erro: "Entre ou crie sua conta para continuar." });
     }
     let payload;
@@ -111,7 +111,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       payload = jwt.verify(token, secret);
       if (payload.role !== "customer" || !Number.isSafeInteger(Number(payload.id)) || !payload.jti) throw new Error("invalid");
     } catch {
-      console.warn("[Auth 401] " + req.method + " " + req.originalUrl + " reason=invalid_token");
+      console.warn("[Auth 401] " + req.method + " " + req.path + " reason=invalid_token");
       return res.status(401).json({ erro: "Sessão inválida ou expirada. Entre novamente." });
     }
     try {
@@ -351,7 +351,8 @@ module.exports = function registerStorefront(app, pool, authenticate) {
         await pool.execute("UPDATE storefront_auth_codes SET tentativas=tentativas+1 WHERE id=?", [challenge.id]);
         return res.status(401).json({ erro: "Código inválido ou expirado." });
       }
-      await pool.execute("DELETE FROM storefront_auth_codes WHERE id=?", [challenge.id]);
+      const [consumed] = await pool.execute("DELETE FROM storefront_auth_codes WHERE id=? AND expires_at>UTC_TIMESTAMP() AND tentativas<5 AND code_hash=?", [challenge.id, challenge.code_hash]);
+      if (Number(consumed.affectedRows) !== 1) return res.status(401).json({ erro: "Código inválido ou expirado. Solicite outro." });
       const adminEmails = new Set(String(process.env.ADMIN_EMAILS || "").split(",").map(value => value.trim().toLowerCase()).filter(Boolean));
       if (adminEmails.has(email)) {
         let [[admin]] = await pool.execute("SELECT id,nome,email,ativo FROM administradores WHERE email=? LIMIT 1", [email]);
@@ -423,7 +424,8 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       if (!/^[a-f0-9]{64}$/.test(code)) return res.status(400).json({ erro: "Código de autenticação inválido." });
       const [[exchange]] = await pool.execute("SELECT cliente_id FROM storefront_oauth_codes WHERE code_hash=? AND expires_at>UTC_TIMESTAMP() LIMIT 1", [hashCode(code)]);
       if (!exchange) return res.status(401).json({ erro: "A autenticação expirou. Tente novamente." });
-      await pool.execute("DELETE FROM storefront_oauth_codes WHERE code_hash=?", [hashCode(code)]);
+      const [consumed] = await pool.execute("DELETE FROM storefront_oauth_codes WHERE code_hash=? AND expires_at>UTC_TIMESTAMP()", [hashCode(code)]);
+      if (Number(consumed.affectedRows) !== 1) return res.status(401).json({ erro: "A autenticação expirou. Tente novamente." });
       const [[customer]] = await pool.execute("SELECT id,nome,email,telefone FROM clientes WHERE id=? AND ativo=TRUE LIMIT 1", [exchange.cliente_id]);
       if (!customer) return res.status(401).json({ erro: "Conta não encontrada." });
       await setCustomerSession(res, customer);
