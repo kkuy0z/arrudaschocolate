@@ -963,7 +963,6 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         const resultPaymentStatus=String(result.pagamento?.status||"").toLowerCase();
         const resultAlreadyConfirmed=["confirmed","processed","recebido","paid","confirmado"].includes(resultPaymentStatus)||Boolean(result.pagamento?.confirmed_at||result.pagamento?.payment_confirmed_at||result.pagamento?.payment_recorded_at||result.pedido?.confirmed_at);
         if(!resultAlreadyConfirmed&&(resultPaymentStatus!=="pending"||!result.pagamento?.qr_code))throw new Error("O Pix não foi gerado corretamente. Nenhum pagamento foi confirmado.");
-        window.dispatchEvent(new Event("arruda:checkout-complete"));
         cart=[];persistCart();renderCart();renderStorefrontPaymentResult(result);
       }catch(error){$("sfCheckoutError").textContent=error.message;if(button){button.disabled=false;button.textContent=originalLabel;button.removeAttribute("aria-busy");}}
       finally{checkoutSubmitting=false;finishProgress?.();}
@@ -1083,6 +1082,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       const showConfirmed=(confirmedOrder=order)=>{
         if(confirmationAnimated)return;
         confirmationAnimated=true;
+        window.dispatchEvent(new Event("arruda:checkout-complete"));
         currentStatus="confirmed";
         const status=$("sfPaymentStatus"),live=$("sfLiveStatus"),card=$("sfConfirmationCard");
         const orderCode=String(confirmedOrder?.codigo||order.codigo||"");
@@ -1210,7 +1210,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
       }
       if(isConfirmed(payment)||isConfirmed(order))showConfirmed({...order,...payment});
     }
-    function checkout(){if(!cart.length)return;openOnlineCheckout();}
+    function checkout(){if(!cart.length)return;window.dispatchEvent(new Event("arruda:checkout-start"));openOnlineCheckout();}
     async function loadCatalog(){
       $("products").innerHTML = Array.from({length:6},()=>'<article class="ac-skeleton-card" aria-hidden="true"><div class="ac-skeleton ac-skeleton-photo"></div><div class="ac-skeleton-line"></div><div class="ac-skeleton-line short"></div><div class="ac-skeleton-line"></div></article>').join("");
       $("resultCount").textContent = "Preparando o cardápio…";
