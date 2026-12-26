@@ -1,1 +1,8 @@
-(()=>{'use strict';const labels={pascoa:'Especial de Páscoa',dia_das_maes:'Especial de Dia das Mães',dia_dos_namorados:'Especial de Dia dos Namorados',dia_dos_pais:'Especial de Dia dos Pais',natal:'Especial de Natal'};fetch('/api/storefront/season',{cache:'no-store'}).then(response=>response.ok?response.json():null).then(data=>{const season=labels[data?.season]?data.season:'padrao';document.documentElement.dataset.season=season;if(season==='padrao'||document.querySelector('.seasonal-banner'))return;const banner=document.createElement('div');banner.className='seasonal-banner';banner.setAttribute('role','note');banner.textContent=data.label&&data.label!==season?data.label:labels[season];const header=document.querySelector('.site-header,header');if(header?.parentNode){header.parentNode.insertBefore(banner,header);const position=getComputedStyle(header).position;if(position==='absolute'||position==='fixed')header.style.top=banner.offsetHeight+'px';}else document.body.prepend(banner);}).catch(()=>{document.documentElement.dataset.season='padrao';});})();
+(()=>{'use strict';
+const validSeasons=new Set(['padrao','pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','natal']);
+const root=document.documentElement;
+fetch('/api/storefront/season',{cache:'no-store'})
+  .then(response=>response.ok?response.json():null)
+  .then(data=>{const season=validSeasons.has(data?.season)?data.season:'padrao';root.dataset.season=season;})
+  .catch(()=>{root.dataset.season='padrao';});
+})();
