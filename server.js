@@ -597,7 +597,7 @@ const uploadDir = path.join(__dirname, "uploads");
 fs.mkdirSync(uploadDir, { recursive: true });
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 5, fieldSize: 16 * 1024, parts: 6, fieldNestingDepth: 2 },
   fileFilter: (_req, file, callback) => {
     const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
     callback(allowed.has(file.mimetype) ? null : new Error("Envie uma imagem JPG, PNG ou WEBP."), allowed.has(file.mimetype));
