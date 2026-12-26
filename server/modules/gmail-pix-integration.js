@@ -149,7 +149,7 @@ function collectBodies(payload, output, depth = 0) {
 
 function parseMessage(message) {
   const headers = {};
-  for (const header of (message.payload && message.payload.headers) || []) {
+  for (const header of ((message.payload && message.payload.headers) || []).slice(0, 100)) {
     const key = String(header.name || "").toLowerCase();
     if (key === "authentication-results" || key === "from" || key === "subject" || key === "date") {
       headers[key] = headers[key] ? headers[key] + "; " + header.value : header.value;
