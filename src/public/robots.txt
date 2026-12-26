@@ -1,8 +1,10 @@
 User-agent: *
 Allow: /
-Allow: /cardapio.html
-Disallow: /minha-conta
+
+# Áreas privadas, administrativas e endpoints dinâmicos não devem ser rastreados.
 Disallow: /admin
+Disallow: /minha-conta
 Disallow: /api/
+Disallow: /checkout
 
 Sitemap: https://arrudaschocolates.com.br/sitemap.xml
