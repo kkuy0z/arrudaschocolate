@@ -6,65 +6,38 @@
 <link rel="stylesheet" href="/performance.css?v=20261226-admin-hub-1">
   <link rel="stylesheet" href="/pascoa-panels.css?v=20261226-panels-1">
   <link rel="stylesheet" href="/namorados-panels.css?v=20261226-love-panels-3">
-<link rel="stylesheet" href="/admin/gestao.css?v=20261226-admin-sidebar-aa-5">
+<link rel="stylesheet" href="/admin/gestao.css?v=20261226-admin-nav-exact-1">
   <link rel="stylesheet" href="/seasonal-components.css?v=20261226-admin-sidebar-aa-1">
 
-<style id="gestao-sidebar-final-override">
-/* Override local da Gestão: mesma geometria do menu do painel principal, com contraste branco solicitado. */
-html body #adminSidebar.sidebar{position:fixed!important;left:16px!important;top:16px!important;bottom:16px!important;right:auto!important;width:76px!important;min-height:0!important;margin:0!important;padding:16px 8px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;overflow:visible!important;transform:none!important;background:linear-gradient(155deg,#245d46 0%,#103b2e 100%)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:16px!important;box-shadow:0 8px 28px rgba(34,11,0,.14)!important;z-index:30!important}
-html body #adminSidebar .sidebar-brand{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;margin:2px 0 8px!important;padding:0!important;border:0!important}
-html body #adminSidebar .sidebar-brand img{display:block!important;width:42px!important;height:42px!important;flex:0 0 42px!important}
-html body #adminSidebar .sidebar-brand>span{display:none!important}
-html body #adminSidebar .side-nav{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:center!important;justify-content:space-evenly!important;gap:7px!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;overflow:visible!important}
-html body #adminSidebar .side-link{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:60px!important;min-width:60px!important;max-width:60px!important;min-height:58px!important;height:auto!important;margin:0!important;padding:9px 3px!important;border:1px solid transparent!important;border-radius:14px!important;background:transparent!important;color:#fff!important;text-align:center!important;text-decoration:none!important;font-size:10px!important;font-weight:600!important;line-height:1.1!important;white-space:normal!important}
-html body #adminSidebar .side-link svg{display:block!important;width:20px!important;height:20px!important;min-width:20px!important;flex:0 0 20px!important;fill:none!important;stroke:#fff!important;stroke-width:1.7!important}
-html body #adminSidebar .side-link span{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;color:#fff!important;font-size:10px!important;line-height:1.1!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important}
-html body #adminSidebar .side-link:hover,html body #adminSidebar .side-link:focus-visible,html body #adminSidebar .side-link.active{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.3)!important;color:#fff!important}
-html body #adminSidebar .side-link:focus-visible{outline:3px solid #fff!important;outline-offset:2px!important}
-html body #adminSidebar .side-subnav{display:none!important}
-html body #adminSidebar .side-exit{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;width:60px!important;min-width:60px!important;min-height:52px!important;margin:auto 0 0!important;padding:8px 3px!important;border:1px solid transparent!important;border-radius:14px!important;background:transparent!important;color:#fff!important;text-align:center!important;text-decoration:none!important;font-size:10px!important;font-weight:600!important;line-height:1.1!important}
-html body #adminSidebar .side-exit svg{display:block!important;width:19px!important;height:19px!important;flex:0 0 19px!important;fill:none!important;stroke:#fff!important}
-html body #adminSidebar .side-exit span{display:block!important;color:#fff!important}
-html body #adminSidebar .side-exit:hover,html body #adminSidebar .side-exit:focus-visible{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.3)!important;color:#fff!important}
-html body .main-content{width:min(1500px,calc(100% - 132px))!important;margin-left:108px!important}
-@media(max-width:900px){
- html body #adminSidebar.sidebar{left:10px!important;top:10px!important;bottom:10px!important;width:68px!important;padding:12px 4px!important}
- html body #adminSidebar .side-link,html body #adminSidebar .side-exit{width:56px!important;min-width:56px!important;max-width:56px!important}
- html body .main-content{width:calc(100% - 108px)!important;margin-left:88px!important;padding:28px 22px 48px!important}
-}
-@media(max-width:700px){
- html body #adminSidebar.sidebar{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;bottom:auto!important;right:auto!important;width:auto!important;min-height:70px!important;height:auto!important;margin:10px!important;padding:10px 12px!important;flex-direction:row!important;justify-content:space-between!important;gap:8px!important;overflow:visible!important}
- html body #adminSidebar .sidebar-brand{width:auto!important;margin:0!important;padding:0!important}
- html body #adminSidebar .side-nav{display:flex!important;flex:1 1 auto!important;flex-direction:row!important;justify-content:flex-start!important;gap:4px!important;margin:0!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin!important}
- html body #adminSidebar .side-link{width:auto!important;min-width:58px!important;max-width:none!important;min-height:52px!important;padding:7px 5px!important}
- html body #adminSidebar .side-exit{width:52px!important;min-width:52px!important;max-width:52px!important;min-height:48px!important;margin:0!important}
- html body #adminSidebar .sidebar-scrim,html body .menu-toggle{display:none!important}
- html body .main-content{width:100%!important;margin:0!important;padding:22px 16px 42px!important}
-}
-@media(max-width:480px){
- html body #adminSidebar.sidebar{margin:8px!important;padding:8px 6px!important;gap:3px!important}
- html body #adminSidebar .side-link{min-width:52px!important;font-size:8px!important}
- html body #adminSidebar .side-link span{font-size:8px!important}
- html body #adminSidebar .side-link svg{width:18px!important;height:18px!important;min-width:18px!important;flex-basis:18px!important}
- html body #adminSidebar .side-exit{width:44px!important;min-width:44px!important;max-width:44px!important;font-size:8px!important}
-}
-</style>
-  <script src="/seasonal.js?v=20261226-fathers-blue-yellow-1"></script>
+
+  </div>
+<script>
+(()=>{const sidebar=document.getElementById('adminSidebar');if(!sidebar)return;
+const trigger=sidebar.querySelector('[data-admin-more]');const menu=sidebar.querySelector('#adminMoreMenu');
+const setOpen=open=>{menu?.classList.toggle('is-open',open);trigger?.setAttribute('aria-expanded',String(open));};
+trigger?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();setOpen(trigger.getAttribute('aria-expanded')!=='true');});
+document.addEventListener('click',e=>{if(!sidebar.contains(e.target))setOpen(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false);});
+const logout=sidebar.querySelector('#logout');logout?.addEventListener('click',async()=>{logout.disabled=true;try{await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});}catch(e){}localStorage.removeItem('arruda_admin_token');location.replace('/admin/login');});
+})();
+</script>
+<script src="/seasonal.js?v=20261226-fathers-blue-yellow-1"></script>
 </head>
 <body>
 <button class="sidebar-scrim" type="button" data-sidebar-close aria-label="Fechar navegação"></button>
-<aside class="sidebar" id="adminSidebar" aria-label="Navegação administrativa">
-<a class="sidebar-brand" href="/admin/" aria-label="Voltar ao painel administrativo"><img src="/assets/logo.jpg" alt="" width="42" height="42"><span>Arruda&#39;s Chocolates<small>PAINEL ADMINISTRATIVO</small></span></a>
-<nav class="side-nav" aria-label="Menu principal">
-<a href="/admin/" class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg><span>Visão geral</span></a>
-<a href="/admin/" class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 8 8-5 8 5-8 5-8-5ZM4 8v9l8 4 8-4V8M12 13v8"/></svg><span>Produtos e categorias</span></a>
-<a href="/admin/pedidos.html" class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg><span>Pedidos</span></a>
-<a href="/admin/pix-confirmacao.html" class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16 9"/></svg><span>Conferência Pix</span></a>
-<a href="/admin/gestao.html?tab=reviews" class="side-link active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H8l-4 4V5Z"/><path d="M8 9h8M8 13h5"/></svg><span>Gestão comercial</span></a>
-</nav>
-<div class="side-subnav" aria-label="Abas da Gestão comercial"><span>GESTÃO COMERCIAL</span><a href="?tab=reviews" data-side-tab="reviews">Avaliações</a><a href="?tab=offers" data-side-tab="offers">Ofertas</a><a href="?tab=coupons" data-side-tab="coupons">Cupons</a><a href="?tab=season" data-side-tab="season">Temas sazonais</a></div>
-<a class="side-exit" href="/admin/" aria-label="Voltar ao painel administrativo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M14 8l4 4-4 4M8 12h10"/></svg><span>Voltar</span></a></aside>
-<main class="main-content">
+<aside class="sidebar" id="adminSidebar" aria-label="Navegação administrativa"><a class="sidebar-brand" href="/inicio/" aria-label="Arruda's Chocolates — voltar ao site"><img class="brand-logo" src="../../assets/logo.jpg" alt="Arruda's Chocolates"></a><nav class="nav" aria-label="Menu principal">
+<a href="/admin/" title="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg><span>Início</span></a>
+<a href="/admin/" title="Produtos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 8 8-5 8 5-8 5-8-5Z"/><path d="M4 8v9l8 4 8-4V8M12 13v8"/></svg><span>Produtos</span></a>
+<a href="/admin/pedidos.html" title="Pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h7"/></svg><span>Pedidos</span></a>
+<button class="sidebar-more-trigger" type="button" data-admin-more aria-expanded="false" aria-controls="adminMoreMenu" title="Mais opções"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Mais</span></button>
+</nav><div class="sidebar-more-menu" id="adminMoreMenu" aria-label="Mais opções">
+<a href="/admin/" title="Categorias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg><span>Categorias</span></a>
+<a href="/admin/" title="Produção e custos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg><span>Produção</span></a>
+<a href="/admin/" title="Dados da empresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-3h4v3"/></svg><span>Dados da empresa</span></a>
+<a class="admin-more-link active" href="/admin/gestao.html?tab=reviews" title="Gestão comercial" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 8h8M8 12h5M8 16h8"/></svg><span>Gestão comercial</span></a>
+<button class="logout" id="logout" type="button" title="Sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sair</span></button>
+</div></aside>
+<div class="app" id="app"><main class="main-content">
 <header class="top"><div class="top-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-controls="adminSidebar" aria-expanded="false" aria-label="Abrir navegação"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div><p class="eyebrow">Arruda&#39;s Chocolates · Administração</p><h1>Gestão comercial</h1><p class="muted">Curadoria de avaliações, ofertas, cupons e temas sazonais.</p></div></div><a class="top-back" href="/admin/">Painel administrativo</a></header>
 <div id="message" role="status" aria-live="polite"></div><p id="admin-message" class="muted" role="status" aria-live="polite"></p>
 <nav class="tabs" aria-label="Gestão comercial"><button type="button" data-tab="reviews" aria-selected="false">Avaliações</button><button type="button" data-tab="offers" aria-selected="false">Ofertas</button><button type="button" data-tab="coupons" aria-selected="false">Cupons</button><button type="button" data-tab="season" aria-selected="false">Temas sazonais</button></nav>
