@@ -88,8 +88,30 @@
       await loadReviews(); successMessage("Curadoria atualizada.");
     } catch (error) { message(error.message); }
   });
-  const dateInput = (value) => { if (!value) return ""; const d = new Date(String(value).replace(" ", "T") + "Z"); if (Number.isNaN(d.getTime())) return ""; const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return local.toISOString().slice(0, 16); };
-  const sqlDate = (value) => value ? new Date(value).toISOString().slice(0, 19).replace("T", " ") : "";
+  // Os campos datetime-local representam America/Sao_Paulo, independentemente do fuso do computador.
+  const saoPauloParts = (date) => Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(date).filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
+  const dateInput = (value) => {
+    if (!value) return "";
+    const date = new Date(String(value).replace(" ", "T") + (String(value).includes("Z") ? "" : "Z"));
+    if (Number.isNaN(date.getTime())) return "";
+    const parts = saoPauloParts(date);
+    return parts.year + "-" + parts.month + "-" + parts.day + "T" + parts.hour + ":" + parts.minute;
+  };
+  const sqlDate = (value) => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(value || ""));
+    if (!match) return "";
+    const [, year, month, day, hour, minute] = match;
+    const wallClockAsUtc = Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute));
+    let utcMillis = wallClockAsUtc;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const parts = saoPauloParts(new Date(utcMillis));
+      const representedAsUtc = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute), Number(parts.second));
+      utcMillis = wallClockAsUtc - (representedAsUtc - Math.floor(utcMillis / 1000) * 1000);
+    }
+    const date = new Date(utcMillis);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toISOString().slice(0, 19).replace("T", " ");
+  };
   const clearForm = () => { $("offer-form").reset(); $("offer-id").value = ""; $("offer-priority").value = "0"; $("offer-active").value = "true"; $("offer-form-title").textContent = "Cadastrar oferta ou cupom"; };
   const payload = () => ({ title: $("offer-title").value.trim(), description: $("offer-description").value.trim(), coupon_code: $("offer-coupon").value.trim(), discount_rule: $("offer-rule").value.trim(), priority: Number($("offer-priority").value), starts_at: sqlDate($("offer-start").value), ends_at: sqlDate($("offer-end").value), active: $("offer-active").value === "true" });
   let offers = [];
