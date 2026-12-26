@@ -86,9 +86,10 @@ module.exports=function registerPromotions(app,pool,authenticate){
  app.get('/api/admin/promotions/season',admin,route(async(req,res)=>{
   res.set({ 'Cache-Control':'no-store, no-cache, must-revalidate, proxy-revalidate', Pragma:'no-cache', Expires:'0', 'Surrogate-Control':'no-store' });
   await requireSchema();const [[settings]]=await pool.execute("SELECT mode,forced_season FROM seasonal_settings WHERE id=1");
-  const [windows]=await pool.execute("SELECT id,season,label,start_date,end_date,year_override,active FROM seasonal_windows ORDER BY season,year_override,start_date LIMIT 100");
   const current=await getSeason(pool,new Date(),req.query.season);
-  res.json({settings:settings||{mode:'auto',forced_season:'padrao'},windows,current});
+  const [windows]=await pool.execute("SELECT id,season,label,start_date,end_date,year_override,active FROM seasonal_windows ORDER BY season,year_override,start_date LIMIT 100");
+  const listed=windows.map(row=>({...row,is_current:current.reason==='window'&&Number(current.windowId)===Number(row.id)}));
+  res.json({settings:settings||{mode:'auto',forced_season:'padrao'},windows:listed,current});
  }));
  app.put('/api/admin/promotions/season',admin,route(async(req,res)=>{
   await requireSchema();const b=req.body||{},mode=String(b.mode||'auto'),season=String(b.forced_season||'padrao');
