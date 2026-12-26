@@ -44,7 +44,7 @@ async function getSeason(conn, now = new Date()) {
 async function calculateOffers(conn, items, subtotal) {
   const now = new Date();
   const [offers] = await conn.execute(
-    "SELECT id,name,target_type,product_id,category_id,discount_type,value,min_quantity,promo_price,starts_at,ends_at FROM promo_offers WHERE active=1 AND (starts_at IS NULL OR starts_at<=UTC_TIMESTAMP()) AND (ends_at IS NULL OR ends_at>=UTC_TIMESTAMP()) ORDER BY id DESC LIMIT 100"
+    "SELECT id,name,target_type,product_id,category_id,discount_type,value,min_quantity,promo_price,starts_at,ends_at FROM promo_offers WHERE active=1 AND (starts_at IS NULL OR starts_at<=UTC_TIMESTAMP()) AND (ends_at IS NULL OR ends_at>=UTC_TIMESTAMP()) ORDER BY CASE WHEN target_type='product' THEN 1 WHEN target_type='category' THEN 2 WHEN target_type='all' THEN 3 ELSE 4 END ASC,id DESC LIMIT 100"
   );
   const applied=[];
   const lineDiscounts=new Map();
@@ -72,7 +72,7 @@ async function calculateOffers(conn, items, subtotal) {
   const comboMap=new Map();
   for(const row of combos){if(!comboMap.has(row.id))comboMap.set(row.id,{id:Number(row.id),name:row.name,promoPrice:Number(row.promo_price),minQuantity:Number(row.min_quantity)||1,items:[]});comboMap.get(row.id).items.push({productId:Number(row.product_id),quantity:Number(row.required_quantity)});}
   for(const combo of comboMap.values()){
-    const matched=combo.items.every(required=>items.some(item=>Number(item.productId)===required.productId&&item.quantity>=required.quantity));
+    const matched=combo.items.every(required=>items.some(item=>Number(item.productId)===required.productId&&item.quantity>=required.quantity))&&combo.items.reduce((sum,required)=>sum+required.quantity,0)>=combo.minQuantity;
     if(!matched)continue;
     const selected=combo.items.map(required=>({required,item:items.find(item=>Number(item.productId)===required.productId)}));
     const original=selected.reduce((sum,row)=>sum+row.item.unitPrice*row.required.quantity,0);
