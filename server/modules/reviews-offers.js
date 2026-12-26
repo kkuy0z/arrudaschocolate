@@ -6,6 +6,7 @@ const asyncRoute = (handler) => (req, res, next) => Promise.resolve(handler(req,
 const reviewsHomeLimit = Math.max(1, Math.min(6, Number(process.env.REVIEWS_HOME_LIMIT) || 6));
 const cleanText = (value, max) => String(value ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
 const positiveId = (value) => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : 0;
+const isMissingReviewSchema = (error) => ["ER_NO_SUCH_TABLE","ER_BAD_FIELD_ERROR","ER_TABLEACCESS_DENIED_ERROR"].includes(String(error?.code || ""));
 
 module.exports = function registerReviewsOffers(app, pool, authenticate) {
   const customerAuth = asyncRoute(async (req, res, next) => {
@@ -34,15 +35,21 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     const [offers] = await pool.execute(
       "SELECT id,title,description,coupon_code,discount_rule,starts_at,ends_at FROM storefront_spotlight_offers WHERE active=TRUE AND starts_at<=UTC_TIMESTAMP() AND ends_at>UTC_TIMESTAMP() AND (coupon_code IS NULL OR EXISTS (SELECT 1 FROM promo_coupons c WHERE c.code=storefront_spotlight_offers.coupon_code AND c.active=TRUE AND (c.starts_at IS NULL OR c.starts_at<=UTC_TIMESTAMP()) AND (c.expires_at IS NULL OR c.expires_at>UTC_TIMESTAMP()))) ORDER BY priority DESC,starts_at ASC,id DESC LIMIT 3"
     );
-    const [[reviewSummary]] = await pool.execute(
-      "SELECT COUNT(*) AS total,ROUND(AVG(rating),1) AS average FROM storefront_reviews WHERE status='approved'"
-    );
-    const [reviews] = await pool.execute(
-      "SELECT r.id,r.rating,r.comment,r.created_at,r.featured_order,p.codigo AS order_code,(SELECT LEFT(GROUP_CONCAT(DISTINCT pi.produto_nome ORDER BY pi.id SEPARATOR ', '),100) FROM pedido_itens pi WHERE pi.pedido_id=r.order_id) AS item_summary,CONCAT(LEFT(SUBSTRING_INDEX(c.nome,' ',1),1),'.') AS customer_initials FROM storefront_reviews r INNER JOIN clientes c ON c.id=r.customer_id INNER JOIN pedidos p ON p.id=r.order_id WHERE r.status='approved' AND r.featured_on_home=TRUE ORDER BY r.featured_order ASC,r.approved_at DESC,r.id DESC LIMIT ?",
-      [reviewsHomeLimit]
-    );
+    let reviewSummary = { total: 0, average: 0 };
+    let reviews = [];
+    try {
+      const [[summary]] = await pool.execute("SELECT COUNT(*) AS total,ROUND(AVG(rating),1) AS average FROM storefront_reviews WHERE status='approved'");
+      reviewSummary = { total: Number(summary?.total || 0), average: Number(summary?.average || 0) };
+      const [featuredRows] = await pool.execute(
+        "SELECT r.id,r.rating,r.comment,r.created_at,r.featured_order,p.codigo AS order_code,(SELECT LEFT(GROUP_CONCAT(DISTINCT pi.produto_nome ORDER BY pi.id SEPARATOR ', '),100) FROM pedido_itens pi WHERE pi.pedido_id=r.order_id) AS item_summary,CONCAT(LEFT(SUBSTRING_INDEX(c.nome,' ',1),1),'.') AS customer_initials FROM storefront_reviews r LEFT JOIN clientes c ON c.id=r.customer_id LEFT JOIN pedidos p ON p.id=r.order_id WHERE r.status='approved' AND r.featured_on_home=TRUE ORDER BY r.featured_order ASC,r.approved_at DESC,r.id DESC LIMIT ?",
+        [reviewsHomeLimit]
+      );
+      reviews = featuredRows;
+    } catch (error) {
+      if (!isMissingReviewSchema(error)) throw error;
+    }
     res.setHeader("Cache-Control", "no-store");
-    res.json({ offers, reviews, review_summary: { total: Number(reviewSummary?.total || 0), average: Number(reviewSummary?.average || 0) } });
+    res.json({ offers, reviews, review_summary: reviewSummary });
   }));
 
   app.get("/api/storefront/orders/:code/review", customerAuth, asyncRoute(async (req, res) => {
@@ -105,11 +112,16 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     else if (notFeaturedOnly) filters.push("r.featured_on_home=FALSE");
     const where = filters.length ? "WHERE " + filters.join(" AND ") : "";
     params.push(limit);
-    const [rows] = await pool.execute(
-      `SELECT r.id,r.order_id,r.rating,r.comment,r.status,r.featured_on_home,r.featured_order,r.created_at,r.approved_at,c.nome AS customer_name,p.codigo AS order_code,(SELECT LEFT(GROUP_CONCAT(DISTINCT pi.produto_nome ORDER BY pi.id SEPARATOR ', '),100) FROM pedido_itens pi WHERE pi.pedido_id=r.order_id) AS item_summary FROM storefront_reviews r INNER JOIN clientes c ON c.id=r.customer_id INNER JOIN pedidos p ON p.id=r.order_id ${where} ORDER BY FIELD(r.status,'pending','approved','rejected'),r.created_at DESC LIMIT ?`,
-      params
-    );
-    res.json(rows);
+    try {
+      const [rows] = await pool.execute(
+        `SELECT r.id,r.order_id,r.rating,r.comment,r.status,r.featured_on_home,r.featured_order,r.created_at,r.approved_at,c.nome AS customer_name,p.codigo AS order_code,(SELECT LEFT(GROUP_CONCAT(DISTINCT pi.produto_nome ORDER BY pi.id SEPARATOR ', '),100) FROM pedido_itens pi WHERE pi.pedido_id=r.order_id) AS item_summary FROM storefront_reviews r LEFT JOIN clientes c ON c.id=r.customer_id LEFT JOIN pedidos p ON p.id=r.order_id ${where} ORDER BY FIELD(r.status,'pending','approved','rejected'),r.created_at DESC LIMIT ?`,
+        params
+      );
+      return res.json(rows);
+    } catch (error) {
+      if (!isMissingReviewSchema(error)) throw error;
+      return res.json([]);
+    }
   }));
 
   app.patch("/api/admin/reviews/:id/moderation", adminNoStore, authenticate, asyncRoute(async (req, res) => {
