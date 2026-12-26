@@ -50,7 +50,10 @@
       const top = node("div", "customer-review-top");
       const name = node("strong", "customer-review-name", review.customer_name || "Cliente");
       const date = node("time", "customer-review-date", formatDate(review.created_at));
-      if (review.created_at) date.dateTime = new Date(String(review.created_at).replace(" ", "T") + (String(review.created_at).includes("Z") ? "" : "Z")).toISOString();
+      if (review.created_at) {
+        const parsedDate = new Date(String(review.created_at).replace(" ", "T") + (String(review.created_at).includes("Z") ? "" : "Z"));
+        if (!Number.isNaN(parsedDate.getTime())) date.dateTime = parsedDate.toISOString();
+      }
       top.append(name, date);
       const rating = Math.max(1, Math.min(5, Number(review.rating) || 1));
       const stars = node("div", "customer-review-stars");
