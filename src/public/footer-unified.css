@@ -388,3 +388,150 @@ html[data-season="dia_dos_pais"]{
 html[data-season="dia_das_criancas"]{
   --footer-bg:#2878B8;--footer-ink:#FFFFFF;--footer-accent:#F06C9B;--footer-line:rgba(255,255,255,.45);
 }
+
+
+/* Layout canônico de três linhas — estrutura Natal para todas as temporadas. */
+html:is([data-season],:not([data-season])){
+  --footer-bg:#3B281E;
+  --footer-ink:#FFFDF9;
+  --footer-accent:#B28A63;
+  --footer-line:rgba(255,253,249,.25);
+}
+html[data-season="natal"]{--footer-bg:#173D2E;--footer-ink:#FFFFFF;--footer-accent:#C7A35B;--footer-line:rgba(199,163,91,.4)}
+html[data-season="pascoa"]{--footer-bg:#2D1910;--footer-ink:#FFFDF8;--footer-accent:#D4A359;--footer-line:rgba(212,163,89,.4)}
+html[data-season="dia_dos_namorados"]{--footer-bg:#35101F;--footer-ink:#FFF5F0;--footer-accent:#D7B36A;--footer-line:rgba(240,217,159,.36)}
+html[data-season="dia_das_maes"]{--footer-bg:#35243F;--footer-ink:#FFFCFF;--footer-accent:#E8AFC5;--footer-line:rgba(243,199,216,.38)}
+html[data-season="dia_dos_pais"]{--footer-bg:#173B63;--footer-ink:#FFFFFF;--footer-accent:#F4D36B;--footer-line:rgba(244,211,107,.4)}
+html[data-season="dia_das_criancas"]{--footer-bg:#263B32;--footer-ink:#FFFFFF;--footer-accent:#F0D18A;--footer-line:rgba(240,209,138,.38)}
+html:is([data-season],:not([data-season])) body>footer.site-footer{
+  grid-template-columns:minmax(155px,auto) minmax(0,1fr) auto!important;
+  grid-template-rows:auto auto auto!important;
+  gap:15px clamp(14px,2.4vw,30px)!important;
+  background-color:var(--footer-bg)!important;
+  color:var(--footer-ink)!important;
+  overflow:visible!important;
+  padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))!important;
+}
+html:is([data-season],:not([data-season])) body>footer.site-footer .footer-brand{grid-column:1!important;grid-row:1!important;color:var(--footer-ink)!important}
+html:is([data-season],:not([data-season])) body>footer.site-footer .footer-brand span,
+html:is([data-season],:not([data-season])) body>footer.site-footer .footer-brand strong{color:var(--footer-accent)!important}
+html:is([data-season],:not([data-season])) body>footer.site-footer .footer-nav{
+  grid-column:2!important;grid-row:1!important;justify-content:center!important;
+}
+html:is([data-season],:not([data-season])) body>footer.site-footer .footer-nav a{color:var(--footer-ink)!important}
+html:is([data-season],:not([data-season])) body>footer.site-footer .footer-social{grid-column:3!important;grid-row:1!important}
+html:is([data-season],:not([data-season])) body>footer.site-footer .footer-social a{
+  color:var(--footer-ink)!important;border-color:var(--footer-accent)!important;background:transparent!important;
+}
+html:is([data-season],:not([data-season])) body>footer.site-footer .footer-legal{
+  grid-column:1/3!important;grid-row:2!important;justify-content:flex-start!important;
+  flex-flow:row wrap!important;overflow:visible!important;white-space:normal!important;
+  border-top:1px solid var(--footer-line)!important;padding-top:13px!important;margin-top:0!important;
+}
+html:is([data-season],:not([data-season])) body>footer.site-footer .footer-legal :is(a,button){color:var(--footer-ink)!important}
+html:is([data-season],:not([data-season])) body>footer.site-footer .footer-email{
+  grid-column:3!important;grid-row:2!important;align-self:center!important;
+  width:auto!important;padding:13px 0 0!important;text-align:right!important;
+  color:var(--footer-ink)!important;white-space:nowrap!important;
+}
+html:is([data-season],:not([data-season])) body>footer.site-footer .footer-email a{
+  color:var(--footer-ink)!important;white-space:nowrap!important;overflow-wrap:normal!important;
+}
+html:is([data-season],:not([data-season])) body>footer.site-footer .footer-bottom{
+  grid-column:1/-1!important;grid-row:3!important;
+  margin:0!important;padding:14px 0 0!important;
+  border-top:1px solid var(--footer-line)!important;
+  color:var(--footer-ink)!important;
+}
+html:is([data-season],:not([data-season])) body>footer.site-footer .footer-bottom span{color:var(--footer-ink)!important}
+@media(max-width:900px){
+  html:is([data-season],:not([data-season])) body>footer.site-footer{
+    grid-template-columns:minmax(0,1fr) auto!important;
+    grid-template-rows:auto auto auto auto auto!important;
+    gap:13px 12px!important;padding:24px 5% calc(30px + env(safe-area-inset-bottom,0px))!important;
+  }
+  html:is([data-season],:not([data-season])) body>footer.site-footer .footer-brand{grid-column:1!important;grid-row:1!important}
+  html:is([data-season],:not([data-season])) body>footer.site-footer .footer-social{grid-column:2!important;grid-row:1!important}
+  html:is([data-season],:not([data-season])) body>footer.site-footer .footer-nav{grid-column:1/-1!important;grid-row:2!important;justify-content:flex-start!important}
+  html:is([data-season],:not([data-season])) body>footer.site-footer .footer-legal{
+    grid-column:1/-1!important;grid-row:3!important;justify-content:flex-start!important;
+    padding-top:12px!important;gap:8px 15px!important;
+  }
+  html:is([data-season],:not([data-season])) body>footer.site-footer .footer-email{
+    grid-column:1/-1!important;grid-row:4!important;text-align:left!important;padding:0!important;
+  }
+  html:is([data-season],:not([data-season])) body>footer.site-footer .footer-bottom{grid-column:1/-1!important;grid-row:5!important}
+}
+@media(max-width:520px){
+  html:is([data-season],:not([data-season])) body>footer.site-footer{padding:22px 16px calc(26px + env(safe-area-inset-bottom,0px))!important}
+  html:is([data-season],:not([data-season])) body>footer.site-footer .footer-brand{font-size:15px!important}
+  html:is([data-season],:not([data-season])) body>footer.site-footer .footer-bottom{
+    flex-wrap:wrap!important;justify-content:space-between!important;align-items:flex-start!important;
+    font-size:10px!important;gap:6px 12px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html:is([data-season],:not([data-season])) body>footer.site-footer,
+  html:is([data-season],:not([data-season])) body>footer.site-footer *{transition:none!important;animation:none!important}
+}
+
+/* Cabeçalho público compartilhado: mesma métrica, contraste e indicador ativo em todos os temas. */
+html:is([data-season],:not([data-season])){
+  --site-header-ink:#2C1D14;
+  --site-header-accent:#8B6A52;
+}
+html[data-season="natal"]{--site-header-ink:#FFFFFF;--site-header-accent:#D9BC7A}
+html[data-season="pascoa"]{--site-header-ink:#3B281E;--site-header-accent:#8A5A36}
+html[data-season="dia_dos_namorados"]{--site-header-ink:#6E1732;--site-header-accent:#9B6A32}
+html[data-season="dia_das_maes"]{--site-header-ink:#44324F;--site-header-accent:#8B5470}
+html[data-season="dia_dos_pais"]{--site-header-ink:#173B63;--site-header-accent:#8A6414}
+html[data-season="dia_das_criancas"]{--site-header-ink:#263B32;--site-header-accent:#76531E}
+html:is([data-season],:not([data-season])) :is(.site-header,#site-header){
+  position:sticky!important;top:0!important;z-index:100!important;
+  box-sizing:border-box!important;width:100%!important;min-height:78px!important;height:78px!important;
+  margin:0!important;transform:none!important;opacity:1!important;visibility:visible!important;
+  display:flex!important;align-items:center!important;
+  padding-top:env(safe-area-inset-top,0px)!important;
+  scroll-margin-top:calc(78px + env(safe-area-inset-top,0px))!important;
+}
+html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.header-nav a,#main-navigation a){
+  position:relative!important;display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;min-height:44px!important;padding:0 2px!important;
+  color:var(--site-header-ink)!important;text-decoration:none!important;
+  font-weight:600!important;line-height:1.2!important;white-space:nowrap!important;
+  text-underline-offset:6px!important;
+}
+html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.header-nav a,#main-navigation a)::after{
+  content:""!important;position:absolute!important;left:0!important;right:0!important;bottom:3px!important;
+  width:auto!important;height:2px!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:2px!important;background:var(--site-header-accent)!important;
+  transform:scaleX(0)!important;transform-origin:center!important;opacity:1!important;
+  transition:transform .18s ease!important;pointer-events:none!important;
+}
+html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.header-nav a,#main-navigation a):is(.active,[aria-current="page"])::after,
+html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.header-nav a,#main-navigation a):hover::after,
+html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.header-nav a,#main-navigation a):focus-visible::after{transform:scaleX(1)!important}
+html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.header-nav a,#main-navigation a):focus-visible{
+  outline:2px solid var(--site-header-accent)!important;outline-offset:3px!important;border-radius:3px!important;
+}
+html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.brand,.brand-name,.logo-container){
+  color:var(--site-header-ink)!important;
+}
+html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.header-nav,#main-navigation ul){
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:clamp(16px,2.1vw,30px)!important;margin:0!important;padding:0!important;list-style:none!important;
+}
+html:is([data-season],:not([data-season])) :is(.site-header,#site-header) #main-navigation ul li{margin:0!important;padding:0!important}
+@media(max-width:900px) and (min-width:651px){
+  html:is([data-season],:not([data-season])) :is(.site-header,#site-header){padding-inline:clamp(14px,3vw,28px)!important;gap:12px!important}
+  html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.header-nav,#main-navigation ul){gap:clamp(10px,1.5vw,18px)!important}
+  html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.header-nav a,#main-navigation a){font-size:11px!important}
+}
+@media(max-width:650px){
+  html:is([data-season],:not([data-season])) :is(.site-header,#site-header){height:68px!important;min-height:68px!important;padding-top:env(safe-area-inset-top,0px)!important}
+  html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.header-nav,#main-navigation){gap:8px!important}
+  html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.header-nav a,#main-navigation a){min-height:44px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.header-nav a,#main-navigation a)::after{transition:none!important}
+}
