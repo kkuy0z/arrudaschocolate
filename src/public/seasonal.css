@@ -58,11 +58,17 @@
 :where(.seasonal-accent){color:var(--season-accent)}
 .category.active{box-shadow:inset 3px 0 var(--season-accent)}
 :where(.filter-open,.menu-button):focus-visible{outline-color:var(--season-accent)}
+/* Contraste dos botões principais acompanha a paleta sazonal. */
+:where(.btn-primary){background:var(--season-primary);border-color:var(--season-primary);color:var(--season-on-primary)}
+:where(.btn-primary:hover){background:var(--season-primary);border-color:var(--season-primary);color:var(--season-on-primary);filter:brightness(.94)}
+:where(.btn-secondary){border-color:var(--season-primary);color:var(--season-primary)}
+
 /* Ícones tipográficos mínimos, sem imagens grandes ou animação. */
 :root[data-season="pascoa"] .brand-badge::before{content:"✧"}
 :root[data-season="dia_das_maes"] .brand-badge::before{content:"❀"}
 :root[data-season="dia_dos_namorados"] .brand-badge::before{content:"♡"}
 :root[data-season="dia_dos_pais"] .brand-badge::before{content:"◇"}
+:root[data-season="dia_das_criancas"] .brand-badge::before{content:"✦"}
 :root[data-season="natal"] .brand-badge::before{content:"✦"}
 :root[data-season="natal"] .editorial-hero .hero-note::before{color:var(--season-secondary)}
 @media(prefers-reduced-motion:reduce){:where(.seasonal-badge,.seasonal-accent){transition:none!important}}
