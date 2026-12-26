@@ -4,6 +4,7 @@ const {getSeason,fail}=require('./promotions-engine');
 module.exports=function registerPromotions(app,pool,authenticate){
  const route=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
  const admin=authenticate;
+ const optionalLimit=value=>{if(value===null||value===undefined||value==='')return null;const parsed=Number(value);if(!Number.isSafeInteger(parsed)||parsed<1)throw fail('Limites de uso devem ser inteiros positivos.');return parsed;};
  const seasonReady=pool.execute("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('promo_coupons','promo_coupon_redemptions','promo_offers','promo_offer_items','seasonal_settings','seasonal_windows')").then(([rows])=>{
   const names=new Set(rows.map(row=>String(row.TABLE_NAME)));
   const required=['promo_coupons','promo_coupon_redemptions','promo_offers','promo_offer_items','seasonal_settings','seasonal_windows'];
@@ -33,7 +34,7 @@ module.exports=function registerPromotions(app,pool,authenticate){
   await requireSchema();const b=req.body||{},code=String(b.code||'').trim().toUpperCase(),type=String(b.type||'');
   const value=Number(b.value),minimum=Number(b.min_order_value||0);
   if(!/^[A-Z0-9_-]{3,40}$/.test(code)||!['percent','fixed'].includes(type)||!Number.isFinite(value)||value<=0||(type==='percent'&&value>100)||!Number.isFinite(minimum)||minimum<0)throw fail('Informe código, tipo, valor e mínimo válidos.');
-  const [result]=await pool.execute("INSERT INTO promo_coupons(code,type,value,min_order_value,starts_at,expires_at,total_limit,per_customer_limit,active) VALUES(?,?,?,?,?,?,?,?,?)",[code,type,value,minimum||0,b.starts_at||null,b.expires_at||null,b.total_limit===''||b.total_limit==null?null:Number(b.total_limit),b.per_customer_limit===''||b.per_customer_limit==null?null:Number(b.per_customer_limit),b.active===false?0:1]);
+  const [result]=await pool.execute("INSERT INTO promo_coupons(code,type,value,min_order_value,starts_at,expires_at,total_limit,per_customer_limit,active) VALUES(?,?,?,?,?,?,?,?,?)",[code,type,value,minimum||0,b.starts_at||null,b.expires_at||null,optionalLimit(b.total_limit),optionalLimit(b.per_customer_limit),b.active===false?0:1]);
   res.status(201).json({id:result.insertId});
  }));
  app.put('/api/admin/promotions/coupons/:id',admin,route(async(req,res)=>{
