@@ -1,0 +1,177 @@
+/* DIA DAS MÃES — delicadeza editorial, flores e afeto.
+   Referência estrutural: temas Páscoa e Dia dos Namorados.
+   Escopo exclusivo: não interfere nas demais temporadas nem na lógica da loja. */
+html[data-season="dia_das_maes"]{
+  --mom-pink:#F3C7D8;--mom-rose:#E8AFC5;--mom-lilac:#D8C9ED;
+  --mom-lavender:#A991C9;--mom-white:#FFFCFF;--mom-ink:#51445F;
+  --mom-deep:#59456F;--mom-line:#E8DCEF;--mom-soft:#F8F1FA;
+  --season-primary:var(--mom-deep);--season-secondary:var(--mom-rose);
+  --season-soft:var(--mom-soft);--season-border:var(--mom-line);
+  --season-on-primary:#FFFCFF;--season-accent:var(--mom-deep);
+  --season-accent-soft:var(--mom-soft);--season-ink:var(--mom-ink);
+}
+html[data-season="dia_das_maes"] body{
+  color:var(--mom-ink);
+  background:linear-gradient(180deg,#FFF9FC 0%,#FFFCFF 48%,#F8F2FC 100%);
+}
+/* Cabeçalho */
+html[data-season="dia_das_maes"] :is(.site-header,#site-header){
+  background:rgba(255,252,255,.97)!important;border-top:3px solid var(--mom-lavender)!important;
+  border-bottom:1px solid var(--mom-line)!important;box-shadow:0 5px 24px rgba(89,69,111,.07)!important;
+}
+html[data-season="dia_das_maes"] :is(.header-nav a,.site-header .brand-name){color:var(--mom-deep)!important}
+html[data-season="dia_das_maes"] .header-nav a:hover{color:#B56F91!important;text-decoration-color:var(--mom-rose)!important}
+html[data-season="dia_das_maes"] :is(.bag-button,.menu-button,.header-search){
+  color:var(--mom-deep)!important;background:#FFF!important;border-color:#E4D6ED!important;
+}
+html[data-season="dia_das_maes"] .bag-count{background:var(--mom-lavender)!important;color:#FFF!important}
+/* Hero */
+html[data-season="dia_das_maes"] #hero{position:relative;isolation:isolate}
+html[data-season="dia_das_maes"] #hero::before{
+  z-index:1!important;opacity:1!important;
+  background:linear-gradient(90deg,rgba(57,42,72,.91) 0%,rgba(89,69,111,.78) 43%,rgba(169,145,201,.38) 76%,rgba(255,252,255,.08) 100%)!important;
+}
+html[data-season="dia_das_maes"] #hero .hero-content{z-index:2!important}
+html[data-season="dia_das_maes"] #hero .hero-content::before{
+  content:"EDIÇÃO ESPECIAL  •  FEITA COM AMOR";
+  display:inline-flex;max-width:100%;width:max-content;margin:0 0 18px;padding:9px 13px;
+  border:1px solid rgba(255,252,255,.58);background:rgba(68,50,86,.34);
+  color:#FFF8FC;font:700 9px/1.3 "DM Sans",sans-serif;letter-spacing:.15em;
+}
+html[data-season="dia_das_maes"] #hero .hero-content :is(h1,h2,p){color:#FFFCFF!important}
+html[data-season="dia_das_maes"] #hero .hero-content h1 span{color:#F3C7D8!important}
+html[data-season="dia_das_maes"] #hero :is(.btn-primary,.btn-secondary){border-color:#E8AFC5!important}
+html[data-season="dia_das_maes"] #hero .btn-primary{background:#59456F!important;color:#FFFCFF!important}
+html[data-season="dia_das_maes"] #hero .btn-secondary{background:rgba(255,252,255,.12)!important;color:#FFFCFF!important}
+html[data-season="dia_das_maes"] .editorial-hero{
+  background-color:#59456F!important;
+  background-image:radial-gradient(ellipse at 82% 18%,rgba(243,199,216,.32),transparent 35%),
+    linear-gradient(105deg,rgba(65,49,82,.96),rgba(119,94,145,.83) 58%,rgba(169,145,201,.55)),
+    url("/assets/hero.png")!important;
+  background-position:center,center,center!important;background-size:cover!important;
+  border-bottom:2px solid var(--mom-rose)!important;color:#FFFCFF!important;
+}
+html[data-season="dia_das_maes"] .editorial-hero .brand-badge{
+  color:#FFF!important;background:rgba(89,69,111,.42)!important;border:1px solid rgba(255,252,255,.6)!important;
+}
+html[data-season="dia_das_maes"] .editorial-hero .hero-kicker{color:#F3C7D8!important}
+html[data-season="dia_das_maes"] .editorial-hero :is(h1,h1 em,p,.hero-note){color:#FFFCFF!important}
+html[data-season="dia_das_maes"] .editorial-hero h1 em .occasion-highlight{color:#F3C7D8!important}
+/* Texturas florais leves em SVG inline */
+html[data-season="dia_das_maes"] :is(#categorias,#destaque,#encomenda,#contato,#onde-pedir,.page-wrap,.benefits){
+  background-color:#FFFCFF!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132' viewBox='0 0 132 132'%3E%3Cg fill='none' stroke='%23A991C9' stroke-width='1' stroke-opacity='.17'%3E%3Cpath d='M32 23c-9 8-9 18 0 26 9-8 9-18 0-26Zm0 26v12M94 79c-7 6-7 14 0 20 7-6 7-14 0-20Zm0 20v10M15 105c10-9 20-9 30 0s20 9 30 0 20-9 30 0'/%3E%3Ccircle cx='32' cy='23' r='3'/%3E%3Ccircle cx='94' cy='79' r='2.5'/%3E%3C/g%3E%3C/svg%3E")!important;
+  background-size:132px 132px!important;
+}
+html[data-season="dia_das_maes"] :is(#destaque,#encomenda){
+  background-color:#F8F1FA!important;
+  background-image:linear-gradient(rgba(248,241,250,.86),rgba(248,241,250,.86)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112'%3E%3Cg fill='none' stroke='%23C985A7' stroke-opacity='.2' stroke-width='1.1'%3E%3Cpath d='M56 16c-7 0-10 8-4 13-8-1-13 7-7 13 5 4 11 1 11-5 0 6 6 9 11 5 6-6 1-14-7-13 6-5 3-13-4-13Zm0 26v10M12 83h24m40 0h24'/%3E%3C/g%3E%3C/svg%3E")!important;
+}
+html[data-season="dia_das_maes"] :is(.section-label,.eyebrow,.product-category,.catalog-heading .section-label){color:#8F70B0!important;letter-spacing:.14em}
+html[data-season="dia_das_maes"] :is(.section-intro h2,.catalog-heading h2,#categorias h2,#destaque h2,#encomenda h2,#contato h2){color:var(--mom-deep)!important}
+html[data-season="dia_das_maes"] :is(.section-intro p,#categorias p,#destaque p,#encomenda p,#contato p){color:#71627D}
+html[data-season="dia_das_maes"] :is(.catalog-record,.contact-card,.delivery-card,.order-notes,.sidebar,.grid .card,.product-card,.catalog-card){
+  background:#FFFEFF!important;border-color:#E6D9EF!important;
+  box-shadow:0 9px 26px rgba(89,69,111,.07),inset 0 1px rgba(255,255,255,.95)!important;
+}
+html[data-season="dia_das_maes"] :is(.catalog-record,.contact-card,.delivery-card){position:relative;border-radius:14px}
+html[data-season="dia_das_maes"] :is(.catalog-record,.contact-card,.delivery-card)::after{
+  content:"";position:absolute;inset:7px;pointer-events:none;border:1px solid rgba(201,151,181,.28);border-radius:inherit;
+}
+html[data-season="dia_das_maes"] :is(.category,.filter-open,.sort-select,.search-mobile){
+  color:var(--mom-ink)!important;background:#FFFEFF!important;border-color:#E6D9EF!important;
+}
+html[data-season="dia_das_maes"] .category.active{
+  color:#FFF!important;background:var(--mom-deep)!important;box-shadow:inset 3px 0 var(--mom-pink)!important;
+}
+html[data-season="dia_das_maes"] :is(.btn-primary,.add-button,.checkout-button,.filter-open:hover,#encomendar){
+  background:var(--mom-deep)!important;border-color:var(--mom-rose)!important;color:#FFF!important;
+}
+html[data-season="dia_das_maes"] :is(.price,.catalog-record .record-index,.catalog-record .record-link){color:#8F638F!important}
+html[data-season="dia_das_maes"] :is(.benefit-icon,.contact-icon){
+  color:#8F70B0!important;border-color:#E5D3EC!important;background:#F5EDF9!important;
+}
+html[data-season="dia_das_maes"] :is(.section-divider,.love-divider){
+  display:block;width:min(190px,45vw);height:22px;margin:24px auto;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 22'%3E%3Cpath d='M2 11h66m54 0h66M95 4c-7 0-10 8-4 12 2 2 4 3 4 3s2-1 4-3c6-4 3-12-4-12Z' fill='none' stroke='%23B58AB0' stroke-width='1.3'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+/* Rodapé */
+html[data-season="dia_das_maes"] :is(.site-footer,.footer){
+  position:relative;isolation:isolate;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;gap:16px 26px;padding:27px 7% 78px!important;overflow:hidden;
+  background:linear-gradient(125deg,#51405F 0%,#75618A 58%,#59456F 100%)!important;
+  color:#FFFCFF!important;border-top:2px solid var(--mom-pink)!important;
+}
+html[data-season="dia_das_maes"] :is(.site-footer,.footer)::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.3;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='104' viewBox='0 0 104 104'%3E%3Cg fill='none' stroke='%23F3C7D8' stroke-width='1' stroke-opacity='.7'%3E%3Cpath d='M52 15c-7 0-10 8-4 13-8-1-13 7-7 13 5 4 11 1 11-5 0 6 6 9 11 5 6-6 1-14-7-13 6-5 3-13-4-13Zm0 26v11M13 79c9-8 18-8 27 0s18 8 27 0 18-8 27 0'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:104px 104px;
+}
+html[data-season="dia_das_maes"] :is(.footer-brand,.footer-brand span,.footer-brand strong){color:#F8DCE8!important}
+html[data-season="dia_das_maes"] :is(.footer-nav,.footer-links){display:flex;justify-content:center;flex-wrap:wrap;gap:9px 17px}
+html[data-season="dia_das_maes"] :is(.footer-nav a,.footer-links a){color:#FFF7FC!important;font-size:11px;text-decoration:none}
+html[data-season="dia_das_maes"] :is(.footer-nav a:hover,.footer-links a:hover){color:#F3C7D8!important}
+html[data-season="dia_das_maes"] .footer-social{display:flex;gap:8px}
+html[data-season="dia_das_maes"] .footer-social a{
+  width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(243,199,216,.6);
+  border-radius:50%;color:#F8DCE8!important;background:rgba(255,255,255,.05);
+}
+html[data-season="dia_das_maes"] .footer-legal{
+  grid-column:1/-1;display:flex!important;flex-wrap:nowrap!important;justify-content:center;align-items:center;
+  gap:clamp(8px,1.45vw,19px)!important;width:100%;max-width:100%;margin:2px auto 0!important;
+  padding:0 0 10px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;font-size:clamp(9px,.78vw,11px)!important;
+}
+html[data-season="dia_das_maes"] .footer-legal :is(a,button){
+  flex:0 0 auto;white-space:nowrap;color:#F8EAF2!important;text-decoration:none!important;
+  background:transparent!important;border:0!important;padding:4px 0!important;font:inherit;cursor:pointer;
+}
+html[data-season="dia_das_maes"] :is(.footer-email,.footer > div[style*="text-align:center"]){
+  grid-column:1/-1;margin:0!important;text-align:center;font-size:12px!important;
+}
+html[data-season="dia_das_maes"] :is(.footer-email a,.footer > div[style*="text-align:center"] a){color:#F3C7D8!important}
+html[data-season="dia_das_maes"] .footer-bottom{
+  grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;padding-top:13px;
+  border-top:1px solid rgba(243,199,216,.3);color:#F6EAF4!important;font-size:10px;
+}
+html[data-season="dia_das_maes"] .footer p{color:#F6EAF4!important}
+/* Painéis administrativos, conta e modais: apenas apresentação. */
+html[data-season="dia_das_maes"] :is(.panel,.data-card,.summary-card,.quick-card,.login-card,.order,.toolbar,.card,.entry,.notice,.account-header,.account-nav,.address-card,.empty,.loading,.modal-content,.modal-card,.dialog,.drawer,.payment-modal,.receipt-modal){
+  border-color:#E6D9EF!important;box-shadow:0 8px 24px rgba(89,69,111,.06);
+}
+html[data-season="dia_das_maes"] :is(.panel,.data-card,.summary-card,.login-card,.order,.toolbar,.card,.entry,.account-header,.account-nav,.address-card,.empty,.loading,.modal-content,.modal-card,.dialog,.drawer,.payment-modal,.receipt-modal){
+  background:#FFFEFF!important;color:var(--mom-ink);
+}
+html[data-season="dia_das_maes"] :is(h1,h2,h3,.brand,.top h1,.panel h2,.section-heading h2){color:var(--mom-deep)}
+html[data-season="dia_das_maes"] :is(.eyebrow,.muted,.login-intro,.summary-label,.date,.count,.meta,.reference){color:#8B7B96!important}
+html[data-season="dia_das_maes"] :is(input,textarea,select,.field input,.field textarea,.field select,.form-field input,.search){
+  border-color:#E6D9EF!important;background:#FFFEFF!important;color:var(--mom-ink)!important;
+}
+html[data-season="dia_das_maes"] :is(input,textarea,select,button,a):focus-visible{outline-color:var(--mom-lavender)!important}
+html[data-season="dia_das_maes"] :is(.btn,.primary,.top-actions button,.btn.primary,.tab[aria-pressed=true],.tabs button.active,.account-nav-item.active,.nav button.active){
+  background:var(--mom-deep)!important;border-color:var(--mom-deep)!important;color:#FFF!important;
+}
+html[data-season="dia_das_maes"] :is(.btn.soft,.secondary,.actions button,.tabs button:not(.active),.tab:not([aria-pressed=true])){
+  background:#F7F0FA!important;border-color:#E4D7EC!important;color:var(--mom-deep)!important;
+}
+html[data-season="dia_das_maes"] :is(.sidebar,.side-nav,.admin-sidebar,.panel-sidebar){background:#59456F!important;border-color:#59456F!important}
+html[data-season="dia_das_maes"] :is(.sidebar,.side-nav,.admin-sidebar,.panel-sidebar) :is(a,button,.brand){color:#FFF9FD!important}
+html[data-season="dia_das_maes"] :is(.sidebar,.side-nav,.admin-sidebar,.panel-sidebar) :is(a.active,.active){background:rgba(243,199,216,.2)!important;color:#F8DCE8!important}
+html[data-season="dia_das_maes"] :is(table thead,thead){background:#F5EDF9!important;color:var(--mom-deep)!important}
+html[data-season="dia_das_maes"] :is(tr,td,th){border-color:#EDE3F1!important}
+html[data-season="dia_das_maes"] :is(.status,.badge,.tag){border-color:#E5D6ED}
+html[data-season="dia_das_maes"] :is(.cart-drawer,.checkout-modal,.storefront-dialog,.product-option-dialog){background:#FFFEFF!important;border-color:#E6D9EF!important}
+html[data-season="dia_das_maes"] .whatsapp-float{background:var(--mom-deep)!important;border:1px solid var(--mom-pink)!important;color:#FFF!important}
+@media(max-width:900px){
+ html[data-season="dia_das_maes"] :is(.site-footer,.footer){grid-template-columns:1fr auto;gap:14px 12px;padding-inline:5%!important}
+ html[data-season="dia_das_maes"] .footer-nav{grid-column:1/-1;grid-row:2;justify-content:flex-start}
+ html[data-season="dia_das_maes"] .footer-legal{justify-content:flex-start!important}
+}
+@media(max-width:650px){
+ html[data-season="dia_das_maes"] #hero::before{background:linear-gradient(180deg,rgba(57,42,72,.58),rgba(57,42,72,.94))!important}
+ html[data-season="dia_das_maes"] .editorial-hero{background-image:linear-gradient(145deg,rgba(81,64,95,.95),rgba(169,145,201,.72)),url("/assets/hero.png")!important}
+ html[data-season="dia_das_maes"] :is(.site-footer,.footer){padding:23px 18px 88px!important}
+ html[data-season="dia_das_maes"] .footer-legal{justify-content:flex-start!important;gap:8px 14px!important}
+ html[data-season="dia_das_maes"] .footer-bottom{flex-direction:column;gap:5px}
+}
+@media(prefers-reduced-motion:reduce){html[data-season="dia_das_maes"] *,html[data-season="dia_das_maes"] *::before,html[data-season="dia_das_maes"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
