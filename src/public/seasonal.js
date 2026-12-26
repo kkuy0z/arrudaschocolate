@@ -17,6 +17,15 @@ const catalogTitles={
   pascoa:"Sabores para uma Páscoa mais doce."
 };
 const root=document.documentElement;
+const seasonStorageKey='arruda:seasonal-theme:update';
+let cachedSeason='padrao';
+try{
+  const cached=JSON.parse(localStorage.getItem(seasonStorageKey)||'null');
+  if(validSeasons.has(cached?.season))cachedSeason=cached.season;
+}catch(_error){}
+const requestedSeasonEarly=(new URLSearchParams(window.location.search).get('season')||'').trim().replace(/-/g,'_');
+if(validSeasons.has(requestedSeasonEarly))root.dataset.season=requestedSeasonEarly;
+else root.dataset.season=cachedSeason;
 const transitionStyle=document.createElement('style');
 transitionStyle.id='arruda-season-transition';
 transitionStyle.textContent=`
@@ -155,7 +164,7 @@ function scheduleSeason(value){
   else apply();
 }
 const channelName='arruda-seasonal-theme';
-const storageKey='arruda:seasonal-theme:update';
+const storageKey=seasonStorageKey;
 let channel=null,lastAppliedVersion=0,refreshInFlight=false;
 try{if('BroadcastChannel' in window)channel=new BroadcastChannel(channelName);}catch(_error){}
 function applyRemote(payload){
@@ -174,6 +183,8 @@ async function refreshSeason(){
     const data=await response.json();
     if(!validSeasons.has(data?.season))throw new Error('A API retornou um tema sazonal inválido.');
     transitionSeason(data.season,null);
+    cachedSeason=data.season;
+    try{localStorage.setItem(storageKey,JSON.stringify({version:Date.now(),timestamp:Date.now(),season:data.season}));}catch(_error){}
     return data;
   }catch(_error){return null;}
   finally{refreshInFlight=false;}
@@ -196,7 +207,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pageshow',()=>{if(document.visibilityState!=='hidden')refreshSeason();});
 window.setInterval(()=>{if(document.visibilityState==='visible')refreshSeason();},25000);
 window.ArrudaSeasonal={apply:value=>{if(!hasPreview&&validSeasons.has(value))transitionSeason(value,null);},refresh:refreshSeason,publish:publishSeason,isPreview:hasPreview};
-root.dataset.season=hasPreview?requestedSeason:'padrao';
+root.dataset.season=hasPreview?requestedSeason:cachedSeason;
 if(hasPreview)scheduleSeason(requestedSeason);
 else refreshSeason();
 })();
