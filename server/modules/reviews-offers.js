@@ -33,44 +33,71 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     const [offers] = await pool.execute(
       "SELECT id,title,description,coupon_code,discount_rule,starts_at,ends_at FROM storefront_spotlight_offers WHERE active=TRUE AND starts_at<=UTC_TIMESTAMP() AND ends_at>UTC_TIMESTAMP() AND (coupon_code IS NULL OR EXISTS (SELECT 1 FROM promo_coupons c WHERE c.code=storefront_spotlight_offers.coupon_code AND c.active=TRUE AND (c.starts_at IS NULL OR c.starts_at<=UTC_TIMESTAMP()) AND (c.expires_at IS NULL OR c.expires_at>UTC_TIMESTAMP()))) ORDER BY priority DESC,starts_at ASC,id DESC LIMIT 3"
     );
-    const [reviews] = await pool.execute(
-      "SELECT r.id,r.rating,r.comment,r.created_at,SUBSTRING_INDEX(c.nome,' ',1) AS customer_name FROM storefront_reviews r INNER JOIN clientes c ON c.id=r.customer_id WHERE r.status='approved' AND r.show_on_home=TRUE ORDER BY r.featured_order ASC,r.approved_at DESC,r.id DESC LIMIT 6"
+    const reviewLimit = Math.max(1, Math.min(6, Number(process.env.REVIEWS_HOME_LIMIT) || 6));
+    const [[reviewSummary]] = await pool.execute(
+      "SELECT COUNT(*) AS total,COALESCE(AVG(rating),0) AS average FROM storefront_reviews WHERE status='approved'"
     );
-    res.json({ offers, reviews });
+    const [reviews] = await pool.execute(
+      "SELECT r.id,r.rating,r.comment,r.created_at,p.codigo AS order_code,(SELECT pi.produto_nome FROM pedido_itens pi WHERE pi.pedido_id=r.order_id ORDER BY pi.id LIMIT 1) AS item_summary,SUBSTRING_INDEX(c.nome,' ',1) AS customer_name FROM storefront_reviews r INNER JOIN clientes c ON c.id=r.customer_id INNER JOIN pedidos p ON p.id=r.order_id WHERE r.status='approved' AND r.featured_on_home=TRUE ORDER BY r.featured_order ASC,r.approved_at DESC,r.id DESC LIMIT ?",
+      [reviewLimit]
+    );
+    res.json({ offers, reviews, reviewSummary: { total: Number(reviewSummary.total) || 0, average: Number(reviewSummary.average) || 0 } });
+  }));
+
+  app.get("/api/storefront/orders/:code/review", customerAuth, asyncRoute(async (req, res) => {
+    const [[order]] = await pool.execute(
+      "SELECT id,tipo_entrega,delivery_status,fulfillment_status,status FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' LIMIT 1",
+      [cleanText(req.params.code, 40), req.customer.id]
+    );
+    if (!order) return res.status(404).json({ erro: "Pedido não encontrado." });
+    const eligible = order.tipo_entrega === "entrega"
+      ? order.delivery_status === "delivered"
+      : ["entregue","concluido"].includes(String(order.fulfillment_status || "")) || order.status === "concluido";
+    const [[review]] = await pool.execute("SELECT id FROM storefront_reviews WHERE order_id=? AND customer_id=? LIMIT 1", [order.id, req.customer.id]);
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ eligible, submitted: Boolean(review) });
   }));
 
   app.post("/api/storefront/reviews", customerAuth, asyncRoute(async (req, res) => {
     const orderCode = cleanText(req.body?.order_code, 40);
     const rating = Number(req.body?.rating);
-    const comment = cleanText(req.body?.comment, 500);
-    if (!orderCode || !Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length < 8 || comment.length > 500) {
-      return res.status(400).json({ erro: "Informe um pedido válido, nota de 1 a 5 e comentário entre 8 e 500 caracteres." });
+    const comment = cleanText(req.body?.comment, 300) || null;
+    if (!orderCode || !Number.isInteger(rating) || rating < 1 || rating > 5 || (comment && comment.length > 300)) {
+      return res.status(400).json({ erro: "Informe uma nota de 1 a 5. O comentário é opcional e aceita até 300 caracteres." });
     }
-    const [[order]] = await pool.execute("SELECT id FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' AND (fulfillment_status IN ('entregue','concluido') OR status='concluido') LIMIT 1", [orderCode, req.customer.id]);
-    if (!order) return res.status(404).json({ erro: "Só é possível avaliar pedidos concluídos desta conta." });
+    const [[order]] = await pool.execute(
+      "SELECT id,tipo_entrega,delivery_status,fulfillment_status,status FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' LIMIT 1",
+      [orderCode, req.customer.id]
+    );
+    const eligible = order && (order.tipo_entrega === "entrega"
+      ? order.delivery_status === "delivered"
+      : ["entregue","concluido"].includes(String(order.fulfillment_status || "")) || order.status === "concluido");
+    if (!eligible) return res.status(409).json({ erro: "A avaliação fica disponível depois da confirmação de recebimento do pedido." });
     try {
-      await pool.execute("INSERT INTO storefront_reviews (order_id,customer_id,rating,comment,status,show_on_home,created_at) VALUES (?,?,?,?,'pending',FALSE,UTC_TIMESTAMP())", [order.id, req.customer.id, rating, comment]);
+      await pool.execute("INSERT INTO storefront_reviews (order_id,customer_id,rating,comment,status,featured_on_home,created_at) VALUES (?,?,?,?,'pending',FALSE,UTC_TIMESTAMP())", [order.id, req.customer.id, rating, comment]);
     } catch (error) {
       if (error.code === "ER_DUP_ENTRY") return res.status(409).json({ erro: "Este pedido já possui uma avaliação." });
       throw error;
     }
-    res.status(201).json({ status: "pending", message: "Avaliação enviada para moderação." });
+    res.status(201).json({ status: "pending", featured_on_home: false, message: "Avaliação enviada para moderação." });
   }));
 
   const adminNoStore = (_req, res, next) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate"); res.setHeader("Pragma", "no-cache"); res.setHeader("Expires", "0"); res.setHeader("Surrogate-Control", "no-store"); next(); };
 
   app.get("/api/admin/reviews", adminNoStore, authenticate, asyncRoute(async (req, res) => {
-    const status = ["pending", "approved", "rejected"].includes(String(req.query.status)) ? String(req.query.status) : "";
-    const featured = req.query.featured === "true" ? "true" : req.query.featured === "false" ? "false" : "";
-    const limit = Math.max(1, Math.min(100, Number(req.query.limit) || 50));
+    const requestedStatus = String(req.query.status || "");
+    const status = ["pending", "approved", "rejected"].includes(requestedStatus) ? requestedStatus : "";
     const filters = [];
     const params = [];
     if (status) { filters.push("r.status=?"); params.push(status); }
-    if (featured) { filters.push("r.show_on_home=?"); params.push(featured === "true"); }
+    if (requestedStatus === "featured_on_home") filters.push("r.featured_on_home=TRUE");
+    if (req.query.featured_on_home === "true") filters.push("r.featured_on_home=TRUE");
+    if (req.query.featured_on_home === "false") filters.push("r.featured_on_home=FALSE");
+    const limit = Math.max(1, Math.min(100, Number(req.query.limit) || 50));
     const where = filters.length ? "WHERE " + filters.join(" AND ") : "";
     params.push(limit);
     const [rows] = await pool.execute(
-      `SELECT r.id,r.order_id,r.rating,r.comment,r.status,r.show_on_home,r.featured_order,r.created_at,r.approved_at,c.nome AS customer_name,p.codigo AS order_code FROM storefront_reviews r INNER JOIN clientes c ON c.id=r.customer_id INNER JOIN pedidos p ON p.id=r.order_id ${where} ORDER BY FIELD(r.status,'pending','approved','rejected'),r.created_at DESC LIMIT ?`,
+      `SELECT r.id,r.order_id,r.rating,r.comment,r.status,r.featured_on_home,r.featured_order,r.created_at,r.approved_at,c.nome AS customer_name,p.codigo AS order_code FROM storefront_reviews r INNER JOIN clientes c ON c.id=r.customer_id INNER JOIN pedidos p ON p.id=r.order_id ${where} ORDER BY FIELD(r.status,'pending','approved','rejected'),r.featured_order ASC,r.created_at DESC LIMIT ?`,
       params
     );
     res.setHeader("Cache-Control", "no-store");
@@ -81,17 +108,24 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     const id = positiveId(req.params.id);
     const status = String(req.body?.status || "");
     if (!id || !["approved", "rejected"].includes(status)) return res.status(400).json({ erro: "Ação de moderação inválida." });
-    await pool.execute("UPDATE storefront_reviews SET status=?,show_on_home=IF(?='approved',show_on_home,FALSE),approved_at=IF(?='approved',UTC_TIMESTAMP(),NULL),moderated_by=? WHERE id=?", [status, status, status, req.admin?.id || null, id]);
+    await pool.execute("UPDATE storefront_reviews SET status=?,featured_on_home=IF(?='approved',featured_on_home,FALSE),approved_at=IF(?='approved',UTC_TIMESTAMP(),NULL),moderated_by=? WHERE id=?", [status, status, status, req.admin?.id || null, id]);
     res.json({ success: true });
   }));
 
   app.patch("/api/admin/reviews/:id/featured", adminNoStore, authenticate, asyncRoute(async (req, res) => {
     const id = positiveId(req.params.id);
-    const featured = req.body?.show_on_home === true;
+    const featured = req.body?.featured_on_home === true;
+    const featuredOrder = Math.max(0, Math.min(999, Number(req.body?.featured_order) || 0));
     if (!id) return res.status(400).json({ erro: "Avaliação inválida." });
-    const [result] = await pool.execute("UPDATE storefront_reviews SET show_on_home=?,featured_order=? WHERE id=? AND status='approved'", [featured, Math.max(0, Math.min(999, Number(req.body?.featured_order) || 0)), id]);
-    if (!result.affectedRows) return res.status(409).json({ erro: "A avaliação precisa estar aprovada antes de ser destacada." });
-    res.json({ success: true, show_on_home: featured });
+    const [[current]] = await pool.execute("SELECT status,featured_on_home FROM storefront_reviews WHERE id=? LIMIT 1", [id]);
+    if (!current || current.status !== "approved") return res.status(409).json({ erro: "A avaliação precisa estar aprovada antes de ser destacada." });
+    const reviewLimit = Math.max(1, Math.min(6, Number(process.env.REVIEWS_HOME_LIMIT) || 6));
+    if (featured && !current.featured_on_home) {
+      const [[count]] = await pool.execute("SELECT COUNT(*) AS total FROM storefront_reviews WHERE status='approved' AND featured_on_home=TRUE");
+      if (Number(count.total) >= reviewLimit) return res.status(409).json({ erro: "O limite de " + reviewLimit + " avaliações em destaque foi atingido. Remova uma antes de adicionar outra." });
+    }
+    await pool.execute("UPDATE storefront_reviews SET featured_on_home=?,featured_order=? WHERE id=? AND status='approved'", [featured, featuredOrder, id]);
+    res.json({ success: true, featured_on_home: featured, featured_order: featuredOrder });
   }));
 
   app.delete("/api/admin/reviews/:id", adminNoStore, authenticate, asyncRoute(async (req, res) => {
