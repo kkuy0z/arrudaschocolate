@@ -83,3 +83,42 @@ test('respeita override manual de Dia das Crianças',async()=>{
   assert.equal(result.season,'dia_das_criancas');
   assert.equal(result.mode,'force');
 });
+
+
+function seasonConn(windows, settings={mode:'auto',forced_season:'padrao'}) {
+  return {async execute(sql) {
+    if(sql.includes('SELECT mode,forced_season'))return [[settings]];
+    if(sql.includes('FROM seasonal_windows'))return [windows];
+    throw new Error('SQL não esperado no teste: '+sql);
+  }};
+}
+
+test('resolve sobreposição pelo período que começou mais recentemente, com desempate estável',async()=>{
+  const windows=[
+    {id:4,season:'natal',label:'Período longo',start_date:'2000-12-01',end_date:'2001-01-10',year_override:null},
+    {id:7,season:'dia_das_maes',label:'Período curto',start_date:'2000-12-20',end_date:'2001-01-05',year_override:null},
+    {id:8,season:'dia_dos_pais',label:'Mesmo início, id maior',start_date:'2000-12-20',end_date:'2001-01-05',year_override:null}
+  ];
+  const result=await getSeason(seasonConn(windows),new Date('2027-12-22T15:00:00.000Z'));
+  assert.equal(result.season,'dia_dos_pais');
+  assert.equal(result.windowId,8);
+});
+
+test('override de URL prevalece sobre períodos ativos',async()=>{
+  const windows=[{id:9,season:'natal',label:'Natal',start_date:'2000-12-01',end_date:'2000-12-26',year_override:null}];
+  const result=await getSeason(seasonConn(windows),new Date('2027-12-10T15:00:00.000Z'),'pascoa');
+  assert.equal(result.season,'pascoa');
+  assert.equal(result.reason,'override');
+});
+
+test('janela recorrente atravessando o ano resolve corretamente',async()=>{
+  const windows=[{id:11,season:'natal',label:'Virada',start_date:'2000-12-20',end_date:'2001-01-10',year_override:null}];
+  const result=await getSeason(seasonConn(windows),new Date('2028-01-05T15:00:00.000Z'));
+  assert.equal(result.season,'natal');
+  assert.equal(result.windowId,11);
+});
+
+test('não mantém fallback sazonal pelo mês inteiro fora da janela',async()=>{
+  const result=await getSeason(seasonConn([]),new Date('2027-05-25T15:00:00.000Z'));
+  assert.equal(result.season,'padrao');
+});
