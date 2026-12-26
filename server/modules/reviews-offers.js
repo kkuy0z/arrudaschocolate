@@ -36,9 +36,27 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     res.setHeader("Pragma", "no-cache");
     res.setHeader("Expires", "0");
     // Prioridade positiva define o destaque editorial; sem ela, ofertas ativas válidas entram como fallback determinístico.
-    const [offers] = await pool.execute(
-      "SELECT id,title,description,coupon_code,discount_rule,starts_at,ends_at FROM storefront_spotlight_offers WHERE active=TRUE AND starts_at<=UTC_TIMESTAMP() AND ends_at>UTC_TIMESTAMP() AND (coupon_code IS NULL OR EXISTS (SELECT 1 FROM promo_coupons c WHERE c.code=storefront_spotlight_offers.coupon_code AND c.active=TRUE AND (c.starts_at IS NULL OR c.starts_at<=UTC_TIMESTAMP()) AND (c.expires_at IS NULL OR c.expires_at>UTC_TIMESTAMP()))) ORDER BY CASE WHEN priority>0 THEN 0 ELSE 1 END ASC,priority DESC,starts_at ASC,id DESC LIMIT 3"
+    const [editorialOffers] = await pool.execute(
+      "SELECT id,title,description,coupon_code,discount_rule,starts_at,ends_at,priority FROM storefront_spotlight_offers WHERE active=TRUE AND starts_at<=UTC_TIMESTAMP() AND ends_at>UTC_TIMESTAMP() AND (coupon_code IS NULL OR EXISTS (SELECT 1 FROM promo_coupons c WHERE c.code=storefront_spotlight_offers.coupon_code AND c.active=TRUE AND (c.starts_at IS NULL OR c.starts_at<=UTC_TIMESTAMP()) AND (c.expires_at IS NULL OR c.expires_at>UTC_TIMESTAMP()))) ORDER BY priority DESC,starts_at ASC,id DESC LIMIT 6"
     );
+    // O formulário atual de Gestão comercial grava em promo_offers, não em storefront_spotlight_offers.
+    // Incluímos essas ofertas ativas na home; promoções editoriais com prioridade positiva continuam em primeiro lugar.
+    const [commercialOffers] = await pool.execute(
+      "SELECT id,name,target_type,discount_type,value,promo_price,starts_at,ends_at FROM promo_offers WHERE active=1 AND (starts_at IS NULL OR starts_at<=UTC_TIMESTAMP()) AND (ends_at IS NULL OR ends_at>=UTC_TIMESTAMP()) ORDER BY id DESC LIMIT 6"
+    );
+    const formatMoney = (value) => Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const mappedCommercialOffers = commercialOffers.map((offer) => {
+      let discountRule = "Condição especial disponível no período da oferta.";
+      if (offer.target_type === "combo") discountRule = "Combo por " + formatMoney(offer.promo_price) + ".";
+      else if (offer.discount_type === "percent") discountRule = Number(offer.value).toLocaleString("pt-BR") + "% de desconto.";
+      else if (offer.discount_type === "fixed") discountRule = formatMoney(offer.value) + " de desconto por unidade.";
+      else if (offer.discount_type === "price") discountRule = "Preço promocional: " + formatMoney(offer.value) + ".";
+      const target = offer.target_type === "all" ? "Válida para a loja" : offer.target_type === "product" ? "Oferta de produto" : offer.target_type === "category" ? "Oferta de categoria" : "Oferta especial";
+      return { id: offer.id, title: offer.name, description: target, discount_rule: discountRule, coupon_code: null, starts_at: offer.starts_at, ends_at: offer.ends_at, source: "promo_offers" };
+    });
+    const featuredEditorial = editorialOffers.filter((offer) => Number(offer.priority) > 0);
+    const fallbackEditorial = editorialOffers.filter((offer) => Number(offer.priority) <= 0);
+    const offers = [...featuredEditorial, ...mappedCommercialOffers, ...fallbackEditorial].slice(0, 3);
     let reviewSummary = { total: 0, average: 0 };
     let reviews = [];
     try {
