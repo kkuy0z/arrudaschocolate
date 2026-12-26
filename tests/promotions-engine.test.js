@@ -158,5 +158,5 @@ test('período específico de Páscoa prevalece no intervalo e depois retorna ao
   const windowQuery=queries.find(entry=>entry.sql.includes('FROM seasonal_windows'));
   assert.match(windowQuery.sql,/year_override IS NULL OR year_override=\?/);
   assert.deepEqual(windowQuery.params,[2027]);
-  assert.doesNotMatch(queries.map(entry=>entry.sql).join(' '),/\\b(?:CREATE|ALTER|DROP)\\s+TABLE\\b/i);
+  assert.equal(queries.some(({sql})=>/CREATE TABLE|ALTER TABLE|DROP TABLE/i.test(sql)),false);
 });
