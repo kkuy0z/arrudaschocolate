@@ -48,7 +48,7 @@
     reviews.forEach((review) => {
       const card = node("article", "customer-review");
       const top = node("div", "customer-review-top");
-      const name = node("strong", "customer-review-name", review.customer_name || "Cliente");
+      const name = node("strong", "customer-review-name", review.customer_initials || review.customer_name || "Cliente");
       const date = node("time", "customer-review-date", formatDate(review.created_at));
       if (review.created_at) {
         const parsedDate = new Date(String(review.created_at).replace(" ", "T") + (String(review.created_at).includes("Z") ? "" : "Z"));
@@ -96,7 +96,7 @@
         offersHost.append(list);
         offersHost.hidden = false;
       }
-      renderReviews(reviewsHost, Array.isArray(data.reviews) ? data.reviews : [], data.reviewSummary || {});
+      renderReviews(reviewsHost, Array.isArray(data.reviews) ? data.reviews : [], data.review_summary || data.reviewSummary || {});
     } catch { /* Seções opcionais permanecem ocultas em caso de falha. */ }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true });
