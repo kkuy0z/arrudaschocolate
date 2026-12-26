@@ -755,3 +755,47 @@ html[data-season="natal"] .catalog-main > #products > .empty {
     flex:1 1 150px;
   }
 }
+
+
+/* Cardápio: cabeçalho sticky no fluxo e filtros de preço sem truncamento. */
+:root {
+  --catalog-header-height: 78px;
+}
+.site-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 100 !important;
+}
+.editorial-hero {
+  scroll-margin-top: calc(var(--catalog-header-height) + env(safe-area-inset-top, 0px));
+}
+#catalogo {
+  scroll-margin-top: calc(var(--catalog-header-height) + env(safe-area-inset-top, 0px));
+}
+.price-inputs {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+.price-field,
+.price-field input {
+  min-width: 0;
+  max-width: 100%;
+}
+#priceMax {
+  padding-inline: 6px;
+  font-size: 10px;
+  letter-spacing: -0.02em;
+}
+@media (max-width: 768px) {
+  :root { --catalog-header-height: 68px; }
+  .site-header {
+    position: sticky !important;
+    top: 0 !important;
+  }
+  .editorial-hero,
+  #catalogo {
+    scroll-margin-top: calc(68px + env(safe-area-inset-top, 0px));
+  }
+  .price-inputs {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+}
