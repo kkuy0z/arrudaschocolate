@@ -26,9 +26,10 @@ async function getSeason(conn, now = new Date()) {
   const [[settings]] = await conn.execute("SELECT mode,forced_season FROM seasonal_settings WHERE id=1");
   if(settings?.mode==='off')return {season:'padrao',label:'',mode:'off'};
   if(settings?.mode==='force'&&['padrao','pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','natal'].includes(settings.forced_season))return {season:settings.forced_season,label:settings.forced_season==='padrao'?'':settings.forced_season,mode:'force'};
-  const today=isoDate(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())));
-  const year=now.getFullYear();
-  const [windows]=await conn.execute("SELECT season,label,start_date,end_date,year_override FROM seasonal_windows WHERE active=1 AND (year_override IS NULL OR year_override=?) ORDER BY year_override DESC,id DESC LIMIT 100",[year]);
+  const localParts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).reduce((out,part)=>{out[part.type]=part.value;return out;},{});
+  const today=localParts.year+'-'+localParts.month+'-'+localParts.day;
+  const year=Number(localParts.year);
+  const [windows]=await conn.execute("SELECT season,label,DATE_FORMAT(start_date,'%Y-%m-%d') AS start_date,DATE_FORMAT(end_date,'%Y-%m-%d') AS end_date,year_override FROM seasonal_windows WHERE active=1 AND (year_override IS NULL OR year_override=?) ORDER BY year_override DESC,id DESC LIMIT 100",[year]);
   const monthDay=today.slice(5);
   const matching=windows.find(row=>{
     const start=String(row.start_date).slice(5,10),end=String(row.end_date).slice(5,10);
