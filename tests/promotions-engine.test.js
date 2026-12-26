@@ -36,6 +36,11 @@ test('rejeita cupom quando o limite total foi atingido',async()=>{
   await assert.rejects(()=>priceCart(conn,cart,44,'LIMITADO'),{status:422});
 });
 
+test('rejeita cupom quando o limite individual foi atingido',async()=>{
+  const conn=dbStub({coupon:{id:2,code:'UMUSO',type:'fixed',value:5,min_order_value:0,starts_at:null,expires_at:null,total_limit:null,per_customer_limit:1,active:1},customerUses:1});
+  await assert.rejects(()=>priceCart(conn,cart,44,'UMUSO'),{status:422});
+});
+
 test('oferta de produto tem precedência e impede acumular cupom',async()=>{
   const conn=dbStub({
     offers:[
