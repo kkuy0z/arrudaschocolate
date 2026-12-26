@@ -31,7 +31,7 @@ html[data-season="padrao"]{
   --footer-line:rgba(255,253,249,.22);
 }
 
-html body > footer.site-footer{
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer{
   position:relative!important;
   isolation:isolate!important;
   display:grid!important;
@@ -53,7 +53,7 @@ html body > footer.site-footer{
   border:0!important;
   border-top:3px solid var(--footer-accent)!important;
 }
-html body > footer.site-footer::before{
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer::before{
   content:""!important;
   position:absolute!important;
   z-index:0!important;
@@ -64,9 +64,9 @@ html body > footer.site-footer::before{
   clip-path:none!important;
   pointer-events:none!important;
 }
-html body > footer.site-footer::after{content:none!important;display:none!important}
-html body > footer.site-footer > *{position:relative!important;z-index:1!important;min-width:0!important}
-html body > footer.site-footer .footer-brand{
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer::after{content:none!important;display:none!important}
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer > *{position:relative!important;z-index:1!important;min-width:0!important}
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-brand{
   grid-column:1!important;grid-row:1!important;
   display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
   gap:10px!important;width:max-content!important;max-width:100%!important;
@@ -74,30 +74,30 @@ html body > footer.site-footer .footer-brand{
   color:var(--footer-ink)!important;text-decoration:none!important;
   white-space:nowrap!important;font:600 17px/1.2 "Playfair Display",serif!important;
 }
-html body > footer.site-footer .footer-brand img{
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-brand img{
   display:block!important;flex:0 0 40px!important;
   width:40px!important;height:40px!important;min-width:40px!important;
   border-radius:50%!important;object-fit:cover!important;
 }
-html body > footer.site-footer .footer-brand strong{color:var(--footer-accent)!important}
-html body > footer.site-footer .footer-nav{
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-brand strong{color:var(--footer-accent)!important}
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-nav{
   grid-column:2!important;grid-row:1!important;
   display:flex!important;flex-flow:row wrap!important;
   align-items:center!important;justify-content:center!important;
   gap:8px clamp(12px,1.8vw,24px)!important;
   width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
 }
-html body > footer.site-footer .footer-nav a{
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-nav a{
   color:var(--footer-ink)!important;font-size:11px!important;line-height:1.5!important;
   white-space:nowrap!important;text-decoration:none!important;opacity:.9!important;
 }
-html body > footer.site-footer .footer-social{
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-social{
   grid-column:3!important;grid-row:1!important;
   display:flex!important;flex-flow:row nowrap!important;
   align-items:center!important;justify-content:flex-end!important;
   gap:8px!important;width:auto!important;margin:0!important;padding:0!important;
 }
-html body > footer.site-footer .footer-social a{
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-social a{
   box-sizing:border-box!important;
   width:38px!important;height:38px!important;min-width:38px!important;
   aspect-ratio:1/1!important;flex:0 0 38px!important;
@@ -106,16 +106,16 @@ html body > footer.site-footer .footer-social a{
   border-radius:50%!important;background:transparent!important;color:var(--footer-ink)!important;
   line-height:1!important;text-decoration:none!important;
 }
-html body > footer.site-footer .footer-social a:hover{
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-social a:hover{
   background:var(--footer-accent)!important;color:var(--footer-bg)!important;
 }
-html body > footer.site-footer .footer-social svg{
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-social svg{
   display:block!important;flex:0 0 16px!important;
   width:16px!important;height:16px!important;min-width:16px!important;
   max-width:16px!important;min-height:16px!important;max-height:16px!important;
   margin:0!important;overflow:visible!important;
 }
-html body > footer.site-footer .footer-legal{
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-legal{
   grid-column:1/-1!important;grid-row:2!important;
   display:flex!important;flex-flow:row nowrap!important;
   align-items:center!important;justify-content:center!important;
@@ -127,8 +127,8 @@ html body > footer.site-footer .footer-legal{
   white-space:nowrap!important;scrollbar-width:thin!important;
   scrollbar-color:var(--footer-accent) transparent!important;
 }
-html body > footer.site-footer .footer-legal a,
-html body > footer.site-footer .footer-legal button{
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-legal a,
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-legal button{
   display:inline-flex!important;flex:0 0 auto!important;
   align-items:center!important;justify-content:center!important;
   max-width:none!important;margin:0!important;padding:3px 0!important;
@@ -136,20 +136,20 @@ html body > footer.site-footer .footer-legal button{
   color:var(--footer-ink)!important;font:500 10px/1.4 "DM Sans",sans-serif!important;
   white-space:nowrap!important;text-decoration:none!important;cursor:pointer!important;
 }
-html body > footer.site-footer .footer-email{
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-email{
   grid-column:1/-1!important;grid-row:3!important;
   display:block!important;width:100%!important;max-width:100%!important;
   margin:0!important;padding:0 8px!important;box-sizing:border-box!important;
   text-align:center!important;color:var(--footer-ink)!important;
   font:500 12px/1.5 "DM Sans",sans-serif!important;
 }
-html body > footer.site-footer .footer-email a{
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-email a{
   display:inline-block!important;max-width:100%!important;
   color:var(--footer-ink)!important;text-align:center!important;
   white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;
   text-decoration:underline!important;text-underline-offset:3px!important;
 }
-html body > footer.site-footer .footer-bottom{
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-bottom{
   grid-column:1/-1!important;grid-row:4!important;
   display:flex!important;flex-flow:row nowrap!important;
   align-items:center!important;justify-content:space-between!important;
@@ -158,37 +158,37 @@ html body > footer.site-footer .footer-bottom{
   border:0!important;border-top:1px solid var(--footer-line)!important;
   color:var(--footer-ink)!important;font:500 10px/1.5 "DM Sans",sans-serif!important;
 }
-html body > footer.site-footer .footer-bottom span{min-width:0!important;color:inherit!important}
-html body > footer.site-footer a:hover,
-html body > footer.site-footer button:hover{color:var(--footer-accent)!important}
-html body > footer.site-footer :focus-visible{outline:2px solid var(--footer-accent)!important;outline-offset:3px!important}
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-bottom span{min-width:0!important;color:inherit!important}
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer a:hover,
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer button:hover{color:var(--footer-accent)!important}
+html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer :focus-visible{outline:2px solid var(--footer-accent)!important;outline-offset:3px!important}
 
 @media(max-width:900px){
-  html body > footer.site-footer{
+  html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer{
     grid-template-columns:minmax(0,1fr) auto!important;
     grid-template-rows:auto auto auto auto auto!important;
     gap:14px 12px!important;padding:24px 5% calc(104px + env(safe-area-inset-bottom,0px))!important;
   }
-  html body > footer.site-footer .footer-brand{grid-column:1!important;grid-row:1!important}
-  html body > footer.site-footer .footer-social{grid-column:2!important;grid-row:1!important}
-  html body > footer.site-footer .footer-nav{
+  html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-brand{grid-column:1!important;grid-row:1!important}
+  html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-social{grid-column:2!important;grid-row:1!important}
+  html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-nav{
     grid-column:1/-1!important;grid-row:2!important;
     justify-content:flex-start!important;gap:8px 18px!important;
   }
-  html body > footer.site-footer .footer-legal{
+  html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-legal{
     grid-row:3!important;justify-content:flex-start!important;
     margin-top:2px!important;gap:10px 16px!important;
   }
-  html body > footer.site-footer .footer-email{grid-row:4!important;text-align:center!important}
-  html body > footer.site-footer .footer-bottom{grid-row:5!important}
+  html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-email{grid-row:4!important;text-align:center!important}
+  html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-bottom{grid-row:5!important}
 }
 @media(max-width:520px){
-  html body > footer.site-footer{padding:22px 16px calc(110px + env(safe-area-inset-bottom,0px))!important}
-  html body > footer.site-footer .footer-nav{gap:8px 14px!important}
-  html body > footer.site-footer .footer-email{padding-inline:0!important;font-size:11px!important}
-  html body > footer.site-footer .footer-email a{font-size:11px!important}
-  html body > footer.site-footer .footer-bottom{font-size:9px!important;gap:8px!important}
+  html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer{padding:22px 16px calc(110px + env(safe-area-inset-bottom,0px))!important}
+  html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-nav{gap:8px 14px!important}
+  html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-email{padding-inline:0!important;font-size:11px!important}
+  html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-email a{font-size:11px!important}
+  html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-bottom{font-size:9px!important;gap:8px!important}
 }
 @media(max-width:360px){
-  html body > footer.site-footer .footer-bottom{flex-wrap:wrap!important;justify-content:flex-start!important}
+  html:is(:not([data-season]),[data-season="padrao"],[data-season="natal"],[data-season="pascoa"],[data-season="dia_dos_namorados"]) body > footer.site-footer .footer-bottom{flex-wrap:wrap!important;justify-content:flex-start!important}
 }
