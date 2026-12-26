@@ -32,8 +32,12 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
   });
 
   app.get("/api/public/spotlight", asyncRoute(async (_req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+    // Prioridade positiva define o destaque editorial; sem ela, ofertas ativas válidas entram como fallback determinístico.
     const [offers] = await pool.execute(
-      "SELECT id,title,description,coupon_code,discount_rule,starts_at,ends_at FROM storefront_spotlight_offers WHERE active=TRUE AND starts_at<=UTC_TIMESTAMP() AND ends_at>UTC_TIMESTAMP() AND (coupon_code IS NULL OR EXISTS (SELECT 1 FROM promo_coupons c WHERE c.code=storefront_spotlight_offers.coupon_code AND c.active=TRUE AND (c.starts_at IS NULL OR c.starts_at<=UTC_TIMESTAMP()) AND (c.expires_at IS NULL OR c.expires_at>UTC_TIMESTAMP()))) ORDER BY priority DESC,starts_at ASC,id DESC LIMIT 3"
+      "SELECT id,title,description,coupon_code,discount_rule,starts_at,ends_at FROM storefront_spotlight_offers WHERE active=TRUE AND starts_at<=UTC_TIMESTAMP() AND ends_at>UTC_TIMESTAMP() AND (coupon_code IS NULL OR EXISTS (SELECT 1 FROM promo_coupons c WHERE c.code=storefront_spotlight_offers.coupon_code AND c.active=TRUE AND (c.starts_at IS NULL OR c.starts_at<=UTC_TIMESTAMP()) AND (c.expires_at IS NULL OR c.expires_at>UTC_TIMESTAMP()))) ORDER BY CASE WHEN priority>0 THEN 0 ELSE 1 END ASC,priority DESC,starts_at ASC,id DESC LIMIT 3"
     );
     let reviewSummary = { total: 0, average: 0 };
     let reviews = [];
@@ -48,7 +52,6 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     } catch (error) {
       if (!isMissingReviewSchema(error)) throw error;
     }
-    res.setHeader("Cache-Control", "no-store");
     res.json({ offers, reviews, review_summary: reviewSummary });
   }));
 
@@ -188,7 +191,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     const startsAt = String(body?.starts_at || "");
     const endsAt = String(body?.ends_at || "");
     const parseDate = (value) => {
-      const match = /^(\\d{4})-(\\d{2})-(\\d{2})[T ](\\d{2}):(\\d{2})(?::(\\d{2}))?$/.exec(value);
+      const match = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value);
       if (!match) return NaN;
       const [, year, month, day, hour, minute, second = "00"] = match;
       const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second)));
