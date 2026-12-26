@@ -13,12 +13,12 @@
   <meta property="og:site_name" content="Arruda's Chocolates">
   <meta property="og:title" content="Cardápio | Arruda's Chocolates">
   <meta property="og:description" content="Explore chocolates, doces e sobremesas artesanais da Arruda’s Chocolates em São Bernardo do Campo, SP.">
-  <meta property="og:image" content="https://arrudaschocolates.com.br/assets/destaques/destaque-3.jpg">
+  <meta property="og:image" content="https://arrudaschocolates.com.br/assets/destaques/destaque-3.jpg?v=20261226-social-image-1">
   <meta property="og:image:alt" content="Copos da felicidade artesanais com frutas e creme">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Cardápio | Arruda's Chocolates">
   <meta name="twitter:description" content="Chocolates, doces e sobremesas artesanais em São Bernardo do Campo, SP.">
-  <meta name="twitter:image" content="https://arrudaschocolates.com.br/assets/destaques/destaque-3.jpg">
+  <meta name="twitter:image" content="https://arrudaschocolates.com.br/assets/destaques/destaque-3.jpg?v=20261226-social-image-1">
 
   <title>Cardápio de Chocolates e Doces Artesanais | Arruda’s Chocolates</title>
   <link rel="stylesheet" href="/performance.css?v=20261225-orders-live-1">
@@ -610,11 +610,34 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     }
     function cartUnitPrice(item){return tierUnitPrice(item.tiers,item.quantity,item.price);}
     function cartItemSubtotal(item){return Math.round(cartUnitPrice(item)*item.quantity*100)/100;}
+    let toastRemaining=2200,toastStartedAt=0,toastPaused=false;
+    function scheduleToastClose(){
+      clearTimeout(toastTimer);
+      if(toastPaused)return;
+      toastStartedAt=Date.now();
+      toastTimer=setTimeout(()=>$("toast").classList.remove("show"),toastRemaining);
+    }
+    function pauseToastClose(){
+      if(toastPaused||!$("toast").classList.contains("show"))return;
+      toastPaused=true;
+      toastRemaining=Math.max(0,toastRemaining-(Date.now()-toastStartedAt));
+      clearTimeout(toastTimer);
+    }
+    function resumeToastClose(){
+      if(!toastPaused)return;
+      toastPaused=false;
+      if($("toast").classList.contains("show"))scheduleToastClose();
+    }
+    $("toast").addEventListener("mouseenter",pauseToastClose);
+    $("toast").addEventListener("mouseleave",resumeToastClose);
+    $("toast").addEventListener("focusin",pauseToastClose);
+    $("toast").addEventListener("focusout",event=>{if(!event.currentTarget.contains(event.relatedTarget))resumeToastClose();});
     function showToast(message){
       $("toast").textContent = message;
       $("toast").classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(()=>$("toast").classList.remove("show"),2200);
+      toastRemaining=2200;
+      toastPaused=false;
+      scheduleToastClose();
     }
     let cartOpener=null,filterOpener=null;
     function openCart(){
@@ -1467,6 +1490,17 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
     .sf-confirmation-card.is-visible .sf-check-circle,.sf-confirmation-card.is-visible .sf-check-path{animation:none;stroke-dashoffset:0}
   }
   @media(max-width:520px){.sf-confirmation-card{gap:12px;padding:14px}.sf-confirmation-icon{width:64px;height:64px;flex-basis:64px}.sf-confirmation-icon svg{width:58px;height:58px}.sf-confirmation-card strong{font-size:18px}}
+
+    /* Navegação por âncoras com cabeçalho fixo e áreas de toque acessíveis. */
+    html{scroll-padding-top:calc(78px + env(safe-area-inset-top,0px))}
+    :where(#catalogo,.editorial-hero,#beneficios,#depoimentos,#contato){scroll-margin-top:calc(78px + env(safe-area-inset-top,0px))}
+    :where(.header-nav a,.bag-button,.menu-button,.filter-open,.category,.sort-select,.favorite-button,.add-button,.drawer-close,.quantity button,.remove-item){min-height:40px}
+    .photo,.cart-item img{aspect-ratio:4/4.6;object-fit:cover}
+    .photo img{width:100%;height:100%;aspect-ratio:4/4.6;object-fit:cover}
+    @media(max-width:650px){
+      html{scroll-padding-top:calc(68px + env(safe-area-inset-top,0px))}
+      :where(#catalogo,.editorial-hero,#beneficios,#depoimentos,#contato){scroll-margin-top:calc(68px + env(safe-area-inset-top,0px))}
+    }
 </style>
   <link rel="stylesheet" href="/cardapio-responsive.css?v=20261226-header-price-layout-1">
   <link rel="stylesheet" href="/pascoa-theme.css?v=20261226-pascoa-cardapio-identity-1">
