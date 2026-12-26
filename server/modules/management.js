@@ -113,7 +113,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
    "(SELECT CASE WHEN pm.provider='nubank_pix' THEN 'Pix Nubank PJ' ELSE a.metodo END FROM storefront_payment_attempts a LEFT JOIN payment_methods pm ON pm.id=a.payment_method_id WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1) AS metodo_pagamento,"+
    "COALESCE((SELECT a.confirmed_amount FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.confirmed_at IS NOT NULL ORDER BY a.id DESC LIMIT 1),(SELECT SUM(pg.valor) FROM pagamentos pg WHERE pg.pedido_id=p.id AND pg.status='recebido'),0) AS valor_recebido,"+
    "COALESCE((SELECT JSON_ARRAYAGG(JSON_OBJECT('produto_nome',pi.produto_nome,'variacao',pi.variacao,'quantidade',pi.quantidade,'preco_unitario',pi.preco_unitario,'total',pi.total,'observacoes',pi.observacoes)) FROM pedido_itens pi WHERE pi.pedido_id=p.id),JSON_ARRAY()) AS itens "+
-   "FROM pedidos p"+clause+" ORDER BY p.criado_em DESC LIMIT ? OFFSET ?",[...args,limit,offset]
+   "FROM pedidos p"+clause+" ORDER BY p.criado_em DESC LIMIT "+limit+" OFFSET "+offset,args
   );
   res.set('X-Total-Count',String(rows.length));
   res.json(rows);
