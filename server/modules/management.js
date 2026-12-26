@@ -104,7 +104,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
   const limit=Math.min(100,Math.max(1,Number.parseInt(req.query.limit,10)||50));
   const offset=Math.min(1000000,Math.max(0,Number.parseInt(req.query.offset,10)||0));
   const [rows]=await pool.execute(
-   "SELECT p.id,p.codigo,p.criado_em,p.total,p.subtotal,p.taxa_entrega,p.status AS order_status,p.fulfillment_status,"+
+   "SELECT p.id,p.codigo,p.criado_em,p.total,p.subtotal,p.discount_amount,p.coupon_code,p.discount_snapshot,p.offer_snapshot,p.taxa_entrega,p.status AS order_status,p.fulfillment_status,"+
    fulfillmentExpression+" AS operational_status,p.fulfillment_updated_at,p.cliente_nome,p.cliente_telefone,p.cliente_email,"+
    "p.tipo_entrega,p.endereco,p.endereco_rua,p.endereco_numero,p.endereco_complemento,p.endereco_bairro,p.endereco_cep,p.endereco_referencia,p.observacoes,"+
    "CASE WHEN EXISTS(SELECT 1 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND (a.confirmed_at IS NOT NULL OR a.payment_recorded_at IS NOT NULL OR a.status IN ('processed','confirmed'))) THEN 'confirmed' "+
