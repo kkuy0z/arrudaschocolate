@@ -551,8 +551,8 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     const FAVORITES_STORAGE_KEY = "arrudas_favorites_v1";
     let selected = "";
     let allProducts = [];
-    let visibleProductLimit = 24;
-    const productPageSize = 24;
+    let visibleProductLimit = 12;
+    const productPageSize = 12;
     let categoriesData = [];
     let cart = readCart();
     let favorites = readFavorites();
@@ -1468,7 +1468,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
   </script>
 <script src="/legal.js?v=20261225-orders-live-1" defer></script>
 <script src="/storefront-session.js?v=20261225-orders-live-1" defer></script>
-  <script src="/performance.js?v=20261226-memory-budget-1" defer></script>
+  <script src="/performance.js?v=20261226-memory-hotfix-1" defer></script>
   <link rel="stylesheet" href="/responsive.css?v=20261225-orders-live-1">
   
 
