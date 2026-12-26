@@ -11,7 +11,7 @@ module.exports=function registerPromotions(app,pool,authenticate){
   if(missing.length)throw new Error('[Promotions] Schema ausente: '+missing.join(', ')+'. Aplique manualmente database/proposals/2026-12-26-promotions.sql. Nenhuma alteração automática foi executada.');
   return true;
  }).catch(error=>({error}));
- const requireSchema=async()=>{const state=await requireSchema();if(state?.error)throw state.error;};
+ const requireSchema=async()=>{const state=await seasonReady;if(state?.error)throw state.error;};
  app.locals.promotionsSchemaReady=requireSchema;
 
  app.get('/api/storefront/season',route(async(req,res)=>{
