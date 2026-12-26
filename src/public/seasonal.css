@@ -838,3 +838,185 @@ html[data-season="natal"] .catalog-record .record-link {
 :root[data-season="natal"] #encomenda .process-detail,
 :root[data-season="natal"] .delivery-section .delivery-card,
 :root[data-season="natal"] #categorias.catalog-section .catalog-record { color:var(--season-ink)!important; }
+
+/* Natal: contraste dos passos, contatos e rodapé. */
+:root[data-season="natal"]{
+  --season-gold-text:#DFC07A;
+}
+:root[data-season="natal"] #encomenda .process-step:not(.is-active){
+  background:var(--season-soft)!important;
+  border-color:var(--season-border)!important;
+  color:var(--season-primary)!important;
+}
+:root[data-season="natal"] #encomenda .process-step:not(.is-active) .process-title{
+  color:var(--season-primary)!important;
+}
+:root[data-season="natal"] #encomenda .process-step:not(.is-active) .process-short{
+  color:#4A3F35!important;
+}
+:root[data-season="natal"] #encomenda .process-step.is-active{
+  background:var(--season-primary)!important;
+  border-color:var(--season-gold)!important;
+}
+:root[data-season="natal"] #encomenda .process-step.is-active .process-title{
+  color:var(--season-on-primary)!important;
+}
+:root[data-season="natal"] #encomenda .process-step.is-active .process-short{
+  color:#E4D5B7!important;
+}
+:root[data-season="natal"] #encomenda .section-label,
+:root[data-season="natal"] #encomenda .order-notes-kicker,
+:root[data-season="natal"] #encomenda .process-detail-kicker,
+:root[data-season="natal"] #encomenda .process-icon,
+:root[data-season="natal"] #encomenda .process-step.is-active .process-icon,
+:root[data-season="natal"] .delivery-section .section-label,
+:root[data-season="natal"] .seasonal-banner::before,
+:root[data-season="natal"] .hero-note em{
+  color:var(--season-gold-text)!important;
+}
+
+/* Contato: três cartões em linha no desktop e adaptação progressiva. */
+:root[data-season="natal"] #contato > #container{
+  width:min(100%,1040px)!important;
+  max-width:1040px!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:22px!important;
+}
+:root[data-season="natal"] #contato .contact-card{
+  min-width:0!important;
+  background:var(--season-soft)!important;
+  color:#2B1B12!important;
+  border:1px solid var(--season-border)!important;
+}
+:root[data-season="natal"] #contato .contact-card h2{
+  color:var(--season-primary)!important;
+}
+:root[data-season="natal"] #contato .contact-card p{
+  color:#4A3F35!important;
+  font-weight:600!important;
+}
+:root[data-season="natal"] #contato .contact-card > a{
+  color:#8A1E22!important;
+  border-bottom-color:var(--season-secondary)!important;
+}
+:root[data-season="natal"] #contato .contact-card > a:hover{
+  color:var(--season-primary)!important;
+}
+@media(max-width:800px){
+  :root[data-season="natal"] #contato > #container{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:520px){
+  :root[data-season="natal"] #contato > #container{
+    grid-template-columns:minmax(0,1fr)!important;
+    max-width:440px!important;
+  }
+}
+
+/* Rodapé: links legais alinhados, divisórias equilibradas e área livre para o CTA fixo. */
+:root[data-season="natal"] .site-footer{
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  row-gap:18px!important;
+  padding:30px 7% calc(92px + env(safe-area-inset-bottom,0px))!important;
+}
+:root[data-season="natal"] .site-footer .footer-brand{
+  grid-column:1!important;
+  grid-row:1!important;
+  justify-self:start!important;
+}
+:root[data-season="natal"] .site-footer .footer-nav{
+  grid-column:2!important;
+  grid-row:1!important;
+  align-items:center!important;
+}
+:root[data-season="natal"] .site-footer .footer-social{
+  grid-column:3!important;
+  grid-row:1!important;
+  justify-self:end!important;
+}
+:root[data-season="natal"] .site-footer .footer-legal{
+  grid-column:1/-1!important;
+  grid-row:2!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex-wrap:wrap!important;
+  gap:16px 24px!important;
+  width:100%!important;
+  margin:2px auto 0!important;
+  padding:18px 0 4px!important;
+  border-top:1px solid rgba(223,192,122,.42)!important;
+  border-bottom:0!important;
+  line-height:1.5!important;
+}
+:root[data-season="natal"] .site-footer .footer-legal a,
+:root[data-season="natal"] .site-footer .footer-legal button{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:28px!important;
+  margin:0!important;
+  padding:4px 0!important;
+  color:#FFFCF7!important;
+  line-height:1.4!important;
+  white-space:normal!important;
+  text-align:center!important;
+}
+:root[data-season="natal"] .site-footer .footer-email{
+  grid-column:1/-1!important;
+  grid-row:3!important;
+  margin:0!important;
+  padding:4px 0 14px!important;
+  text-align:center!important;
+  font-size:13px!important;
+  letter-spacing:.02em!important;
+  border-bottom:1px solid rgba(223,192,122,.42)!important;
+}
+:root[data-season="natal"] .site-footer .footer-email a{
+  color:#FFFCF7!important;
+  text-underline-offset:4px!important;
+}
+:root[data-season="natal"] .site-footer .footer-bottom{
+  grid-column:1/-1!important;
+  grid-row:4!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  flex-wrap:wrap!important;
+  gap:10px 20px!important;
+  margin:0!important;
+  padding:14px 0 0!important;
+  border-top:0!important;
+  color:#E4D5B7!important;
+  line-height:1.5!important;
+}
+@media(max-width:800px){
+  :root[data-season="natal"] .site-footer{
+    grid-template-columns:minmax(0,1fr) auto!important;
+    gap:16px 12px!important;
+    padding:26px 6% calc(88px + env(safe-area-inset-bottom,0px))!important;
+  }
+  :root[data-season="natal"] .site-footer .footer-brand{grid-column:1!important;grid-row:1!important}
+  :root[data-season="natal"] .site-footer .footer-social{grid-column:2!important;grid-row:1!important}
+  :root[data-season="natal"] .site-footer .footer-nav{
+    grid-column:1/-1!important;
+    grid-row:2!important;
+    justify-content:flex-start!important;
+  }
+  :root[data-season="natal"] .site-footer .footer-legal{
+    grid-row:3!important;
+    justify-content:flex-start!important;
+    gap:12px 20px!important;
+  }
+  :root[data-season="natal"] .site-footer .footer-email{
+    grid-row:4!important;
+    text-align:left!important;
+  }
+  :root[data-season="natal"] .site-footer .footer-bottom{
+    grid-row:5!important;
+    flex-direction:column!important;
+    align-items:flex-start!important;
+  }
+}
