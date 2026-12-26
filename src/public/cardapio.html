@@ -495,7 +495,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     let favorites = readFavorites();
     let toastTimer;
     let marketplaceLinks = {};
-    let storefrontSessionReady = false, cartSyncTimer = 0;
+    let storefrontSessionReady = false, cartSyncTimer = 0; appliedCouponCode = "";
     const sourceParams = Object.fromEntries(new URLSearchParams(location.search));
 
     const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -874,6 +874,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
     }
 
     async function openOnlineCheckout(){
+      appliedCouponCode="";
       try{
         const session=window.ArrudaCustomerSession;
         if(!session?.refresh){showToast("Não foi possível verificar sua sessão. Atualize a página.");return;}
@@ -901,7 +902,7 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         savedSelect.addEventListener("change",updateCheckoutAddressMode);
         $("sfDelivery").addEventListener("change",()=>{updateCheckoutAddressMode();updateSummary();});
         updateCheckoutAddressMode();
-        let appliedCouponCode="";const updateSummary=async()=>{try{const quote=await storefrontRequest("/api/storefront/quote",{method:"POST",body:JSON.stringify({itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity})),tipo_entrega:$("sfDelivery").value,metodo:"pix",cupom:appliedCouponCode})});$("sfOrderSummary").innerHTML='<div class="sf-summary-line"><span>Subtotal</span><strong>'+money(quote.subtotal)+'</strong></div>'+(Number(quote.discount)>0?'<div class="sf-summary-line sf-summary-discount"><span>'+(quote.coupon?.code?"Cupom "+esc(quote.coupon.code):"Oferta aplicada")+'</span><strong>− '+money(quote.discount)+'</strong></div>':"")+'<div class="sf-summary-line"><span>Entrega</span><strong>'+(Number(quote.deliveryFee)===0?"Grátis":money(quote.deliveryFee))+'</strong></div><div class="sf-summary-total"><span>Total</span><strong>'+money(quote.total)+'</strong></div>';$("sfCouponFeedback").textContent=appliedCouponCode?"Cupom "+appliedCouponCode+" aplicado.":(quote.offers?.length?"Oferta promocional aplicada.":"");$("sfApplyCoupon").textContent=appliedCouponCode?"Remover":"Aplicar";return quote;}catch(error){$("sfCheckoutError").textContent=error.message;throw error;}};
+        const updateSummary=async()=>{try{const quote=await storefrontRequest("/api/storefront/quote",{method:"POST",body:JSON.stringify({itens:cart.map(item=>({produto_id:item.id,quantidade:item.quantity})),tipo_entrega:$("sfDelivery").value,metodo:"pix",cupom:appliedCouponCode})});$("sfOrderSummary").innerHTML='<div class="sf-summary-line"><span>Subtotal</span><strong>'+money(quote.subtotal)+'</strong></div>'+(Number(quote.discount)>0?'<div class="sf-summary-line sf-summary-discount"><span>'+(quote.coupon?.code?"Cupom "+esc(quote.coupon.code):"Oferta aplicada")+'</span><strong>− '+money(quote.discount)+'</strong></div>':"")+'<div class="sf-summary-line"><span>Entrega</span><strong>'+(Number(quote.deliveryFee)===0?"Grátis":money(quote.deliveryFee))+'</strong></div><div class="sf-summary-total"><span>Total</span><strong>'+money(quote.total)+'</strong></div>';$("sfCouponFeedback").textContent=appliedCouponCode?"Cupom "+appliedCouponCode+" aplicado.":(quote.offers?.length?"Oferta promocional aplicada.":"");$("sfApplyCoupon").textContent=appliedCouponCode?"Remover":"Aplicar";return quote;}catch(error){$("sfCheckoutError").textContent=error.message;throw error;}};
         await updateSummary();
         $("sfApplyCoupon").addEventListener("click",async()=>{const previous=appliedCouponCode;if(previous){appliedCouponCode="";try{await updateSummary();}catch(error){appliedCouponCode=previous;}return;}const code=$("sfCouponCode").value.trim().toUpperCase();if(!code){$("sfCouponFeedback").textContent="Digite um código de cupom.";return;}appliedCouponCode=code;try{await updateSummary();}catch(error){appliedCouponCode=previous;$("sfApplyCoupon").textContent="Aplicar";$("sfCouponFeedback").textContent=error.message;}});
         $("sfPixButton").addEventListener("click",()=>submitStorefrontOrder(pixMethod.id));
