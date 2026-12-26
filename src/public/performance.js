@@ -122,9 +122,10 @@
       window.clearInterval(progressTimer);
       fill.style.width = "100%";
       bar.classList.add("is-complete");
-      window.setTimeout(() => {
+      progressFinishTimer = window.setTimeout(() => {
         bar.classList.remove("is-active", "is-complete");
         fill.style.width = "0";
+        progressFinishTimer = null;
       }, 260);
     };
   }
@@ -156,7 +157,7 @@
   } catch {}
   if ("PerformanceObserver" in window) {
     const observe = (type, callback) => {
-      try { const observer = new PerformanceObserver(list => list.getEntries().forEach(callback)); observer.observe({ type, buffered: true }); lifecycleObservers.push(observer); }
+      try { const observer = new PerformanceObserver(list => list.getEntries().forEach(callback)); observer.observe({ type, buffered: true }); lifecycleObservers.push({ observer, options: { type, buffered: true } }); }
       catch {}
     };
     observe("largest-contentful-paint", entry => { vitalSnapshot.lcp = Math.round(entry.startTime); });
@@ -215,13 +216,14 @@
     window.clearTimeout(toastTimer);
     window.clearInterval(progressTimer);
     window.clearTimeout(progressFinishTimer);
-    lifecycleObservers.forEach(item => item.disconnect());
+    lifecycleObservers.forEach(item => item.observer.disconnect());
   }
   function resumePageWork() {
     if (document.visibilityState === "hidden") return;
     observeMutations();
     attachPrefetch();
     enhanceImages();
+    lifecycleObservers.forEach(item => { try { item.observer.observe(item.options); } catch {} });
   }
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") suspendPageWork();
