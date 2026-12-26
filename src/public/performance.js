@@ -6,6 +6,8 @@
   const inFlightGets = new Map();
   let toastTimer;
   let progressTimer;
+  let progressFinishTimer;
+  const lifecycleObservers = [];
   const slowNetwork = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || "");
 
   function toast(message, actionLabel, action) {
@@ -154,7 +156,7 @@
   } catch {}
   if ("PerformanceObserver" in window) {
     const observe = (type, callback) => {
-      try { const observer = new PerformanceObserver(list => list.getEntries().forEach(callback)); observer.observe({ type, buffered: true }); }
+      try { const observer = new PerformanceObserver(list => list.getEntries().forEach(callback)); observer.observe({ type, buffered: true }); lifecycleObservers.push(observer); }
       catch {}
     };
     observe("largest-contentful-paint", entry => { vitalSnapshot.lcp = Math.round(entry.startTime); });
@@ -170,7 +172,24 @@
       vitalSnapshot.apiMaxMs = Math.round(Math.max(...apiDurations));
     });
   }
-  window.ArrudaPerformanceMetrics = { getSnapshot: () => ({ ...vitalSnapshot }) };
+  function memorySnapshot() {
+    const memory = performance.memory;
+    return {
+      ...vitalSnapshot,
+      jsHeapUsedMB: memory ? Math.round(memory.usedJSHeapSize / 1048576 * 10) / 10 : null,
+      jsHeapTotalMB: memory ? Math.round(memory.totalJSHeapSize / 1048576 * 10) / 10 : null,
+      jsHeapLimitMB: memory ? Math.round(memory.jsHeapSizeLimit / 1048576 * 10) / 10 : null,
+      memoryApiAvailable: Boolean(memory)
+    };
+  }
+  window.ArrudaPerformanceMetrics = {
+    getSnapshot: memorySnapshot,
+    logMemorySnapshot: () => {
+      const snapshot = memorySnapshot();
+      console.info("[Arruda memory diagnostic]", snapshot);
+      return snapshot;
+    }
+  };
 
   window.ArrudaPerformance = { toast, prefetch, retryRequest, startProgress, attachPrefetch, dedupeRequest };
   if (document.readyState === "loading") {
@@ -187,7 +206,29 @@
       });
     }
   });
-  observer.observe(document.documentElement, { childList: true, subtree: true });
+  function observeMutations() {
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+  }
+  observeMutations();
+  function suspendPageWork() {
+    observer.disconnect();
+    window.clearTimeout(toastTimer);
+    window.clearInterval(progressTimer);
+    window.clearTimeout(progressFinishTimer);
+    lifecycleObservers.forEach(item => item.disconnect());
+  }
+  function resumePageWork() {
+    if (document.visibilityState === "hidden") return;
+    observeMutations();
+    attachPrefetch();
+    enhanceImages();
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") suspendPageWork();
+    else resumePageWork();
+  });
+  window.addEventListener("pagehide", suspendPageWork, { once: true });
+  window.addEventListener("pageshow", resumePageWork);
 
   document.addEventListener("click", event => {
     const link = event.target.closest("a[href]");
