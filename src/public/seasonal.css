@@ -6,20 +6,22 @@
   --season-badge-text:#4b3022;
   --season-border:#dcc6b4;
   --season-detail:#b28a63;
+  --season-ornament:#b28a63;
+  --season-secondary:#8b674d;
   --season-ink:#3b281e;
 }
-:root[data-season="padrao"]{--season-accent:#8b674d;--season-accent-soft:#f1e6dc;--season-badge-bg:#ead9c9;--season-badge-text:#4b3022;--season-border:#dcc6b4;--season-detail:#b28a63;--season-ink:#3b281e}
-:root[data-season="pascoa"]{--season-accent:#9a8050;--season-accent-soft:#f3efdf;--season-badge-bg:#e7eadc;--season-badge-text:#46513c;--season-border:#d8d4ba;--season-detail:#b79a78;--season-ink:#463c2d}
-:root[data-season="dia_das_maes"]{--season-accent:#a86f73;--season-accent-soft:#f5e9e7;--season-badge-bg:#f0dcda;--season-badge-text:#623c3d;--season-border:#e4c9c4;--season-detail:#b58a58;--season-ink:#553638}
-:root[data-season="dia_dos_namorados"]{--season-accent:#8e4653;--season-accent-soft:#f3e6e8;--season-badge-bg:#eed9de;--season-badge-text:#5c2835;--season-border:#dfc0c7;--season-detail:#b96d79;--season-ink:#512c34}
-:root[data-season="dia_dos_pais"]{--season-accent:#285a5a;--season-accent-soft:#e7efec;--season-badge-bg:#dce8e3;--season-badge-text:#254541;--season-border:#c2d3cc;--season-detail:#ad8958;--season-ink:#2c403d}
-:root[data-season="natal"]{--season-accent:#315a45;--season-accent-soft:#eaf0e8;--season-badge-bg:#dce8dc;--season-badge-text:#284432;--season-border:#c8d8c9;--season-detail:#c0a36a;--season-ink:#304535}
+:root[data-season="padrao"]{--season-accent:#8b674d;--season-accent-soft:#f1e6dc;--season-badge-bg:#ead9c9;--season-badge-text:#4b3022;--season-border:#dcc6b4;--season-detail:#b28a63;--season-ornament:#b28a63;--season-secondary:#8b674d;--season-ink:#3b281e}
+:root[data-season="pascoa"]{--season-accent:#9a8050;--season-accent-soft:#f3efdf;--season-badge-bg:#e7eadc;--season-badge-text:#46513c;--season-border:#d8d4ba;--season-detail:#d3a88f;--season-ornament:#c6b0c8;--season-secondary:#9a8050;--season-ink:#463c2d}
+:root[data-season="dia_das_maes"]{--season-accent:#a86f73;--season-accent-soft:#f5e9e7;--season-badge-bg:#f0dcda;--season-badge-text:#623c3d;--season-border:#e4c9c4;--season-detail:#b58a58;--season-ornament:#c58f91;--season-secondary:#a86f73;--season-ink:#553638}
+:root[data-season="dia_dos_namorados"]{--season-accent:#8e4653;--season-accent-soft:#f3e6e8;--season-badge-bg:#eed9de;--season-badge-text:#5c2835;--season-border:#dfc0c7;--season-detail:#b96d79;--season-ornament:#c78c98;--season-secondary:#8e4653;--season-ink:#512c34}
+:root[data-season="dia_dos_pais"]{--season-accent:#285a5a;--season-accent-soft:#e7efec;--season-badge-bg:#dce8e3;--season-badge-text:#254541;--season-border:#c2d3cc;--season-detail:#ad8958;--season-ornament:#ad8958;--season-secondary:#285a5a;--season-ink:#2c403d}
+:root[data-season="natal"]{--season-accent:#315a45;--season-accent-soft:#eaf0e8;--season-badge-bg:#dce8dc;--season-badge-text:#284432;--season-border:#c8d8c9;--season-detail:#c0a36a;--season-ornament:#c0a36a;--season-secondary:#9a5148;--season-ink:#304535}
 
 /* A temporada aparece como detalhe, nunca como faixa que empurra o conteúdo. */
 :where(.site-header,#site-header){border-top:2px solid var(--season-accent)}
 :where(.brand-badge,.hero-kicker,.eyebrow,.product-category){color:var(--season-accent)}
 .brand-badge{border-color:color-mix(in srgb,var(--season-accent) 45%,transparent)}
-.brand-badge::before{color:var(--season-detail)}
+.brand-badge::before{color:var(--season-ornament)}
 .editorial-hero .hero-note::before{content:"✦";display:inline-block;margin-right:7px;color:var(--season-detail)}
 .editorial-hero h1 em .occasion-highlight{color:var(--season-detail)}
 :where(.product-badge,.seasonal-badge){background:var(--season-badge-bg);color:var(--season-badge-text);border:1px solid var(--season-border)}
@@ -33,4 +35,5 @@
 :root[data-season="dia_dos_namorados"] .brand-badge::before{content:"♡"}
 :root[data-season="dia_dos_pais"] .brand-badge::before{content:"◇"}
 :root[data-season="natal"] .brand-badge::before{content:"✦"}
+:root[data-season="natal"] .editorial-hero .hero-note::before{color:var(--season-secondary)}
 @media(prefers-reduced-motion:reduce){:where(.seasonal-badge,.seasonal-accent){transition:none!important}}
