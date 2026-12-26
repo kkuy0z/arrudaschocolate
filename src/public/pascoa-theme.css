@@ -976,3 +976,23 @@ html[data-season="pascoa"] .toast{
   html[data-season="pascoa"] .header-nav a::after,
   html[data-season="pascoa"] .grid .card{transition:none!important}
 }
+
+
+/* Continuidade do pattern: body e catálogo compartilham a mesma origem fixa.
+   A camada de cor do catálogo continua local; apenas os tiles acompanham o viewport. */
+html[data-season="pascoa"] body{
+  background-attachment:fixed!important;
+  background-position:0 0,0 0!important;
+  background-size:56px 56px!important;
+}
+html[data-season="pascoa"] .page-wrap{
+  background-color:#F8F5EF!important;
+  background-image:
+    linear-gradient(180deg,rgba(248,245,239,.94) 0%,rgba(244,241,233,.94) 100%),
+    radial-gradient(circle at 14px 14px,rgba(244,183,168,.16) 1.5px,transparent 1.8px),
+    radial-gradient(circle at 42px 42px,rgba(191,225,208,.2) 1.5px,transparent 1.8px)!important;
+  background-repeat:no-repeat,repeat,repeat!important;
+  background-size:100% 100%,56px 56px,56px 56px!important;
+  background-position:0 0,0 0,0 0!important;
+  background-attachment:scroll,fixed,fixed!important;
+}
