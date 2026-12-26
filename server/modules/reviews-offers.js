@@ -24,7 +24,12 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     } catch { return res.status(401).json({ erro: "Sessão inválida ou expirada." }); }
   });
 
-  app.get("/api/public/analytics-config", (_req, res) => {\n    res.setHeader("Cache-Control", "no-store");\n    res.json({ measurementId: /^G-[A-Z0-9]+$/.test(String(process.env.GA_MEASUREMENT_ID || "")) ? process.env.GA_MEASUREMENT_ID : "" });\n  });\n\n  app.get("/api/public/spotlight", asyncRoute(async (_req, res) => {
+  app.get("/api/public/analytics-config", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ measurementId: /^G-[A-Z0-9]+$/.test(String(process.env.GA_MEASUREMENT_ID || "")) ? process.env.GA_MEASUREMENT_ID : "" });
+  });
+
+  app.get("/api/public/spotlight", asyncRoute(async (_req, res) => {
     const [offers] = await pool.execute(
       "SELECT id,title,description,coupon_code,discount_rule,starts_at,ends_at FROM storefront_spotlight_offers WHERE active=TRUE AND starts_at<=UTC_TIMESTAMP() AND ends_at>UTC_TIMESTAMP() ORDER BY priority DESC,starts_at ASC,id DESC LIMIT 3"
     );
@@ -41,8 +46,8 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     if (!orderCode || !Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length < 8 || comment.length > 500) {
       return res.status(400).json({ erro: "Informe um pedido válido, nota de 1 a 5 e comentário entre 8 e 500 caracteres." });
     }
-    const [[order]] = await pool.execute("SELECT id FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' LIMIT 1", [orderCode, req.customer.id]);
-    if (!order) return res.status(404).json({ erro: "Pedido não encontrado para esta conta." });
+    const [[order]] = await pool.execute("SELECT id FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' AND status='concluido' LIMIT 1", [orderCode, req.customer.id]);
+    if (!order) return res.status(404).json({ erro: "Só é possível avaliar pedidos concluídos desta conta." });
     try {
       await pool.execute("INSERT INTO storefront_reviews (order_id,customer_id,rating,comment,status,show_on_home,created_at) VALUES (?,?,?,?,'pending',FALSE,UTC_TIMESTAMP())", [order.id, req.customer.id, rating, comment]);
     } catch (error) {
@@ -52,11 +57,18 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     res.status(201).json({ status: "pending", message: "Avaliação enviada para moderação." });
   }));
 
-  app.get("/api/admin/reviews", authenticate, asyncRoute(async (req, res) => {
+  const adminNoStore = (_req, res, next) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate"); res.setHeader("Pragma", "no-cache"); res.setHeader("Expires", "0"); next(); };
+
+  app.get("/api/admin/reviews", adminNoStore, authenticate, asyncRoute(async (req, res) => {
     const status = ["pending", "approved", "rejected"].includes(String(req.query.status)) ? String(req.query.status) : "";
+    const featured = req.query.featured === "true" ? "true" : req.query.featured === "false" ? "false" : "";
     const limit = Math.max(1, Math.min(100, Number(req.query.limit) || 50));
-    const where = status ? "WHERE r.status=?" : "";
-    const params = status ? [status, limit] : [limit];
+    const filters = [];
+    const params = [];
+    if (status) { filters.push("r.status=?"); params.push(status); }
+    if (featured) { filters.push("r.show_on_home=?"); params.push(featured === "true"); }
+    const where = filters.length ? "WHERE " + filters.join(" AND ") : "";
+    params.push(limit);
     const [rows] = await pool.execute(
       `SELECT r.id,r.order_id,r.rating,r.comment,r.status,r.show_on_home,r.featured_order,r.created_at,r.approved_at,c.nome AS customer_name,p.codigo AS order_code FROM storefront_reviews r INNER JOIN clientes c ON c.id=r.customer_id INNER JOIN pedidos p ON p.id=r.order_id ${where} ORDER BY FIELD(r.status,'pending','approved','rejected'),r.created_at DESC LIMIT ?`,
       params
@@ -65,7 +77,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     res.json(rows);
   }));
 
-  app.patch("/api/admin/reviews/:id/moderation", authenticate, asyncRoute(async (req, res) => {
+  app.patch("/api/admin/reviews/:id/moderation", adminNoStore, authenticate, asyncRoute(async (req, res) => {
     const id = positiveId(req.params.id);
     const status = String(req.body?.status || "");
     if (!id || !["approved", "rejected"].includes(status)) return res.status(400).json({ erro: "Ação de moderação inválida." });
@@ -73,7 +85,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     res.json({ success: true });
   }));
 
-  app.patch("/api/admin/reviews/:id/featured", authenticate, asyncRoute(async (req, res) => {
+  app.patch("/api/admin/reviews/:id/featured", adminNoStore, authenticate, asyncRoute(async (req, res) => {
     const id = positiveId(req.params.id);
     const featured = req.body?.show_on_home === true;
     if (!id) return res.status(400).json({ erro: "Avaliação inválida." });
@@ -82,7 +94,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     res.json({ success: true, show_on_home: featured });
   }));
 
-  app.delete("/api/admin/reviews/:id", authenticate, asyncRoute(async (req, res) => {
+  app.delete("/api/admin/reviews/:id", adminNoStore, authenticate, asyncRoute(async (req, res) => {
     const id = positiveId(req.params.id);
     if (!id) return res.status(400).json({ erro: "Avaliação inválida." });
     await pool.execute("DELETE FROM storefront_reviews WHERE id=?", [id]);
@@ -100,20 +112,20 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     return { title, description, couponCode, discountRule, startsAt: startsAt.replace("T", " "), endsAt: endsAt.replace("T", " "), active: body.active === true, priority: Math.max(0, Math.min(999, Number(body.priority) || 0)) };
   };
 
-  app.get("/api/admin/spotlight-offers", authenticate, asyncRoute(async (_req, res) => {
+  app.get("/api/admin/spotlight-offers", adminNoStore, authenticate, asyncRoute(async (_req, res) => {
     const [rows] = await pool.execute("SELECT id,title,description,coupon_code,discount_rule,starts_at,ends_at,active,priority FROM storefront_spotlight_offers ORDER BY priority DESC,id DESC LIMIT 100");
     res.setHeader("Cache-Control", "no-store");
     res.json(rows);
   }));
 
-  app.post("/api/admin/spotlight-offers", authenticate, asyncRoute(async (req, res) => {
+  app.post("/api/admin/spotlight-offers", adminNoStore, authenticate, asyncRoute(async (req, res) => {
     const offer = validateOffer(req.body);
     if (!offer) return res.status(400).json({ erro: "Revise título, descrição, regra e período de validade." });
     await pool.execute("INSERT INTO storefront_spotlight_offers (title,description,coupon_code,discount_rule,starts_at,ends_at,active,priority,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())", [offer.title,offer.description,offer.couponCode,offer.discountRule,offer.startsAt,offer.endsAt,offer.active,offer.priority]);
     res.status(201).json({ success: true });
   }));
 
-  app.put("/api/admin/spotlight-offers/:id", authenticate, asyncRoute(async (req, res) => {
+  app.put("/api/admin/spotlight-offers/:id", adminNoStore, authenticate, asyncRoute(async (req, res) => {
     const id = positiveId(req.params.id);
     const offer = validateOffer(req.body);
     if (!id || !offer) return res.status(400).json({ erro: "Revise os dados da oferta." });
@@ -121,7 +133,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     res.json({ success: true });
   }));
 
-  app.delete("/api/admin/spotlight-offers/:id", authenticate, asyncRoute(async (req, res) => {
+  app.delete("/api/admin/spotlight-offers/:id", adminNoStore, authenticate, asyncRoute(async (req, res) => {
     const id = positiveId(req.params.id);
     if (!id) return res.status(400).json({ erro: "Oferta inválida." });
     await pool.execute("DELETE FROM storefront_spotlight_offers WHERE id=?", [id]);
