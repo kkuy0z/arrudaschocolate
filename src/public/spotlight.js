@@ -75,7 +75,10 @@
     });
     section.hidden = false;
   }
+  let loading = false;
   async function load() {
+    if (loading || document.hidden) return;
+    loading = true;
     const offersHost = $("active-offers");
     const reviewsHost = $("customer-reviews");
     if (!offersHost || !reviewsHost) return;
@@ -84,6 +87,11 @@
       if (!response.ok) return;
       const data = await response.json();
       const offers = Array.isArray(data.offers) ? data.offers : [];
+      offersHost.querySelector(".spotlight-offers-list")?.remove();
+      offersHost.hidden = true;
+      const reviewsList = reviewsHost.querySelector("#customer-reviews-list");
+      if (reviewsList) reviewsList.replaceChildren();
+      reviewsHost.hidden = true;
       if (offers.length) {
         const list = node("div", "spotlight-offers-list");
         offers.forEach((offer) => {
@@ -98,7 +106,11 @@
       }
       renderReviews(reviewsHost, Array.isArray(data.reviews) ? data.reviews : [], data.review_summary || data.reviewSummary || {});
     } catch { /* Seções opcionais permanecem ocultas em caso de falha. */ }
+    finally { loading = false; }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true });
   else load();
+  // Atualiza após alterações no admin sem exigir reload; uma única rotina e sem listeners duplicados.
+  window.setInterval(() => { if (!document.hidden) void load(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) void load(); });
 })();
