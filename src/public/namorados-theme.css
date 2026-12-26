@@ -328,3 +328,10 @@ html[data-season="dia_dos_namorados"] :is(.mobile-filter-backdrop,.drawer-backdr
   html[data-season="dia_dos_namorados"] .sidebar{background:#FFFBFA!important}
   html[data-season="dia_dos_namorados"] .benefits{gap:16px}
 }
+
+
+/* O tile do catálogo usa coordenadas do viewport para não reiniciar no topo da seção. */
+html[data-season="dia_dos_namorados"] .page-wrap{
+  background-position:0 0,0 0!important;
+  background-attachment:scroll,fixed!important;
+}
