@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const tokenKey='arruda_admin_token';
-let activeStatus='',searchTimer=0,orders=[],loading=false,loadRequested=false,orderSocket=null,pageOffset=0,refreshTimer=null,eventRefreshTimer=null,reconnectTimer=null;const pageSize=50;
+let activeStatus='',searchTimer=0,orders=[],loading=false,loadRequested=false,orderSocket=null,pageOffset=0,refreshTimer=null,eventRefreshTimer=null,reconnectTimer=null,loadController=null;const pageSize=20;
 const pendingUpdates=new Set();
 const statuses=[
  {id:'em_preparo',label:'Em preparo'},
@@ -66,9 +66,10 @@ async function load(){
  const params=new URLSearchParams();params.set('limit',String(pageSize));params.set('offset',String(pageOffset));
  if(activeStatus)params.set('status',activeStatus);
  if($('search').value.trim())params.set('busca',$('search').value.trim());
- try{const data=await api(activeStatus==='delivery_issue'?'/api/admin/orders/delivery-issues':'/api/admin/orders?'+params.toString());orders=Array.isArray(data)?data:[];draw()}
- catch(error){$('orders').innerHTML='<div class="empty">'+esc(error.message)+'</div>';$('count').textContent='Não foi possível carregar os pedidos.'}
- finally{loading=false;$('refresh').disabled=false;$('orders').setAttribute('aria-busy','false');if(loadRequested){loadRequested=false;if(!document.hidden)window.setTimeout(load,0)}}
+ loadController=new AbortController();const controller=loadController;
+ try{const data=await api(activeStatus==='delivery_issue'?'/api/admin/orders/delivery-issues':'/api/admin/orders?'+params.toString(),{signal:controller.signal});orders=Array.isArray(data)?data:[];draw()}
+ catch(error){if(error.name!=='AbortError'){$('orders').innerHTML='<div class="empty">'+esc(error.message)+'</div>';$('count').textContent='Não foi possível carregar os pedidos.'}}
+ finally{if(loadController===controller)loadController=null;loading=false;$('refresh').disabled=false;$('orders').setAttribute('aria-busy','false');if(loadRequested){loadRequested=false;if(!document.hidden)window.setTimeout(load,0)}}
 }
 async function changeStatus(button){
  const card=button.closest('[data-order-id]'),id=card?.dataset.orderId,next=button.dataset.nextStatus;
@@ -126,6 +127,8 @@ if(!localStorage.getItem(tokenKey)){location.replace('/admin/');return}
 connectOrderRealtime();load();
 function syncAdminRefresh(){
  if(document.hidden){
+  if(loadController){loadController.abort();loadController=null;}
+  if(orderSocket){const socket=orderSocket;orderSocket=null;try{socket.close(1000,'Aba em segundo plano');}catch(_error){}}
   if(refreshTimer){window.clearInterval(refreshTimer);refreshTimer=null;}
   if(reconnectTimer){window.clearTimeout(reconnectTimer);reconnectTimer=null;}
   if(eventRefreshTimer){window.clearTimeout(eventRefreshTimer);eventRefreshTimer=null;}
@@ -136,5 +139,5 @@ function syncAdminRefresh(){
  if(!orderSocket)connectOrderRealtime();
  load();
 }
-document.addEventListener('visibilitychange',syncAdminRefresh);syncAdminRefresh();
+document.addEventListener('visibilitychange',syncAdminRefresh);window.addEventListener('pagehide',()=>{if(loadController)loadController.abort();if(orderSocket){try{orderSocket.close(1000,'Página encerrada');}catch(_error){}}if(refreshTimer)window.clearInterval(refreshTimer);if(eventRefreshTimer)window.clearTimeout(eventRefreshTimer);if(reconnectTimer)window.clearTimeout(reconnectTimer);});syncAdminRefresh();
 })();
