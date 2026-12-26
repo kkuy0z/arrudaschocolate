@@ -62,7 +62,7 @@
 <div class="field"><label for="windowYear">Ano específico (vazio = recorrente)</label><input id="windowYear" type="number" min="2024" max="2100"></div>
 <div class="field"><label for="windowStart">Início</label><input id="windowStart" type="date" required></div>
 <div class="field"><label for="windowEnd">Fim</label><input id="windowEnd" type="date" required></div>
-</div><div class="actions"><button class="btn primary" type="submit">Adicionar período</button></div></form><p class="muted">Páscoa é calculada automaticamente por ano. Um período com ano específico substitui o cálculo naquele intervalo.</p><div class="list" id="windowList"></div></div></section>
+</div><div class="actions"><button class="btn primary" type="submit">Adicionar período</button></div></form><p class="muted">A Páscoa acompanha a data móvel de cada ano. Se você cadastrar um período com ano específico, ele vale somente nas datas informadas; fora desse intervalo, o calendário automático volta a valer.</p><div class="list" id="windowList"></div></div></section>
 </main></div><script>
 (()=>{const sidebar=document.getElementById('adminSidebar');if(!sidebar)return;
 sidebar.addEventListener('click',event=>{const item=event.target.closest('button[data-view],button[data-module]');if(!item)return;const view=item.dataset.view,module=item.dataset.module;const views=['overview','products','categories'],modules=['orders','production','company'];if(view&&views.includes(view))location.assign('/admin/?view='+encodeURIComponent(view));else if(module&&modules.includes(module))location.assign('/admin/?module='+encodeURIComponent(module));});
