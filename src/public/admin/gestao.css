@@ -241,7 +241,7 @@ body:has(.main-content) .main-content{width:min(1500px,calc(100% - 132px))!impor
 #app>.sidebar .nav span,#app>.sidebar .sidebar-more-menu span,#app>.sidebar .sidebar-more-trigger span,#app>.sidebar .logout span{display:block;width:100%;color:inherit;font-size:10px;line-height:1.1;text-align:center;white-space:normal}
 #app>.sidebar .nav a:hover,#app>.sidebar .nav a:focus-visible,#app>.sidebar .nav a.active,#app>.sidebar .sidebar-more-menu>a:hover,#app>.sidebar .sidebar-more-menu>a.active,#app>.sidebar .sidebar-more-menu button:hover,#app>.sidebar .sidebar-more-trigger:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}
 #app>.sidebar .sidebar-more-trigger{display:none}
-#app>.sidebar .sidebar-more-menu{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:space-evenly;gap:7px;width:100%;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+#app>.sidebar .sidebar-more-menu{position:static;opacity:1;visibility:visible;pointer-events:auto;transform:none;display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:space-evenly;gap:7px;width:100%;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
 #app>.sidebar .sidebar-more-menu .logout{margin-top:auto;min-height:52px;border-top:1px solid rgba(255,255,255,.22);border-radius:0 0 12px 12px}
 #app>.main-content{width:min(1500px,calc(100% - 132px));margin-left:108px}
 @media(max-width:850px){#app>.sidebar{left:10px;top:10px;bottom:10px;width:68px;padding:12px 4px}#app>.sidebar .nav a,#app>.sidebar .sidebar-more-menu>a,#app>.sidebar .sidebar-more-menu button{width:56px;min-width:56px}#app>.main-content{width:calc(100% - 100px);margin-left:88px}}
