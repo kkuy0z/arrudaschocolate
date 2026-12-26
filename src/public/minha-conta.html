@@ -23,7 +23,7 @@
     .panel{padding:26px clamp(18px,4vw,28px);margin:16px 0;border:1px solid rgba(117,84,58,.13);border-radius:14px;background:var(--white);box-shadow:0 3px 14px rgba(44,29,20,.025)}
     .tabs{display:flex;gap:4px;margin:0 0 20px;padding:4px;border:1px solid #e7dbcf;border-radius:12px;background:#f3ede6}.tabs button{flex:1;min-width:0;min-height:44px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:#6f5848;font-size:13px;font-weight:600;cursor:pointer;transition:background .18s ease,color .18s ease,box-shadow .18s ease}.tabs button.active{background:var(--ink);color:#fff;box-shadow:0 2px 6px rgba(35,23,16,.16)}
     .field{display:grid;gap:7px;margin:14px 0}.field label{font-size:12px;font-weight:700;color:#735c4b}.field input{width:100%;height:48px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font-size:15px;transition:border-color .18s ease,box-shadow .18s ease}.field input:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px rgba(35,23,16,.10)}
-    .primary,.secondary{min-height:42px;padding:0 17px;border:0;border-radius:24px;font-size:11px;font-weight:700;cursor:pointer}.primary{background:var(--ink);color:white}.auth-submit{width:100%;height:48px;min-height:48px;border-radius:10px;font-size:13px;font-weight:600;letter-spacing:.01em;transition:opacity .18s ease,transform .18s ease}.auth-submit:hover:not(:disabled){background:var(--ink2);transform:translateY(-1px)}.auth-submit:disabled{opacity:.62;cursor:wait}.auth-submit .spinner{display:inline-block;width:15px;height:15px;margin-right:8px;vertical-align:-3px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:auth-spin .7s linear infinite}@keyframes auth-spin{to{transform:rotate(360deg)}}.security-note{display:flex;align-items:center;justify-content:center;gap:7px;margin:18px 0 0;padding:14px 0 0;border-top:1px solid #eee5dc;color:#89796c;font-size:10px;line-height:1.4;white-space:nowrap}.security-note svg{width:14px;height:14px;flex:0 0 14px;display:block;color:#80634e}.secondary{background:#eee5d9;color:var(--ink)}
+    .otp-digits{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;width:100%;max-width:330px;margin:4px auto 2px}.otp-digit{width:100%;min-width:0;height:54px;padding:0!important;border:1px solid #d8c9b9;border-radius:10px;background:#fffdfa;color:#23140d;text-align:center;font-size:22px!important;font-weight:700;font-variant-numeric:tabular-nums;caret-color:#80634e}.otp-digit:focus{outline:0;border-color:#80634e;box-shadow:0 0 0 3px rgba(128,99,78,.14)}.otp-digit:not(:placeholder-shown){border-color:#9b785e;background:#faf6f2}@media(max-width:360px){.otp-digits{gap:6px}.otp-digit{height:48px;font-size:19px!important;border-radius:8px}}.primary,.secondary{min-height:42px;padding:0 17px;border:0;border-radius:24px;font-size:11px;font-weight:700;cursor:pointer}.primary{background:var(--ink);color:white}.auth-submit{width:100%;height:48px;min-height:48px;border-radius:10px;font-size:13px;font-weight:600;letter-spacing:.01em;transition:opacity .18s ease,transform .18s ease}.auth-submit:hover:not(:disabled){background:var(--ink2);transform:translateY(-1px)}.auth-submit:disabled{opacity:.62;cursor:wait}.auth-submit .spinner{display:inline-block;width:15px;height:15px;margin-right:8px;vertical-align:-3px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:auth-spin .7s linear infinite}@keyframes auth-spin{to{transform:rotate(360deg)}}.security-note{display:flex;align-items:center;justify-content:center;gap:7px;margin:18px 0 0;padding:14px 0 0;border-top:1px solid #eee5dc;color:#89796c;font-size:10px;line-height:1.4;white-space:nowrap}.security-note svg{width:14px;height:14px;flex:0 0 14px;display:block;color:#80634e}.secondary{background:#eee5d9;color:var(--ink)}
     .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.error{color:#a13e32;font-size:12px}.card-row,.order-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.card-row:last-child,.order-row:last-child{border-bottom:0}
     .card-copy,.order-copy{display:grid;gap:5px;min-width:0}.card-copy strong,.order-copy strong{font-size:12px}.card-copy small,.order-copy small{font-size:10px;color:var(--muted)}
     .danger{border:0;background:none;color:#9a4b3d;font-size:10px;cursor:pointer}.status{font-size:10px;padding:5px 9px;border-radius:20px;background:#f0e8de;white-space:nowrap}
@@ -171,7 +171,7 @@
           <div class="field signup-only" id="nameWrap" hidden><label for="name">Nome</label><input id="name" name="nome" autocomplete="name" maxlength="80" required placeholder="Seu nome completo" aria-describedby="nameHelp"><small id="nameHelp">Use letras, espaços ou apóstrofo.</small></div>
           <div class="field signup-only" id="phoneWrap" hidden><label for="phone">Telefone</label><input id="phone" name="telefone" type="tel" autocomplete="tel" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000" aria-describedby="phoneHelp"><small id="phoneHelp">Informe DDD e número. Campo opcional.</small></div>
           <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="190" required placeholder="voce@exemplo.com"></div>
-          <div class="field" id="codeWrap" hidden><label for="code">Código de verificação</label><input id="code" name="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Digite o código de 6 dígitos"></div>
+          <div class="field" id="codeWrap" hidden><label for="otpDigit1">Código de verificação</label><div class="otp-digits" role="group" aria-label="Código de verificação de seis dígitos"><input class="otp-digit" id="otpDigit1" data-otp-index="0" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" pattern="[0-9]" aria-label="Dígito 1 de 6"><input class="otp-digit" data-otp-index="1" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito 2 de 6"><input class="otp-digit" data-otp-index="2" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito 3 de 6"><input class="otp-digit" data-otp-index="3" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito 4 de 6"><input class="otp-digit" data-otp-index="4" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito 5 de 6"><input class="otp-digit" data-otp-index="5" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito 6 de 6"></div><input id="code" name="codigo" type="hidden" value=""></div>
           <p class="muted otp-hint" id="otpHint" hidden>Enviamos um código para seu e-mail. Ele expira em 10 minutos.</p>
           <p class="error" id="authError" role="alert" aria-live="polite"></p>
           <p class="auth-recovery">Perdeu acesso ao e-mail antigo ou não consegue receber o código? <a href="mailto:contato@arrudaschocolates.com.br?subject=Recuperar%20acesso%20-%20Arruda%27s%20Chocolates">Recuperar acesso pelo suporte</a>. Nossa equipe poderá orientar a confirmação de identidade.</p>
@@ -332,6 +332,44 @@
     return data;
   }
 
+  const otpInputs = Array.from(document.querySelectorAll("[data-otp-index]"));
+  const syncOtpCode = () => { $("code").value = otpInputs.map(input => input.value).join(""); };
+  const fillOtpFromText = (text, startAt = 0) => {
+    const digits = String(text || "").replace(/\\D/g, "").slice(0, 6 - startAt);
+    digits.split("").forEach((digit, offset) => { if (otpInputs[startAt + offset]) otpInputs[startAt + offset].value = digit; });
+    syncOtpCode();
+    const next = Math.min(startAt + digits.length, 5);
+    otpInputs[next]?.focus();
+  };
+  otpInputs.forEach((input, index) => {
+    input.addEventListener("input", () => {
+      const digits = input.value.replace(/\\D/g, "");
+      if (digits.length > 1) {
+        otpInputs.forEach(item => { item.value = ""; });
+        fillOtpFromText(digits, 0);
+        return;
+      }
+      input.value = digits.slice(-1);
+      syncOtpCode();
+      if (input.value && index < 5) otpInputs[index + 1].focus();
+    });
+    input.addEventListener("keydown", event => {
+      if (event.key === "Backspace" && !input.value && index > 0) {
+        otpInputs[index - 1].value = "";
+        otpInputs[index - 1].focus();
+        syncOtpCode();
+      } else if (event.key === "ArrowLeft" && index > 0) {
+        event.preventDefault(); otpInputs[index - 1].focus();
+      } else if (event.key === "ArrowRight" && index < 5) {
+        event.preventDefault(); otpInputs[index + 1].focus();
+      }
+    });
+    input.addEventListener("paste", event => {
+      const pasted = event.clipboardData?.getData("text") || "";
+      if (pasted) { event.preventDefault(); otpInputs.forEach(item => { item.value = ""; }); fillOtpFromText(pasted, 0); }
+    });
+  });
+
   function resetOtp() {
     otpSent = false;
     $("codeWrap").hidden = true;
@@ -339,6 +377,7 @@
     $("otpActions").hidden = true;
     $("code").required = false;
     $("code").value = "";
+    document.querySelectorAll("[data-otp-index]").forEach(input => { input.value = ""; });
     $("authSubmit").textContent = "Enviar código por e-mail";
     $("authError").textContent = "";
   }
@@ -397,7 +436,7 @@
         $("otpHint").hidden = false;
         $("otpActions").hidden = false;
         $("code").required = true;
-        $("code").focus();
+        $("otpDigit1").focus();
         submit.textContent = "Confirmar código";
       } catch (error) {
         $("authError").textContent = error.message;
