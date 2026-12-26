@@ -24,7 +24,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     } catch { return res.status(401).json({ erro: "Sessão inválida ou expirada." }); }
   });
 
-  app.get("/api/public/spotlight", asyncRoute(async (_req, res) => {
+  app.get("/api/public/analytics-config", (_req, res) => {\n    res.setHeader("Cache-Control", "no-store");\n    res.json({ measurementId: /^G-[A-Z0-9]+$/.test(String(process.env.GA_MEASUREMENT_ID || "")) ? process.env.GA_MEASUREMENT_ID : "" });\n  });\n\n  app.get("/api/public/spotlight", asyncRoute(async (_req, res) => {
     const [offers] = await pool.execute(
       "SELECT id,title,description,coupon_code,discount_rule,starts_at,ends_at FROM storefront_spotlight_offers WHERE active=TRUE AND starts_at<=UTC_TIMESTAMP() AND ends_at>UTC_TIMESTAMP() ORDER BY priority DESC,starts_at ASC,id DESC LIMIT 3"
     );
