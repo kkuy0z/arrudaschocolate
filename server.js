@@ -272,7 +272,7 @@ app.get(["/admin/pedidos.html", "/admin/pix-confirmacao.html", "/admin/promocoes
   setNoStore(res);
   try {
     if (!await readAdminSession(req)) return res.redirect(302, "/admin/login");
-    return res.sendFile(path.join(__dirname, "src", "public", req.path.replace(/^\\//, "")));
+    return res.sendFile(path.join(__dirname, "src", "public", req.path.slice(1)));
   } catch (error) { next(error); }
 });
 
