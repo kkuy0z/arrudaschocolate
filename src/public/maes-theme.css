@@ -175,3 +175,10 @@ html[data-season="dia_das_maes"] .whatsapp-float{background:var(--mom-deep)!impo
  html[data-season="dia_das_maes"] .footer-bottom{flex-direction:column;gap:5px}
 }
 @media(prefers-reduced-motion:reduce){html[data-season="dia_das_maes"] *,html[data-season="dia_das_maes"] *::before,html[data-season="dia_das_maes"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Mantém a estampa floral alinhada com as demais áreas da vitrine. */
+html[data-season="dia_das_maes"] .page-wrap{
+  background-position:0 0!important;
+  background-attachment:fixed!important;
+}
