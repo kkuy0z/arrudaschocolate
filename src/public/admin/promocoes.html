@@ -30,8 +30,8 @@
 <div class="field"><label for="offerName">Nome</label><input id="offerName" maxlength="120" required></div>
 <div class="field"><label for="offerTarget">Aplicação</label><select id="offerTarget"><option value="all">Todos os produtos</option><option value="product">Produto específico</option><option value="category">Categoria</option><option value="combo">Combo de produtos</option></select></div>
 <div class="field"><label for="offerKind">Regra</label><select id="offerKind"><option value="percent">Desconto percentual</option><option value="fixed">Desconto fixo por unidade</option><option value="price">Preço promocional por unidade</option></select></div>
-<div class="field" id="offerProductWrap"><label for="offerProduct">ID do produto</label><input id="offerProduct" type="number" min="1"></div>
-<div class="field" id="offerCategoryWrap"><label for="offerCategory">ID da categoria</label><input id="offerCategory" type="number" min="1"></div>
+<div class="field" id="offerProductWrap"><label for="offerProduct">ID do produto</label><select id="offerProduct"><option value="">Selecione um produto</option></select></div>
+<div class="field" id="offerCategoryWrap"><label for="offerCategory">ID da categoria</label><select id="offerCategory"><option value="">Selecione uma categoria</option></select></div>
 <div class="field"><label for="offerValue">Valor (%, R$ ou preço/un.)</label><input id="offerValue" type="number" min="0.01" step="0.01" value="10"></div>
 <div class="field"><label for="offerPromoPrice">Preço total do combo (R$)</label><input id="offerPromoPrice" type="number" min="0.01" step="0.01"></div>
 <div class="field"><label for="offerStarts">Início</label><input id="offerStarts" type="datetime-local"></div>
