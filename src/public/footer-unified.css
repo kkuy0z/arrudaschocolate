@@ -356,3 +356,23 @@ html body > footer.site-footer .footer-bottom span{min-width:0!important;max-wid
   }
   html body > footer.site-footer .footer-bottom{flex-wrap:wrap!important;justify-content:flex-start!important}
 }
+
+
+/* Alinhamento desktop idêntico à composição de referência do Natal. */
+html body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+html body > :not(script):not(style){flex-shrink:0}
+html body > footer.site-footer{margin-top:auto!important}
+@media(min-width:901px){
+  html body > footer.site-footer{
+    grid-template-columns:minmax(155px,auto) minmax(0,1fr) auto!important;
+    grid-template-rows:auto auto auto auto!important;
+  }
+  html body > footer.site-footer .footer-brand{grid-column:1!important;grid-row:1!important}
+  html body > footer.site-footer .footer-nav{
+    grid-column:2!important;grid-row:1!important;justify-content:center!important;
+  }
+  html body > footer.site-footer .footer-social{grid-column:3!important;grid-row:1!important}
+  html body > footer.site-footer .footer-legal{grid-column:1/-1!important;grid-row:2!important}
+  html body > footer.site-footer .footer-email{grid-column:1/-1!important;grid-row:3!important}
+  html body > footer.site-footer .footer-bottom{grid-column:1/-1!important;grid-row:4!important}
+}
