@@ -176,7 +176,9 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       if (
         hostname === "localhost" ||
         hostname === "127.0.0.1" ||
-        hostname.endsWith(".onrender.com")
+        hostname.endsWith(".onrender.com") ||
+        hostname === "arrudaschocolates.com.br" ||
+        hostname === "www.arrudaschocolates.com.br"
       ) {
         return canonical;
       }
@@ -191,7 +193,10 @@ module.exports = function registerStorefront(app, pool, authenticate) {
   const sendOtpEmail = async (email, code) => {
     const apiKey = process.env.RESEND_API_KEY;
     const from = process.env.RESEND_FROM || "Arruda's Chocolates <contato@arrudaschocolates.com.br>";
-    if (!apiKey) throw Object.assign(new Error("O envio de e-mail ainda não está configurado pela loja."), { status: 503 });
+    const fromAddress = String(from.match(/<([^<>]+)>/)?.[1] || from).trim();
+    if (!apiKey || !emailValid(fromAddress)) {
+      throw Object.assign(new Error("O envio de e-mail está temporariamente indisponível."), { status: 503, code: "EMAIL_CONFIG_INVALID" });
+    }
 
     const subject = "Seu código de acesso | Arruda's Chocolates";
     const text = [
@@ -288,18 +293,25 @@ module.exports = function registerStorefront(app, pool, authenticate) {
 </body>
 </html>`;
 
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ from, to: [email], subject, text, html }),
-    });
+    let response;
+    try {
+      response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ from, to: [email], subject, text, html }),
+      });
+    } catch {
+      throw Object.assign(new Error("Não foi possível conectar ao serviço de e-mail. Tente novamente."), { status: 502, code: "EMAIL_PROVIDER_UNREACHABLE" });
+    }
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const detail = result.message || result.name || "Falha ao enviar e-mail pelo Resend.";
-      throw Object.assign(new Error(String(detail).slice(0, 300)), { status: response.status === 429 ? 503 : 502 });
+      throw Object.assign(new Error("O serviço de e-mail recusou o envio. Tente novamente mais tarde."), {
+        status: response.status === 429 || response.status >= 500 ? 503 : 502,
+        code: "EMAIL_PROVIDER_REJECTED",
+      });
     }
     return result;
   };
@@ -328,10 +340,17 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       await authTablesReady;
       const email = String(req.body?.email || "").trim().toLowerCase();
       const nome = normalizeCustomerName(req.body?.nome);
+      const isSignup = Object.prototype.hasOwnProperty.call(req.body || {}, "nome");
       const telefoneDigits = normalizeCustomerPhone(req.body?.telefone);
       if (!emailValid(email) || email.length > 190) return res.status(400).json({ erro: "Informe um e-mail válido." });
-      if (!customerNameValid(nome)) return res.status(400).json({ erro: "Informe um nome válido, usando somente letras, espaços, hífen ou apóstrofo." });
+      if (isSignup && !customerNameValid(nome)) return res.status(400).json({ erro: "Informe um nome válido, usando somente letras, espaços, hífen ou apóstrofo." });
+      if (!isSignup && req.body?.telefone !== undefined) return res.status(400).json({ erro: "Dados de cadastro inválidos para este acesso." });
       if (telefoneDigits === null) return res.status(400).json({ erro: "Informe um telefone válido com DDD e 10 ou 11 números." });
+      if (!isSignup) {
+        const [[existingCustomer]] = await pool.execute("SELECT id,ativo FROM clientes WHERE email=? LIMIT 1", [email]);
+        if (!existingCustomer) return res.status(404).json({ erro: "Não encontramos uma conta com este e-mail. Selecione Criar conta." });
+        if (!existingCustomer.ativo) return res.status(403).json({ erro: "Esta conta está desativada. Entre em contato com a loja." });
+      }
       const telefone = telefoneDigits || null;
       const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
       await pool.execute("DELETE FROM storefront_auth_codes WHERE email=?", [email]);
@@ -339,7 +358,26 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       try { await sendOtpEmail(email, code); }
       catch (mailError) { await pool.execute("DELETE FROM storefront_auth_codes WHERE email=?", [email]); throw mailError; }
       res.json({ enviado: true, mensagem: "O código foi enviado. Confira sua caixa de entrada." });
-    } catch (error) { next(error); }
+    } catch (error) {
+      const code = String(error?.code || "");
+      const status = Number(error?.status) || (
+        ["ER_NO_SUCH_TABLE","ER_BAD_FIELD_ERROR","ECONNREFUSED","ECONNRESET","ETIMEDOUT","PROTOCOL_CONNECTION_LOST","POOL_CLOSED","ENOTFOUND"].includes(code)
+          ? 503 : 500
+      );
+      console.error("[Auth email send] failure", {
+        code: code.slice(0, 48) || "UNCLASSIFIED",
+        name: String(error?.name || "Error").slice(0, 48),
+        status,
+      });
+      const message = status === 400 || status === 403 || status === 429
+        ? String(error.message || "Não foi possível processar a solicitação.")
+        : status === 502
+          ? "O serviço de e-mail está indisponível no momento. Tente novamente."
+          : status === 503
+            ? "A autenticação por e-mail está temporariamente indisponível. Tente novamente."
+            : "Não foi possível enviar o código agora. Tente novamente mais tarde.";
+      return res.status(status).json({ erro: message });
+    }
   });
 
   app.post("/api/storefront/auth/email/verify", customerLoginLimiter, async (req, res, next) => {
@@ -376,7 +414,13 @@ module.exports = function registerStorefront(app, pool, authenticate) {
         setAdminCookie(res, adminToken);
         return res.json({token:adminToken,role:"admin",administrador:{id:admin.id,nome:admin.nome,email:admin.email}});
       }
-      const customer = await findOrCreateCustomer({ email, nome: challenge.nome, telefone: challenge.telefone });
+      let customer;
+      if (challenge.nome) {
+        customer = await findOrCreateCustomer({ email, nome: challenge.nome, telefone: challenge.telefone });
+      } else {
+        [[customer]] = await pool.execute("SELECT id,nome,email,telefone,ativo FROM clientes WHERE email=? LIMIT 1", [email]);
+        if (!customer || !customer.ativo) return res.status(401).json({ erro: "Não foi possível validar esta conta. Confira o e-mail ou crie uma conta." });
+      }
       await pool.execute("INSERT INTO storefront_customer_auth_methods(cliente_id,provider,provider_subject,email) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE email=VALUES(email)", [customer.id, "email", email, email]);
       await setCustomerSession(res, customer);
       res.json({ role:"customer", cliente: customer });
@@ -384,8 +428,12 @@ module.exports = function registerStorefront(app, pool, authenticate) {
   });
 
   app.get("/auth/google", customerLoginLimiter, async (req, res) => {
+    const canonicalOrigin = baseUrl();
+    const requestHost = String(req.get("host") || "").toLowerCase();
+    const canonicalHost = new URL(canonicalOrigin).host.toLowerCase();
+    if (requestHost && requestHost !== canonicalHost) return res.redirect(308, canonicalOrigin + "/auth/google");
     const clientId = process.env.GOOGLE_CLIENT_ID;
-    if (!clientId || !process.env.GOOGLE_CLIENT_SECRET || !baseUrl()) return res.status(503).send("Login com Google ainda não configurado.");
+    if (!clientId || !process.env.GOOGLE_CLIENT_SECRET) return res.redirect("/minha-conta.html?auth_error=google_config");
     const state = crypto.randomBytes(24).toString("hex");
     const signedState = jwt.sign({ state, purpose: "google-oauth" }, secret, { expiresIn: "10m" });
     const secure = baseUrl().startsWith("https://") ? "; Secure" : "";
@@ -396,6 +444,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
 
   app.get("/auth/google/callback", customerLoginLimiter, async (req, res) => {
     const redirectError = () => res.redirect(baseUrl() + "/minha-conta.html?auth_error=google");
+    if (req.query.error) return redirectError();
     try {
       const cookies = String(req.headers.cookie || "").split(";").map(v => v.trim());
       const stateCookie = cookies.find(v => v.startsWith("arruda_google_state="))?.slice("arruda_google_state=".length);
@@ -424,7 +473,13 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       const secure = baseUrl().startsWith("https://") ? "; Secure" : "";
       res.setHeader("Set-Cookie", "arruda_google_state=; HttpOnly; SameSite=Lax; Path=/auth/google/callback; Max-Age=0" + secure);
       res.redirect(baseUrl() + "/minha-conta.html?google_code=" + encodeURIComponent(exchangeCode) + (customer._created ? "&google_new=1" : ""));
-    } catch { redirectError(); }
+    } catch (error) {
+      console.error("[Google OAuth callback] failure", {
+        code: String(error?.code || "OAUTH_CALLBACK_FAILED").slice(0, 48),
+        name: String(error?.name || "Error").slice(0, 48),
+      });
+      redirectError();
+    }
   });
 
   app.post("/api/storefront/auth/google/exchange", customerLoginLimiter, async (req, res, next) => {
