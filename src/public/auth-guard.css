@@ -1,0 +1,17 @@
+/* Estado de autenticação compartilhado pelos painéis. */
+.auth-guard-loader{display:none;position:fixed;inset:0;z-index:99999;place-items:center;align-content:center;gap:12px;background:var(--fundo-claro,var(--paper,#faf6f2));color:var(--verde,#1b4332);font:500 12px/1.4 "DM Sans",Arial,sans-serif;letter-spacing:.04em}
+.auth-guard-loader svg{width:34px;height:34px;animation:authGuardSpin .9s linear infinite}
+.auth-guard-loader span{color:var(--muted,#806f62)}
+body[data-auth-state="checking"] .auth-guard-loader{display:grid}
+body[data-auth-state="checking"] #authPanel,
+body[data-auth-state="checking"] #accountArea,
+body[data-auth-state="checking"] #loginView,
+body[data-auth-state="checking"] #app{display:none!important}
+body[data-auth-state="login"] #accountArea,
+body[data-auth-state="login"] #app{display:none!important}
+body[data-auth-state="login"] #loginView{display:grid}
+body[data-auth-state="authenticated"] #authPanel,
+body[data-auth-state="authenticated"] #loginView{display:none!important}
+body[data-auth-state="authenticated"] #app{display:block!important}
+@keyframes authGuardSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.auth-guard-loader svg{animation:none}}
