@@ -22,6 +22,8 @@ const hasPreview=validSeasons.has(requestedSeason);
 function applySeason(value){
   const season=validSeasons.has(value)?value:'padrao';
   root.dataset.season=season;
+  document.body?.removeAttribute('data-season');
+  document.querySelectorAll('.admin-app>.sidebar[data-season],#app>.sidebar[data-season]').forEach(sidebar=>sidebar.removeAttribute('data-season'));
   if(season==='dia_das_maes'&&!document.querySelector('link[data-season-theme="dia_das_maes"]')){
     const theme=document.createElement('link');theme.rel='stylesheet';theme.href='/maes-theme.css?v=20261226-mothers-pastel-1';theme.dataset.seasonTheme='dia_das_maes';document.head.appendChild(theme);
   }
@@ -40,8 +42,10 @@ function applySeason(value){
   if(menuNote)menuNote.textContent=season==='dia_das_maes'?'Feito para quem é amor':season==='dia_dos_pais'?'Feito para celebrar bons momentos':season==='pascoa'?'Uma Páscoa feita à mão':season==='dia_das_criancas'?'Alegria em cada pedacinho':season==='dia_dos_namorados'?'Feito para compartilhar a dois':'Produção artesanal';
   const homeTitle=document.getElementById('home-title');
   if(homeTitle){
+    if(!homeTitle.dataset.defaultHtml)homeTitle.dataset.defaultHtml=homeTitle.innerHTML;
     const defaultTitle=homeTitle.dataset.defaultTitle||"Feito com carinho. Pensado para surpreender.";
-    homeTitle.textContent=homeTitles[season]||defaultTitle;
+    if(season==='padrao')homeTitle.innerHTML=homeTitle.dataset.defaultHtml;
+    else homeTitle.textContent=homeTitles[season]||defaultTitle;
   }
   syncSeasonalFall(season);
   const catalogTitle=document.getElementById('heroTitle');
