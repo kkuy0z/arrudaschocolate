@@ -1650,3 +1650,46 @@ body > #hero > #seasonal-fall{
  :root[data-season="dia_das_criancas"] .editorial-hero::after,
  :root[data-season="dia_das_criancas"] #hero::after{display:none}
 }
+
+
+/* DIA DAS CRIANÇAS — reduzir ruído visual e restaurar a fotografia original do hero. */
+:root[data-season="dia_das_criancas"] #hero{
+  background-color:#fff!important;
+  background-image:url("/assets/hero.png")!important;
+  background-size:cover!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+  border-bottom:0!important;
+  border-image:none!important;
+}
+:root[data-season="dia_das_criancas"] #hero::after,
+:root[data-season="dia_das_criancas"] .editorial-hero::after{
+  display:none!important;
+}
+:root[data-season="dia_das_criancas"] .seasonal-fall-item{
+  opacity:.28!important;
+}
+:root[data-season="dia_das_criancas"] #categorias,
+:root[data-season="dia_das_criancas"] .catalog-section,
+:root[data-season="dia_das_criancas"] .page-wrap,
+:root[data-season="dia_das_criancas"] .catalog-main,
+:root[data-season="dia_das_criancas"] #products,
+:root[data-season="dia_das_criancas"] .destaques-section,
+:root[data-season="dia_das_criancas"] .delivery-section,
+:root[data-season="dia_das_criancas"] #contato,
+:root[data-season="dia_das_criancas"] .benefits{
+  background-image:
+    linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.72)),
+    var(--kids-seamless-confetti)!important;
+  background-size:auto,120px 120px!important;
+  background-repeat:repeat!important;
+}
+:root[data-season="dia_das_criancas"] .destaques-section,
+:root[data-season="dia_das_criancas"] .delivery-section,
+:root[data-season="dia_das_criancas"] #contato,
+:root[data-season="dia_das_criancas"] .benefits{
+  background-image:
+    linear-gradient(rgba(255,250,232,.76),rgba(255,250,232,.76)),
+    var(--kids-seamless-toys)!important;
+  background-size:auto,180px 150px!important;
+}
