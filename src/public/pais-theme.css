@@ -114,7 +114,7 @@ html[data-season="dia_dos_pais"] :is(.footer-nav a,.footer-links a){color:#FFFFF
 html[data-season="dia_dos_pais"] :is(.footer-nav a:hover,.footer-links a:hover){color:#F4D36B!important}
 html[data-season="dia_dos_pais"] .footer-social{display:flex;gap:8px}
 html[data-season="dia_dos_pais"] .footer-social a{
-  width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(243,199,216,.6);
+  width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(244,211,107,.65);
   border-radius:50%;color:#F5D36A!important;background:rgba(255,255,255,.05);
 }
 html[data-season="dia_dos_pais"] .footer-legal{
@@ -132,12 +132,12 @@ html[data-season="dia_dos_pais"] :is(.footer-email,.footer > div[style*="text-al
 html[data-season="dia_dos_pais"] :is(.footer-email a,.footer > div[style*="text-align:center"] a){color:#F4D36B!important}
 html[data-season="dia_dos_pais"] .footer-bottom{
   grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;padding-top:13px;
-  border-top:1px solid rgba(243,199,216,.3);color:#EDF5FA!important;font-size:10px;
+  border-top:1px solid rgba(244,211,107,.34);color:#EDF5FA!important;font-size:10px;
 }
 html[data-season="dia_dos_pais"] .footer p{color:#EDF5FA!important}
 /* Painéis administrativos, conta e modais: apenas apresentação. */
 html[data-season="dia_dos_pais"] :is(.panel,.data-card,.summary-card,.quick-card,.login-card,.order,.toolbar,.card,.entry,.notice,.account-header,.account-nav,.address-card,.empty,.loading,.modal-content,.modal-card,.dialog,.drawer,.payment-modal,.receipt-modal){
-  border-color:#DCE8F0!important;box-shadow:0 8px 24px rgba(89,69,111,.06);
+  border-color:#DCE8F0!important;box-shadow:0 8px 24px rgba(23,59,99,.07);
 }
 html[data-season="dia_dos_pais"] :is(.panel,.data-card,.summary-card,.login-card,.order,.toolbar,.card,.entry,.account-header,.account-nav,.address-card,.empty,.loading,.modal-content,.modal-card,.dialog,.drawer,.payment-modal,.receipt-modal){
   background:#FFFFFF!important;color:var(--dad-ink);
@@ -156,7 +156,7 @@ html[data-season="dia_dos_pais"] :is(.btn.soft,.secondary,.actions button,.tabs 
 }
 html[data-season="dia_dos_pais"] :is(.sidebar,.side-nav,.admin-sidebar,.panel-sidebar){background:#173B63!important;border-color:#173B63!important}
 html[data-season="dia_dos_pais"] :is(.sidebar,.side-nav,.admin-sidebar,.panel-sidebar) :is(a,button,.brand){color:#FFFFFF!important}
-html[data-season="dia_dos_pais"] :is(.sidebar,.side-nav,.admin-sidebar,.panel-sidebar) :is(a.active,.active){background:rgba(243,199,216,.2)!important;color:#F5D36A!important}
+html[data-season="dia_dos_pais"] :is(.sidebar,.side-nav,.admin-sidebar,.panel-sidebar) :is(a.active,.active){background:rgba(244,211,107,.2)!important;color:#F5D36A!important}
 html[data-season="dia_dos_pais"] :is(table thead,thead){background:#EAF3F9!important;color:var(--dad-deep)!important}
 html[data-season="dia_dos_pais"] :is(tr,td,th){border-color:#EDE3F1!important}
 html[data-season="dia_dos_pais"] :is(.status,.badge,.tag){border-color:#E5D6ED}
@@ -168,10 +168,40 @@ html[data-season="dia_dos_pais"] .whatsapp-float{background:var(--dad-deep)!impo
  html[data-season="dia_dos_pais"] .footer-legal{justify-content:flex-start!important}
 }
 @media(max-width:650px){
- html[data-season="dia_dos_pais"] #hero::before{background:linear-gradient(180deg,rgba(57,42,72,.58),rgba(57,42,72,.94))!important}
- html[data-season="dia_dos_pais"] .editorial-hero{background-image:linear-gradient(145deg,rgba(81,64,95,.95),rgba(169,145,201,.72)),url("/assets/hero.png")!important}
+ html[data-season="dia_dos_pais"] #hero::before{background:linear-gradient(180deg,rgba(23,59,99,.58),rgba(23,59,99,.94))!important}
+ html[data-season="dia_dos_pais"] .editorial-hero{background-image:linear-gradient(145deg,rgba(23,59,99,.95),rgba(47,101,146,.72)),url("/assets/hero.png")!important}
  html[data-season="dia_dos_pais"] :is(.site-footer,.footer){padding:23px 18px 88px!important}
  html[data-season="dia_dos_pais"] .footer-legal{justify-content:flex-start!important;gap:8px 14px!important}
  html[data-season="dia_dos_pais"] .footer-bottom{flex-direction:column;gap:5px}
 }
 @media(prefers-reduced-motion:reduce){html[data-season="dia_dos_pais"] *,html[data-season="dia_dos_pais"] *::before,html[data-season="dia_dos_pais"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* DIA DOS PAIS — gravatas, estrelas e presentes em pattern vetorial. */
+html[data-season="dia_dos_pais"]{
+  --dad-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='190' viewBox='0 0 240 190' fill='none'%3E%3Cg stroke='%234F86B5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.25'%3E%3Cpath d='m40 15 9 7-4 12-5 5-5-5-4-12 9-7Zm-6 7 6 5 6-5M40 39l-5 28 5 5 5-5-5-28M164 24l3 9 10 1-8 6 3 10-8-6-8 6 3-10-8-6 10-1 3-9ZM188 112h31v27h-31zM203.5 112v27M188 120h31M203 112c-13-2-12-15-4-12 4 1 4 8 4 12Zm0 0c13-2 12-15 4-12-4 1-4 8-4 12Z M76 118l8 6-3 10-5 4-5-4-3-10 8-6Zm-6 6 6 4 6-4M76 138l-5 23 5 4 5-4-5-23M30 145l2 6 7 1-6 4 2 7-5-4-5 4 2-7-6-4 7-1 2-6Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+html[data-season="dia_dos_pais"] #hero{
+  background-color:#173B63!important;
+  background-image:linear-gradient(90deg,rgba(13,39,66,.92) 0%,rgba(23,59,99,.76) 44%,rgba(47,101,146,.22) 100%),url("../../assets/hero.png")!important;
+}
+html[data-season="dia_dos_pais"] #hero::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.78;
+  background-image:var(--dad-pattern);background-size:240px 190px;background-repeat:repeat;
+  mask-image:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.38) 68%,transparent);
+}
+html[data-season="dia_dos_pais"] #hero .hero-content::after{
+  content:"";display:block;width:clamp(110px,17vw,190px);height:34px;margin-top:22px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 34'%3E%3Cpath d='M2 17h48m90 0h48M95 2l5 10 11 1-8 7 3 11-11-6-11 6 3-11-8-7 11-1Z' fill='none' stroke='%23E8C04A' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+html[data-season="dia_dos_pais"] :is(#categorias,#destaque,#encomenda,#contato,.catalog-section,.page-wrap){
+  background-image:linear-gradient(rgba(247,251,255,.93),rgba(247,251,255,.93)),var(--dad-pattern)!important;
+  background-repeat:repeat!important;background-size:auto,240px 190px!important;
+}
+html[data-season="dia_dos_pais"] :is(.site-footer,.footer){
+  background-image:linear-gradient(125deg,rgba(17,48,79,.96),rgba(35,83,126,.93)),var(--dad-pattern)!important;
+  background-repeat:repeat!important;background-size:auto,240px 190px!important;
+}
+html[data-season="dia_dos_pais"] :is(.section-divider,.love-divider){
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 22'%3E%3Cpath d='M2 11h65m56 0h65M95 2l4 7 8 1-6 5 2 7-8-4-8 4 2-7-6-5 8-1Z' fill='none' stroke='%23C79A2B' stroke-width='1.3'/%3E%3C/svg%3E")!important;
+}
