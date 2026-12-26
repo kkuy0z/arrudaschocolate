@@ -171,7 +171,7 @@
           <div class="field signup-only" id="nameWrap" hidden><label for="name">Nome</label><input id="name" name="nome" autocomplete="name" maxlength="80" required placeholder="Seu nome completo" aria-describedby="nameHelp"><small id="nameHelp">Use letras, espaços ou apóstrofo.</small></div>
           <div class="field signup-only" id="phoneWrap" hidden><label for="phone">Telefone</label><input id="phone" name="telefone" type="tel" autocomplete="tel" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000" aria-describedby="phoneHelp"><small id="phoneHelp">Informe DDD e número. Campo opcional.</small></div>
           <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="190" required placeholder="voce@exemplo.com"></div>
-          <div class="field" id="codeWrap" hidden><label for="otpDigit1">Código de verificação</label><div class="otp-digits" role="group" aria-label="Código de verificação de seis dígitos"><input class="otp-digit" id="otpDigit1" data-otp-index="0" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" pattern="[0-9]" aria-label="Dígito 1 de 6"><input class="otp-digit" data-otp-index="1" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito 2 de 6"><input class="otp-digit" data-otp-index="2" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito 3 de 6"><input class="otp-digit" data-otp-index="3" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito 4 de 6"><input class="otp-digit" data-otp-index="4" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito 5 de 6"><input class="otp-digit" data-otp-index="5" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito 6 de 6"></div><input id="code" name="codigo" type="hidden" value=""></div>
+          <div class="field" id="codeWrap" hidden><label for="otpDigit1">Código de verificação</label><div class="otp-digits" role="group" aria-label="Código de verificação de seis dígitos"><input class="otp-digit" id="otpDigit1" data-otp-index="0" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]" aria-label="Dígito 1 de 6"><input class="otp-digit" data-otp-index="1" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito 2 de 6"><input class="otp-digit" data-otp-index="2" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito 3 de 6"><input class="otp-digit" data-otp-index="3" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito 4 de 6"><input class="otp-digit" data-otp-index="4" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito 5 de 6"><input class="otp-digit" data-otp-index="5" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Dígito 6 de 6"></div><input id="code" name="codigo" type="hidden" value=""></div>
           <p class="muted otp-hint" id="otpHint" hidden>Enviamos um código para seu e-mail. Ele expira em 10 minutos.</p>
           <p class="error" id="authError" role="alert" aria-live="polite"></p>
           <p class="auth-recovery">Perdeu acesso ao e-mail antigo ou não consegue receber o código? <a href="mailto:contato@arrudaschocolates.com.br?subject=Recuperar%20acesso%20-%20Arruda%27s%20Chocolates">Recuperar acesso pelo suporte</a>. Nossa equipe poderá orientar a confirmação de identidade.</p>
@@ -442,6 +442,13 @@
         $("authError").textContent = error.message;
         submit.textContent = "Enviar código por e-mail";
       } finally { submit.disabled = false; finishProgress?.(); }
+      return;
+    }
+
+    if (!/^\\d{6}$/.test($("code").value)) {
+      $("authError").textContent = "Digite os seis números do código recebido por e-mail.";
+      const firstEmpty = otpInputs.find(input => !input.value);
+      (firstEmpty || otpInputs[0])?.focus();
       return;
     }
 
