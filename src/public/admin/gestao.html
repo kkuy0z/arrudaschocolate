@@ -6,21 +6,9 @@
 <link rel="stylesheet" href="/performance.css?v=20261226-admin-hub-1">
   <link rel="stylesheet" href="/pascoa-panels.css?v=20261226-panels-1">
   <link rel="stylesheet" href="/namorados-panels.css?v=20261226-love-panels-3">
-<link rel="stylesheet" href="/admin/gestao.css?v=20261226-admin-nav-exact-1">
+<link rel="stylesheet" href="/admin/gestao.css?v=20261226-admin-nav-exact-2">
   <link rel="stylesheet" href="/seasonal-components.css?v=20261226-admin-sidebar-aa-1">
 
-
-  </div>
-<script>
-(()=>{const sidebar=document.getElementById('adminSidebar');if(!sidebar)return;
-const trigger=sidebar.querySelector('[data-admin-more]');const menu=sidebar.querySelector('#adminMoreMenu');
-const setOpen=open=>{menu?.classList.toggle('is-open',open);trigger?.setAttribute('aria-expanded',String(open));};
-trigger?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();setOpen(trigger.getAttribute('aria-expanded')!=='true');});
-document.addEventListener('click',e=>{if(!sidebar.contains(e.target))setOpen(false);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false);});
-const logout=sidebar.querySelector('#logout');logout?.addEventListener('click',async()=>{logout.disabled=true;try{await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});}catch(e){}localStorage.removeItem('arruda_admin_token');location.replace('/admin/login');});
-})();
-</script>
 <script src="/seasonal.js?v=20261226-fathers-blue-yellow-1"></script>
 </head>
 <body>
@@ -84,4 +72,13 @@ const logout=sidebar.querySelector('#logout');logout?.addEventListener('click',a
 <div class="field"><label for="windowStart">Início</label><input id="windowStart" type="date" required></div>
 <div class="field"><label for="windowEnd">Fim</label><input id="windowEnd" type="date" required></div>
 </div><div class="actions"><button class="btn primary" type="submit">Adicionar período</button></div></form><p class="muted">Páscoa é calculada automaticamente por ano. Um período com ano específico substitui o cálculo naquele intervalo.</p><div class="list" id="windowList"></div></div></section>
-</main><script src="/admin/promocoes.js?v=20261226-admin-gestao-shell-1" defer></script><script src="/admin/avaliacoes.js?v=20261226-admin-hub-1" defer></script></body></html>
+</main></div><script>
+(()=>{const sidebar=document.getElementById('adminSidebar');if(!sidebar)return;
+const trigger=sidebar.querySelector('[data-admin-more]');const menu=sidebar.querySelector('#adminMoreMenu');
+const setOpen=open=>{menu?.classList.toggle('is-open',open);trigger?.setAttribute('aria-expanded',String(open));};
+trigger?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();setOpen(trigger.getAttribute('aria-expanded')!=='true');});
+document.addEventListener('click',e=>{if(!sidebar.contains(e.target))setOpen(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false);});
+const logout=sidebar.querySelector('#logout');logout?.addEventListener('click',async()=>{logout.disabled=true;try{await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});}catch(e){}localStorage.removeItem('arruda_admin_token');location.replace('/admin/login');});
+})();
+</script><script src="/admin/promocoes.js?v=20261226-admin-gestao-shell-1" defer></script><script src="/admin/avaliacoes.js?v=20261226-admin-hub-1" defer></script></body></html>
