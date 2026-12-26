@@ -17,6 +17,25 @@ const catalogTitles={
   pascoa:"Sabores para uma Páscoa mais doce."
 };
 const root=document.documentElement;
+const transitionStyle=document.createElement('style');
+transitionStyle.id='arruda-season-transition';
+transitionStyle.textContent=`
+html{view-transition-name:root}
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:arruda-season-fade .34s ease both}
+html[data-season-transition="radial"]::view-transition-new(root){
+ clip-path:circle(0 at var(--season-origin-x,50vw) var(--season-origin-y,50vh));
+ animation:arruda-season-radial .72s cubic-bezier(.2,.72,.22,1) both
+}
+@keyframes arruda-season-radial{to{clip-path:circle(150vmax at var(--season-origin-x,50vw) var(--season-origin-y,50vh))}}
+@keyframes arruda-season-fade{from{opacity:.82}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none!important}
+ html[data-season-transition="radial"]::view-transition-new(root){clip-path:none!important}
+}
+`;
+(document.head||document.documentElement).appendChild(transitionStyle);
+
 const requestedSeason=(new URLSearchParams(window.location.search).get('season')||'').trim().replace(/-/g,'_');
 const hasPreview=validSeasons.has(requestedSeason);
 function applySeason(value){
@@ -108,6 +127,28 @@ function syncSeasonalFall(season){
   layer.dataset.built=season;
 }
 
+function transitionSeason(value,point=null){
+  const season=validSeasons.has(value)?value:'padrao';
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||root.dataset.season===season){applySeason(season);return;}
+  const hasPoint=point&&Number.isFinite(point.x)&&Number.isFinite(point.y);
+  if(typeof document.startViewTransition!=='function'){applySeason(season);return;}
+  root.dataset.seasonTransition=hasPoint?'radial':'fade';
+  if(hasPoint){
+    root.style.setProperty('--season-origin-x',Math.max(0,point.x)+'px');
+    root.style.setProperty('--season-origin-y',Math.max(0,point.y)+'px');
+  }else{
+    root.style.removeProperty('--season-origin-x');
+    root.style.removeProperty('--season-origin-y');
+  }
+  let transition;
+  try{transition=document.startViewTransition(()=>applySeason(season));}
+  catch(_error){applySeason(season);delete root.dataset.seasonTransition;return;}
+  Promise.resolve(transition.finished).catch(()=>{}).finally(()=>{
+    delete root.dataset.seasonTransition;
+    root.style.removeProperty('--season-origin-x');
+    root.style.removeProperty('--season-origin-y');
+  });
+}
 function scheduleSeason(value){
   const apply=()=>applySeason(value);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});
@@ -122,7 +163,7 @@ function applyRemote(payload){
   const version=Number(payload.version||payload.timestamp||0);
   if(version&&version<=lastAppliedVersion)return;
   if(version)lastAppliedVersion=version;
-  scheduleSeason(payload.season);
+  transitionSeason(payload.season,null);
 }
 async function refreshSeason(){
   if(hasPreview||refreshInFlight||document.visibilityState==='hidden')return null;
@@ -132,16 +173,15 @@ async function refreshSeason(){
     if(!response.ok)throw new Error('Não foi possível consultar o tema ativo.');
     const data=await response.json();
     if(!validSeasons.has(data?.season))throw new Error('A API retornou um tema sazonal inválido.');
-    root.dataset.season=data.season;
-    scheduleSeason(data.season);
+    transitionSeason(data.season,null);
     return data;
   }catch(_error){return null;}
   finally{refreshInFlight=false;}
 }
-function publishSeason(value){
+function publishSeason(value,point=null){
   if(!validSeasons.has(value))throw new Error('Tema sazonal inválido para sincronização.');
   const payload={version:Date.now(),timestamp:Date.now(),season:value};
-  if(!hasPreview)applySeason(value);
+  if(!hasPreview)transitionSeason(value,point);
   try{channel?.postMessage(payload);}catch(_error){}
   try{localStorage.setItem(storageKey,JSON.stringify(payload));}catch(_error){}
   return payload;
@@ -155,7 +195,7 @@ window.addEventListener('focus',()=>{if(document.visibilityState!=='hidden')refr
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshSeason();});
 window.addEventListener('pageshow',()=>{if(document.visibilityState!=='hidden')refreshSeason();});
 window.setInterval(()=>{if(document.visibilityState==='visible')refreshSeason();},25000);
-window.ArrudaSeasonal={apply:value=>{if(!hasPreview&&validSeasons.has(value))applySeason(value);},refresh:refreshSeason,publish:publishSeason,isPreview:hasPreview};
+window.ArrudaSeasonal={apply:value=>{if(!hasPreview&&validSeasons.has(value))transitionSeason(value,null);},refresh:refreshSeason,publish:publishSeason,isPreview:hasPreview};
 root.dataset.season=hasPreview?requestedSeason:'padrao';
 if(hasPreview)scheduleSeason(requestedSeason);
 else refreshSeason();
