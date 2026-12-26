@@ -73,3 +73,90 @@
 :root[data-season="natal"] .brand-badge::before{content:"✦"}
 :root[data-season="natal"] .editorial-hero .hero-note::before{color:var(--season-secondary)}
 @media(prefers-reduced-motion:reduce){:where(.seasonal-badge,.seasonal-accent){transition:none!important}}
+
+/* Natal: verde escuro, vermelho, dourado e branco. Mantém checkout e áreas de pagamento intocados. */
+:root[data-season="natal"]{
+  --season-primary:#1F4A38;
+  --season-secondary:#8E2B2F;
+  --season-soft:#FFFFFF;
+  --season-border:#C7A35B;
+  --season-on-primary:#FFFFFF;
+  --season-accent:#1F4A38;
+  --season-accent-soft:#FFFFFF;
+  --season-badge-bg:#F8F5ED;
+  --season-badge-text:#1F4A38;
+  --season-detail:#8E2B2F;
+  --season-ornament:#C7A35B;
+  --season-ink:#1F3B30;
+}
+/* Fundo branco nas áreas públicas; componentes de checkout mantêm seus próprios estilos. */
+:root[data-season="natal"] body{background:#FFFFFF!important}
+/* Cabeçalho e navegação */
+:root[data-season="natal"] .site-header,
+:root[data-season="natal"] #site-header{
+  background:#FFFFFF!important;
+  border-top:3px solid #1F4A38!important;
+  border-bottom:1px solid #C7A35B!important;
+}
+:root[data-season="natal"] .site-header a,
+:root[data-season="natal"] #site-header a{color:#1F4A38}
+:root[data-season="natal"] .site-header nav a:hover,
+:root[data-season="natal"] .header-nav a:hover{color:#8E2B2F!important;background:#FBF8F1}
+:root[data-season="natal"] .site-header nav a.active,
+:root[data-season="natal"] .header-nav a.active{color:#8E2B2F!important}
+:root[data-season="natal"] .brand-badge{border-color:#C7A35B;color:#1F4A38}
+:root[data-season="natal"] .bag-button,
+:root[data-season="natal"] .menu-button{border-color:#C7A35B!important;color:#1F4A38!important}
+:root[data-season="natal"] .bag-count{background:#8E2B2F!important;color:#FFFFFF!important}
+:root[data-season="natal"] .brand-badge::before{color:#C7A35B}
+/* Hero, chamadas e ações principais */
+:root[data-season="natal"] #hero,
+:root[data-season="natal"] .editorial-hero{
+  background-color:#FFFFFF;
+  border-bottom:1px solid #C7A35B;
+}
+:root[data-season="natal"] .hero-label,
+:root[data-season="natal"] .hero-kicker,
+:root[data-season="natal"] .eyebrow{color:#8E2B2F!important}
+:root[data-season="natal"] .hero-content h1 span,
+:root[data-season="natal"] .editorial-hero h1 em .occasion-highlight{color:#C7A35B!important}
+:root[data-season="natal"] .hero-buttons .btn-primary,
+:root[data-season="natal"] .hero-buttons .btn-primary:hover{
+  background:#1F4A38!important;border-color:#1F4A38!important;color:#FFFFFF!important;
+}
+:root[data-season="natal"] .hero-buttons .btn-secondary{
+  background:#FFFFFF!important;border:1px solid #8E2B2F!important;color:#8E2B2F!important;
+}
+/* Catálogo: seleção verde, detalhes vermelhos e contornos dourados */
+:root[data-season="natal"] .category.active{
+  background:#1F4A38!important;border-color:#1F4A38!important;color:#FFFFFF!important;
+  box-shadow:inset 3px 0 #C7A35B!important;
+}
+:root[data-season="natal"] .category.active .category-count{color:#FFFFFF!important}
+:root[data-season="natal"] .product-card,
+:root[data-season="natal"] .product-option-dialog{
+  border-color:#C7A35B;
+}
+:root[data-season="natal"] .price,
+:root[data-season="natal"] .product-category,
+:root[data-season="natal"] .product-option-eyebrow{color:#8E2B2F!important}
+/* Rodapés brancos sobre verde escuro, com acabamento dourado */
+:root[data-season="natal"] .footer{
+  background:#1F4A38!important;color:#FFFFFF!important;border-top:2px solid #C7A35B;
+}
+:root[data-season="natal"] .footer::before{background:linear-gradient(90deg,transparent,#C7A35B,transparent)!important}
+:root[data-season="natal"] .footer a,
+:root[data-season="natal"] .footer p,
+:root[data-season="natal"] .footer-brand,
+:root[data-season="natal"] .footer-nav a{color:#FFFFFF!important}
+:root[data-season="natal"] .footer a:hover,
+:root[data-season="natal"] .footer-nav a:hover{color:#E6C979!important}
+:root[data-season="natal"] .footer-brand strong{color:#E6C979!important}
+:root[data-season="natal"] .footer-social a{border-color:#C7A35B;color:#FFFFFF}
+:root[data-season="natal"] .footer-social a:hover{background:#8E2B2F;border-color:#8E2B2F;color:#FFFFFF}
+/* Conta do cliente: somente acentos de navegação e foco; sem alterar estados de pagamento. */
+:root[data-season="natal"] .account-content a:focus-visible,
+:root[data-season="natal"] .account-content button:focus-visible,
+:root[data-season="natal"] .account-content input:focus-visible{
+  outline-color:#C7A35B!important;
+}
