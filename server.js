@@ -378,7 +378,7 @@ app.post("/api/admin/login", loginLimiter, async (req, res, next) => {
   }
 });
 
-app.post("/api/admin/logout", (_req, res) => {
+app.post("/api/admin/logout", autenticar, (_req, res) => {
   setNoStore(res);
   clearAdminSessionCookie(res);
   res.json({ encerrada: true });
