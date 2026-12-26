@@ -1328,3 +1328,36 @@ html[data-season="natal"] #site-header .menu-toggle[aria-expanded="true"] span{
     text-align:center!important;
   }
 }
+
+
+/* ELEMENTOS SAZONAIS EM QUEDA — exclusivos do hero da página inicial. */
+body > #hero > #seasonal-fall{
+  position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;
+  contain:layout paint;isolation:isolate;
+}
+#seasonal-fall .seasonal-fall-item{
+  position:absolute;top:-14%;display:block;height:auto;
+  color:var(--fall-color,#FFFFFF);opacity:0;
+  filter:drop-shadow(0 2px 4px rgba(20,25,35,.13));
+  animation:seasonal-fall linear infinite;
+  will-change:transform,opacity;
+}
+#seasonal-fall .seasonal-fall-item svg{display:block;width:100%;height:auto;overflow:visible}
+#seasonal-fall[data-season="natal"]{--fall-color:#F8F5E9}
+#seasonal-fall[data-season="pascoa"]{--fall-color:#B68C58}
+#seasonal-fall[data-season="dia_dos_namorados"]{--fall-color:#C96F86}
+#seasonal-fall[data-season="dia_das_maes"]{--fall-color:#C985A7}
+#seasonal-fall[data-season="dia_dos_pais"]{--fall-color:#D6A92E}
+#seasonal-fall[data-season="dia_das_criancas"]{--fall-color:#E8A94A}
+@keyframes seasonal-fall{
+  0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}
+  10%{opacity:.76}
+  86%{opacity:.68}
+  100%{transform:translate3d(var(--fall-drift),112vh,0) rotate(330deg);opacity:0}
+}
+@media(max-width:650px){
+  #seasonal-fall .seasonal-fall-item{opacity:.62}
+}
+@media(prefers-reduced-motion:reduce){
+  body > #hero > #seasonal-fall{display:none!important}
+}
