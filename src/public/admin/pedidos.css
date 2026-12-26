@@ -8,3 +8,6 @@
 .top-actions a{white-space:nowrap}
 @media(max-width:760px){.admin-main.shell{width:min(100% - 28px,680px);padding:22px 0 48px}.top-actions{width:100%;gap:8px}.top-actions a,.top-actions button{flex:1 1 0}}
 
+
+/* Filtros de pedidos: mantém apenas os botões, sem painel de fundo ao redor. */
+.admin-main .tabs{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
