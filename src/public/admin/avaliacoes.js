@@ -31,8 +31,8 @@
     });
   }
   function actionButton(label, action, id, current) { const button = el("button", label, "btn " + (action === "delete" || action === "reject" ? "danger" : "secondary")); button.type = "button"; button.dataset.action = action; button.dataset.id = id; if (current !== undefined) button.dataset.current = String(current); return button; }
-  $("review-filter").addEventListener("change", () => loadReviews().catch((e) => message(e.message)));
-  $("review-reload").addEventListener("click", () => loadReviews().catch((e) => message(e.message)));
+  $("review-filter").addEventListener("change", () => { const host=$("review-list"); host.setAttribute("aria-busy","true"); host.classList.add("is-loading"); loadReviews().catch((e) => message(e.message)).finally(()=>{host.removeAttribute("aria-busy");host.classList.remove("is-loading");}); });
+  $("review-reload").addEventListener("click", (event) => { const button=event.currentTarget, label=button.textContent; button.disabled=true; button.textContent="Atualizando…"; const host=$("review-list"); host.setAttribute("aria-busy","true"); host.classList.add("is-loading"); loadReviews().catch((e) => message(e.message)).finally(()=>{button.disabled=false;button.textContent=label;host.removeAttribute("aria-busy");host.classList.remove("is-loading");}); });
   $("review-list").addEventListener("click", async (event) => {
     const button = event.target.closest("button[data-action]"); if (!button) return;
     const { action, id, current } = button.dataset;
