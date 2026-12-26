@@ -28,8 +28,8 @@
 }
 :root[data-season="dia_dos_pais"]{--season-primary:#173B63;--season-secondary:#E8C04A;--season-soft:#F3F8FC;--season-border:#D7E5EF;--season-on-primary:#FFFFFF;--season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#FFF8DF;--season-badge-text:#173B63;--season-detail:#C49319;--season-ornament:#E8C04A;--season-ink:#243B53}
 :root[data-season="dia_das_criancas"]{
-  --season-primary:#3B6E8C;--season-secondary:#D9822B;--season-soft:#FFF8EE;--season-border:#E7C28A;--season-on-primary:#FFFDFB;
-  --season-accent:var(--season-primary);--season-accent-soft:var(--season-soft);--season-badge-bg:#F8E9D4;--season-badge-text:#294C61;--season-detail:var(--season-secondary);--season-ornament:var(--season-secondary);--season-ink:#294C61
+  --season-primary:#2878B8;--season-secondary:#F06C9B;--season-soft:#FFF9E8;--season-border:#B8DCC0;--season-on-primary:#FFFFFF;
+  --season-accent:#2878B8;--season-accent-soft:#FFF9E8;--season-badge-bg:#FFF1C8;--season-badge-text:#235B83;--season-detail:#E4B82E;--season-ornament:#3E9B72;--season-ink:#294B63
 }
 :root[data-season="pascoa"]{
   --season-primary:#6C7A5B;--season-secondary:#B8864B;--season-soft:#F6F5EE;--season-border:#C8C2A8;--season-on-primary:#FFFDFB;
@@ -1348,7 +1348,7 @@ body > #hero > #seasonal-fall{
 #seasonal-fall[data-season="dia_dos_namorados"]{--fall-color:#C96F86}
 #seasonal-fall[data-season="dia_das_maes"]{--fall-color:#C985A7}
 #seasonal-fall[data-season="dia_dos_pais"]{--fall-color:#D6A92E}
-#seasonal-fall[data-season="dia_das_criancas"]{--fall-color:#E8A94A}
+#seasonal-fall[data-season="dia_das_criancas"]{--fall-color:#2878B8}
 @keyframes seasonal-fall{
   0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}
   10%{opacity:.76}
@@ -1361,3 +1361,44 @@ body > #hero > #seasonal-fall{
 @media(prefers-reduced-motion:reduce){
   body > #hero > #seasonal-fall{display:none!important}
 }
+
+
+/* DIA DAS CRIANÇAS — paleta lúdica, limpa e consistente no catálogo. */
+:root[data-season="dia_das_criancas"]{
+  --season-primary:#2878B8;--season-secondary:#F06C9B;--season-soft:#FFF9E8;--season-border:#B8DCC0;--season-on-primary:#FFFFFF;
+  --season-accent:#2878B8;--season-accent-soft:#FFF9E8;--season-badge-bg:#FFF1C8;--season-badge-text:#235B83;--season-detail:#E4B82E;--season-ornament:#3E9B72;--season-ink:#294B63
+}
+:root[data-season="dia_das_criancas"] body{background:#FFFEFA}
+:root[data-season="dia_das_criancas"] .site-header,
+:root[data-season="dia_das_criancas"] #site-header{background:#FFFFFF;border-top:3px solid #2878B8;border-bottom:1px solid #B8DCC0}
+:root[data-season="dia_das_criancas"] .site-header a,
+:root[data-season="dia_das_criancas"] #site-header a{color:#294B63}
+:root[data-season="dia_das_criancas"] .brand-badge{border-color:#F06C9B;color:#2878B8;background:#FFF9FC}
+:root[data-season="dia_das_criancas"] .brand-badge::before{color:#F0C541}
+:root[data-season="dia_das_criancas"] .editorial-hero,
+:root[data-season="dia_das_criancas"] #hero{background-color:#FFF9E8;border-bottom:1px solid #B8DCC0}
+:root[data-season="dia_das_criancas"] .hero-kicker,
+:root[data-season="dia_das_criancas"] .eyebrow,
+:root[data-season="dia_das_criancas"] .product-category{color:#2878B8}
+:root[data-season="dia_das_criancas"] .editorial-hero h1 em,
+:root[data-season="dia_das_criancas"] .editorial-hero h1 em .occasion-highlight{color:#F06C9B}
+:root[data-season="dia_das_criancas"] .hero-buttons .btn-primary,
+:root[data-season="dia_das_criancas"] .hero-buttons .btn-primary:hover{background:#2878B8;border-color:#2878B8;color:#FFFFFF}
+:root[data-season="dia_das_criancas"] .hero-buttons .btn-secondary{border-color:#F06C9B;color:#C94F7C;background:#FFFFFF}
+:root[data-season="dia_das_criancas"] .category.active{background:#2878B8;border-color:#2878B8;color:#FFFFFF;box-shadow:inset 3px 0 #F0C541}
+:root[data-season="dia_das_criancas"] .product-card,
+:root[data-season="dia_das_criancas"] .card,
+:root[data-season="dia_das_criancas"] .product-option-dialog{border-color:#B8DCC0}
+:root[data-season="dia_das_criancas"] .price,
+:root[data-season="dia_das_criancas"] .product-option-eyebrow{color:#E06A91}
+:root[data-season="dia_das_criancas"] .footer{background:#2878B8;color:#FFFFFF;border-top:3px solid #F0C541}
+:root[data-season="dia_das_criancas"] .footer a,
+:root[data-season="dia_das_criancas"] .footer p,
+:root[data-season="dia_das_criancas"] .footer-brand,
+:root[data-season="dia_das_criancas"] .footer-nav a{color:#FFFFFF}
+:root[data-season="dia_das_criancas"] .footer-brand strong{color:#FFE18A}
+:root[data-season="dia_das_criancas"] .footer-social a{border-color:#F0C541;color:#FFFFFF}
+:root[data-season="dia_das_criancas"] .footer-social a:hover{background:#F06C9B;border-color:#F06C9B}
+:root[data-season="dia_das_criancas"] .bag-count{background:#F06C9B;color:#FFFFFF}
+:root[data-season="dia_das_criancas"] .bag-button,
+:root[data-season="dia_das_criancas"] .menu-button{border-color:#B8DCC0;color:#2878B8}
