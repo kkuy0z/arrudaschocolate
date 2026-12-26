@@ -1859,3 +1859,41 @@ body > #hero > #seasonal-fall{
       linear-gradient(90deg,rgba(35,23,16,.12),rgba(44,29,20,.08))!important;
   }
 }
+
+
+/* DIA DAS CRIANÇAS — hero com o mesmo degradê editorial das demais temporadas.
+   O degradê é aplicado diretamente sobre a fotografia para não depender de pseudo-elementos. */
+:root[data-season="dia_das_criancas"] #hero{
+  background-color:#fff!important;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(255,255,255,.97) 0%,
+      rgba(255,255,255,.91) 30%,
+      rgba(255,255,255,.72) 52%,
+      rgba(255,255,255,.12) 100%
+    ),
+    url("/assets/hero.png")!important;
+  background-size:cover,cover!important;
+  background-position:center,center!important;
+  background-repeat:no-repeat,no-repeat!important;
+}
+:root[data-season="dia_das_criancas"] #hero::before{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+}
+@media(max-width:650px){
+  :root[data-season="dia_das_criancas"] #hero{
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(255,255,255,.96) 0%,
+        rgba(255,255,255,.91) 38%,
+        rgba(255,255,255,.78) 70%,
+        rgba(255,255,255,.94) 100%
+      ),
+      url("/assets/hero.png")!important;
+    background-position:center,62% center!important;
+  }
+}
