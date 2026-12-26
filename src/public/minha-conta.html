@@ -146,10 +146,12 @@
   </style>
   <link rel="stylesheet" href="/responsive.css?v=20261225-orders-live-1">
   <link rel="stylesheet" href="/minha-conta.css?v=20261225-payment-timeline-1">
+  <link rel="stylesheet" href="/auth-guard.css?v=20261226-session-guard-1">
 <script src="/seasonal.js?v=20261226-christmas-colors-1" defer></script>
   <link rel="stylesheet" href="/seasonal-components.css?v=20261226-natal-all-pages-1">
 </head>
-<body class="auth-view">
+<body class="auth-view" data-auth-state="checking">
+  <div class="auth-guard-loader" role="status" aria-live="polite" aria-label="Verificando acesso"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="3"/><path d="M24 6a18 18 0 0 1 18 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Verificando acesso</span></div>
   <header class="top"><div class="top-inner"><a href="/cardapio.html">← Voltar ao cardápio</a></div></header>
   <main>
     <div class="intro"><h1><span class="intro-logo-frame"><img class="intro-logo" src="/assets/logo-escrita.png" alt="Arruda's Chocolates" width="144" height="144" decoding="async"></span></h1></div>
@@ -399,7 +401,7 @@
     const finishProgress = window.ArrudaPerformance?.startProgress("Verificando seu código…");
     try {
       const data = await request("/api/storefront/auth/email/verify", {method:"POST", body:JSON.stringify({...body,codigo:$("code").value})});
-      if(data.role==="admin"){localStorage.setItem("arruda_admin_token",data.token);location.href="/admin/";return;}
+      if(data.role==="admin"){localStorage.setItem("arruda_admin_token",data.token);location.replace("/admin/");return;}
       await loadAccount();
       redirectAfterAuth();
     } catch (error) {
@@ -442,6 +444,7 @@
     try {
       const data=await request("/api/storefront/me");
       $("authPanel").hidden=true;
+      document.body.dataset.authState="authenticated";
       document.body.classList.remove("auth-view");
       $("accountArea").hidden=false;
       $("customerName").textContent=data.cliente.nome;
@@ -452,7 +455,7 @@
         if(!document.hidden) loadOrders().catch(error=>console.warn("Atualização do histórico:",error.message));
       },4000);
     } catch(error) {
-      $("authPanel").hidden=false; document.body.classList.add("auth-view"); $("accountArea").hidden=true;
+      $("authPanel").hidden=false; document.body.dataset.authState="login"; document.body.classList.add("auth-view"); $("accountArea").hidden=true;
       $("authError").textContent=/sessão|entre ou crie/i.test(error.message) ? "" : error.message;
       return false;
     }
@@ -474,7 +477,7 @@
       history.replaceState({},document.title,location.pathname);
       try {
         const data=await request("/api/storefront/auth/google/exchange",{method:"POST",body:JSON.stringify({code})});
-        if(data.role==="admin"){localStorage.setItem("arruda_admin_token",data.token);location.href="/admin/";return true;}
+        if(data.role==="admin"){localStorage.setItem("arruda_admin_token",data.token);location.replace("/admin/");return true;}
         await loadAccount();
         redirectAfterAuth();
         if(isNewCustomer){const toast=$("googleSuccessToast");if(toast){toast.hidden=false;toast.querySelector(".google-success-close")?.addEventListener("click",()=>toast.hidden=true,{once:true});window.setTimeout(()=>{toast.hidden=true;},6500);}}
@@ -517,7 +520,20 @@
   const initialParams=new URLSearchParams(location.search);
   if(initialParams.get("return")==="checkout"||initialParams.get("redirect")==="checkout") sessionStorage.setItem("arruda_after_auth","checkout");
   setMode("login");
-  completeGoogleLogin().then(completed=>{if(!completed)loadAccount().then(redirectAfterAuth);});
+  if(initialParams.has("google_code") || initialParams.has("auth_error")){
+    document.body.dataset.authState="checking";
+    completeGoogleLogin().then(completed=>{
+      if(!completed) document.body.dataset.authState="login";
+    });
+  } else if(initialParams.get("auth")==="customer"){
+    document.body.dataset.authState="checking";
+    loadAccount().then(loaded=>{
+      if(loaded) redirectAfterAuth();
+      else location.replace("/minha-conta.html?auth=login");
+    });
+  } else {
+    document.body.dataset.authState="login";
+  }
 })();
 </script>
   <script src="/minha-conta.js?v=20261225-active-order-auto-track-1" defer></script>
