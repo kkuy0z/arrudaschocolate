@@ -493,3 +493,85 @@ html, body { background: #faf6f2; }
   #storefrontModal:not([hidden]){align-items:center!important}
   #storefrontModal:not([hidden])>.storefront-dialog{max-height:calc(100dvh - 24px)!important}
 }
+
+/* Tema natalino do cardápio: contraste AA no header e no hero.
+   Escopo restrito ao tema sazonal; catálogo, filtros e checkout permanecem intactos. */
+html[data-season="natal"] body > .site-header,
+html[data-season="natal"] body > header.site-header {
+  background:#1B4332!important;
+  color:#FFFCF7!important;
+  border-bottom:1px solid #DFC07A!important;
+}
+html[data-season="natal"] .site-header .brand,
+html[data-season="natal"] .site-header .brand > span {
+  color:#FFFCF7!important;
+}
+html[data-season="natal"] .site-header .brand .brand-name {
+  color:#E4D5B7!important;
+}
+html[data-season="natal"] .site-header .header-nav,
+html[data-season="natal"] .site-header .header-nav a,
+html[data-season="natal"] .site-header .header-actions {
+  color:#FFFCF7!important;
+}
+html[data-season="natal"] .site-header .header-nav a:hover,
+html[data-season="natal"] .site-header .header-nav a:focus-visible,
+html[data-season="natal"] .site-header .header-nav a[aria-current="page"] {
+  color:#DFC07A!important;
+}
+html[data-season="natal"] .site-header .bag-button,
+html[data-season="natal"] .site-header .menu-button {
+  border:1px solid rgba(223,192,122,.82)!important;
+  background:rgba(255,252,247,.10)!important;
+  color:#FFFCF7!important;
+}
+html[data-season="natal"] .site-header .bag-count {
+  border:1px solid #DFC07A!important;
+  background:#DFC07A!important;
+  color:#1B4332!important;
+}
+
+/* Overlay mais forte à esquerda, mantendo a fotografia visível à direita. */
+html[data-season="natal"] .editorial-hero {
+  background-color:#102D21!important;
+  background-image:
+    linear-gradient(90deg,rgba(13,35,26,.96) 0%,rgba(13,35,26,.86) 42%,rgba(13,35,26,.58) 70%,rgba(13,35,26,.30) 100%),
+    url("/assets/hero.png")!important;
+  background-repeat:no-repeat!important;
+  background-position:center right!important;
+  background-size:cover!important;
+  color:#FFFCF7!important;
+}
+html[data-season="natal"] .editorial-hero .hero-copy {
+  position:relative;
+  z-index:2;
+}
+html[data-season="natal"] .editorial-hero h1,
+html[data-season="natal"] .editorial-hero h1 em,
+html[data-season="natal"] .editorial-hero p {
+  color:#FFFCF7!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.32);
+}
+html[data-season="natal"] .editorial-hero h1 em .occasion-highlight,
+html[data-season="natal"] .editorial-hero .hero-kicker,
+html[data-season="natal"] .editorial-hero .hero-note,
+html[data-season="natal"] .editorial-hero .brand-badge::before {
+  color:#DFC07A!important;
+}
+html[data-season="natal"] .editorial-hero .brand-badge {
+  border-color:rgba(223,192,122,.78)!important;
+  background:rgba(13,35,26,.84)!important;
+  color:#FFFCF7!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+html[data-season="natal"] .editorial-hero .hero-note {
+  text-shadow:0 1px 3px rgba(0,0,0,.55);
+}
+@media(max-width:650px) {
+  html[data-season="natal"] .editorial-hero {
+    background-image:
+      linear-gradient(90deg,rgba(13,35,26,.96) 0%,rgba(13,35,26,.88) 54%,rgba(13,35,26,.62) 78%,rgba(13,35,26,.42) 100%),
+      url("/assets/hero.png")!important;
+    background-position:58% center!important;
+  }
+}
