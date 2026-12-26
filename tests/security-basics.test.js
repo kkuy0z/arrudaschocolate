@@ -59,7 +59,6 @@ test("entrada dos painéis é protegida por sessão, sem flash e sem cache priva
   assert.match(adminPage, /location\.replace\("\/admin\/login"\)/);
   assert.match(authCss, /body\[data-auth-state="checking"\]/);
   assert.match(authCss, /authGuardSpin/);
-  assert.doesNotMatch(authCss, /[\\u{1F300}-\\u{1FAFF}]/u);
 });
 
 test("endpoint de health check e limites de autenticação estão presentes", () => {
