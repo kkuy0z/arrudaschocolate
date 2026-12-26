@@ -149,11 +149,11 @@ html[data-season="natal"] body:has(#app) .draft-bar{
 
 /* Área do cliente: autenticação, navegação, cartões e ações. */
 html[data-season="natal"] body:has(.account-shell),
-html[data-season="natal"] body:has(.auth-view){background-color:#F7F3E9!important}
+html[data-season="natal"] body.auth-view{background-color:#F7F3E9!important}
 html[data-season="natal"] body:has(.account-shell) .top,
-html[data-season="natal"] body:has(.auth-view) .top{background:#1B4332!important;color:#FFFCF7!important;border-bottom:1px solid #DFC07A!important}
+html[data-season="natal"] body.auth-view .top{background:#1B4332!important;color:#FFFCF7!important;border-bottom:1px solid #DFC07A!important}
 html[data-season="natal"] body:has(.account-shell) .top a,
-html[data-season="natal"] body:has(.auth-view) .top a{color:#FFFCF7!important}
+html[data-season="natal"] body.auth-view .top a{color:#FFFCF7!important}
 html[data-season="natal"] .account-header,
 html[data-season="natal"] .account-nav,
 html[data-season="natal"] .summary-card,
