@@ -639,10 +639,10 @@ html[data-season="natal"] .footer-legal > button {
   }
 }
 
-/* Contraste final do hero natalino: texto e selo legíveis sobre o overlay escuro. */
-html[data-season="natal"] .editorial-hero h1 {
-  color:#FFFCF7 !important;
-  text-shadow:0 2px 5px rgba(0,0,0,.58);
+/* Contraste final do hero natalino: título principal em branco puro. */
+html[data-season="natal"] .editorial-hero #heroTitle {
+  color:#FFFFFF !important;
+  text-shadow:0 2px 7px rgba(0,0,0,.78) !important;
 }
 html[data-season="natal"] .editorial-hero .hero-kicker {
   color:#FFFCF7 !important;
