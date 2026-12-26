@@ -11,28 +11,59 @@
   }
   const formatDate = (value) => value ? new Date(String(value).replace(" ", "T") + (String(value).includes("Z") ? "" : "Z")).toLocaleString("pt-BR") : "—";
   async function loadReviews() {
-    const rows = await api("/api/admin/reviews?status=" + encodeURIComponent($("review-filter").value) + "&limit=100");
-    const host = $("review-list"); host.replaceChildren();
-    if (!rows.length) { host.append(el("p", "Nenhuma avaliação nesta categoria.", "meta")); return; }
-    rows.forEach((row) => {
-      const item = el("article", undefined, "entry");
-      const body = el("div");
-      body.append(el("strong", row.customer_name + " · " + row.rating + "/5"), el("span", "Pedido " + row.order_code + (row.item_summary ? " · " + row.item_summary : "") + " · " + formatDate(row.created_at), "meta"), el("p", row.comment || "Sem comentário"), el("span", "Status: " + row.status + (row.featured_on_home ? " · Exibida no início" : ""), "meta"));
-      const actions = el("div", undefined, "entry-actions");
-      if (row.status !== "approved") actions.append(actionButton("Aprovar", "approve", row.id));
-      if (row.status !== "rejected") actions.append(actionButton("Rejeitar", "reject", row.id));
-      if (row.status === "approved") {
-        actions.append(actionButton(row.featured_on_home ? "Remover destaque" : "Mostrar no início", "featured", row.id, row.featured_on_home));
-        const orderInput = el("input"); orderInput.type = "number"; orderInput.min = "1"; orderInput.max = "6"; orderInput.value = String(row.featured_order || 0); orderInput.dataset.order = "true"; orderInput.setAttribute("aria-label", "Ordem de exibição"); orderInput.style.cssText = "width:76px;min-height:40px;padding:6px;border:1px solid #d9c8bc;border-radius:6px";
-        actions.append(orderInput, actionButton("Salvar ordem", "order", row.id, row.featured_on_home));
-      }
-      actions.append(actionButton("Excluir", "delete", row.id));
-      item.append(body, actions); host.append(item);
-    });
+    const host = $("review-list"); host.classList.add("is-loading"); host.setAttribute("aria-busy", "true");
+    try {
+      const rows = await api("/api/admin/reviews?status=" + encodeURIComponent($("review-filter").value) + "&limit=100");
+      host.replaceChildren();
+      if (!rows.length) { host.append(el("p", "Nenhuma avaliação nesta categoria.", "meta empty-state")); return; }
+      rows.forEach((row) => {
+        const item = el("article", undefined, "entry");
+        const body = el("div");
+        body.append(el("strong", row.customer_name + " · " + row.rating + "/5"), el("span", "Pedido " + row.order_code + (row.item_summary ? " · " + row.item_summary : "") + " · " + formatDate(row.created_at), "meta"), el("p", row.comment || "Sem comentário"), el("span", "Status: " + row.status + (row.featured_on_home ? " · Exibida no início" : ""), "meta"));
+        const actions = el("div", undefined, "entry-actions");
+        if (row.status !== "approved") actions.append(actionButton("Aprovar", "approve", row.id));
+        if (row.status !== "rejected") actions.append(actionButton("Rejeitar", "reject", row.id));
+        if (row.status === "approved") {
+          actions.append(actionButton(row.featured_on_home ? "Remover destaque" : "Mostrar no início", "featured", row.id, row.featured_on_home));
+          const orderInput = el("input"); orderInput.type = "number"; orderInput.min = "1"; orderInput.max = "6"; orderInput.value = String(row.featured_order || 0); orderInput.dataset.order = "true"; orderInput.setAttribute("aria-label", "Ordem de exibição"); orderInput.style.cssText = "width:76px;min-height:40px;padding:6px;border:1px solid #d9c8bc;border-radius:6px";
+          actions.append(orderInput, actionButton("Salvar ordem", "order", row.id, row.featured_on_home));
+        }
+        actions.append(actionButton("Excluir", "delete", row.id));
+        item.append(body, actions); host.append(item);
+      });
+    } finally { host.classList.remove("is-loading"); host.removeAttribute("aria-busy"); host.classList.add("is-loaded"); }
   }
-  function actionButton(label, action, id, current) { const button = el("button", label, "btn " + (action === "delete" || action === "reject" ? "danger" : "secondary")); button.type = "button"; button.dataset.action = action; button.dataset.id = id; if (current !== undefined) button.dataset.current = String(current); return button; }
+  function actionButton(label, action, id, current) { const button = el("button", label, "btn " + (action === "delete" || action === "reject" ? "danger" : "secondary")); button.type = "button"; button.dataset.action = action; button.dataset.id = id; if (action === "delete") button.dataset.holdConfirm = "true"; if (current !== undefined) button.dataset.current = String(current); return button; }
   $("review-filter").addEventListener("change", () => { const host=$("review-list"); host.setAttribute("aria-busy","true"); host.classList.add("is-loading"); loadReviews().catch((e) => message(e.message)).finally(()=>{host.removeAttribute("aria-busy");host.classList.remove("is-loading");}); });
   $("review-reload").addEventListener("click", (event) => { const button=event.currentTarget, label=button.textContent; button.disabled=true; button.textContent="Atualizando…"; const host=$("review-list"); host.setAttribute("aria-busy","true"); host.classList.add("is-loading"); loadReviews().catch((e) => message(e.message)).finally(()=>{button.disabled=false;button.textContent=label;host.removeAttribute("aria-busy");host.classList.remove("is-loading");}); });
+  function bindHoldToConfirm(container) {
+    const states = new WeakMap();
+    const restore = (button, state) => { button.textContent = state.label; button.removeAttribute("aria-busy"); };
+    const start = (button) => {
+      if (states.has(button)) return;
+      const state = { label: button.textContent, complete: false, timer: null };
+      states.set(button, state); button.textContent = "Segure por 1 s"; button.setAttribute("aria-busy", "true");
+      state.timer = window.setTimeout(() => { state.complete = true; button.textContent = "Solte para confirmar"; }, 900);
+    };
+    const finish = (button, cancel = false) => {
+      const state = states.get(button); if (!state) return;
+      window.clearTimeout(state.timer);
+      if (cancel) { restore(button, state); states.delete(button); }
+      else if (!state.complete) restore(button, state);
+    };
+    container.addEventListener("pointerdown", (event) => { const button = event.target.closest("button[data-hold-confirm]"); if (!button || button.disabled) return; start(button); try { button.setPointerCapture(event.pointerId); } catch (_) {} });
+    container.addEventListener("pointerup", (event) => { const button = event.target.closest("button[data-hold-confirm]"); if (button) finish(button); });
+    container.addEventListener("pointercancel", (event) => { const button = event.target.closest("button[data-hold-confirm]"); if (button) finish(button, true); });
+    container.addEventListener("keydown", (event) => { const button = event.target.closest("button[data-hold-confirm]"); if (button && !button.disabled && (event.key === " " || event.key === "Enter")) start(button); });
+    container.addEventListener("keyup", (event) => { const button = event.target.closest("button[data-hold-confirm]"); if (button && (event.key === " " || event.key === "Enter")) finish(button); });
+    container.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-hold-confirm]"); if (!button) return;
+      const state = states.get(button);
+      if (!state?.complete) { event.preventDefault(); event.stopImmediatePropagation(); if (state) restore(button, state); states.delete(button); message("Mantenha pressionado por 1 segundo para confirmar."); return; }
+      restore(button, state); states.delete(button);
+    });
+  }
+  bindHoldToConfirm($("review-list"));
   $("review-list").addEventListener("click", async (event) => {
     const button = event.target.closest("button[data-action]"); if (!button) return;
     const { action, id, current } = button.dataset;
@@ -42,7 +73,7 @@
         const orderInput = button.closest(".entry")?.querySelector("[data-order]");
         await api("/api/admin/reviews/" + id + "/featured", { method: "PATCH", body: JSON.stringify({ featured_on_home: action === "featured" ? current !== "true" : current === "true", featured_order: Number(orderInput?.value || 0) }) });
       }
-      if (action === "delete" && !confirm("Excluir esta avaliação permanentemente?")) return;
+      
       if (action === "delete") await api("/api/admin/reviews/" + id, { method: "DELETE" });
       await loadReviews(); message("Curadoria atualizada.");
     } catch (error) { message(error.message); }
