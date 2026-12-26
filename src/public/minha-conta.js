@@ -2,7 +2,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const normalizeCustomerName = value => String(value || "").normalize("NFC").trim().replace(/\s+/g, " ");
-  const validCustomerName = value => { const n=normalizeCustomerName(value); return n.length >= 2 && n.length <= 80 && /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(n); };
+  const validCustomerName = value => { const n=normalizeCustomerName(value); return n.length >= 2 && n.length <= 80 && /^[\p{L}\p{M}]+(?:[ '\u2019][\p{L}\p{M}]+)*$/u.test(n); };
   const phoneDigits = value => String(value || "").replace(/\D/g, "").slice(0, 11);
   const formatPhone = value => { const d=phoneDigits(value); if(!d)return ""; if(d.length<=2)return "(" + d; if(d.length<=6)return "(" + d.slice(0,2) + ") " + d.slice(2); if(d.length<=10)return "(" + d.slice(0,2) + ") " + d.slice(2,6) + "-" + d.slice(6); return "(" + d.slice(0,2) + ") " + d.slice(2,7) + "-" + d.slice(7); };
   const validCustomerPhone = value => { const raw=String(value || "").trim(); return !raw || (/^[+\d\s().-]+$/.test(raw) && [10,11].includes(raw.replace(/\D/g,"").length)); };
@@ -438,7 +438,7 @@
   $("profileForm")?.addEventListener("submit",async event=>{
     event.preventDefault();const feedback=$("profileFeedback"),button=event.submitter;
     const nome=normalizeCustomerName($("profileName").value), telefone=$("profilePhone").value.trim();
-    if(!validCustomerName(nome)){feedback.textContent="Informe um nome válido, usando somente letras, espaços, hífen ou apóstrofo.";feedback.classList.add("error");$("profileName").focus();return;}
+    if(!validCustomerName(nome)){feedback.textContent="Informe um nome válido, usando somente letras, espaços ou apóstrofo.";feedback.classList.add("error");$("profileName").focus();return;}
     if(!validCustomerPhone(telefone)){feedback.textContent="Informe um telefone válido com DDD e 10 ou 11 números.";feedback.classList.add("error");$("profilePhone").focus();return;}
     feedback.classList.remove("error");feedback.textContent="Salvando…";button.disabled=true;
     try{const data=await api("/api/storefront/me",{method:"PUT",body:JSON.stringify({nome,telefone:phoneDigits(telefone)})});state.profile=data.cliente;const firstName=(data.cliente.nome||"cliente").trim().split(/\s+/)[0];$("customerName").textContent=firstName;$("customerAvatar").textContent=(firstName.charAt(0)||"C").toLocaleUpperCase("pt-BR");feedback.textContent="Seus dados foram atualizados.";}
