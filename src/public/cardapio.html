@@ -363,7 +363,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
       <section class="catalog-main" aria-label="Produtos">
         <div class="mobile-search"><input class="search-mobile" id="searchMobile" type="search" placeholder="Buscar produto..." aria-label="Buscar produto"></div>
         <div class="catalog-toolbar">
-          <button class="filter-open" id="filterOpen" type="button">☷ Filtros</button>
+          <button class="filter-open" id="filterOpen" type="button">Filtros</button>
           <select class="sort-select" id="sortOrder" aria-label="Ordenar produtos"><option value="relevance">Mais relevantes</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option><option value="name">Nome A–Z</option></select>
         </div>
         <div class="results-count" id="resultCount" aria-live="polite">Carregando produtos...</div>
@@ -378,10 +378,10 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
   </main>
 
   <section class="benefits" aria-label="Nossos diferenciais">
-    <div class="benefit"><span class="benefit-icon" aria-hidden="true">✧</span><span><strong>Produção artesanal</strong><small>Cuidado em cada preparo</small></span></div>
-    <div class="benefit"><span class="benefit-icon" aria-hidden="true">♡</span><span><strong>Ingredientes selecionados</strong><small>Qualidade em cada detalhe</small></span></div>
-    <div class="benefit"><span class="benefit-icon" aria-hidden="true">⌂</span><span><strong>Entrega ou retirada</strong><small>Combine pelo WhatsApp</small></span></div>
-    <div class="benefit"><span class="benefit-icon" aria-hidden="true">✦</span><span><strong>Feito sob medida</strong><small>Encomendas especiais</small></span></div>
+    <div class="benefit"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-4.1 0-8 7.1-8 13.1 0 4 3.1 6.4 8 6.4s8-2.4 8-6.4c0-6-3.9-13.1-8-13.1Z"/><path d="M6.5 10.5c3.6 1.5 7.4 1.5 11 0M5.2 15.5c4.4 1.4 9.2 1.4 13.6 0"/></svg></span><span><strong>Produção artesanal</strong><small>Cuidado em cada preparo</small></span></div>
+    <div class="benefit"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.6 13.4a4.7 4.7 0 0 1 6.7-6.6L12 7.5l.7-.7a4.7 4.7 0 0 1 6.7 6.6L12 20.5Z"/><path d="m8.3 12 2.1 2.1 5.3-5.2"/></svg></span><span><strong>Ingredientes selecionados</strong><small>Qualidade em cada detalhe</small></span></div>
+    <div class="benefit"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9 20v-6h6v6"/></svg></span><span><strong>Entrega ou retirada</strong><small>Combine pelo WhatsApp</small></span></div>
+    <div class="benefit"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.5 6.8 7 2.7-7 2.6-2.5 6.9-2.6-6.9-6.9-2.6 6.9-2.7L12 2.5Z"/><path d="m19 2 .7 2 2 .8-2 .7-.7 2-.8-2-2-.7 2-.8.8-2Z"/></svg></span><span><strong>Feito sob medida</strong><small>Encomendas especiais</small></span></div>
   </section>
   <footer class="footer"><a class="footer-brand" href="/inicio/">Arruda's <span>Chocolates</span></a><p>Feito com carinho para adoçar seus melhores momentos.</p><nav class="footer-links"><a href="/inicio/">Início</a><a href="/inicio/#contato">Contato</a><a href="https://www.instagram.com/arrudachocolates/" target="_blank" rel="noopener noreferrer">Instagram </a><a href="https://wa.me/5511947802179" target="_blank" rel="noopener noreferrer">WhatsApp </a></nav><nav class="footer-links footer-legal" aria-label="Documentos legais"><a href="/legal.html#privacidade">Privacidade</a><a href="/legal.html#termos">Termos</a><a href="/legal.html#cookies">Cookies</a><a href="/legal.html#reembolso">Reembolso e cancelamento</a><button type="button" data-cookie-settings>Preferências de cookies</button></nav><div style="margin-top:16px;text-align:center;font-size:13px"><a href="mailto:contato@arrudaschocolates.com.br" style="color:inherit;text-decoration:underline">contato@arrudaschocolates.com.br</a></div><div class="footer-bottom">© <span id="currentYear"></span> Arruda's Chocolates · Todos os direitos reservados.</div></footer>
 
@@ -1427,5 +1427,6 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
   @media(max-width:520px){.sf-confirmation-card{gap:12px;padding:14px}.sf-confirmation-icon{width:64px;height:64px;flex-basis:64px}.sf-confirmation-icon svg{width:58px;height:58px}.sf-confirmation-card strong{font-size:18px}}
 </style>
   <link rel="stylesheet" href="/cardapio-responsive.css?v=20261226-natal-controls-1">
+  <link rel="stylesheet" href="/pascoa-theme.css?v=20261226-pastel-picnic-1">
 </body>
 </html>
