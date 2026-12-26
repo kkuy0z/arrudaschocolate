@@ -88,11 +88,11 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com", "https://www.googletagmanager.com"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
         imgSrc: ["'self'", "data:", "https:"],
-        connectSrc: ["'self'", "wss://www.arrudaschocolates.com.br", "wss://arrudaschocolates.com.br", "ws://localhost:3000", "ws://127.0.0.1:3000"],
+        connectSrc: ["'self'", "wss://www.arrudaschocolates.com.br", "wss://arrudaschocolates.com.br", "ws://localhost:3000", "ws://127.0.0.1:3000", "https://www.google-analytics.com", "https://analytics.google.com", "https://region1.google-analytics.com"],
         frameSrc: ["'self'"],
       },
     },
