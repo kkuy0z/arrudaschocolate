@@ -37,6 +37,31 @@ test("rotas privadas da área do cliente declaram customerAuth", () => {
   }
 });
 
+test("entrada dos painéis é protegida por sessão, sem flash e sem cache privado", () => {
+  const server = read("server.js");
+  const customerPage = read("src/public/minha-conta.html");
+  const adminPage = read("src/public/admin/index.html");
+  const authCss = read("src/public/auth-guard.css");
+
+  assert.match(server, /app\.get\("\/minha-conta\.html"/);
+  assert.match(server, /readCustomerSession\(req\)/);
+  assert.match(server, /payload\.role !== "customer"/);
+  assert.match(server, /app\.get\(\["\/admin", "\/admin\/", "\/admin\/index\.html", "\/admin\/login"\]/);
+  assert.match(server, /payload\.role !== "admin"/);
+  assert.match(server, /setNoStore\(res\)/);
+  assert.match(server, /app\.post\("\/api\/admin\/logout", autenticar/);
+
+  assert.match(customerPage, /data-auth-state="checking"/);
+  assert.match(customerPage, /initialParams\.get\("auth"\)==="customer"/);
+  assert.match(customerPage, /location\.replace\("\/minha-conta\.html\?auth=login"\)/);
+  assert.match(adminPage, /data-auth-state="checking"/);
+  assert.match(adminPage, /location\.pathname==="\/admin\/login"/);
+  assert.match(adminPage, /location\.replace\("\/admin\/login"\)/);
+  assert.match(authCss, /body\[data-auth-state="checking"\]/);
+  assert.match(authCss, /authGuardSpin/);
+  assert.doesNotMatch(authCss, /[\\u{1F300}-\\u{1FAFF}]/u);
+});
+
 test("endpoint de health check e limites de autenticação estão presentes", () => {
   const server = read("server.js");
   const storefront = read("server/modules/storefront.js");
