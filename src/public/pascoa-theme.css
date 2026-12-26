@@ -468,3 +468,75 @@ html[data-season="pascoa"] #destaque::after{
  html[data-season="pascoa"] #destaque{background-size:auto,105px 65px,190px 150px!important}
  html[data-season="pascoa"] #categorias::after,html[data-season="pascoa"] #destaque::after{width:calc(100% - 36px);height:9px;margin-top:20px}
 }
+
+
+/* Ajuste fino do rodapé de Páscoa: divisor, linha legal, e-mail e safe-area. */
+html[data-season="pascoa"] :where(.site-footer,.footer){
+ position:relative!important;isolation:isolate;overflow:visible!important;
+ background-color:#2D1910!important;
+ background-image:linear-gradient(rgba(45,25,16,.88),rgba(45,25,16,.88)),var(--pascoa-pattern)!important;
+ background-repeat:repeat!important;background-size:auto,260px 220px!important;
+ border-top:0!important;
+ padding-top:clamp(34px,4vw,52px)!important;
+ padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+}
+html[data-season="pascoa"] :where(.site-footer,.footer)::before{
+ content:"";position:absolute;z-index:2;left:0;right:0;top:-7px;height:8px;
+ pointer-events:none;overflow:visible;
+ background:repeating-linear-gradient(90deg,
+  #D5EFE0 0 34px,#F7D6DB 34px 68px,#FBF1C9 68px 102px,#E1D7EC 102px 136px);
+ clip-path:polygon(0 0,100% 0,100% 55%,96% 100%,92% 55%,88% 100%,84% 55%,80% 100%,76% 55%,72% 100%,68% 55%,64% 100%,60% 55%,56% 100%,52% 55%,48% 100%,44% 55%,40% 100%,36% 55%,32% 100%,28% 55%,24% 100%,20% 55%,16% 100%,12% 55%,8% 100%,4% 55%,0 100%);
+}
+html[data-season="pascoa"] :where(.site-footer,.footer)::after{
+ content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:1px;
+ background:linear-gradient(90deg,transparent,#D4A359 15%,#F7D6DB 38%,#D5EFE0 62%,#E1D7EC 85%,transparent);
+ pointer-events:none;
+}
+html[data-season="pascoa"] :where(.footer-legal,.footer-links.footer-legal){
+ display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
+ justify-content:center!important;align-items:center!important;
+ gap:10px clamp(10px,1.5vw,20px)!important;
+ width:calc(100% - 32px)!important;max-width:1100px!important;
+ margin:20px auto 0!important;padding:0 12px!important;box-sizing:border-box!important;
+ text-align:center!important;line-height:1.6!important;
+}
+html[data-season="pascoa"] :where(.footer-legal a,.footer-legal button){
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ white-space:normal!important;max-width:100%!important;text-align:center!important;
+ color:#FFFDF8!important;text-decoration:none!important;
+}
+html[data-season="pascoa"] :where(.footer-email,.footer > div[style*="text-align:center"]){
+ display:block!important;width:calc(100% - 40px)!important;max-width:520px!important;
+ box-sizing:border-box!important;margin:16px auto 0!important;padding:0 12px!important;
+ text-align:center!important;overflow-wrap:anywhere!important;word-break:normal!important;
+ color:#FFFDF8!important;
+}
+html[data-season="pascoa"] :where(.footer-email a,.footer > div[style*="text-align:center"] a){
+ display:inline-block!important;max-width:100%!important;overflow-wrap:anywhere!important;
+ color:#FFFDF8!important;text-align:center!important;
+}
+html[data-season="pascoa"] :where(.footer-bottom){
+ display:flex!important;flex-wrap:wrap!important;justify-content:center!important;
+ align-items:center!important;gap:8px 22px!important;
+ width:calc(100% - 32px)!important;max-width:1100px!important;
+ box-sizing:border-box!important;margin:22px auto 0!important;padding:14px 12px 0!important;
+ text-align:center!important;line-height:1.6!important;
+ border-top:1px solid rgba(212,163,89,.42)!important;
+}
+html[data-season="pascoa"] :where(.footer-bottom span){max-width:100%!important;overflow-wrap:anywhere!important}
+html[data-season="pascoa"] .whatsapp-float{z-index:30!important}
+@media(max-width:760px){
+ html[data-season="pascoa"] :where(.site-footer,.footer){
+  background-size:auto,190px 161px!important;
+  padding-bottom:calc(126px + env(safe-area-inset-bottom,0px))!important;
+ }
+ html[data-season="pascoa"] :where(.footer-legal,.footer-links.footer-legal){
+  width:calc(100% - 28px)!important;padding:0 10px!important;gap:8px 12px!important;
+ }
+ html[data-season="pascoa"] :where(.footer-email,.footer > div[style*="text-align:center"]){
+  width:calc(100% - 36px)!important;padding:0 14px!important;margin-top:18px!important;
+ }
+ html[data-season="pascoa"] :where(.footer-bottom){
+  width:calc(100% - 28px)!important;padding:14px 12px 0!important;gap:7px 14px!important;
+ }
+}
