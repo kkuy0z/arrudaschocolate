@@ -107,6 +107,7 @@ module.exports=function registerPromotions(app,pool,authenticate){
   const [result]=await pool.execute("INSERT INTO seasonal_windows(season,label,start_date,end_date,year_override,active) VALUES(?,?,?,?,?,1)",[season,label||season,start,end,year]);res.status(201).json({id:result.insertId});
  }));
  app.delete('/api/admin/promotions/season/windows/:id',admin,route(async(req,res)=>{
+  res.set({ 'Cache-Control':'no-store, no-cache, must-revalidate, proxy-revalidate', Pragma:'no-cache', Expires:'0', 'Surrogate-Control':'no-store' });
   await requireSchema();const [result]=await pool.execute("UPDATE seasonal_windows SET active=0 WHERE id=?",[Number(req.params.id)]);if(!result.affectedRows)throw fail('Período não encontrado.',404);res.json({deactivated:true});
  }));
 };
