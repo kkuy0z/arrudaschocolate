@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const { notifyOrderStatus } = require('./email-notifications');
 
 module.exports = function registerManagement(app, pool, autenticar) {
@@ -215,7 +216,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
     if((m=url.match(/^\/api\/admin\/produtos(?:\/(\d+))?$/))&&['POST','PUT','DELETE'].includes(method)){
      if(method==='DELETE'){const [r]=await c.execute('DELETE FROM produtos WHERE id=?',[Number(m[1])]);if(!r.affectedRows)throw Object.assign(new Error('Produto não encontrado.'),{status:404});}
      else{const invalid=validarProdutoBatch(b);if(invalid)throw Object.assign(new Error(invalid),{status:400});const cat=b.categoria_id?Number(b.categoria_id):null;
-      if(method==='POST'){const slug=batchSlug(b.nome)+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await c.execute('INSERT INTO produtos(categoria_id,nome,slug,descricao,preco,imagem,disponivel,destaque,ordem,aceita_encomenda,unitario) VALUES(?,?,?,?,?,?,?,?,?,?,?)',[cat,b.nome.trim(),slug,b.descricao||null,n(b.preco),b.imagem||null,b.disponivel!==false,!!b.destaque,0,!!b.aceita_encomenda,!!b.unitario]);}
+      if(method==='POST'){const slug=batchSlug(b.nome)+'-'+Date.now().toString(36)+crypto.randomBytes(3).toString('hex');await c.execute('INSERT INTO produtos(categoria_id,nome,slug,descricao,preco,imagem,disponivel,destaque,ordem,aceita_encomenda,unitario) VALUES(?,?,?,?,?,?,?,?,?,?,?)',[cat,b.nome.trim(),slug,b.descricao||null,n(b.preco),b.imagem||null,b.disponivel!==false,!!b.destaque,0,!!b.aceita_encomenda,!!b.unitario]);}
       else{const [r]=await c.execute('UPDATE produtos SET categoria_id=?,nome=?,descricao=?,preco=?,imagem=?,disponivel=?,destaque=?,aceita_encomenda=?,unitario=? WHERE id=?',[cat,b.nome.trim(),b.descricao||null,n(b.preco),b.imagem||null,b.disponivel!==false,!!b.destaque,!!b.aceita_encomenda,!!b.unitario,Number(m[1])]);if(!r.affectedRows)throw Object.assign(new Error('Produto não encontrado.'),{status:404});}}
     }else if(url==='/api/admin/produtos/lote'&&method==='PATCH'){
      const ids=Array.isArray(b.ids)?[...new Set(b.ids.map(Number))]:[];
