@@ -26,6 +26,7 @@
 
   function close() {
     if (!activeOverlay) return;
+    if (activeOverlay._escapeHandler) document.removeEventListener("keydown", activeOverlay._escapeHandler);
     activeOverlay.remove();
     activeOverlay = null;
     if (previousFocus?.isConnected) previousFocus.focus();
@@ -46,7 +47,9 @@
     dialog.setAttribute("aria-labelledby", "arr-review-title");
     const header = create("header", "arr-review-header");
     const headingWrap = create("div");
-    headingWrap.append(create("span", "arr-review-kicker", "SUA EXPERIÊNCIA"), create("h2", "", "Como foi receber seu pedido?"));
+    const title = create("h2", "", "Como foi receber seu pedido?");
+    title.id = "arr-review-title";
+    headingWrap.append(create("span", "arr-review-kicker", "SUA EXPERIÊNCIA"), title);
     const closeButton = create("button", "arr-review-close", "Fechar");
     closeButton.type = "button";
     closeButton.setAttribute("aria-label", "Fechar avaliação");
@@ -58,6 +61,7 @@
     dialog.append(header, orderLine, loading);
     overlay.append(dialog);
     overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
+    overlay._escapeHandler = onEscape;
     document.addEventListener("keydown", onEscape);
     function onEscape(event) {
       if (event.key === "Escape" && activeOverlay === overlay) {
@@ -74,6 +78,7 @@
         cache: "no-store"
       });
       const data = await check.json().catch(() => ({}));
+      if (activeOverlay !== overlay) return;
       if (!check.ok) throw new Error(data.erro || "Não foi possível validar o pedido.");
       orderLine.textContent = (data.item_summary || "Pedido da loja online") + " · Pedido " + code;
       loading.remove();
@@ -100,7 +105,7 @@
       const updateStars = () => {
         ratingButtons.forEach((button, index) => {
           const selected = index < rating;
-          button.setAttribute("aria-pressed", String(selected));
+          button.setAttribute("aria-pressed", String(index + 1 === rating));
           button.replaceChildren(star(selected));
         });
         ratingText.textContent = rating ? rating + (rating === 1 ? " estrela" : " estrelas") : "Selecione de 1 a 5 estrelas";
@@ -118,6 +123,7 @@
 
       const commentLabel = create("label", "arr-review-label", "Comentário (opcional)");
       const comment = create("textarea", "arr-review-comment");
+      comment.minLength = 8;
       comment.maxLength = 500;
       comment.rows = 4;
       comment.placeholder = "Se quiser, conte brevemente como foi sua experiência.";
@@ -146,6 +152,7 @@
             body: JSON.stringify({ order_code: code, rating, comment: comment.value.trim() })
           });
           const result = await response.json().catch(() => ({}));
+          if (activeOverlay !== overlay) return;
           if (!response.ok) throw new Error(result.erro || "Não foi possível enviar a avaliação.");
           form.replaceChildren(
             create("strong", "arr-review-success", "Avaliação enviada."),
