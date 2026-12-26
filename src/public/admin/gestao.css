@@ -386,3 +386,7 @@ button[data-hold-confirm][aria-busy="true"]{box-shadow:inset 0 -2px 0 color-mix(
  .list,.list.is-loading,.list.is-loaded .entry,.list.is-loaded .empty-state,#review-list.is-loaded .entry,#review-list.is-loaded .empty-state{transition:none!important;animation:none!important}
  .list.is-loading::before,.list.is-loading::after,form[aria-busy="true"]::before{animation:none!important}
 }
+
+/* Calendário sazonal: destaque apenas para o período efetivamente selecionado hoje. */
+#windowList .entry.is-current-season{border-color:#477657;background:#f0f6f0;box-shadow:inset 3px 0 0 #477657}
+#windowList .entry.is-current-season strong{color:#31563d}
