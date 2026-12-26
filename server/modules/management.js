@@ -217,6 +217,22 @@ module.exports = function registerManagement(app, pool, autenticar) {
      else{const invalid=validarProdutoBatch(b);if(invalid)throw Object.assign(new Error(invalid),{status:400});const cat=b.categoria_id?Number(b.categoria_id):null;
       if(method==='POST'){const slug=batchSlug(b.nome)+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await c.execute('INSERT INTO produtos(categoria_id,nome,slug,descricao,preco,imagem,disponivel,destaque,ordem,aceita_encomenda,unitario) VALUES(?,?,?,?,?,?,?,?,?,?,?)',[cat,b.nome.trim(),slug,b.descricao||null,n(b.preco),b.imagem||null,b.disponivel!==false,!!b.destaque,0,!!b.aceita_encomenda,!!b.unitario]);}
       else{const [r]=await c.execute('UPDATE produtos SET categoria_id=?,nome=?,descricao=?,preco=?,imagem=?,disponivel=?,destaque=?,aceita_encomenda=?,unitario=? WHERE id=?',[cat,b.nome.trim(),b.descricao||null,n(b.preco),b.imagem||null,b.disponivel!==false,!!b.destaque,!!b.aceita_encomenda,!!b.unitario,Number(m[1])]);if(!r.affectedRows)throw Object.assign(new Error('Produto não encontrado.'),{status:404});}}
+    }else if(url==='/api/admin/produtos/lote'&&method==='PATCH'){
+     const ids=Array.isArray(b.ids)?[...new Set(b.ids.map(Number))]:[];
+     if(!ids.length||ids.length>200||ids.some(id=>!Number.isSafeInteger(id)||id<=0))throw Object.assign(new Error('Selecione de 1 a 200 produtos válidos.'),{status:400});
+     const placeholders=ids.map(()=>'?').join(',');
+     const [existing]=await c.execute('SELECT id FROM produtos WHERE id IN ('+placeholders+')',ids);
+     if(existing.length!==ids.length)throw Object.assign(new Error('Um ou mais produtos não foram encontrados. Atualize a lista e tente novamente.'),{status:404});
+     if(b.action==='delete'){await c.execute('DELETE FROM produtos WHERE id IN ('+placeholders+')',ids);}
+     else if(b.action==='category'){
+      const categoryId=b.category_id===null||b.category_id===''?null:Number(b.category_id);
+      if(categoryId!==null){if(!Number.isSafeInteger(categoryId)||categoryId<=0)throw Object.assign(new Error('Categoria inválida.'),{status:400});const [[category]]=await c.execute('SELECT id FROM categorias WHERE id=? AND ativa=TRUE LIMIT 1',[categoryId]);if(!category)throw Object.assign(new Error('Categoria não encontrada ou inativa.'),{status:404});}
+      await c.execute('UPDATE produtos SET categoria_id=? WHERE id IN ('+placeholders+')',[categoryId,...ids]);
+     }else if(b.action==='status'){
+      if(!['available','hidden'].includes(b.status))throw Object.assign(new Error('Status inválido.'),{status:400});
+      await c.execute('UPDATE produtos SET disponivel=? WHERE id IN ('+placeholders+')',[b.status==='available',...ids]);
+     }else throw Object.assign(new Error('Ação em lote inválida.'),{status:400});
+     results.push({url,method,updated:ids.length,action:b.action});
     }else if((m=url.match(/^\/api\/admin\/categorias(?:\/(\d+))?$/))&&['POST','PUT','DELETE'].includes(method)){
      if(method==='DELETE'){const [r]=await c.execute('DELETE FROM categorias WHERE id=?',[Number(m[1])]);if(!r.affectedRows)throw Object.assign(new Error('Categoria não encontrada.'),{status:404});}
      else{const invalid=validarCategoriaBatch(b);if(invalid)throw Object.assign(new Error(invalid),{status:400});if(method==='POST'){const slug=batchSlug(b.nome)+'-'+Date.now().toString(36);await c.execute('INSERT INTO categorias(nome,slug,descricao,imagem,ativa,ordem) VALUES(?,?,?,?,?,?)',[b.nome.trim(),slug,b.descricao||null,null,b.ativa!==false,n(b.ordem)]);}else{const [r]=await c.execute('UPDATE categorias SET nome=?,descricao=?,ativa=? WHERE id=?',[b.nome.trim(),b.descricao||null,b.ativa!==false,Number(m[1])]);if(!r.affectedRows)throw Object.assign(new Error('Categoria não encontrada.'),{status:404});}}
