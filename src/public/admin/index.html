@@ -567,6 +567,12 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
   #loginView .login-brand-link{transition:none}
 }
 
+
+/* Correção de contraste: textos do painel permanecem escuros sobre superfícies claras. */
+body,#app,.app,.main{color:var(--marrom)}
+#app .main :where(h1,h2,h3,h4,p,label,td,th,strong,small,li,summary){color:var(--marrom)}
+#app .main :where(.muted,.dashboard-subtitle,.chart-note,.empty){color:#806e63}
+#app .main :where(.panel,.stat,.chart-panel){color:var(--marrom)}
 </style>
   <link rel="stylesheet" href="/pascoa-panels.css?v=20261226-panels-1"><link rel="stylesheet" href="/admin/modules.css?v=20261222-items-grid-2"><style id="recipe-management-refinement">
 #production-recipes{padding-bottom:112px}
