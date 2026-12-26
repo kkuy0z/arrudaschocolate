@@ -79,7 +79,8 @@ module.exports=function registerPromotions(app,pool,authenticate){
   }catch(error){await c.rollback();throw error}finally{c.release();}
  }));
  app.delete('/api/admin/promotions/offers/:id',admin,route(async(req,res)=>{
-  await requireSchema();const [result]=await pool.execute("UPDATE promo_offers SET active=0 WHERE id=?",[Number(req.params.id)]);if(!result.affectedRows)throw fail('Oferta não encontrada.',404);res.json({deactivated:true});
+  await requireSchema();const id=Number(req.params.id);if(!Number.isSafeInteger(id)||id<1)throw fail('Oferta inválida.');
+  const connection=await pool.getConnection();try{await connection.beginTransaction();const [existing]=await connection.execute("SELECT id FROM promo_offers WHERE id=? FOR UPDATE",[id]);if(!existing.length)throw fail('Oferta não encontrada.',404);await connection.execute("DELETE FROM promo_offer_items WHERE offer_id=?",[id]);await connection.execute("DELETE FROM promo_offers WHERE id=?",[id]);await connection.commit();res.json({deleted:true});}catch(error){await connection.rollback();throw error;}finally{connection.release();}
  }));
 
  app.get('/api/admin/promotions/season',admin,route(async(req,res)=>{
