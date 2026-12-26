@@ -24,7 +24,10 @@ async function loadSeason(){const data=await api('/api/admin/promotions/season')
 $('seasonForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/admin/promotions/season',{method:'PUT',body:JSON.stringify({mode:$('seasonMode').value,forced_season:$('seasonForced').value})});message('Tema sazonal atualizado.');}catch(error){message(error.message,true);}});
 $('windowForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/admin/promotions/season/windows',{method:'POST',body:JSON.stringify({season:$('windowSeason').value,label:$('windowLabel').value,start_date:$('windowStart').value,end_date:$('windowEnd').value,year_override:$('windowYear').value||null})});$('windowForm').reset();await loadSeason();message('Período sazonal adicionado.');}catch(error){message(error.message,true);}});
 $('windowList').addEventListener('click',async e=>{const id=e.target.dataset.disableWindow;if(id&&confirm('Desativar este período?'))try{await api('/api/admin/promotions/season/windows/'+id,{method:'DELETE'});await loadSeason();message('Período desativado.');}catch(error){message(error.message,true);}});
-document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{const tab=button.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',String(x===button)));['coupons','offers','season'].forEach(name=>$(name+'Panel').classList.toggle('hidden',name!==tab));}));
-if(!token()){location.href='/admin/';return;}
+const tabNames=['reviews','offers','coupons','season'];
+function activateTab(tab,updateUrl=false){if(!tabNames.includes(tab))tab='coupons';document.querySelectorAll('.tabs [data-tab]').forEach(button=>button.setAttribute('aria-selected',String(button.dataset.tab===tab)));tabNames.forEach(name=>$(name+'Panel')?.classList.toggle('hidden',name!==tab));if(updateUrl){const url=new URL(location.href);url.searchParams.set('tab',tab);history.replaceState(null,'',url);}}
+document.querySelectorAll('.tabs [data-tab]').forEach(button=>button.addEventListener('click',()=>activateTab(button.dataset.tab,true)));
+activateTab(new URLSearchParams(location.search).get('tab')||'coupons');
+if(!token() && !document.cookie.includes('arruda_admin_session=')){location.href='/admin/login';return;}
 Promise.all([loadCoupons(),loadOffers(),loadSeason(),loadCatalog()]).catch(error=>message(error.message,true));
 })();
