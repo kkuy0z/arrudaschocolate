@@ -64,7 +64,12 @@ module.exports=function registerChannelOrders(app,pool,autenticar){
  }));
  app.post('/api/tracking/redirect',asyncRoute(async(req,res)=>{
   await ensure();const channel=String(req.body.channel||'');if(!channels.includes(channel))return res.status(400).json({erro:'Canal inválido.'});
-  const incoming=req.body.sourceParams&&typeof req.body.sourceParams==='object'&&!Array.isArray(req.body.sourceParams)?req.body.sourceParams:{};  const params=Object.create(null);  for(const [key,value] of Object.entries(incoming).slice(0,20)){   if(!/^[a-zA-Z0-9_]{1,50}$/.test(key)||["__proto__","prototype","constructor"].includes(key)||!["string","number","boolean"].includes(typeof value))continue;   params[key]=String(value).slice(0,200);  }
+  const incoming=req.body.sourceParams&&typeof req.body.sourceParams==='object'&&!Array.isArray(req.body.sourceParams)?req.body.sourceParams:{};
+  const params=Object.create(null);
+  for(const [key,value] of Object.entries(incoming).slice(0,20)){
+   if(!/^[a-zA-Z0-9_]{1,50}$/.test(key)||["__proto__","prototype","constructor"].includes(key)||!["string","number","boolean"].includes(typeof value))continue;
+   params[key]=String(value).slice(0,200);
+  }
   const [[settings]]=await pool.execute('SELECT link_ifood,link_99,link_keeta FROM empresa_config WHERE id=1');
   const url=settings?.[{ifood:'link_ifood','99food':'link_99',keeta:'link_keeta'}[channel]]||'';
   if(!url)return res.status(404).json({erro:'Link desta loja ainda não foi configurado.'});
