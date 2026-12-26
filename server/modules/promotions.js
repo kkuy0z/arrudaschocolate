@@ -8,7 +8,10 @@ module.exports=function registerPromotions(app,pool,authenticate){
   const names=new Set(rows.map(row=>String(row.TABLE_NAME)));
   const required=['promo_coupons','promo_coupon_redemptions','promo_offers','promo_offer_items','seasonal_settings','seasonal_windows'];
   const missing=required.filter(name=>!names.has(name));
-  if(missing.length)throw new Error('[Promotions] Schema ausente: '+missing.join(', ')+'. Aplique manualmente database/proposals/2026-12-26-promotions.sql. Nenhuma alteração automática foi executada.');
+  const [columns]=await pool.execute("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='pedidos' AND COLUMN_NAME IN ('discount_amount','coupon_code','discount_snapshot','offer_snapshot')");
+  const existingColumns=new Set(columns.map(row=>String(row.COLUMN_NAME)));
+  const missingColumns=['discount_amount','coupon_code','discount_snapshot','offer_snapshot'].filter(name=>!existingColumns.has(name));
+  if(missing.length||missingColumns.length)throw new Error('[Promotions] Schema ausente: '+missing.concat(missingColumns.map(name=>'pedidos.'+name)).join(', ')+'. Aplique manualmente database/proposals/2026-12-26-promotions.sql. Nenhuma alteração automática foi executada.');
   return true;
  }).catch(error=>({error}));
  const requireSchema=async()=>{const state=await seasonReady;if(state?.error)throw state.error;};
