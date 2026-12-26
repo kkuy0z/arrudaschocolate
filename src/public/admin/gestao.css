@@ -267,3 +267,69 @@ body:has(.main-content) .main-content{width:min(1500px,calc(100% - 132px))!impor
   outline-offset:3px;
   box-shadow:0 0 0 2px #fff;
 }
+
+
+/* Tokens e acentos do painel comercial no tema Páscoa. */
+html[data-season="pascoa"]{
+  --ink:#3B2216;
+  --muted:#765D4D;
+  --line:#E2D2C3;
+  --paper:#F8F3EC;
+  --white:#FFFDF9;
+  --accent:#76502F;
+  --green:#76502F;
+  --shadow:0 8px 25px rgba(59,34,22,.07);
+}
+html[data-season="pascoa"] .tabs{
+  background:#F3EAE0;
+  border-color:#DCC8B5;
+}
+html[data-season="pascoa"] .tabs button,
+html[data-season="pascoa"] .btn{
+  border-color:#D8C3AE;
+  color:#3B2216;
+  background:#FFFDF9;
+}
+html[data-season="pascoa"] .tabs button[aria-selected="true"],
+html[data-season="pascoa"] .btn.primary{
+  color:#FFFDF9;
+  background:#4A2C1D;
+  border-color:#C69749;
+}
+html[data-season="pascoa"] .tabs button:hover:not([aria-selected="true"]),
+html[data-season="pascoa"] .btn:hover:not(:disabled){
+  color:#3B2216;
+  background:#FFF;
+  border-color:#C69749;
+}
+html[data-season="pascoa"] .btn.primary:hover{
+  color:#FFFDF9;
+  background:#3E251B;
+  border-color:#C69749;
+}
+html[data-season="pascoa"] .top-back,
+html[data-season="pascoa"] .top>a{
+  color:#684326;
+  text-decoration-color:#C69749;
+}
+html[data-season="pascoa"] .season-status{
+  color:#4A2C1D;
+  background:#F3E8D6;
+  border:1px solid #C69749;
+}
+html[data-season="pascoa"] .season-current{
+  background:#FBF6EF;
+  border-color:#D8C7D2;
+}
+html[data-season="pascoa"] .season-current strong{color:#3B2216}
+html[data-season="pascoa"] .field :focus-visible,
+html[data-season="pascoa"] .tabs button:focus-visible,
+html[data-season="pascoa"] .btn:focus-visible,
+html[data-season="pascoa"] .top-back:focus-visible,
+html[data-season="pascoa"] .side-link:focus-visible,
+html[data-season="pascoa"] .side-subnav a:focus-visible,
+html[data-season="pascoa"] .menu-toggle:focus-visible{
+  outline:3px solid #B68443;
+  outline-offset:3px;
+  box-shadow:0 0 0 2px #FFFDF9;
+}
