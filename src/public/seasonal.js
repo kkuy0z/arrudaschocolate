@@ -4,7 +4,6 @@ const homeTitles={
   natal:"Natal da Arruda's Chocolates",
   dia_dos_namorados:"Dia dos Namorados na Arruda's Chocolates",
   dia_das_maes:"Dia das Mães na Arruda's Chocolates",
-  dia_das_maes:"Dia das Mães na Arruda's Chocolates",
   dia_dos_pais:"Dia dos Pais na Arruda's Chocolates",
   dia_das_criancas:"Dia das Crianças na Arruda's Chocolates",
   pascoa:"Uma Páscoa feita de afeto."
@@ -13,7 +12,6 @@ const catalogTitles={
   natal:"Um sabor especial para celebrar o Natal.",
   dia_dos_namorados:"Um sabor especial para celebrar o Dia dos Namorados.",
   dia_das_maes:"Sabores feitos com carinho para celebrar quem sempre cuidou de você.",
-  dia_das_maes:"Um sabor especial para celebrar o Dia das Mães.",
   dia_dos_pais:"Um sabor especial para celebrar o Dia dos Pais.",
   dia_das_criancas:"Um sabor especial para celebrar o Dia das Crianças.",
   pascoa:"Sabores para uma Páscoa mais doce."
