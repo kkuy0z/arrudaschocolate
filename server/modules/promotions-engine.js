@@ -28,8 +28,13 @@ async function getSeason(conn, now = new Date()) {
   if(settings?.mode==='force'&&['padrao','pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','natal'].includes(settings.forced_season))return {season:settings.forced_season,label:settings.forced_season==='padrao'?'':settings.forced_season,mode:'force'};
   const today=isoDate(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())));
   const year=now.getFullYear();
-  const [windows]=await conn.execute("SELECT season,label,start_date,end_date,year_override FROM seasonal_windows WHERE active=1 AND (year_override IS NULL OR year_override=?) AND start_date<=? AND end_date>=? ORDER BY year_override DESC,id DESC LIMIT 1",[year,today,today]);
-  if(windows.length)return {season:windows[0].season,label:windows[0].label||windows[0].season,mode:'auto'};
+  const [windows]=await conn.execute("SELECT season,label,start_date,end_date,year_override FROM seasonal_windows WHERE active=1 AND (year_override IS NULL OR year_override=?) ORDER BY year_override DESC,id DESC LIMIT 100",[year]);
+  const monthDay=today.slice(5);
+  const matching=windows.find(row=>{
+    const start=String(row.start_date).slice(5,10),end=String(row.end_date).slice(5,10);
+    return row.year_override!==null?today>=String(row.start_date).slice(0,10)&&today<=String(row.end_date).slice(0,10):(start<=end?monthDay>=start&&monthDay<=end:monthDay>=start||monthDay<=end);
+  });
+  if(matching)return {season:matching.season,label:matching.label||matching.season,mode:'auto'};
   const seasons=['pascoa','dia_das_maes','dia_dos_namorados','dia_dos_pais','natal'];
   for(const season of seasons){const window=annualWindow(season,year);if(window&&today>=window.start&&today<=window.end)return {season,label:season,mode:'auto'};}
   return {season:'padrao',label:'',mode:'auto'};
