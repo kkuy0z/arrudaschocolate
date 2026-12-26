@@ -395,7 +395,12 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       const cookies = String(req.headers.cookie || "").split(";").map(v => v.trim());
       const stateCookie = cookies.find(v => v.startsWith("arruda_google_state="))?.slice("arruda_google_state=".length);
       const signed = jwt.verify(stateCookie || "", secret);
-      if (signed.purpose !== "google-oauth" || !req.query.state || signed.state !== String(req.query.state) || !req.query.code) return redirectError();
+      const providedState = String(req.query.state || "");
+      const expectedState = String(signed.state || "");
+      const providedStateBuffer = Buffer.from(providedState);
+      const expectedStateBuffer = Buffer.from(expectedState);
+      const stateMatches = providedStateBuffer.length === expectedStateBuffer.length && providedStateBuffer.length > 0 && crypto.timingSafeEqual(providedStateBuffer, expectedStateBuffer);
+      if (signed.purpose !== "google-oauth" || !stateMatches || !req.query.code) return redirectError();
       const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
         method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({ code: String(req.query.code), client_id: process.env.GOOGLE_CLIENT_ID, client_secret: process.env.GOOGLE_CLIENT_SECRET, redirect_uri: googleCallbackUrl(), grant_type: "authorization_code" }),
