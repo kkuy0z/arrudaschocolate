@@ -12,7 +12,7 @@
   }
   const formatDate = (value) => value ? new Date(String(value).replace(" ", "T") + (String(value).includes("Z") ? "" : "Z")).toLocaleString("pt-BR") : "—";
   async function loadReviews() {
-    const rows = await api("/api/admin/reviews?status=" + encodeURIComponent($("review-filter").value) + "&limit=100");
+    const rows = await api("/api/admin/reviews?status=" + encodeURIComponent($("review-filter").value) + "&featured=" + encodeURIComponent($("featured-filter").value) + "&limit=100");
     const host = $("review-list"); host.replaceChildren();
     if (!rows.length) { host.append(el("p", "Nenhuma avaliação nesta categoria.", "meta")); return; }
     rows.forEach((row) => {
@@ -29,6 +29,7 @@
   }
   function actionButton(label, action, id, current) { const button = el("button", label, "btn " + (action === "delete" || action === "reject" ? "danger" : "secondary")); button.type = "button"; button.dataset.action = action; button.dataset.id = id; if (current !== undefined) button.dataset.current = String(current); return button; }
   $("review-filter").addEventListener("change", () => loadReviews().catch((e) => message(e.message)));
+  $("featured-filter").addEventListener("change", () => loadReviews().catch((e) => message(e.message)));
   $("review-reload").addEventListener("click", () => loadReviews().catch((e) => message(e.message)));
   $("review-list").addEventListener("click", async (event) => {
     const button = event.target.closest("button[data-action]"); if (!button) return;
