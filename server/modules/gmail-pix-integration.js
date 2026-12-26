@@ -63,8 +63,10 @@ function normalizeText(value) {
     .toLowerCase().replace(/\s+/g, " ").trim();
 }
 
+const MAX_GMAIL_BODY_CHARS = 100000;
+
 function htmlToText(html) {
-  return String(html || "")
+  return String(html || "").slice(0, MAX_GMAIL_BODY_CHARS)
     .replace(/<(script|style|noscript|svg|head)\b[\s\S]*?<\/\1\s*>/gi, " ")
     .replace(/<(footer|address)\b[\s\S]*?<\/\1\s*>/gi, " ")
     .replace(/<img\b[^>]*>/gi, " ")
@@ -96,7 +98,7 @@ function stripFooter(text) {
 }
 
 function parseBodyText(value) {
-  const body = stripFooter(value);
+  const body = stripFooter(String(value || "").slice(0, MAX_GMAIL_BODY_CHARS));
   if (!body) return null;
   const matches = body.match(/R\$\s*((?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?)(?![\d.,])/gi) || [];
   const amounts = Array.from(new Set(matches.map(match => {
@@ -132,13 +134,17 @@ function decodeBase64Url(value) {
   return Buffer.from(normalized, "base64").toString("utf8");
 }
 
-function collectBodies(payload, output) {
-  if (!payload) return;
+function collectBodies(payload, output, depth = 0) {
+  if (!payload || depth > 12 || output.totalChars >= MAX_GMAIL_BODY_CHARS) return;
   const mime = String(payload.mimeType || "").toLowerCase();
   if (payload.body && payload.body.data && (mime === "text/plain" || mime === "text/html")) {
-    output[mime === "text/plain" ? "plain" : "html"].push(decodeBase64Url(payload.body.data));
+    const decoded = decodeBase64Url(payload.body.data);
+    const remaining = MAX_GMAIL_BODY_CHARS - output.totalChars;
+    const bounded = decoded.slice(0, remaining);
+    output[mime === "text/plain" ? "plain" : "html"].push(bounded);
+    output.totalChars += bounded.length;
   }
-  for (const part of payload.parts || []) collectBodies(part, output);
+  for (const part of (Array.isArray(payload.parts) ? payload.parts.slice(0, 40) : [])) collectBodies(part, output, depth + 1);
 }
 
 function parseMessage(message) {
@@ -157,7 +163,7 @@ function parseMessage(message) {
   const auth = String(headers["authentication-results"] || "");
   if (!authenticationIsValid(auth)) return { review: "authentication_failed" };
 
-  const bodies = { plain: [], html: [] };
+  const bodies = { plain: [], html: [], totalChars: 0 };
   collectBodies(message.payload, bodies);
   const plain = bodies.plain.map(value => stripFooter(value)).filter(Boolean).join("\n");
   const html = bodies.html.map(value => stripFooter(htmlToText(value))).filter(Boolean).join("\n");
