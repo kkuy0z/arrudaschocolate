@@ -85,3 +85,55 @@ html[data-season="dia_dos_namorados"] #app>.sidebar .nav>.admin-more-link.active
 html[data-season="dia_dos_namorados"] .admin-app>.sidebar .nav>.admin-more-link.active{
   color:#FFFCF7!important;
 }
+
+
+/* Páscoa — navegação editorial de confeitaria, isolada do tema ativo. */
+html[data-season="pascoa"] .admin-app>.sidebar,
+html[data-season="pascoa"] #app>.sidebar{
+  background-image:linear-gradient(155deg,#523326 0%,#3E251B 100%)!important;
+  background-color:#3E251B!important;
+  border:1px solid rgba(198,151,73,.58)!important;
+  box-shadow:0 14px 34px rgba(48,27,17,.24)!important;
+  color:#FFFDF9!important;
+}
+html[data-season="pascoa"] .admin-app>.sidebar .sidebar-brand,
+html[data-season="pascoa"] #app>.sidebar .sidebar-brand{color:#FFFDF9!important}
+html[data-season="pascoa"] .admin-app>.sidebar .nav :is(a,button),
+html[data-season="pascoa"] #app>.sidebar .nav :is(a,button),
+html[data-season="pascoa"] .admin-app>.sidebar>.logout,
+html[data-season="pascoa"] #app>.sidebar>.logout{
+  color:#F5ECE3!important;
+  border-color:transparent!important;
+  background:transparent!important;
+}
+html[data-season="pascoa"] .admin-app>.sidebar .nav :is(a,button):is(:hover,:focus-visible),
+html[data-season="pascoa"] #app>.sidebar .nav :is(a,button):is(:hover,:focus-visible),
+html[data-season="pascoa"] .admin-app>.sidebar .sidebar-more-menu :is(a,button):is(:hover,:focus-visible),
+html[data-season="pascoa"] #app>.sidebar .sidebar-more-menu :is(a,button):is(:hover,:focus-visible),
+html[data-season="pascoa"] .admin-app>.sidebar>.logout:hover,
+html[data-season="pascoa"] #app>.sidebar>.logout:hover{
+  color:#FFFDF9!important;
+  background:rgba(255,253,249,.13)!important;
+  border-color:rgba(198,151,73,.62)!important;
+}
+html[data-season="pascoa"] .admin-app>.sidebar .nav :is(a,button).active,
+html[data-season="pascoa"] #app>.sidebar .nav :is(a,button).active,
+html[data-season="pascoa"] .admin-app>.sidebar .nav>.admin-more-link.active,
+html[data-season="pascoa"] #app>.sidebar .nav>.admin-more-link.active,
+html[data-season="pascoa"] .admin-app>.sidebar .sidebar-more-menu :is(a,button).active,
+html[data-season="pascoa"] #app>.sidebar .sidebar-more-menu :is(a,button).active{
+  color:#FFFDF9!important;
+  background:#4A2C1D!important;
+  border:1px solid #C69749!important;
+  box-shadow:inset 0 0 0 1px rgba(255,253,249,.08),0 3px 10px rgba(24,12,7,.18)!important;
+}
+html[data-season="pascoa"] .admin-app>.sidebar .nav :is(a,button):focus-visible,
+html[data-season="pascoa"] #app>.sidebar .nav :is(a,button):focus-visible,
+html[data-season="pascoa"] .admin-app>.sidebar>.logout:focus-visible,
+html[data-season="pascoa"] #app>.sidebar>.logout:focus-visible{
+  outline:3px solid #E5C27B!important;
+  outline-offset:2px!important;
+  box-shadow:0 0 0 2px #3E251B!important;
+}
+html[data-season="pascoa"] .admin-app>.sidebar .sidebar-brand img,
+html[data-season="pascoa"] #app>.sidebar .sidebar-brand img{border-color:rgba(198,151,73,.72)!important}
