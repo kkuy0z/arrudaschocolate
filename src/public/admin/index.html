@@ -1166,6 +1166,19 @@ body,#app,.app,.main{color:#2c1d14}
 #app .main :where(.muted,.dashboard-subtitle,.chart-note,.empty){color:#806e63!important}
 #app .main :where(.panel,.stat,.chart-panel){color:#2c1d14}
 </style>
+<style id="admin-panel-title-contrast">
+/* Garante contraste dos títulos do painel, inclusive sobre regras de módulos. */
+#app .main .top h1,
+#app .main .panel h2,
+#app .main .panel h3,
+#app .main .panel h4,
+#app .main .module-view h1,
+#app .main .module-view h2,
+#app .main .module-view h3,
+#app .main .module-view h4 {
+  color: #2c1d14 !important;
+}
+</style>
 </head>
 <body data-auth-state="checking"><div class="auth-guard-loader" role="status" aria-live="polite" aria-label="Verificando acesso"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="3"/><path d="M24 6a18 18 0 0 1 18 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Verificando acesso</span></div><a class="skip-link" href="#app">Pular para o painel</a>
 <section class="login-wrap" id="loginView"><form class="login-card" id="loginForm"><a class="brand-lockup login-brand-link" href="/inicio/" aria-label="Arruda's Chocolates — voltar ao site"><img class="brand-logo" src="../../assets/logo.jpg" alt="Logo Arruda's Chocolates"><span><span class="brand">Arruda's Chocolates</span><span class="eyebrow">Painel administrativo</span></span></a><h1>Bem-vinda de volta.</h1><p class="login-intro">Acesse a área de gestão para organizar os produtos e categorias do seu cardápio.</p><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><p class="error" id="loginError"></p><button class="btn full" type="submit">Entrar no painel</button></form></section>
