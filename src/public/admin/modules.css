@@ -45,3 +45,12 @@ input,select,textarea{font-size:16px}
 .order-date{display:inline;white-space:nowrap;font-variant-numeric:tabular-nums}
 .order-date-mobile{display:none}
 @media(max-width:650px){.order-date-full{display:none}.order-date-mobile{display:inline}.unified-order-identification,.unified-order-title,.channel-order-meta{min-width:0}.unified-order-code{overflow-wrap:anywhere;word-break:normal}.unified-order-title{gap:10px;flex-wrap:wrap}.unified-order-card{border-radius:12px}}
+
+/* Colapso breve de linhas e itens removidos. */
+.admin-collapse{height:var(--admin-collapse-height);opacity:1;overflow:hidden;transition:height .18s ease,opacity .18s ease,margin .18s ease,padding .18s ease}
+.admin-collapse.is-collapsing{height:0!important;opacity:0!important;margin-block:0!important;padding-block:0!important}
+tr.admin-collapse.is-collapsing td{padding-block:0!important;border-block-width:0!important}
+.admin-success-check{width:15px;height:15px;flex:0 0 15px;vertical-align:-3px;margin-right:6px;overflow:visible}
+.admin-success-check path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:adminCheckDraw .42s ease-out forwards}
+@keyframes adminCheckDraw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.admin-collapse,.admin-success-check path{transition:none!important;animation:none!important}.admin-success-check path{stroke-dashoffset:0}}
