@@ -65,7 +65,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
   app.post("/api/storefront/reviews", customerAuth, asyncRoute(async (req, res) => {
     const orderCode = cleanText(req.body?.order_code, 40);
     const rating = Number(req.body?.rating);
-    const rawComment = String(req.body?.comment ?? "").replace(/[\\x00-\\x1F\\x7F]/g, " ").trim();
+    const rawComment = cleanText(req.body?.comment, 301);
     if (!orderCode || !Number.isInteger(rating) || rating < 1 || rating > 5 || (rawComment && (rawComment.length < 8 || rawComment.length > 300))) {
       return res.status(400).json({ erro: "Informe o pedido, uma nota de 1 a 5 e, se desejar, um comentário de 8 a 300 caracteres." });
     }
