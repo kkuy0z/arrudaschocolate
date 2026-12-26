@@ -50,9 +50,11 @@ module.exports=function registerPromotions(app,pool,authenticate){
  }));
 
  app.get('/api/admin/promotions/offers',admin,route(async(req,res)=>{
-  await requireSchema();const [rows]=await pool.execute("SELECT id,name,target_type,product_id,category_id,discount_type,value,min_quantity,promo_price,starts_at,ends_at,active FROM promo_offers ORDER BY id DESC LIMIT 200");
-  for(const row of rows){const [items]=await pool.execute("SELECT product_id,quantity FROM promo_offer_items WHERE offer_id=? ORDER BY product_id",[row.id]);row.items=items;}
-  res.json(rows);
+  await requireSchema();
+  const [rows]=await pool.execute("SELECT o.id,o.name,o.target_type,o.product_id,o.category_id,o.discount_type,o.value,o.min_quantity,o.promo_price,o.starts_at,o.ends_at,o.active,oi.product_id AS item_product_id,oi.quantity AS item_quantity FROM promo_offers o LEFT JOIN promo_offer_items oi ON oi.offer_id=o.id ORDER BY o.id DESC,oi.product_id LIMIT 2000");
+  const offers=new Map();
+  for(const row of rows){let offer=offers.get(Number(row.id));if(!offer){offer={id:Number(row.id),name:row.name,target_type:row.target_type,product_id:row.product_id,category_id:row.category_id,discount_type:row.discount_type,value:row.value,min_quantity:row.min_quantity,promo_price:row.promo_price,starts_at:row.starts_at,ends_at:row.ends_at,active:row.active,items:[]};offers.set(offer.id,offer);}if(row.item_product_id!==null)offer.items.push({product_id:Number(row.item_product_id),quantity:Number(row.item_quantity)});}
+  res.json([...offers.values()].slice(0,200));
  }));
  app.post('/api/admin/promotions/offers',admin,route(async(req,res)=>{
   await requireSchema();const b=req.body||{},name=String(b.name||'').trim(),target=String(b.target_type||''),kind=String(b.discount_type||''),value=Number(b.value||0);
