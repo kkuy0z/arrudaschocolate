@@ -160,3 +160,169 @@
 :root[data-season="natal"] .account-content input:focus-visible{
   outline-color:#C7A35B!important;
 }
+
+
+/* Identidade natalina ampliada: cada seção recebe um tratamento próprio,
+   com ornamentos leves em CSS (sem imagens, bibliotecas ou animações pesadas). */
+:root[data-season="natal"] .catalog-section{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(135deg,#F8F6EF 0%,#FFFFFF 48%,#F3F7F3 100%);
+  border-top:1px solid #C7A35B;
+  border-bottom:1px solid #C7A35B;
+}
+:root[data-season="natal"] .catalog-section::before{
+  content:"✦  ❄  ✧  ❄  ✦";
+  display:block;
+  padding:12px 16px 0;
+  color:#8E2B2F;
+  font-size:15px;
+  letter-spacing:12px;
+  text-align:center;
+}
+:root[data-season="natal"] .catalog-heading h2 em{color:#8E2B2F}
+:root[data-season="natal"] .catalog-record{
+  border-top:3px solid #1F4A38;
+  border-bottom:1px solid #C7A35B;
+  background:#FFFFFF;
+  box-shadow:0 12px 28px rgba(31,74,56,.08);
+}
+:root[data-season="natal"] .catalog-record:nth-child(even){border-top-color:#8E2B2F}
+:root[data-season="natal"] .record-index{color:#8E2B2F}
+:root[data-season="natal"] .record-mark{
+  background:#1F4A38;
+  color:#FFFFFF;
+  border:1px solid #C7A35B;
+}
+:root[data-season="natal"] .record-link{color:#1F4A38}
+:root[data-season="natal"] .record-link b{color:#8E2B2F}
+
+/* Destaques com moldura de presente e pequenos brilhos nos cantos. */
+:root[data-season="natal"] .destaques-section{
+  position:relative;
+  background:#F7F5EF;
+  border-bottom:1px solid #C7A35B;
+}
+:root[data-season="natal"] .destaques-header::before{
+  content:"✧  ✦  ✧";
+  display:block;
+  margin-bottom:10px;
+  color:#C7A35B;
+  font-size:19px;
+  letter-spacing:10px;
+}
+:root[data-season="natal"] .destaques-header .section-label{color:#8E2B2F}
+:root[data-season="natal"] .gallery-cell{
+  border:2px solid #C7A35B;
+  box-shadow:0 14px 34px rgba(31,74,56,.13);
+}
+:root[data-season="natal"] .gallery-info{
+  border-top:3px solid #8E2B2F;
+}
+:root[data-season="natal"] .gallery-controls button{
+  background:#1F4A38;
+  border:1px solid #C7A35B;
+  color:#FFFFFF;
+}
+:root[data-season="natal"] .gallery-controls button:hover{background:#8E2B2F}
+
+/* Encomendas: fundo claro com guirlanda tipográfica e etapas em verde/vermelho. */
+:root[data-season="natal"] #encomenda{
+  position:relative;
+  background:
+    radial-gradient(circle at 5% 8%,rgba(199,163,91,.12) 0 2px,transparent 3px),
+    radial-gradient(circle at 95% 92%,rgba(142,43,47,.08) 0 3px,transparent 4px),
+    #FFFFFF;
+  border-top:3px solid #1F4A38;
+  border-bottom:3px solid #8E2B2F;
+}
+:root[data-season="natal"] #encomenda::before{
+  content:"🎄  ✦  ❄  ✦  🎁";
+  display:block;
+  padding:18px 12px 0;
+  color:#1F4A38;
+  font-size:18px;
+  letter-spacing:7px;
+  text-align:center;
+}
+:root[data-season="natal"] #encomenda .section-label,
+:root[data-season="natal"] #encomenda .order-notes-kicker,
+:root[data-season="natal"] #encomenda .process-detail-kicker{color:#8E2B2F}
+:root[data-season="natal"] #encomenda .order-notes{
+  border:1px solid #C7A35B;
+  border-top:4px solid #1F4A38;
+  background:#F8F6F0;
+}
+:root[data-season="natal"] #encomenda .order-note-number{
+  color:#8E2B2F;
+  border-color:#C7A35B;
+}
+:root[data-season="natal"] #encomenda #encomendar,
+:root[data-season="natal"] #encomenda .process-step.is-active{
+  background:#1F4A38;
+  border-color:#C7A35B;
+  color:#FFFFFF;
+}
+:root[data-season="natal"] #encomenda .process-step:nth-of-type(even):not(.is-active) .process-icon{color:#8E2B2F}
+:root[data-season="natal"] #encomenda .process-detail{
+  border:1px solid #C7A35B;
+  border-left:4px solid #8E2B2F;
+  background:#FBFAF6;
+}
+:root[data-season="natal"] #encomenda #process-detail-link{color:#1F4A38}
+
+/* Contato: moldura de festa, cartões alternados e detalhes dourados. */
+:root[data-season="natal"] #contato{
+  position:relative;
+  background:linear-gradient(180deg,#F4F7F3 0%,#FFFFFF 52%,#FBF5F2 100%);
+  border-top:1px solid #C7A35B;
+}
+:root[data-season="natal"] #contato::before{
+  content:"❄  ✦  FELIZ NATAL  ✦  ❄";
+  display:block;
+  margin:0 auto 18px;
+  color:#1F4A38;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:5px;
+  text-align:center;
+}
+:root[data-season="natal"] #contato > h2:first-of-type{color:#1F4A38}
+:root[data-season="natal"] #contato > h2:nth-of-type(2){color:#8E2B2F}
+:root[data-season="natal"] #contato .contact-card{
+  border:1px solid #C7A35B;
+  border-top:4px solid #1F4A38;
+  background:#FFFFFF;
+}
+:root[data-season="natal"] #contato .contact-card:nth-child(even){border-top-color:#8E2B2F}
+:root[data-season="natal"] #contato .contact-card h2{color:#1F4A38}
+:root[data-season="natal"] #contato .contact-card a{color:#8E2B2F}
+
+/* Enfeites discretos nos títulos e nos controles; sem movimento obrigatório. */
+:root[data-season="natal"] .section-label::before{
+  content:"✦ ";
+  color:#C7A35B;
+}
+:root[data-season="natal"] .hero-content::before{
+  content:"❄  ✧  ❄";
+  display:block;
+  margin-bottom:14px;
+  color:#C7A35B;
+  font-size:20px;
+  letter-spacing:9px;
+}
+:root[data-season="natal"] .hero-content h1{ text-decoration-color:#C7A35B; }
+:root[data-season="natal"] .hero-content .linha{border-color:#8E2B2F}
+:root[data-season="natal"] .btn-primary,
+:root[data-season="natal"] #encomendar{box-shadow:0 4px 0 #C7A35B}
+:root[data-season="natal"] .seasonal-banner{
+  background:#1F4A38;
+  border-bottom:2px solid #C7A35B;
+  color:#FFFFFF;
+}
+:root[data-season="natal"] .seasonal-banner::before{color:#E6C979}
+@media(max-width:640px){
+  :root[data-season="natal"] .catalog-section::before{letter-spacing:6px;font-size:12px}
+  :root[data-season="natal"] #encomenda::before{letter-spacing:3px;font-size:15px}
+  :root[data-season="natal"] #contato::before{letter-spacing:2px}
+}
