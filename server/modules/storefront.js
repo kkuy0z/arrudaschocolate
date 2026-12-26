@@ -26,7 +26,7 @@ async function loadPromotionItems(conn, items, lock = false) {
   return result;
 }
 const normalizeCustomerName = value => String(value || "").normalize("NFC").trim().replace(/\s+/g, " ");
-const customerNameValid = value => { const n=normalizeCustomerName(value); return n.length >= 2 && n.length <= 80 && /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(n); };
+const customerNameValid = value => { const n=normalizeCustomerName(value); return n.length >= 2 && n.length <= 80 && /^[\p{L}\p{M}]+(?:[ '\u2019][\p{L}\p{M}]+)*$/u.test(n); };
 const normalizeCustomerPhone = value => { const raw=String(value || "").trim(); if(!raw)return ""; if(!/^[+\d\s().-]+$/.test(raw))return null; const d=raw.replace(/\D/g,""); return [10,11].includes(d.length)?d:null; };
 
 const { buildPixPayload, normalizePixCity } = require("./pix-utils");
@@ -349,7 +349,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       const isSignup = Object.prototype.hasOwnProperty.call(req.body || {}, "nome");
       const telefoneDigits = normalizeCustomerPhone(req.body?.telefone);
       if (!emailValid(email) || email.length > 190) return res.status(400).json({ erro: "Informe um e-mail válido." });
-      if (isSignup && !customerNameValid(nome)) return res.status(400).json({ erro: "Informe um nome válido, usando somente letras, espaços, hífen ou apóstrofo." });
+      if (isSignup && !customerNameValid(nome)) return res.status(400).json({ erro: "Informe um nome válido, usando somente letras, espaços ou apóstrofo." });
       if (!isSignup && req.body?.telefone !== undefined) return res.status(400).json({ erro: "Dados de cadastro inválidos para este acesso." });
       if (telefoneDigits === null) return res.status(400).json({ erro: "Informe um telefone válido com DDD e 10 ou 11 números." });
       if (!isSignup) {
@@ -646,7 +646,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
     try {
       const nome = normalizeCustomerName(req.body?.nome);
       const telefone = normalizeCustomerPhone(req.body?.telefone);
-      if (!customerNameValid(nome)) return res.status(400).json({ erro: "Informe um nome válido, usando somente letras, espaços, hífen ou apóstrofo." });
+      if (!customerNameValid(nome)) return res.status(400).json({ erro: "Informe um nome válido, usando somente letras, espaços ou apóstrofo." });
       if (telefone === null) return res.status(400).json({ erro: "Informe um telefone válido com DDD e 10 ou 11 números." });
       await pool.execute("UPDATE clientes SET nome=?,telefone=? WHERE id=?", [nome, telefone || null, req.customer.id]);
       const [[cliente]] = await pool.execute("SELECT id,nome,email,telefone FROM clientes WHERE id=? LIMIT 1", [req.customer.id]);
