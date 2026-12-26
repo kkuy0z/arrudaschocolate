@@ -17,13 +17,13 @@
     rows.forEach((row) => {
       const item = el("article", undefined, "entry");
       const body = el("div");
-      body.append(el("strong", row.customer_name + " · " + row.rating + "/5"), el("span", "Pedido " + row.order_code + " · " + formatDate(row.created_at), "meta"), el("p", row.comment || "Sem comentário"), el("span", "Status: " + row.status + (row.featured_on_home ? " · Exibida no início" : ""), "meta"));
+      body.append(el("strong", row.customer_name + " · " + row.rating + "/5"), el("span", "Pedido " + row.order_code + (row.item_summary ? " · " + row.item_summary : "") + " · " + formatDate(row.created_at), "meta"), el("p", row.comment || "Sem comentário"), el("span", "Status: " + row.status + (row.featured_on_home ? " · Exibida no início" : ""), "meta"));
       const actions = el("div", undefined, "entry-actions");
       if (row.status !== "approved") actions.append(actionButton("Aprovar", "approve", row.id));
       if (row.status !== "rejected") actions.append(actionButton("Rejeitar", "reject", row.id));
       if (row.status === "approved") {
         actions.append(actionButton(row.featured_on_home ? "Remover destaque" : "Mostrar no início", "featured", row.id, row.featured_on_home));
-        const orderInput = el("input"); orderInput.type = "number"; orderInput.min = "0"; orderInput.max = "999"; orderInput.value = String(row.featured_order || 0); orderInput.dataset.order = "true"; orderInput.setAttribute("aria-label", "Ordem de exibição"); orderInput.style.cssText = "width:76px;min-height:40px;padding:6px;border:1px solid #d9c8bc;border-radius:6px";
+        const orderInput = el("input"); orderInput.type = "number"; orderInput.min = "1"; orderInput.max = "6"; orderInput.value = String(row.featured_order || 0); orderInput.dataset.order = "true"; orderInput.setAttribute("aria-label", "Ordem de exibição"); orderInput.style.cssText = "width:76px;min-height:40px;padding:6px;border:1px solid #d9c8bc;border-radius:6px";
         actions.append(orderInput, actionButton("Salvar ordem", "order", row.id, row.featured_on_home));
       }
       actions.append(actionButton("Excluir", "delete", row.id));
