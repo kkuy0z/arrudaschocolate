@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS storefront_reviews (
   order_id BIGINT UNSIGNED NOT NULL,
   customer_id BIGINT UNSIGNED NOT NULL,
   rating TINYINT NOT NULL,
-  comment VARCHAR(300) NULL,
+  comment VARCHAR(500) NULL,
   status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
   featured_on_home BOOLEAN NOT NULL DEFAULT FALSE,
   show_on_home BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'Legado; manter somente durante a transição',
@@ -21,11 +21,11 @@ CREATE TABLE IF NOT EXISTS storefront_reviews (
   KEY idx_storefront_reviews_customer (customer_id, created_at),
   KEY idx_storefront_reviews_moderation (status, created_at),
   CONSTRAINT chk_storefront_reviews_rating CHECK (rating BETWEEN 1 AND 5),
-  CONSTRAINT chk_storefront_reviews_comment CHECK (comment IS NULL OR CHAR_LENGTH(comment) BETWEEN 8 AND 300)
+  CONSTRAINT chk_storefront_reviews_comment CHECK (comment IS NULL OR CHAR_LENGTH(comment) BETWEEN 8 AND 500)
 );
 
 -- Atualiza instalações que já possuem a tabela antiga.
-ALTER TABLE storefront_reviews MODIFY COLUMN comment VARCHAR(300) NULL;
+ALTER TABLE storefront_reviews MODIFY COLUMN comment VARCHAR(500) NULL;
 ALTER TABLE storefront_reviews ADD COLUMN IF NOT EXISTS featured_on_home BOOLEAN NOT NULL DEFAULT FALSE;
 UPDATE storefront_reviews SET featured_on_home=TRUE WHERE show_on_home=TRUE;
 
