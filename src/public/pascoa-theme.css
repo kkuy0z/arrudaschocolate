@@ -617,3 +617,82 @@ html[data-season="pascoa"] #destaque .destaques-header{
  html[data-season="pascoa"] #destaque{padding-bottom:124px!important}
  html[data-season="pascoa"] .record-art .record-mark{right:8px!important;bottom:8px!important;width:27px!important;height:27px!important}
 }
+
+
+/* Correção definitiva dos cards de categoria: foto integral e conteúdo sobreposto. */
+html[data-season="pascoa"] #categorias .catalog-record{
+ position:relative!important;display:block!important;isolation:isolate!important;
+ overflow:hidden!important;padding:0!important;min-width:0!important;
+ background:#2D1910!important;border:1px solid #E6DDD2!important;
+ border-radius:18px!important;box-shadow:0 8px 24px rgba(45,25,16,.09)!important;
+}
+html[data-season="pascoa"] #categorias .catalog-record::before,
+html[data-season="pascoa"] #categorias .catalog-record::after{
+ content:none!important;display:none!important;background:none!important;
+}
+html[data-season="pascoa"] #categorias .catalog-record .record-art{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ display:block!important;overflow:hidden!important;border-radius:inherit!important;
+ z-index:0!important;
+}
+html[data-season="pascoa"] #categorias .catalog-record .record-image{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ display:block!important;object-fit:cover!important;object-position:center!important;
+ opacity:1!important;filter:none!important;z-index:0!important;
+}
+html[data-season="pascoa"] #categorias .catalog-record .record-art::before,
+html[data-season="pascoa"] #categorias .catalog-record .record-disc{
+ display:none!important;content:none!important;
+}
+html[data-season="pascoa"] #categorias .catalog-record .record-art::after{
+ content:""!important;display:block!important;position:absolute!important;
+ z-index:1!important;inset:38% 0 0!important;pointer-events:none!important;
+ background:linear-gradient(to top,rgba(45,25,16,.88) 0%,rgba(45,25,16,.48) 42%,transparent 100%)!important;
+}
+html[data-season="pascoa"] #categorias .catalog-record .record-index{
+ position:absolute!important;z-index:5!important;top:14px!important;left:14px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-height:27px!important;padding:5px 11px!important;border-radius:999px!important;
+ background:rgba(255,253,248,.96)!important;color:#3A1E12!important;
+ border:1px solid rgba(230,221,210,.95)!important;box-shadow:0 2px 8px rgba(45,25,16,.12)!important;
+ font-size:10px!important;font-weight:800!important;letter-spacing:.12em!important;
+ text-shadow:none!important;line-height:1!important;
+}
+html[data-season="pascoa"] #categorias .catalog-record .record-mark{
+ display:none!important;visibility:hidden!important;opacity:0!important;
+}
+html[data-season="pascoa"] #categorias .catalog-record .record-info{
+ position:absolute!important;z-index:4!important;left:20px!important;right:18px!important;
+ bottom:20px!important;display:flex!important;flex-direction:column!important;
+ align-items:flex-start!important;gap:7px!important;
+ opacity:1!important;visibility:visible!important;transform:none!important;
+ pointer-events:auto!important;color:#FFFDF8!important;text-shadow:0 1px 4px rgba(0,0,0,.5)!important;
+}
+html[data-season="pascoa"] #categorias .catalog-record .record-info strong{
+ color:#FFFDF8!important;font-size:clamp(20px,2vw,27px)!important;
+ line-height:1.12!important;white-space:normal!important;
+}
+html[data-season="pascoa"] #categorias .catalog-record .record-info small{
+ color:#FFFDF8!important;font-size:12px!important;line-height:1.45!important;
+ text-shadow:0 1px 4px rgba(0,0,0,.65)!important;
+}
+html[data-season="pascoa"] #categorias .catalog-record .record-link{
+ display:inline-flex!important;align-items:center!important;gap:10px!important;
+ margin-top:5px!important;padding-top:8px!important;
+ border-top:1px solid rgba(255,253,248,.72)!important;
+ color:#FFFDF8!important;font-size:10px!important;font-weight:800!important;
+ text-shadow:0 1px 4px rgba(0,0,0,.6)!important;
+}
+html[data-season="pascoa"] #categorias .catalog-record .record-link b{color:#FFFDF8!important}
+html[data-season="pascoa"] #categorias .catalog-heading{
+ border-bottom:0!important;
+}
+html[data-season="pascoa"] #categorias .catalog-heading::after,
+html[data-season="pascoa"] #categorias .section-label::after{
+ content:none!important;display:none!important;background:none!important;
+}
+@media(max-width:760px){
+ html[data-season="pascoa"] #categorias .catalog-record{height:340px!important;min-height:340px!important}
+ html[data-season="pascoa"] #categorias .catalog-record .record-info{left:15px!important;right:14px!important;bottom:15px!important}
+ html[data-season="pascoa"] #categorias .catalog-record .record-index{top:12px!important;left:12px!important}
+}
