@@ -52,11 +52,21 @@ function applySeason(value){
   root.dataset.season=season;
   document.body?.removeAttribute('data-season');
   document.querySelectorAll('.admin-app>.sidebar[data-season],#app>.sidebar[data-season]').forEach(sidebar=>sidebar.removeAttribute('data-season'));
-  if(season==='dia_das_maes'&&!document.querySelector('link[data-season-theme="dia_das_maes"]')){
-    const theme=document.createElement('link');theme.rel='stylesheet';theme.href='/maes-theme.css?v=20261226-mothers-pastel-1';theme.dataset.seasonTheme='dia_das_maes';document.head.appendChild(theme);
-  }
-  if(season==='dia_dos_pais'&&!document.querySelector('link[data-season-theme="dia_dos_pais"]')){
-    const theme=document.createElement('link');theme.rel='stylesheet';theme.href='/pais-theme.css?v=20261226-fathers-blue-yellow-1';theme.dataset.seasonTheme='dia_dos_pais';document.head.appendChild(theme);
+  const seasonThemes={
+    pascoa:'/pascoa-theme.css?v=20261226-seasonal-lazy-1',
+    dia_dos_namorados:'/namorados-theme.css?v=20261226-seasonal-lazy-1',
+    dia_das_maes:'/maes-theme.css?v=20261226-mothers-pastel-1',
+    dia_dos_pais:'/pais-theme.css?v=20261226-fathers-blue-yellow-1'
+  };
+  document.querySelectorAll('link[data-season-theme]').forEach(link=>{
+    if(link.dataset.seasonTheme!==season)link.remove();
+  });
+  if(seasonThemes[season]&&!document.querySelector('link[data-season-theme="'+season+'"]')){
+    const theme=document.createElement('link');
+    theme.rel='stylesheet';
+    theme.href=seasonThemes[season];
+    theme.dataset.seasonTheme=season;
+    document.head.appendChild(theme);
   }
   const homeSubtitle=document.querySelector('#hero .hero-content h2');
   const homeDescription=document.querySelector('#hero .hero-content p');
@@ -251,5 +261,6 @@ window.addEventListener('pageshow',startSeasonWork);
 window.ArrudaSeasonal={apply:value=>{if(!hasPreview&&validSeasons.has(value))transitionSeason(value,null);},refresh:refreshSeason,publish:publishSeason,isPreview:hasPreview};
 root.dataset.season=hasPreview?requestedSeason:cachedSeason;
 if(hasPreview)scheduleSeason(requestedSeason);
+else if(seasonThemes[root.dataset.season])applySeason(root.dataset.season);
 else startSeasonWork();
 })();
