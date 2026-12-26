@@ -116,3 +116,67 @@ test("comando de smoke test de produção está disponível", () => {
   const pkg = JSON.parse(read("package.json"));
   assert.equal(pkg.scripts["smoke:prod"], "node scripts/smoke.js https://arrudaschocolates.com.br");
 });
+
+
+test("proxy headers não são confiados por padrão e logs não incluem query string", () => {
+  const server = read("server.js");
+  const storefront = read("server/modules/storefront.js");
+  assert.match(server, /app\.set\("trust proxy", trustProxyHops \|\| false\)/);
+  assert.match(server, /TRUST_PROXY_HOPS/);
+  assert.doesNotMatch(storefront, /req\.originalUrl/);
+});
+
+test("módulos runtime não executam DDL e tabelas de canais são verificadas via INFORMATION_SCHEMA", () => {
+  const runtimeFiles = [
+    "server.js",
+    "server/modules/management.js",
+    "server/modules/channels.js",
+    "server/modules/storefront.js",
+    "server/modules/promotions.js",
+    "server/modules/reviews-offers.js",
+  ];
+  for (const file of runtimeFiles) {
+    assert.doesNotMatch(read(file), /\\bCREATE\\s+TABLE\\b/i, file + " não pode criar tabelas em runtime");
+  }
+  assert.match(read("server/modules/channels.js"), /INFORMATION_SCHEMA\.TABLES/);
+});
+
+test("tokens e slugs não dependem de Math.random", () => {
+  for (const file of ["server.js", "server/modules/management.js", "server/modules/storefront.js", "server/modules/channels.js"]) {
+    assert.doesNotMatch(read(file), /Math\.random\s*\(/, file);
+  }
+  assert.match(read("server/modules/management.js"), /crypto\.randomBytes/);
+});
+
+test("códigos temporários de e-mail e OAuth são consumidos uma única vez", () => {
+  const storefront = read("server/modules/storefront.js");
+  assert.match(storefront, /DELETE FROM storefront_auth_codes WHERE id=\? AND expires_at>UTC_TIMESTAMP\(\) AND tentativas<5 AND code_hash=\?/);
+  assert.match(storefront, /DELETE FROM storefront_oauth_codes WHERE code_hash=\? AND expires_at>UTC_TIMESTAMP\(\)/);
+  assert.match(storefront, /FOR UPDATE/);
+  assert.match(storefront, /crypto\.timingSafeEqual/);
+});
+
+test("parser Gmail limita entrada e usa criptografia autenticada AES-GCM", () => {
+  const gmail = read("server/modules/gmail-pix-integration.js");
+  assert.match(gmail, /MAX_GMAIL_BODY_CHARS = 100000/);
+  assert.match(gmail, /depth > 12/);
+  assert.match(gmail, /createCipheriv\(\s*"aes-256-gcm"/);
+  assert.match(gmail, /createDecipheriv\(/);
+  assert.match(gmail, /crypto\.timingSafeEqual/);
+  assert.doesNotMatch(gmail, /aes-(?:128|192|256)-(?:cbc|ecb)/i);
+});
+
+test("respostas privadas e APIs bloqueiam armazenamento compartilhado", () => {
+  const server = read("server.js");
+  assert.match(server, /no-store, no-cache, must-revalidate, proxy-revalidate/);
+  assert.match(server, /app\.use\(\(req, res, next\) => \{[\s\S]*?req\.path\.startsWith\("\/api\/"\)/);
+  assert.match(server, /app\.get\(\["\/admin"/);
+  assert.match(server, /app\.get\("\/minha-conta\.html"/);
+});
+
+test("e-mails HTML escapam valores externos antes de interpolar templates", () => {
+  const notifications = read("server/modules/email-notifications.js");
+  assert.match(notifications, /const name = escapeHtml\(customerName/);
+  assert.match(notifications, /const code = escapeHtml\(orderCode/);
+  assert.match(notifications, /const url = escapeHtml\(finalAccountUrl\)/);
+});
