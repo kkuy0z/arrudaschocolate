@@ -21,7 +21,7 @@ module.exports=function registerPromotions(app,pool,authenticate){
 
  app.get('/api/storefront/season',route(async(req,res)=>{
   await requireSchema();
-  const season=await getSeason(pool);
+  const season=await getSeason(pool,new Date(),req.query.season);
   res.set('Cache-Control','no-store');
   res.json(season);
  }));
@@ -86,7 +86,9 @@ module.exports=function registerPromotions(app,pool,authenticate){
  app.get('/api/admin/promotions/season',admin,route(async(req,res)=>{
   await requireSchema();const [[settings]]=await pool.execute("SELECT mode,forced_season FROM seasonal_settings WHERE id=1");
   const [windows]=await pool.execute("SELECT id,season,label,start_date,end_date,year_override,active FROM seasonal_windows ORDER BY season,year_override,start_date LIMIT 100");
-  res.json({settings:settings||{mode:'auto',forced_season:'padrao'},windows});
+  const current=await getSeason(pool,new Date(),req.query.season);
+  res.set('Cache-Control','no-store');
+  res.json({settings:settings||{mode:'auto',forced_season:'padrao'},windows,current});
  }));
  app.put('/api/admin/promotions/season',admin,route(async(req,res)=>{
   await requireSchema();const b=req.body||{},mode=String(b.mode||'auto'),season=String(b.forced_season||'padrao');

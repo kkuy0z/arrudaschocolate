@@ -2,16 +2,29 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#23140d"><title>Gestão comercial | Arruda's Chocolates</title>
+<meta name="theme-color" content="#6E1732"><meta name="robots" content="noindex,nofollow"><title>Gestão comercial | Arruda's Chocolates</title>
 <link rel="stylesheet" href="/performance.css?v=20261226-admin-hub-1">
   <link rel="stylesheet" href="/pascoa-panels.css?v=20261226-panels-1">
   <link rel="stylesheet" href="/namorados-panels.css?v=20261226-love-panels-3">
-<link rel="stylesheet" href="/admin/gestao.css?v=20261226-admin-gestao-2">
+<link rel="stylesheet" href="/admin/gestao.css?v=20261226-admin-gestao-shell-1">
   <link rel="stylesheet" href="/seasonal-components.css?v=20261226-natal-all-pages-1">
   <script src="/seasonal.js?v=20261226-fathers-blue-yellow-1"></script>
 </head>
-<body><main>
-<header class="top"><div><h1>Gestão comercial</h1><p class="muted">Curadoria de avaliações, ofertas, cupons e temas sazonais.</p></div><a href="/admin/">← Voltar ao painel</a></header>
+<body>
+<button class="sidebar-scrim" type="button" data-sidebar-close aria-label="Fechar navegação"></button>
+<aside class="sidebar" id="adminSidebar" aria-label="Navegação administrativa">
+<a class="sidebar-brand" href="/admin/" aria-label="Voltar ao painel administrativo"><img src="/assets/logo.jpg" alt="" width="42" height="42"><span>Arruda&#39;s Chocolates<small>PAINEL ADMINISTRATIVO</small></span></a>
+<nav class="side-nav" aria-label="Menu principal">
+<a href="/admin/" class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg><span>Visão geral</span></a>
+<a href="/admin/" class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 8 8-5 8 5-8 5-8-5ZM4 8v9l8 4 8-4V8M12 13v8"/></svg><span>Produtos e categorias</span></a>
+<a href="/admin/pedidos.html" class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg><span>Pedidos</span></a>
+<a href="/admin/pix-confirmacao.html" class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16 9"/></svg><span>Conferência Pix</span></a>
+<a href="/admin/gestao.html?tab=reviews" class="side-link active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H8l-4 4V5Z"/><path d="M8 9h8M8 13h5"/></svg><span>Gestão comercial</span></a>
+</nav>
+<div class="side-subnav" aria-label="Abas da Gestão comercial"><span>GESTÃO COMERCIAL</span><a href="?tab=reviews" data-side-tab="reviews">Avaliações</a><a href="?tab=offers" data-side-tab="offers">Ofertas</a><a href="?tab=coupons" data-side-tab="coupons">Cupons</a><a href="?tab=season" data-side-tab="season">Temas sazonais</a></div>
+<a class="side-exit" href="/admin/">Voltar ao painel</a></aside>
+<main class="main-content">
+<header class="top"><div class="top-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-controls="adminSidebar" aria-expanded="false" aria-label="Abrir navegação"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div><p class="eyebrow">Arruda&#39;s Chocolates · Administração</p><h1>Gestão comercial</h1><p class="muted">Curadoria de avaliações, ofertas, cupons e temas sazonais.</p></div></div><a class="top-back" href="/admin/">Painel administrativo</a></header>
 <div id="message" role="status" aria-live="polite"></div><p id="admin-message" class="muted" role="status" aria-live="polite"></p>
 <nav class="tabs" aria-label="Gestão comercial"><button type="button" data-tab="reviews" aria-selected="false">Avaliações</button><button type="button" data-tab="offers" aria-selected="false">Ofertas</button><button type="button" data-tab="coupons" aria-selected="false">Cupons</button><button type="button" data-tab="season" aria-selected="false">Temas sazonais</button></nav>
 <section id="reviewsPanel" class="hidden"><div class="panel">
@@ -49,7 +62,7 @@
 </div><p class="muted">A oferta por produto/categoria usa o preço vigente no cardápio. Para combos, informe ao menos dois produtos e o preço total do conjunto.</p><div class="actions"><button class="btn primary" type="submit">Salvar oferta</button><button class="btn" id="offerClear" type="button">Limpar</button></div></form></div>
 <div class="panel"><h2>Ofertas cadastradas</h2><div class="list" id="offerList"></div></div></section>
 <section id="seasonPanel" class="hidden">
-<div class="panel"><h2>Decoração automática</h2><form id="seasonForm"><div class="grid"><div class="field"><label for="seasonMode">Modo</label><select id="seasonMode"><option value="auto">Automático pelas datas</option><option value="force">Forçar um tema</option><option value="off">Desligar decoração</option></select></div><div class="field"><label for="seasonForced">Tema forçado</label><select id="seasonForced"><option value="padrao">Padrão</option><option value="pascoa">Páscoa</option><option value="dia_das_maes">Dia das Mães</option><option value="dia_dos_namorados">Dia dos Namorados</option><option value="dia_dos_pais">Dia dos Pais</option><option value="dia_das_criancas">Dia das Crianças</option><option value="natal">Natal</option></select></div></div><div class="actions"><button class="btn primary" type="submit">Salvar tema</button></div></form><p class="muted">Dia das Crianças em override manual e períodos personalizados exige a atualização manual dos ENUMs do banco. Consulte <code>database/proposals/2026-12-26-childrens-day-season.sql</code>; o painel não executa SQL.</p></div>
+<div class="panel"><div class="panel-head"><div><p class="eyebrow">CALENDÁRIO DA LOJA</p><h2>Decoração automática</h2></div><span class="season-status" id="seasonCurrentStatus" aria-live="polite">Consultando tema ativo…</span></div><div class="season-current" id="seasonCurrentDetails"><strong id="seasonCurrentName">Carregando tema atual</strong><span id="seasonCurrentReason">Aguardando resolução do calendário.</span><small id="seasonReferenceDate"></small></div><form id="seasonForm"><div class="grid"><div class="field"><label for="seasonMode">Modo</label><select id="seasonMode"><option value="auto">Automático pelas datas</option><option value="force">Forçar um tema</option><option value="off">Desligar decoração</option></select></div><div class="field"><label for="seasonForced">Tema forçado</label><select id="seasonForced"><option value="padrao">Padrão</option><option value="pascoa">Páscoa</option><option value="dia_das_maes">Dia das Mães</option><option value="dia_dos_namorados">Dia dos Namorados</option><option value="dia_dos_pais">Dia dos Pais</option><option value="dia_das_criancas">Dia das Crianças</option><option value="natal">Natal</option></select></div></div><div class="actions"><button class="btn primary" type="submit">Salvar tema</button></div></form><p class="muted">Dia das Crianças em override manual e períodos personalizados exige a atualização manual dos ENUMs do banco. Consulte <code>database/proposals/2026-12-26-childrens-day-season.sql</code>; o painel não executa SQL.</p></div>
 <div class="panel"><h2>Períodos personalizados</h2><form id="windowForm"><div class="grid">
 <div class="field"><label for="windowSeason">Tema</label><select id="windowSeason"><option value="pascoa">Páscoa</option><option value="dia_das_maes">Dia das Mães</option><option value="dia_dos_namorados">Dia dos Namorados</option><option value="dia_dos_pais">Dia dos Pais</option><option value="dia_das_criancas">Dia das Crianças</option><option value="natal">Natal</option></select></div>
 <div class="field"><label for="windowLabel">Rótulo</label><input id="windowLabel" maxlength="120" placeholder="Campanha de Páscoa"></div>
@@ -57,4 +70,4 @@
 <div class="field"><label for="windowStart">Início</label><input id="windowStart" type="date" required></div>
 <div class="field"><label for="windowEnd">Fim</label><input id="windowEnd" type="date" required></div>
 </div><div class="actions"><button class="btn primary" type="submit">Adicionar período</button></div></form><p class="muted">Páscoa é calculada automaticamente por ano. Um período com ano específico substitui o cálculo naquele intervalo.</p><div class="list" id="windowList"></div></div></section>
-</main><script src="/admin/promocoes.js?v=20261226-admin-hub-1" defer></script><script src="/admin/avaliacoes.js?v=20261226-admin-hub-1" defer></script></body></html>
+</main><script src="/admin/promocoes.js?v=20261226-admin-gestao-shell-1" defer></script><script src="/admin/avaliacoes.js?v=20261226-admin-hub-1" defer></script></body></html>
