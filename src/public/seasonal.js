@@ -17,7 +17,7 @@ const catalogTitles={
   pascoa:"Sabores para uma Páscoa mais doce."
 };
 const root=document.documentElement;
-const requestedSeason=new URLSearchParams(window.location.search).get('season');
+const requestedSeason=(new URLSearchParams(window.location.search).get('season')||'').trim().replace(/-/g,'_');
 const hasPreview=validSeasons.has(requestedSeason);
 function applySeason(value){
   const season=validSeasons.has(value)?value:'padrao';
