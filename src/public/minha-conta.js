@@ -429,7 +429,9 @@
   $("cancelAccountDeletion")?.addEventListener("click",closeDeletionModal);
   deletionModal?.addEventListener("click",event=>{if(event.target===deletionModal)closeDeletionModal();});
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&deletionModal&&!deletionModal.hidden)closeDeletionModal();});
+  let accountDeletionCompleted=false;
   async function executeAccountDeletion(){
+    if(accountDeletionCompleted){location.replace("/minha-conta.html?account_deleted=1");return;}
     const button=$("confirmAccountDeletion"),feedback=$("deleteAccountFeedback"),modalFeedback=$("accountDeletionModalFeedback");
     const confirmText=$("deleteAccountConfirmation").value.trim();
     if(confirmText!=="EXCLUIR"){closeDeletionModal();feedback.textContent="Digite exatamente EXCLUIR para confirmar."; $("deleteAccountConfirmation").focus();return;}
@@ -437,6 +439,7 @@
     try{
       const result=await api("/api/storefront/account",{method:"DELETE",body:JSON.stringify({codigo:$("deleteAccountCode").value,confirmacao:confirmText})});
       localStorage.removeItem("arruda_customer");
+      accountDeletionCompleted=true;
       $("accountDeletionModalTitle").textContent="Conta excluída";
       $("accountDeletionModalDescription").textContent=result.externalCleanupPending
         ?"Sua conta foi desativada e seus dados pessoais foram anonimizados. O histórico financeiro foi preservado. Alguns dados de pagamento no provedor externo ainda precisam de conferência pela loja."
