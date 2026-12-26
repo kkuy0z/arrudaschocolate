@@ -617,3 +617,177 @@ html[data-season="natal"] #encomenda .process-detail a {
 html[data-season="natal"] .catalog-record .record-link {
   color:#FFFFFF!important;
 }
+
+/* Paleta final de Natal — base clara predominante e acentos artesanais. */
+:root[data-season="natal"]{
+  --season-primary:#1B4332;
+  --season-secondary:#9B2226;
+  --season-gold:#C59B43;
+  --season-soft:#FFFCF7;
+  --season-border:#E4D5B7;
+  --season-on-primary:#FFFCF7;
+  --season-accent:var(--season-primary);
+  --season-accent-soft:var(--season-soft);
+  --season-badge-bg:#9B2226;
+  --season-badge-text:#FFFCF7;
+  --season-detail:var(--season-secondary);
+  --season-ornament:var(--season-gold);
+  --season-ink:#1B4332;
+}
+/* Branco quente predominante (60%); verde estrutural (30%); vermelho/dourado em detalhes (10%). */
+:root[data-season="natal"] body{
+  background-color:var(--season-soft)!important;
+  background-image:
+    radial-gradient(circle at 18px 22px,rgba(197,155,67,.12) 1px,transparent 1.8px),
+    radial-gradient(circle at 82px 76px,rgba(27,67,50,.045) 1px,transparent 1.8px),
+    linear-gradient(180deg,#FFFCF7 0%,#F8F3E9 100%)!important;
+  background-attachment:scroll!important;
+}
+:root[data-season="natal"] #hero,
+:root[data-season="natal"] #categorias,
+:root[data-season="natal"] #destaque,
+:root[data-season="natal"] #encomenda,
+:root[data-season="natal"] #contato,
+:root[data-season="natal"] #onde-pedir,
+:root[data-season="natal"] .catalog-section,
+:root[data-season="natal"] .destaques-section,
+:root[data-season="natal"] .delivery-section{
+  background-color:var(--season-soft)!important;
+  color:var(--season-ink);
+}
+:root[data-season="natal"] .site-header,
+:root[data-season="natal"] .site-header.header-scrolled,
+:root[data-season="natal"] #site-header{
+  background:var(--season-primary)!important;
+  color:var(--season-on-primary)!important;
+  border-top:3px solid var(--season-gold)!important;
+  border-bottom:1px solid var(--season-border)!important;
+}
+:root[data-season="natal"] .site-header nav,
+:root[data-season="natal"] .site-header nav a,
+:root[data-season="natal"] .site-header .logo-container,
+:root[data-season="natal"] .site-header .menu-toggle{
+  color:var(--season-on-primary)!important;
+}
+:root[data-season="natal"] .site-header nav a:hover,
+:root[data-season="natal"] .site-header nav a.active{
+  color:var(--season-gold)!important;
+  background:rgba(255,252,247,.08)!important;
+}
+:root[data-season="natal"] .site-header nav a::after{background:var(--season-gold)!important}
+:root[data-season="natal"] .site-header .menu-toggle{
+  background:var(--season-soft)!important;
+  border:1px solid var(--season-gold)!important;
+  color:var(--season-primary)!important;
+}
+:root[data-season="natal"] .site-header .menu-toggle span{background:var(--season-primary)!important}
+:root[data-season="natal"] .hero-content h1,
+:root[data-season="natal"] .editorial-hero h1{color:var(--season-primary)!important}
+:root[data-season="natal"] .hero-content h1 span,
+:root[data-season="natal"] .editorial-hero h1 em .occasion-highlight{color:var(--season-secondary)!important}
+:root[data-season="natal"] .hero-label,
+:root[data-season="natal"] .hero-kicker,
+:root[data-season="natal"] .eyebrow,
+:root[data-season="natal"] .section-label,
+:root[data-season="natal"] .product-category,
+:root[data-season="natal"] .product-option-eyebrow{color:var(--season-secondary)!important}
+:root[data-season="natal"] .hero-content::before,
+:root[data-season="natal"] .brand-badge::before,
+:root[data-season="natal"] .section-label::before,
+:root[data-season="natal"] .destaques-header::before,
+:root[data-season="natal"] .seasonal-banner::before,
+:root[data-season="natal"] .hero-note::before{color:var(--season-gold)!important}
+:root[data-season="natal"] .brand-badge,
+:root[data-season="natal"] .product-card,
+:root[data-season="natal"] .product-option-dialog,
+:root[data-season="natal"] .catalog-record,
+:root[data-season="natal"] .gallery-cell,
+:root[data-season="natal"] .order-notes,
+:root[data-season="natal"] .process-detail,
+:root[data-season="natal"] .contact-card,
+:root[data-season="natal"] .delivery-card{
+  border-color:var(--season-border)!important;
+}
+:root[data-season="natal"] .brand-badge{color:var(--season-primary)!important}
+:root[data-season="natal"] .seasonal-badge,
+:root[data-season="natal"] .product-badge{
+  background:var(--season-secondary)!important;
+  border:1px solid var(--season-gold)!important;
+  color:var(--season-on-primary)!important;
+}
+:root[data-season="natal"] .bag-count{
+  background:var(--season-secondary)!important;
+  color:var(--season-on-primary)!important;
+}
+:root[data-season="natal"] .hero-buttons .btn-primary,
+:root[data-season="natal"] .hero-buttons .btn-primary:hover,
+:root[data-season="natal"] #encomenda #encomendar,
+:root[data-season="natal"] .gallery-controls button,
+:root[data-season="natal"] .record-mark{
+  background:var(--season-primary)!important;
+  border-color:var(--season-gold)!important;
+  color:var(--season-on-primary)!important;
+}
+:root[data-season="natal"] .hero-buttons .btn-secondary{
+  background:var(--season-soft)!important;
+  border:1px solid var(--season-secondary)!important;
+  color:var(--season-secondary)!important;
+}
+:root[data-season="natal"] .category.active,
+:root[data-season="natal"] .process-step.is-active{
+  background:var(--season-primary)!important;
+  border-color:var(--season-gold)!important;
+  color:var(--season-on-primary)!important;
+  box-shadow:inset 3px 0 var(--season-gold)!important;
+}
+:root[data-season="natal"] .price,
+:root[data-season="natal"] .record-index,
+:root[data-season="natal"] .record-link b,
+:root[data-season="natal"] .gallery-info>span,
+:root[data-season="natal"] #contato .contact-card a,
+:root[data-season="natal"] #encomenda .section-label,
+:root[data-season="natal"] #encomenda .order-notes-kicker,
+:root[data-season="natal"] #encomenda .process-detail-kicker{color:var(--season-secondary)!important}
+:root[data-season="natal"] .catalog-record,
+:root[data-season="natal"] .gallery-cell,
+:root[data-season="natal"] .order-notes,
+:root[data-season="natal"] .process-detail,
+:root[data-season="natal"] .contact-card,
+:root[data-season="natal"] .delivery-card{
+  background:var(--season-soft)!important;
+}
+:root[data-season="natal"] .catalog-record{border-top:3px solid var(--season-primary)!important}
+:root[data-season="natal"] .catalog-record:nth-child(even){border-top-color:var(--season-secondary)!important}
+:root[data-season="natal"] .gallery-info{border-top:3px solid var(--season-secondary)!important}
+:root[data-season="natal"] .order-notes{border-top:4px solid var(--season-primary)!important}
+:root[data-season="natal"] #encomenda .process-detail{border-left:4px solid var(--season-secondary)!important}
+:root[data-season="natal"] #contato .contact-card{border-top:4px solid var(--season-primary)!important}
+:root[data-season="natal"] #contato .contact-card:nth-child(even){border-top-color:var(--season-secondary)!important}
+:root[data-season="natal"] .site-footer{
+  background:var(--season-primary)!important;
+  color:var(--season-on-primary)!important;
+  border-top:3px solid var(--season-gold)!important;
+}
+:root[data-season="natal"] .site-footer a,
+:root[data-season="natal"] .site-footer p,
+:root[data-season="natal"] .site-footer .footer-brand,
+:root[data-season="natal"] .site-footer .footer-nav a{color:var(--season-on-primary)!important}
+:root[data-season="natal"] .site-footer .footer-brand strong,
+:root[data-season="natal"] .site-footer a:hover{color:var(--season-gold)!important}
+:root[data-season="natal"] .site-footer .footer-social a{border-color:var(--season-gold)!important}
+:root[data-season="natal"] .seasonal-banner{
+  background:var(--season-primary)!important;
+  border-bottom:2px solid var(--season-gold)!important;
+  color:var(--season-on-primary)!important;
+}
+:root[data-season="natal"] .process-curve path{stroke:var(--season-gold)!important}
+:root[data-season="natal"] .order-notes-icon,
+:root[data-season="natal"] .process-icon{color:var(--season-gold)!important}
+@media(max-width:650px){
+  :root[data-season="natal"] .site-header nav{
+    background:var(--season-primary)!important;
+    border:1px solid var(--season-gold)!important;
+  }
+  :root[data-season="natal"] .site-header nav a{color:var(--season-on-primary)!important}
+}
+
