@@ -1407,11 +1407,11 @@ body > #hero > #seasonal-fall{
 
 /* DIA DAS CRIANÇAS — brinquedos ilustrados, cores vivas e patterns em SVG. */
 :root[data-season="dia_das_criancas"]{
-  --kids-blue:#2878B8;--kids-pink:#F06C9B;--kids-yellow:#F0C541;
-  --kids-green:#3E9B72;--kids-white:#FFFFFF;--kids-ink:#294B63;
-  --kids-paper:#FFFDF5;--kids-line:#D8E9D5;
-  --kids-toy-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='112' viewBox='0 0 132 112'%3E%3Cg fill='none' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='24' cy='24' r='12' stroke='%232878B8'/%3E%3Cpath d='M12 24h24M24 12v24' stroke='%232878B8'/%3E%3Cpath d='m91 9 18 16-18 16-18-16Z' stroke='%23F06C9B'/%3E%3Cpath d='M91 9v32M73 25h36' stroke='%23F06C9B'/%3E%3Crect x='13' y='72' width='25' height='25' rx='4' stroke='%233E9B72'/%3E%3Cpath d='M13 83h25M25 72v25' stroke='%233E9B72'/%3E%3Cpath d='M75 83h42l-7-12H84Z' stroke='%23E2B52E'/%3E%3Ccircle cx='86' cy='89' r='5' stroke='%23E2B52E'/%3E%3Ccircle cx='108' cy='89' r='5' stroke='%23E2B52E'/%3E%3C/g%3E%3C/svg%3E");
-  --kids-confetti:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Ccircle cx='15' cy='18' r='4' fill='%23F06C9B'/%3E%3Ccircle cx='72' cy='22' r='5' fill='%232878B8'/%3E%3Ccircle cx='44' cy='70' r='4' fill='%233E9B72'/%3E%3Cpath d='m26 48 8-8 8 8-8 8Z' fill='%23F0C541'/%3E%3Crect x='70' y='66' width='8' height='14' rx='2' fill='%23F06C9B' transform='rotate(28 74 73)'/%3E%3C/svg%3E");
+  --kids-blue:#2477B5;--kids-pink:#E53935;--kids-yellow:#F4C430;
+  --kids-green:#278653;--kids-white:#FFFFFF;--kids-ink:#294B63;
+  --kids-paper:#FFFEF8;--kids-line:#D6E8D8;
+  --kids-toy-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='112' viewBox='0 0 132 112'%3E%3Cg fill='none' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='24' cy='24' r='12' stroke='%232477B5'/%3E%3Cpath d='M12 24h24M24 12v24' stroke='%232477B5'/%3E%3Cpath d='m91 9 18 16-18 16-18-16Z' stroke='%23E53935'/%3E%3Cpath d='M91 9v32M73 25h36' stroke='%23E53935'/%3E%3Crect x='13' y='72' width='25' height='25' rx='4' stroke='%23278653'/%3E%3Cpath d='M13 83h25M25 72v25' stroke='%23278653'/%3E%3Cpath d='M75 83h42l-7-12H84Z' stroke='%23E2B52E'/%3E%3Ccircle cx='86' cy='89' r='5' stroke='%23E2B52E'/%3E%3Ccircle cx='108' cy='89' r='5' stroke='%23E2B52E'/%3E%3C/g%3E%3C/svg%3E");
+  --kids-confetti:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Ccircle cx='15' cy='18' r='4' fill='%23E53935'/%3E%3Ccircle cx='72' cy='22' r='5' fill='%232477B5'/%3E%3Ccircle cx='44' cy='70' r='4' fill='%23278653'/%3E%3Cpath d='m26 48 8-8 8 8-8 8Z' fill='%23F4C430'/%3E%3Crect x='70' y='66' width='8' height='14' rx='2' fill='%23E53935' transform='rotate(28 74 73)'/%3E%3C/svg%3E");
 }
 :root[data-season="dia_das_criancas"] body{background:var(--kids-paper);color:var(--kids-ink)}
 /* Header com faixa multicolorida e brinquedos discretos no acabamento. */
@@ -1419,41 +1419,41 @@ body > #hero > #seasonal-fall{
 :root[data-season="dia_das_criancas"] #site-header,
 :root[data-season="dia_das_criancas"] header{
   background-color:#FFFFFF!important;
-  background-image:linear-gradient(90deg,#2878B8 0 25%,#F06C9B 25% 50%,#F0C541 50% 75%,#3E9B72 75%)!important;
+  background-image:linear-gradient(90deg,#2477B5 0 25%,#E53935 25% 50%,#F4C430 50% 75%,#278653 75%)!important;
   background-size:100% 4px!important;background-repeat:no-repeat!important;background-position:bottom!important;
-  border-top:0!important;border-bottom:1px solid #D8E9D5!important;
+  border-top:0!important;border-bottom:1px solid #D6E8D8!important;
 }
 :root[data-season="dia_das_criancas"] .site-header a,
 :root[data-season="dia_das_criancas"] #site-header a,
 :root[data-season="dia_das_criancas"] header nav a{color:#294B63!important}
 :root[data-season="dia_das_criancas"] header nav a:hover,
-:root[data-season="dia_das_criancas"] header nav a.active{color:#E45D8D!important}
-:root[data-season="dia_das_criancas"] header nav a::after{background:#F0C541!important}
-:root[data-season="dia_das_criancas"] .brand-badge{background:#FFFFFF;border:1px solid #F06C9B;color:#2878B8}
-:root[data-season="dia_das_criancas"] .brand-badge::before{content:"●";color:#3E9B72}
+:root[data-season="dia_das_criancas"] header nav a.active{color:#D62828!important}
+:root[data-season="dia_das_criancas"] header nav a::after{background:#F4C430!important}
+:root[data-season="dia_das_criancas"] .brand-badge{background:#FFFFFF;border:1px solid #E53935;color:#2477B5}
+:root[data-season="dia_das_criancas"] .brand-badge::before{content:"●";color:#278653}
 /* Hero: pattern de brinquedos e ilustração de crianças brincando. */
 :root[data-season="dia_das_criancas"] .editorial-hero,
 :root[data-season="dia_das_criancas"] #hero{
   position:relative;isolation:isolate;
-  background-color:#FFF8E8!important;
-  background-image:var(--kids-toy-pattern),linear-gradient(115deg,#FFF8E8 0%,#FFFFFF 55%,#FDEAF1 100%)!important;
+  background-color:#FFFBEA!important;
+  background-image:var(--kids-toy-pattern),linear-gradient(115deg,#FFFBEA 0%,#FFFFFF 55%,#FFF0F0 100%)!important;
   background-repeat:repeat,no-repeat!important;background-size:132px 112px,cover!important;
   border-bottom:4px solid transparent!important;
-  border-image:linear-gradient(90deg,#2878B8,#F06C9B,#F0C541,#3E9B72) 1!important;
+  border-image:linear-gradient(90deg,#2477B5,#E53935,#F4C430,#278653) 1!important;
 }
 :root[data-season="dia_das_criancas"] .editorial-hero::after,
 :root[data-season="dia_das_criancas"] #hero::after{
   content:"";position:absolute;z-index:1;right:4%;bottom:0;width:min(37vw,390px);height:78%;
   pointer-events:none;opacity:.88;background-repeat:no-repeat;background-position:center bottom;background-size:contain;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 280'%3E%3Cg stroke='%23294B63' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M36 220h288' fill='none' opacity='.18'/%3E%3Cpath d='M74 96c-13-25 1-51 24-51s37 26 24 51l-9 13H83Z' fill='%23F06C9B'/%3E%3Ccircle cx='98' cy='89' r='27' fill='%23F4C6A5'/%3E%3Cpath d='M71 83c2-31 52-42 61-4-17-10-39-11-61 4Z' fill='%238B5A3C'/%3E%3Cpath d='M77 119 61 190l37 18 28-18-15-71Z' fill='%232878B8'/%3E%3Cpath d='m78 132-31 38m64-38 28 36M79 207l-9 34m39-34 11 34' fill='none'/%3E%3Cpath d='M190 112c-13-24 1-48 23-48s35 24 22 48l-9 12h-27Z' fill='%23F0C541'/%3E%3Ccircle cx='213' cy='104' r='26' fill='%23E9B990'/%3E%3Cpath d='M187 98c2-29 49-39 58-4-16-10-37-10-58 4Z' fill='%234B332A'/%3E%3Cpath d='m191 133-18 63 40 17 35-20-14-60Z' fill='%233E9B72'/%3E%3Cpath d='m193 145-30 29m53-29 29 23m-49 36-9 34m36-34 12 34' fill='none'/%3E%3Cpath d='m274 25 38 30-38 30-38-30Z' fill='%23F06C9B'/%3E%3Cpath d='M274 25v60m-38-30h76m-38 30 13 24-7 9' fill='none'/%3E%3C/g%3E%3Ccircle cx='98' cy='98' r='3' fill='%23294B63'/%3E%3Ccircle cx='111' cy='98' r='3' fill='%23294B63'/%3E%3Ccircle cx='213' cy='113' r='3' fill='%23294B63'/%3E%3Ccircle cx='226' cy='113' r='3' fill='%23294B63'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 280'%3E%3Cg stroke='%23294B63' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M36 220h288' fill='none' opacity='.18'/%3E%3Cpath d='M74 96c-13-25 1-51 24-51s37 26 24 51l-9 13H83Z' fill='%23E53935'/%3E%3Ccircle cx='98' cy='89' r='27' fill='%23F4C6A5'/%3E%3Cpath d='M71 83c2-31 52-42 61-4-17-10-39-11-61 4Z' fill='%238B5A3C'/%3E%3Cpath d='M77 119 61 190l37 18 28-18-15-71Z' fill='%232477B5'/%3E%3Cpath d='m78 132-31 38m64-38 28 36M79 207l-9 34m39-34 11 34' fill='none'/%3E%3Cpath d='M190 112c-13-24 1-48 23-48s35 24 22 48l-9 12h-27Z' fill='%23F4C430'/%3E%3Ccircle cx='213' cy='104' r='26' fill='%23E9B990'/%3E%3Cpath d='M187 98c2-29 49-39 58-4-16-10-37-10-58 4Z' fill='%234B332A'/%3E%3Cpath d='m191 133-18 63 40 17 35-20-14-60Z' fill='%23278653'/%3E%3Cpath d='m193 145-30 29m53-29 29 23m-49 36-9 34m36-34 12 34' fill='none'/%3E%3Cpath d='m274 25 38 30-38 30-38-30Z' fill='%23E53935'/%3E%3Cpath d='M274 25v60m-38-30h76m-38 30 13 24-7 9' fill='none'/%3E%3C/g%3E%3Ccircle cx='98' cy='98' r='3' fill='%23294B63'/%3E%3Ccircle cx='111' cy='98' r='3' fill='%23294B63'/%3E%3Ccircle cx='213' cy='113' r='3' fill='%23294B63'/%3E%3Ccircle cx='226' cy='113' r='3' fill='%23294B63'/%3E%3C/svg%3E");
 }
 :root[data-season="dia_das_criancas"] .hero-content,
 :root[data-season="dia_das_criancas"] .hero-copy{position:relative;z-index:2}
 :root[data-season="dia_das_criancas"] .hero-kicker,
 :root[data-season="dia_das_criancas"] .eyebrow,
-:root[data-season="dia_das_criancas"] .section-label{color:#2878B8!important}
+:root[data-season="dia_das_criancas"] .section-label{color:#2477B5!important}
 :root[data-season="dia_das_criancas"] .editorial-hero h1 em,
-:root[data-season="dia_das_criancas"] .editorial-hero h1 em .occasion-highlight{color:#E45D8D!important}
+:root[data-season="dia_das_criancas"] .editorial-hero h1 em .occasion-highlight{color:#D62828!important}
 /* Seções públicas: faixas alternadas, padrões e pequenos acentos coloridos. */
 :root[data-season="dia_das_criancas"] #categorias,
 :root[data-season="dia_das_criancas"] .page-wrap,
@@ -1461,32 +1461,32 @@ body > #hero > #seasonal-fall{
   background-color:#FFFFFF!important;background-image:var(--kids-confetti)!important;background-size:96px 96px!important;
 }
 :root[data-season="dia_das_criancas"] .catalog-heading h1 em,
-:root[data-season="dia_das_criancas"] .catalog-heading h2 em{color:#E45D8D!important}
-:root[data-season="dia_das_criancas"] .catalog-record:nth-child(4n+1) .record-mark{background:#2878B8!important;color:#FFFFFF!important}
-:root[data-season="dia_das_criancas"] .catalog-record:nth-child(4n+2) .record-mark{background:#F06C9B!important;color:#FFFFFF!important}
-:root[data-season="dia_das_criancas"] .catalog-record:nth-child(4n+3) .record-mark{background:#F0C541!important;color:#294B63!important}
-:root[data-season="dia_das_criancas"] .catalog-record:nth-child(4n) .record-mark{background:#3E9B72!important;color:#FFFFFF!important}
+:root[data-season="dia_das_criancas"] .catalog-heading h2 em{color:#D62828!important}
+:root[data-season="dia_das_criancas"] .catalog-record:nth-child(4n+1) .record-mark{background:#2477B5!important;color:#FFFFFF!important}
+:root[data-season="dia_das_criancas"] .catalog-record:nth-child(4n+2) .record-mark{background:#E53935!important;color:#FFFFFF!important}
+:root[data-season="dia_das_criancas"] .catalog-record:nth-child(4n+3) .record-mark{background:#F4C430!important;color:#294B63!important}
+:root[data-season="dia_das_criancas"] .catalog-record:nth-child(4n) .record-mark{background:#278653!important;color:#FFFFFF!important}
 :root[data-season="dia_das_criancas"] .destaques-section,
 :root[data-season="dia_das_criancas"] .delivery-section,
 :root[data-season="dia_das_criancas"] #contato{
-  background-color:#FFF8E8!important;background-image:var(--kids-toy-pattern)!important;background-size:132px 112px!important;
+  background-color:#FFFBEA!important;background-image:var(--kids-toy-pattern)!important;background-size:132px 112px!important;
 }
 :root[data-season="dia_das_criancas"] .destaques-header h2,
 :root[data-season="dia_das_criancas"] .delivery-section h2,
-:root[data-season="dia_das_criancas"] #contato h2{color:#2878B8!important}
+:root[data-season="dia_das_criancas"] #contato h2{color:#2477B5!important}
 :root[data-season="dia_das_criancas"] .gallery-cell,
 :root[data-season="dia_das_criancas"] .contact-card,
-:root[data-season="dia_das_criancas"] .delivery-card{border:1px solid #D8E9D5!important;box-shadow:0 12px 28px rgba(40,120,184,.08)!important}
-:root[data-season="dia_das_criancas"] .contact-icon{background:#FDEAF1!important;color:#E45D8D!important}
-:root[data-season="dia_das_criancas"] .delivery-card:nth-child(4n+1){border-top:4px solid #2878B8!important}
-:root[data-season="dia_das_criancas"] .delivery-card:nth-child(4n+2){border-top:4px solid #F06C9B!important}
-:root[data-season="dia_das_criancas"] .delivery-card:nth-child(4n+3){border-top:4px solid #F0C541!important}
-:root[data-season="dia_das_criancas"] .delivery-card:nth-child(4n){border-top:4px solid #3E9B72!important}
+:root[data-season="dia_das_criancas"] .delivery-card{border:1px solid #D6E8D8!important;box-shadow:0 12px 28px rgba(40,120,184,.08)!important}
+:root[data-season="dia_das_criancas"] .contact-icon{background:#FFF0F0!important;color:#D62828!important}
+:root[data-season="dia_das_criancas"] .delivery-card:nth-child(4n+1){border-top:4px solid #2477B5!important}
+:root[data-season="dia_das_criancas"] .delivery-card:nth-child(4n+2){border-top:4px solid #E53935!important}
+:root[data-season="dia_das_criancas"] .delivery-card:nth-child(4n+3){border-top:4px solid #F4C430!important}
+:root[data-season="dia_das_criancas"] .delivery-card:nth-child(4n){border-top:4px solid #278653!important}
 /* Rodapé com blocos de cor e pattern de brinquedos, sem alterar sua estrutura. */
 :root[data-season="dia_das_criancas"] .site-footer,
 :root[data-season="dia_das_criancas"] .footer{
-  position:relative;overflow:hidden;background-color:#2878B8!important;color:#FFFFFF!important;
-  background-image:linear-gradient(90deg,#2878B8 0 25%,#F06C9B 25% 50%,#F0C541 50% 75%,#3E9B72 75%)!important;
+  position:relative;overflow:hidden;background-color:#2477B5!important;color:#FFFFFF!important;
+  background-image:linear-gradient(90deg,#2477B5 0 25%,#E53935 25% 50%,#F4C430 50% 75%,#278653 75%)!important;
   background-size:100% 5px!important;background-repeat:no-repeat!important;background-position:top!important;
   border-top:0!important;
 }
@@ -1504,25 +1504,25 @@ body > #hero > #seasonal-fall{
 :root[data-season="dia_das_criancas"] .site-footer .footer-social a,
 :root[data-season="dia_das_criancas"] .footer-social a{border-color:#FFE18A!important}
 :root[data-season="dia_das_criancas"] .site-footer .footer-social a:hover,
-:root[data-season="dia_das_criancas"] .footer-social a:hover{background:#F06C9B!important;border-color:#F06C9B!important}
+:root[data-season="dia_das_criancas"] .footer-social a:hover{background:#E53935!important;border-color:#E53935!important}
 /* Cardápio: a decoração fica nas áreas públicas, nunca sobre sacola/pagamento/modais. */
 :root[data-season="dia_das_criancas"] .editorial-hero{min-height:330px}
-:root[data-season="dia_das_criancas"] .section-intro{border-bottom:2px dashed #F0C541;padding-bottom:18px}
-:root[data-season="dia_das_criancas"] .sidebar{border-color:#B8DCC0;background:#FFFFFF}
-:root[data-season="dia_das_criancas"] .category.active{background:#2878B8!important;box-shadow:inset 4px 0 #F0C541!important}
-:root[data-season="dia_das_criancas"] .category:nth-child(4n+1):not(.active){border-left:3px solid #2878B8}
-:root[data-season="dia_das_criancas"] .category:nth-child(4n+2):not(.active){border-left:3px solid #F06C9B}
-:root[data-season="dia_das_criancas"] .category:nth-child(4n+3):not(.active){border-left:3px solid #F0C541}
-:root[data-season="dia_das_criancas"] .category:nth-child(4n):not(.active){border-left:3px solid #3E9B72}
-:root[data-season="dia_das_criancas"] .benefits{background:#FFF8E8;border-color:#D8E9D5;background-image:var(--kids-confetti);background-size:96px 96px}
-:root[data-season="dia_das_criancas"] .benefit-icon{border-color:#F06C9B;color:#2878B8;background:#FFFFFF}
-:root[data-season="dia_das_criancas"] .card:nth-child(4n+1){border-bottom:3px solid #2878B8}
-:root[data-season="dia_das_criancas"] .card:nth-child(4n+2){border-bottom:3px solid #F06C9B}
-:root[data-season="dia_das_criancas"] .card:nth-child(4n+3){border-bottom:3px solid #F0C541}
-:root[data-season="dia_das_criancas"] .card:nth-child(4n){border-bottom:3px solid #3E9B72}
-:root[data-season="dia_das_criancas"] .price{color:#2878B8}
-:root[data-season="dia_das_criancas"] .add-button{background:#3E9B72}
-:root[data-season="dia_das_criancas"] .add-button:hover{background:#2878B8}
+:root[data-season="dia_das_criancas"] .section-intro{border-bottom:2px dashed #F4C430;padding-bottom:18px}
+:root[data-season="dia_das_criancas"] .sidebar{border-color:#C8E4D1;background:#FFFFFF}
+:root[data-season="dia_das_criancas"] .category.active{background:#2477B5!important;box-shadow:inset 4px 0 #F4C430!important}
+:root[data-season="dia_das_criancas"] .category:nth-child(4n+1):not(.active){border-left:3px solid #2477B5}
+:root[data-season="dia_das_criancas"] .category:nth-child(4n+2):not(.active){border-left:3px solid #E53935}
+:root[data-season="dia_das_criancas"] .category:nth-child(4n+3):not(.active){border-left:3px solid #F4C430}
+:root[data-season="dia_das_criancas"] .category:nth-child(4n):not(.active){border-left:3px solid #278653}
+:root[data-season="dia_das_criancas"] .benefits{background:#FFFBEA;border-color:#D6E8D8;background-image:var(--kids-confetti);background-size:96px 96px}
+:root[data-season="dia_das_criancas"] .benefit-icon{border-color:#E53935;color:#2477B5;background:#FFFFFF}
+:root[data-season="dia_das_criancas"] .card:nth-child(4n+1){border-bottom:3px solid #2477B5}
+:root[data-season="dia_das_criancas"] .card:nth-child(4n+2){border-bottom:3px solid #E53935}
+:root[data-season="dia_das_criancas"] .card:nth-child(4n+3){border-bottom:3px solid #F4C430}
+:root[data-season="dia_das_criancas"] .card:nth-child(4n){border-bottom:3px solid #278653}
+:root[data-season="dia_das_criancas"] .price{color:#2477B5}
+:root[data-season="dia_das_criancas"] .add-button{background:#278653}
+:root[data-season="dia_das_criancas"] .add-button:hover{background:#2477B5}
 :root[data-season="dia_das_criancas"] .footer-bottom{border-color:rgba(255,255,255,.28);color:rgba(255,255,255,.78)}
 @media(max-width:700px){
   :root[data-season="dia_das_criancas"] .editorial-hero::after,
@@ -1531,4 +1531,122 @@ body > #hero > #seasonal-fall{
 @media(prefers-reduced-motion:reduce){
   :root[data-season="dia_das_criancas"] .editorial-hero::after,
   :root[data-season="dia_das_criancas"] #hero::after{display:none}
+}
+
+
+/* DIA DAS CRIANÇAS — paleta oficial azul, vermelho, branco, verde e amarelo. */
+:root[data-season="dia_das_criancas"]{
+ --kids-blue:#2477B5;--kids-red:#E53935;--kids-white:#FFFFFF;--kids-green:#278653;--kids-yellow:#F4C430;
+ --kids-ink:#24445A;--kids-paper:#FFFEF8;
+ --kids-seamless-toys:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='150' viewBox='0 0 180 150'%3E%3Cg fill='none' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='28' cy='28' r='13' stroke='%232477B5'/%3E%3Cpath d='M15 28h26M28 15v26' stroke='%232477B5'/%3E%3Cpath d='m112 10 19 17-19 17-19-17Z' stroke='%23E53935'/%3E%3Cpath d='M112 10v34M93 27h38' stroke='%23E53935'/%3E%3Crect x='12' y='91' width='29' height='29' rx='4' stroke='%23278653'/%3E%3Cpath d='M12 105h29M26 91v29' stroke='%23278653'/%3E%3Cpath d='M92 104h47l-8-14h-30Z' stroke='%23D6A900'/%3E%3Ccircle cx='104' cy='113' r='5' stroke='%23D6A900'/%3E%3Ccircle cx='128' cy='113' r='5' stroke='%23D6A900'/%3E%3C/g%3E%3Ccircle cx='157' cy='74' r='5' fill='%23E53935'/%3E%3Ccircle cx='67' cy='62' r='4' fill='%232477B5'/%3E%3C/svg%3E");
+ --kids-seamless-confetti:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Ccircle cx='17' cy='20' r='4' fill='%23E53935'/%3E%3Ccircle cx='83' cy='17' r='5' fill='%232477B5'/%3E%3Ccircle cx='45' cy='91' r='4' fill='%23278653'/%3E%3Cpath d='m32 52 8-8 8 8-8 8Z' fill='%23F4C430'/%3E%3Cpath d='m91 75 7-7 7 7-7 7Z' fill='%23E53935'/%3E%3C/svg%3E");
+}
+:root[data-season="dia_das_criancas"] body{background:var(--kids-paper);color:var(--kids-ink)}
+/* Header: cinco cores claramente visíveis, sem depender apenas de uma borda fina. */
+:root[data-season="dia_das_criancas"] .site-header,
+:root[data-season="dia_das_criancas"] #site-header,
+:root[data-season="dia_das_criancas"] header{
+ background-color:#FFFFFF!important;
+ background-image:linear-gradient(90deg,#2477B5 0 20%,#E53935 20% 40%,#FFFFFF 40% 60%,#278653 60% 80%,#F4C430 80% 100%)!important;
+ background-repeat:no-repeat!important;background-position:bottom!important;background-size:100% 8px!important;
+ border:0!important;box-shadow:0 3px 14px rgba(36,68,90,.08)!important;
+}
+:root[data-season="dia_das_criancas"] .site-header a,
+:root[data-season="dia_das_criancas"] #site-header a,
+:root[data-season="dia_das_criancas"] header nav a{color:#24445A!important}
+:root[data-season="dia_das_criancas"] header nav a:hover,
+:root[data-season="dia_das_criancas"] header nav a.active{color:#E53935!important}
+:root[data-season="dia_das_criancas"] header nav a::after{background:#F4C430!important}
+:root[data-season="dia_das_criancas"] .brand-badge{background:#FFFFFF;border:2px solid #E53935;color:#2477B5}
+:root[data-season="dia_das_criancas"] .brand-badge::before{color:#278653}
+/* Hero e todas as seções com padrões SVG contínuos e repetíveis. */
+:root[data-season="dia_das_criancas"] .editorial-hero,
+:root[data-season="dia_das_criancas"] #hero{
+ background-color:#FFFAE8!important;background-image:var(--kids-seamless-toys),linear-gradient(120deg,#FFFAE8,#FFFFFF 60%,#FCEEEE)!important;
+ background-repeat:repeat,no-repeat!important;background-size:180px 150px,cover!important;
+ border-bottom:5px solid transparent!important;border-image:linear-gradient(90deg,#2477B5,#E53935,#FFFFFF,#278653,#F4C430) 1!important;
+}
+:root[data-season="dia_das_criancas"] .editorial-hero::after,
+:root[data-season="dia_das_criancas"] #hero::after{z-index:1}
+:root[data-season="dia_das_criancas"] #categorias,
+:root[data-season="dia_das_criancas"] .catalog-section,
+:root[data-season="dia_das_criancas"] .page-wrap,
+:root[data-season="dia_das_criancas"] .catalog-main,
+:root[data-season="dia_das_criancas"] #products{
+ background-color:#FFFFFF!important;background-image:var(--kids-seamless-confetti)!important;background-repeat:repeat!important;background-size:120px 120px!important;
+}
+:root[data-season="dia_das_criancas"] .destaques-section,
+:root[data-season="dia_das_criancas"] .delivery-section,
+:root[data-season="dia_das_criancas"] #contato,
+:root[data-season="dia_das_criancas"] .benefits{
+ background-color:#FFFAE8!important;background-image:var(--kids-seamless-toys)!important;background-repeat:repeat!important;background-size:180px 150px!important;
+}
+:root[data-season="dia_das_criancas"] .section-intro,
+:root[data-season="dia_das_criancas"] .destaques-header,
+:root[data-season="dia_das_criancas"] .delivery-header{border-bottom:3px solid #F4C430}
+:root[data-season="dia_das_criancas"] .hero-kicker,
+:root[data-season="dia_das_criancas"] .eyebrow,
+:root[data-season="dia_das_criancas"] .section-label{color:#2477B5!important}
+:root[data-season="dia_das_criancas"] .editorial-hero h1 em,
+:root[data-season="dia_das_criancas"] .editorial-hero h1 em .occasion-highlight,
+:root[data-season="dia_das_criancas"] .catalog-heading h1 em,
+:root[data-season="dia_das_criancas"] .catalog-heading h2 em{color:#E53935!important}
+:root[data-season="dia_das_criancas"] .hero-buttons .btn-primary,
+:root[data-season="dia_das_criancas"] .hero-buttons .btn-primary:hover{background:#2477B5;border-color:#2477B5;color:#FFFFFF}
+:root[data-season="dia_das_criancas"] .hero-buttons .btn-secondary{border-color:#E53935;color:#C62828;background:#FFFFFF}
+:root[data-season="dia_das_criancas"] .category.active{background:#2477B5!important;border-color:#2477B5!important;color:#FFFFFF!important;box-shadow:inset 4px 0 #F4C430!important}
+:root[data-season="dia_das_criancas"] .product-card,
+:root[data-season="dia_das_criancas"] .card,
+:root[data-season="dia_das_criancas"] .contact-card,
+:root[data-season="dia_das_criancas"] .delivery-card{border-color:#C8E4D1!important}
+:root[data-season="dia_das_criancas"] .price,
+:root[data-season="dia_das_criancas"] .product-option-eyebrow{color:#E53935!important}
+:root[data-season="dia_das_criancas"] .catalog-record:nth-child(4n+1) .record-mark{background:#2477B5!important;color:#FFFFFF!important}
+:root[data-season="dia_das_criancas"] .catalog-record:nth-child(4n+2) .record-mark{background:#E53935!important;color:#FFFFFF!important}
+:root[data-season="dia_das_criancas"] .catalog-record:nth-child(4n+3) .record-mark{background:#F4C430!important;color:#24445A!important}
+:root[data-season="dia_das_criancas"] .catalog-record:nth-child(4n) .record-mark{background:#278653!important;color:#FFFFFF!important}
+:root[data-season="dia_das_criancas"] .delivery-card:nth-child(4n+1){border-top:4px solid #2477B5!important}
+:root[data-season="dia_das_criancas"] .delivery-card:nth-child(4n+2){border-top:4px solid #E53935!important}
+:root[data-season="dia_das_criancas"] .delivery-card:nth-child(4n+3){border-top:4px solid #F4C430!important}
+:root[data-season="dia_das_criancas"] .delivery-card:nth-child(4n){border-top:4px solid #278653!important}
+:root[data-season="dia_das_criancas"] .contact-icon{background:#FFFFFF!important;color:#E53935!important;border:2px solid #F4C430}
+:root[data-season="dia_das_criancas"] .benefit-icon{background:#FFFFFF!important;color:#2477B5!important;border:2px solid #E53935}
+/* Footer com a faixa de cinco cores e pattern em repetição. */
+:root[data-season="dia_das_criancas"] .site-footer,
+:root[data-season="dia_das_criancas"] .footer{
+ position:relative;overflow:hidden;background-color:#2477B5!important;color:#FFFFFF!important;
+ background-image:linear-gradient(90deg,#2477B5 0 20%,#E53935 20% 40%,#FFFFFF 40% 60%,#278653 60% 80%,#F4C430 80% 100%),var(--kids-seamless-toys)!important;
+ background-repeat:no-repeat,repeat!important;background-position:top,left!important;background-size:100% 9px,180px 150px!important;
+ border:0!important;
+}
+:root[data-season="dia_das_criancas"] .site-footer a,
+:root[data-season="dia_das_criancas"] .site-footer p,
+:root[data-season="dia_das_criancas"] .footer a,
+:root[data-season="dia_das_criancas"] .footer p{color:#FFFFFF!important}
+:root[data-season="dia_das_criancas"] .site-footer .footer-brand strong,
+:root[data-season="dia_das_criancas"] .footer-brand strong{color:#F4C430!important}
+:root[data-season="dia_das_criancas"] .footer-social a{border-color:#F4C430!important}
+:root[data-season="dia_das_criancas"] .footer-social a:hover{background:#E53935!important;border-color:#E53935!important}
+:root[data-season="dia_das_criancas"] .footer-bottom{border-color:rgba(255,255,255,.35)!important;color:rgba(255,255,255,.82)!important}
+/* Navegação e cards do catálogo: acentos em sequência nas cinco cores. */
+:root[data-season="dia_das_criancas"] .category:nth-child(5n+1):not(.active){border-left:4px solid #2477B5}
+:root[data-season="dia_das_criancas"] .category:nth-child(5n+2):not(.active){border-left:4px solid #E53935}
+:root[data-season="dia_das_criancas"] .category:nth-child(5n+3):not(.active){border-left:4px solid #F4C430}
+:root[data-season="dia_das_criancas"] .category:nth-child(5n+4):not(.active){border-left:4px solid #278653}
+:root[data-season="dia_das_criancas"] .category:nth-child(5n):not(.active){border-left:4px solid #FFFFFF}
+:root[data-season="dia_das_criancas"] .card:nth-child(5n+1){border-bottom:4px solid #2477B5}
+:root[data-season="dia_das_criancas"] .card:nth-child(5n+2){border-bottom:4px solid #E53935}
+:root[data-season="dia_das_criancas"] .card:nth-child(5n+3){border-bottom:4px solid #F4C430}
+:root[data-season="dia_das_criancas"] .card:nth-child(5n+4){border-bottom:4px solid #278653}
+:root[data-season="dia_das_criancas"] .card:nth-child(5n){border-bottom:4px solid #2477B5}
+:root[data-season="dia_das_criancas"] .bag-count{background:#E53935!important;color:#FFFFFF!important}
+:root[data-season="dia_das_criancas"] .bag-button,
+:root[data-season="dia_das_criancas"] .menu-button{border-color:#278653!important;color:#2477B5!important}
+@media(max-width:700px){
+ :root[data-season="dia_das_criancas"] .editorial-hero::after,
+ :root[data-season="dia_das_criancas"] #hero::after{right:-7%;width:58vw;height:50%;opacity:.45}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-season="dia_das_criancas"] .editorial-hero::after,
+ :root[data-season="dia_das_criancas"] #hero::after{display:none}
 }
