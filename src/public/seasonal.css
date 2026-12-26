@@ -531,3 +531,89 @@ html[data-season="natal"] body > footer.site-footer {
   margin:0!important;
   transform:none!important;
 }
+
+
+/* Fundo natalino verde-pinheiro em toda a página, preservando superfícies legíveis. */
+html[data-season="natal"] body {
+  background:#123528!important;
+  color:#FFFFFF;
+}
+html[data-season="natal"] #categorias.catalog-section,
+html[data-season="natal"] #encomenda,
+html[data-season="natal"] .delivery-section {
+  background-color:#173D2E!important;
+  background-image:
+    radial-gradient(ellipse at 12% 0%,rgba(199,163,91,.10),transparent 42%),
+    linear-gradient(145deg,#173D2E 0%,#123528 100%)!important;
+  color:#FFFFFF!important;
+}
+html[data-season="natal"] .destaques-section {
+  background-image:
+    linear-gradient(145deg,rgba(23,61,46,.96),rgba(18,53,40,.97)),
+    url("../../assets/pattern.jpg")!important;
+  background-size:cover!important;
+  background-position:center!important;
+  color:#FFFFFF!important;
+}
+html[data-season="natal"] #contato {
+  background-image:
+    linear-gradient(145deg,rgba(23,61,46,.96),rgba(18,53,40,.97)),
+    url("../../assets/contato.jpg")!important;
+  background-size:cover!important;
+  background-position:center!important;
+  color:#FFFFFF!important;
+}
+
+/* Contraste dos títulos e textos das seções escuras. */
+html[data-season="natal"] #categorias .catalog-heading h1,
+html[data-season="natal"] #categorias .catalog-heading h2,
+html[data-season="natal"] #encomenda .order-copy h1,
+html[data-season="natal"] #encomenda .order-copy h2,
+html[data-season="natal"] .delivery-header h2,
+html[data-season="natal"] .destaques-header h2,
+html[data-season="natal"] #contato > h1,
+html[data-season="natal"] #contato > h2 {
+  color:#FFFFFF!important;
+}
+html[data-season="natal"] #categorias .catalog-heading p,
+html[data-season="natal"] #encomenda .order-description,
+html[data-season="natal"] .delivery-header p,
+html[data-season="natal"] .destaques-header p,
+html[data-season="natal"] #contato > h2 {
+  color:rgba(255,255,255,.82)!important;
+}
+html[data-season="natal"] #categorias .catalog-heading h1 em,
+html[data-season="natal"] #categorias .catalog-heading h2 em,
+html[data-season="natal"] #encomenda .order-copy h1 em,
+html[data-season="natal"] #encomenda .order-copy h2 em {
+  color:#E6C979!important;
+}
+html[data-season="natal"] #categorias .section-label,
+html[data-season="natal"] #encomenda .section-label,
+html[data-season="natal"] .delivery-header .section-label,
+html[data-season="natal"] .destaques-header .section-label {
+  color:#E6C979!important;
+}
+
+/* Cartões e controles permanecem claros para leitura e contraste. */
+html[data-season="natal"] #categorias .catalog-record,
+html[data-season="natal"] .delivery-card,
+html[data-season="natal"] #contato .card,
+html[data-season="natal"] #encomenda .order-notes,
+html[data-season="natal"] #encomenda .process-detail {
+  background-color:#FBFAF6!important;
+  color:#23140D!important;
+}
+html[data-season="natal"] #encomenda .order-notes *,
+html[data-season="natal"] #encomenda .process-detail *,
+html[data-season="natal"] .delivery-card *,
+html[data-season="natal"] #contato .card * {
+  color:inherit;
+}
+html[data-season="natal"] #encomenda .order-notes .order-note-number,
+html[data-season="natal"] #encomenda .process-detail a {
+  color:#1F4A38!important;
+}
+html[data-season="natal"] .catalog-record .record-link {
+  color:#FFFFFF!important;
+}
