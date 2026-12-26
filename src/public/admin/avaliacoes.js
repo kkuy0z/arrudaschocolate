@@ -63,26 +63,32 @@
       item.append(body, actions); host.append(item);
     });
   }
-  $("offer-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    try {
-      const id = $("offer-id").value, body = JSON.stringify(payload());
-      await api(id ? "/api/admin/spotlight-offers/" + id : "/api/admin/spotlight-offers", { method: id ? "PUT" : "POST", body });
-      clearForm(); await loadOffers(); message("Oferta salva.");
-    } catch (error) { message(error.message); }
-  });
-  $("offer-clear").addEventListener("click", clearForm);
-  $("offer-list").addEventListener("click", async (event) => {
-    const button = event.target.closest("button[data-action]"); if (!button) return;
-    const { action, id } = button.dataset;
-    try {
-      if (action === "edit-offer") {
-        const row = offers.find((item) => String(item.id) === id); if (!row) return;
-        $("offer-id").value = row.id; $("offer-title").value = row.title; $("offer-description").value = row.description; $("offer-coupon").value = row.coupon_code || ""; $("offer-rule").value = row.discount_rule; $("offer-priority").value = row.priority; $("offer-start").value = dateInput(row.starts_at); $("offer-end").value = dateInput(row.ends_at); $("offer-active").value = row.active ? "true" : "false"; $("offer-form-title").textContent = "Editar oferta"; window.scrollTo({ top: 0, behavior: "smooth" }); return;
-      }
-      if (action === "delete-offer" && !confirm("Excluir esta oferta?")) return;
-      await api("/api/admin/spotlight-offers/" + id, { method: "DELETE" }); await loadOffers(); message("Oferta excluída.");
-    } catch (error) { message(error.message); }
-  });
-  Promise.all([loadReviews(), loadOffers()]).catch((error) => message(error.message));
+  // A aba Gestão comercial usa o formulário novo (offerForm/offerList), controlado por promocoes.js.
+  // Este bloco legado só deve inicializar na página antiga de avaliações.
+  if ($("offer-form") && $("offer-list")) {
+    $("offer-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        const id = $("offer-id").value, body = JSON.stringify(payload());
+        await api(id ? "/api/admin/spotlight-offers/" + id : "/api/admin/spotlight-offers", { method: id ? "PUT" : "POST", body });
+        clearForm(); await loadOffers(); message("Oferta salva.");
+      } catch (error) { message(error.message); }
+    });
+    $("offer-clear").addEventListener("click", clearForm);
+    $("offer-list").addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-action]"); if (!button) return;
+      const { action, id } = button.dataset;
+      try {
+        if (action === "edit-offer") {
+          const row = offers.find((item) => String(item.id) === id); if (!row) return;
+          $("offer-id").value = row.id; $("offer-title").value = row.title; $("offer-description").value = row.description; $("offer-coupon").value = row.coupon_code || ""; $("offer-rule").value = row.discount_rule; $("offer-priority").value = row.priority; $("offer-start").value = dateInput(row.starts_at); $("offer-end").value = dateInput(row.ends_at); $("offer-active").value = row.active ? "true" : "false"; $("offer-form-title").textContent = "Editar oferta"; window.scrollTo({ top: 0, behavior: "smooth" }); return;
+        }
+        if (action === "delete-offer" && !confirm("Excluir esta oferta?")) return;
+        await api("/api/admin/spotlight-offers/" + id, { method: "DELETE" }); await loadOffers(); message("Oferta excluída.");
+      } catch (error) { message(error.message); }
+    });
+  
+  }
+  loadReviews().catch((error) => message(error.message));
+  if ($("offer-form") && $("offer-list")) loadOffers().catch((error) => message(error.message));
 })();
