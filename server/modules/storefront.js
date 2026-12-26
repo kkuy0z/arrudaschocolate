@@ -25,6 +25,7 @@ async function loadPromotionItems(conn, items, lock = false) {
   }
   return result;
 }
+const emailValid = value => { const email=String(value || "").trim(); return email.length >= 3 && email.length <= 190 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); };
 const normalizeCustomerName = value => String(value || "").normalize("NFC").trim().replace(/\s+/g, " ");
 const customerNameValid = value => { const n=normalizeCustomerName(value); return n.length >= 2 && n.length <= 80 && /^[\p{L}\p{M}]+(?:[ '\u2019][\p{L}\p{M}]+)*$/u.test(n); };
 const normalizeCustomerPhone = value => { const raw=String(value || "").trim(); if(!raw)return ""; if(!/^[+\d\s().-]+$/.test(raw))return null; const d=raw.replace(/\D/g,""); return [10,11].includes(d.length)?d:null; };
