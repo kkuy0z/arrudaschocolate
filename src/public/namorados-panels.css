@@ -1,0 +1,22 @@
+/* Tema Dia dos Namorados nos painéis internos — somente apresentação. */
+html[data-season="dia_dos_namorados"]{--nd-red:#9f2338;--nd-deep:#681b2d;--nd-pink:#e8a1ad;--nd-blush:#fae9ec;--nd-paper:#fff9f8;--nd-white:#fff;--nd-gold:#c5a15b;--nd-line:#ecd4d8;--nd-ink:#4a202b;--nd-muted:#92717a}
+html[data-season="dia_dos_namorados"] body,html[data-season="dia_dos_namorados"] body:not(.auth-view){background:var(--nd-paper)!important;color:var(--nd-ink)}
+html[data-season="dia_dos_namorados"] :is(.panel,.data-card,.summary-card,.quick-card,.login-card,.order,.toolbar,.card,.entry,.notice,.account-header,.account-nav,.address-card,.empty,.loading){border-color:var(--nd-line)!important;box-shadow:0 8px 24px rgba(104,27,45,.055)}
+html[data-season="dia_dos_namorados"] :is(.panel,.data-card,.summary-card,.login-card,.order,.toolbar,.card,.entry,.account-header,.account-nav,.address-card,.empty,.loading){background:var(--nd-white)!important}
+html[data-season="dia_dos_namorados"] :is(h1,h2,h3,.brand,.top h1,.panel h2,.section-heading h2){color:var(--nd-deep)}
+html[data-season="dia_dos_namorados"] :is(.eyebrow,.muted,.login-intro,.top p:last-child,.summary-label,.order-main small,.date,.count,.meta,.reference){color:var(--nd-muted)!important}
+html[data-season="dia_dos_namorados"] :is(input,textarea,select,.field input,.field textarea,.field select,.form-field input,.search){border-color:var(--nd-line)!important;background:#fff!important;color:var(--nd-ink)!important}
+html[data-season="dia_dos_namorados"] :is(input,textarea,select,button,a):focus-visible{outline-color:var(--nd-gold)!important}
+html[data-season="dia_dos_namorados"] :is(.btn,.primary,.top-actions button,.btn.primary,.tab[aria-pressed=true],.tabs button.active,.account-nav-item.active,.nav button.active){background:var(--nd-red)!important;border-color:var(--nd-red)!important;color:#fff!important}
+html[data-season="dia_dos_namorados"] :is(.btn:hover,.primary:hover,.top-actions button:hover){background:var(--nd-deep)!important;border-color:var(--nd-deep)!important}
+html[data-season="dia_dos_namorados"] :is(.btn.soft,.secondary,.actions button,.tabs button:not(.active),.tab:not([aria-pressed=true])){background:var(--nd-blush)!important;border-color:var(--nd-line)!important;color:var(--nd-deep)!important}
+html[data-season="dia_dos_namorados"] :is(.sidebar,.nav button.active,.nav button:hover,.logout:hover,.top,.account-header){background-color:#fff7f7!important;border-color:var(--nd-line)!important}
+html[data-season="dia_dos_namorados"] :is(.stat:before,.stat-icon,.quick-card>span){background:#f5e1e5!important;color:var(--nd-red)!important}
+html[data-season="dia_dos_namorados"] :is(.status-chip,.status,.badge){background:#f8e9eb!important;color:#793447!important}
+html[data-season="dia_dos_namorados"] :is(.status-chip,.status,.badge).paid,html[data-season="dia_dos_namorados"] :is(.badge.paid,.track-step.done .track-dot,.track-step.current .track-dot){background:#f4ead6!important;color:#70521e!important}
+html[data-season="dia_dos_namorados"] :is(.badge.pending,.status.expired){background:#fbe9e8!important;color:#9f2338!important}
+html[data-season="dia_dos_namorados"] :is(.inline-action,.address-actions button,.text-button,.top a){color:var(--nd-red)!important}
+html[data-season="dia_dos_namorados"] :is(.security-note,.notice){background:#fff4f3!important;border-color:var(--nd-line)!important;color:#70434d!important}
+html[data-season="dia_dos_namorados"] .login-wrap{background:radial-gradient(circle at 15% 15%,rgba(232,161,173,.2),transparent 32%),radial-gradient(circle at 85% 85%,rgba(197,161,91,.14),transparent 34%),var(--nd-paper)!important}
+html[data-season="dia_dos_namorados"] .track-step.done .track-dot,html[data-season="dia_dos_namorados"] .track-step.current .track-dot{border-color:var(--nd-gold)!important;background:var(--nd-red)!important;color:#fff!important}
+html[data-season="dia_dos_namorados"] .toast{background:var(--nd-deep)!important;color:#fff!important}
