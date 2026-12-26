@@ -170,7 +170,7 @@
       </button>
       <div class="email-accordion" id="emailAccordion" aria-hidden="true">
         <form id="authForm" novalidate>
-          <div class="field signup-only" id="nameWrap" hidden><label for="name">Nome</label><input id="name" name="nome" autocomplete="name" maxlength="160" required placeholder="Seu nome completo" aria-describedby="nameHelp"><small id="nameHelp">Use letras, espaços, hífen ou apóstrofo.</small></div>
+          <div class="field signup-only" id="nameWrap" hidden><label for="name">Nome</label><input id="name" name="nome" autocomplete="name" maxlength="80" required placeholder="Seu nome completo" aria-describedby="nameHelp"><small id="nameHelp">Use letras, espaços, hífen ou apóstrofo.</small></div>
           <div class="field signup-only" id="phoneWrap" hidden><label for="phone">Telefone</label><input id="phone" name="telefone" type="tel" autocomplete="tel" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000" aria-describedby="phoneHelp"><small id="phoneHelp">Informe DDD e número. Campo opcional.</small></div>
           <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="190" required placeholder="voce@exemplo.com"></div>
           <div class="field" id="codeWrap" hidden><label for="code">Código de verificação</label><input id="code" name="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Digite o código de 6 dígitos"></div>
@@ -227,7 +227,7 @@
           <section class="account-section" id="section-profile">
             <div class="section-heading"><span class="eyebrow">CADASTRO</span><h2>Meus dados</h2><p class="muted">Mantenha seus dados de contato atualizados.</p></div>
             <form id="profileForm" class="data-card form-grid">
-              <label class="form-field"><span>Nome</span><input id="profileName" name="nome" maxlength="160" required autocomplete="name" aria-describedby="profileNameHelp"><small id="profileNameHelp">Use letras, espaços, hífen ou apóstrofo.</small></label>
+              <label class="form-field"><span>Nome</span><input id="profileName" name="nome" maxlength="80" required autocomplete="name" aria-describedby="profileNameHelp"><small id="profileNameHelp">Use letras, espaços, hífen ou apóstrofo.</small></label>
               <label class="form-field"><span>E-mail</span><input id="profileEmail" name="email" type="email" readonly aria-describedby="emailHelp"><small id="emailHelp">Para alterar, acesse a seção Segurança e confirme o novo endereço por código.</small></label>
               <label class="form-field"><span>Telefone</span><input id="profilePhone" name="telefone" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel" placeholder="(00) 00000-0000" aria-describedby="profilePhoneHelp"><small id="profilePhoneHelp">Informe DDD e número. Campo opcional.</small></label>
               <div class="form-footer"><p id="profileFeedback" class="feedback" role="status"></p><button class="primary" type="submit">Salvar alterações</button></div>
@@ -317,7 +317,7 @@
   let otpSent = false;
   let mode = "login";
   const normalizeCustomerName = value => String(value || "").normalize("NFC").trim().replace(/\s+/g, " ");
-  const validCustomerName = value => { const n=normalizeCustomerName(value); return n.length >= 2 && n.length <= 160 && /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(n); };
+  const validCustomerName = value => { const n=normalizeCustomerName(value); return n.length >= 2 && n.length <= 80 && /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(n); };
   const phoneDigits = value => String(value || "").replace(/\D/g, "").slice(0, 11);
   const formatPhone = value => { const d=phoneDigits(value); if(!d)return ""; if(d.length<=2)return "(" + d; if(d.length<=6)return "(" + d.slice(0,2) + ") " + d.slice(2); if(d.length<=10)return "(" + d.slice(0,2) + ") " + d.slice(2,6) + "-" + d.slice(6); return "(" + d.slice(0,2) + ") " + d.slice(2,7) + "-" + d.slice(7); };
   const validCustomerPhone = value => { const raw=String(value || "").trim(); return !raw || (/^[+\d\s().-]+$/.test(raw) && [10,11].includes(raw.replace(/\D/g,"").length)); };
@@ -548,7 +548,7 @@
   }
 })();
 </script>
-  <script src="/minha-conta.js?v=20261226-name-phone-validation-1" defer></script>
+  <script src="/minha-conta.js?v=20261226-name-phone-validation-2" defer></script>
   <script src="/performance.js?v=20261226-perf-metrics-1" defer></script>
 
 <style>
