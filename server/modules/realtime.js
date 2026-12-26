@@ -29,7 +29,18 @@ module.exports=function createRealtimeHub(pool,jwtSecret){
  }
  function attach(server){
   const wss=new WebSocketServer({noServer:true,maxPayload:1024,handleProtocols:protocols=>protocols.has("arruda-admin")?"arruda-admin":false});servers.add(wss);
-  server.on("upgrade",async(req,socket,head)=>{
+  let detached=false;
+  const heartbeat=setInterval(()=>{for(const ws of wss.clients){if(!ws.isAlive){ws.terminate();continue}ws.isAlive=false;ws.ping()}},30000);
+  heartbeat.unref?.();
+  const onServerClose=()=>{
+   if(detached)return;detached=true;
+   clearInterval(heartbeat);
+   server.removeListener("upgrade",onUpgrade);
+   servers.delete(wss);
+   for(const client of wss.clients){client.removeAllListeners("pong");client.removeAllListeners("error");try{client.close(1001,"Server shutting down")}catch{}}
+   try{wss.close()}catch{}
+  };
+  const onUpgrade=async(req,socket,head)=>{
    let pathname="";try{pathname=new URL(req.url,"http://localhost").pathname}catch{}
    if(pathname!=="/ws"){socket.destroy();return;}
    try{const originUrl=new URL(String(req.headers.origin||""));const allowed=new Set(["www.arrudaschocolates.com.br","arrudaschocolates.com.br","localhost","127.0.0.1"]);const configured=process.env.BASE_URL?new URL(process.env.BASE_URL).host:"";if(!allowed.has(originUrl.hostname)&&originUrl.host!==configured)throw new Error("origin")}catch{socket.write("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");socket.destroy();return}
@@ -37,9 +48,17 @@ module.exports=function createRealtimeHub(pool,jwtSecret){
    const auth=await authenticateSocket(req,protocols).catch(()=>null);
    if(!auth){socket.write("HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n");socket.destroy();return}
    wss.handleUpgrade(req,socket,head,ws=>{ws.auth=auth;wss.emit("connection",ws,req)});
+  };
+  server.on("upgrade",onUpgrade);
+  server.once("close",onServerClose);
+  wss.on("connection",ws=>{
+   ws.isAlive=true;
+   const onPong=()=>{ws.isAlive=true};
+   const onError=()=>{};
+   ws.on("pong",onPong);ws.on("error",onError);
+   ws.once("close",()=>{ws.removeListener("pong",onPong);ws.removeListener("error",onError)});
   });
-  wss.on("connection",ws=>{ws.isAlive=true;ws.on("pong",()=>{ws.isAlive=true});ws.on("error",()=>{})});
-  const heartbeat=setInterval(()=>{for(const ws of wss.clients){if(!ws.isAlive){ws.terminate();continue}ws.isAlive=false;ws.ping()}},30000);heartbeat.unref?.();wss.on("close",()=>clearInterval(heartbeat));
+  wss.once("close",()=>{clearInterval(heartbeat);server.removeListener("upgrade",onUpgrade);server.removeListener("close",onServerClose);servers.delete(wss)});
  }
  return{attach,publishOrderUpdate};
 };

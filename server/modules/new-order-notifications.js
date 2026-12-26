@@ -122,31 +122,70 @@ function createNewOrderNotifier(options = {}) {
     return { sent: true, status: response.status, providerMessageId };
   }
 
+  const notificationQueue = [];
+  const settledKeys = new Set();
+  let activeNotifications = 0;
+  const MAX_CONCURRENT_NOTIFICATIONS = 2;
+  const MAX_QUEUED_NOTIFICATIONS = 20;
+  const MAX_REMEMBERED_ORDERS = 200;
+
+  function pruneRememberedOrders() {
+    if (sentOrders.size <= MAX_REMEMBERED_ORDERS) return;
+    for (const key of sentOrders.keys()) {
+      if (sentOrders.size <= MAX_REMEMBERED_ORDERS) break;
+      if (settledKeys.has(key)) {
+        sentOrders.delete(key);
+        settledKeys.delete(key);
+      }
+    }
+  }
+
+  function runNotificationQueue() {
+    while (activeNotifications < MAX_CONCURRENT_NOTIFICATIONS && notificationQueue.length) {
+      const job = notificationQueue.shift();
+      activeNotifications += 1;
+      const message = buildOrderMessage(job.order);
+      Promise.allSettled([sendEmail(job.order, message), sendWhatsApp(job.order, message)])
+        .then((results) => {
+          for (const [index, result] of results.entries()) {
+            if (result.status === "rejected") {
+              logger.error("[NewOrder] channel_failed channel=" + (index === 0 ? "email" : "whatsapp") +
+                " order=" + String(job.order.orderCode || job.key).slice(0, 40) +
+                " error=" + String(result.reason?.message || "unknown").slice(0, 180));
+              if (index === 1) {
+                const link = "https://wa.me/" + DEFAULT_WHATSAPP + "?text=" +
+                  encodeURIComponent("Novo pedido " + String(job.order.orderCode || job.key) + " — " + money(job.order.total));
+                logger.warn("[NewOrder] whatsapp_manual_fallback order=" + String(job.order.orderCode || job.key).slice(0, 40) + " link=" + link);
+              }
+            }
+          }
+          job.resolve({ orderKey: job.key, channels: results.map((result) => result.status) });
+        })
+        .catch((error) => {
+          logger.error("[NewOrder] dispatch_failed order=" + String(job.key).slice(0, 40) + " error=" + String(error.message || "unknown").slice(0, 180));
+          job.resolve({ orderKey: job.key, channels: ["rejected"] });
+        })
+        .finally(() => {
+          activeNotifications -= 1;
+          settledKeys.add(job.key);
+          pruneRememberedOrders();
+          runNotificationQueue();
+        });
+    }
+  }
+
   function notify(order) {
     const key = String(order?.orderId || order?.orderCode || "").trim();
     if (!key) return Promise.resolve({ skipped: true, reason: "missing_order_identity" });
     if (sentOrders.has(key)) return sentOrders.get(key);
-
-    const message = buildOrderMessage(order);
-    const task = Promise.allSettled([
-      sendEmail(order, message),
-      sendWhatsApp(order, message),
-    ]).then((results) => {
-      for (const [index, result] of results.entries()) {
-        if (result.status === "rejected") {
-          logger.error("[NewOrder] channel_failed channel=" + (index === 0 ? "email" : "whatsapp") +
-            " order=" + String(order.orderCode || key).slice(0, 40) +
-            " error=" + String(result.reason?.message || "unknown").slice(0, 180));
-          if (index === 1) {
-            const link = "https://wa.me/" + DEFAULT_WHATSAPP + "?text=" +
-              encodeURIComponent("Novo pedido " + String(order.orderCode || key) + " — " + money(order.total));
-            logger.warn("[NewOrder] whatsapp_manual_fallback order=" + String(order.orderCode || key).slice(0, 40) + " link=" + link);
-          }
-        }
-      }
-      return { orderKey: key, channels: results.map((result) => result.status) };
-    });
+    if (activeNotifications >= MAX_CONCURRENT_NOTIFICATIONS && notificationQueue.length >= MAX_QUEUED_NOTIFICATIONS) {
+      logger.warn("[NewOrder] notification_skipped reason=queue_full order=" + String(order.orderCode || key).slice(0, 40));
+      return Promise.resolve({ skipped: true, reason: "queue_full" });
+    }
+    const task = new Promise((resolve) => notificationQueue.push({ key, order, resolve }));
     sentOrders.set(key, task);
+    pruneRememberedOrders();
+    runNotificationQueue();
     return task;
   }
 
