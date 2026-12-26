@@ -18,6 +18,10 @@
 :root[data-season="natal"]{--season-accent:#315a45;--season-accent-soft:#eaf0e8;--season-badge-bg:#dce8dc;--season-badge-text:#284432;--season-border:#c8d8c9;--season-detail:#c0a36a;--season-ornament:#c0a36a;--season-secondary:#9a5148;--season-ink:#304535}
 
 /* A temporada aparece como detalhe, nunca como faixa que empurra o conteúdo. */
+:where(.seasonal-banner){display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 14px;background:var(--season-accent-soft);border-bottom:1px solid var(--season-border);color:var(--season-ink);font-size:11px;line-height:1.45;text-align:center}
+:where(.seasonal-banner)::before{content:"✦";color:var(--season-detail);font-size:12px}
+:where(.seasonal-banner) svg{width:14px;height:14px;flex:none}
+:where(.seasonal-badge,.seasonal-banner){max-width:100%;overflow-wrap:anywhere}
 :where(.site-header,#site-header){border-top:2px solid var(--season-accent)}
 :where(.brand-badge,.hero-kicker,.eyebrow,.product-category){color:var(--season-accent)}
 .brand-badge{border-color:color-mix(in srgb,var(--season-accent) 45%,transparent)}
