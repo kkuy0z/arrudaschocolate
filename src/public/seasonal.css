@@ -1,0 +1,11 @@
+:root{--season-accent:#8b6b55;--season-soft:#f3e8df;--season-ink:#3d2a20}
+:root[data-season="pascoa"]{--season-accent:#8a6b4b;--season-soft:#f5eddf;--season-ink:#4b3827}
+:root[data-season="dia_das_maes"]{--season-accent:#a86d79;--season-soft:#f8ecef;--season-ink:#55343d}
+:root[data-season="dia_dos_namorados"]{--season-accent:#a45d63;--season-soft:#f8e9eb;--season-ink:#542b31}
+:root[data-season="dia_dos_pais"]{--season-accent:#617c73;--season-soft:#eaf1ed;--season-ink:#2d463d}
+:root[data-season="natal"]{--season-accent:#6d866d;--season-soft:#edf2e9;--season-ink:#354b35}
+.seasonal-banner{position:relative;z-index:1001;display:flex;justify-content:center;align-items:center;gap:8px;min-height:30px;padding:6px 14px;background:var(--season-soft);color:var(--season-ink);border-bottom:1px solid color-mix(in srgb,var(--season-accent) 22%,transparent);font:600 10px/1.4 "DM Sans",Arial,sans-serif;text-align:center;letter-spacing:.035em}
+.seasonal-banner::before{content:"✦";color:var(--season-accent);font-size:11px}
+:root[data-season="padrao"] .seasonal-banner{display:none}
+:where(.seasonal-badge){display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:var(--season-soft);color:var(--season-ink);font-size:10px;font-weight:700}
+:where(.seasonal-accent){color:var(--season-accent)}
