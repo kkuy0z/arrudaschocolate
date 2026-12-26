@@ -2747,3 +2747,37 @@ button,.btn-primary,.btn-secondary,.hero-buttons a{max-width:100%;text-overflow:
 /* Hero: fallback explícito de alto contraste para o tema padrão. */
 html[data-season="padrao"] #hero .hero-content h1{color:#23140D!important}
 html[data-season="padrao"] #hero .hero-content h1 span{color:#8B674D!important}
+
+
+/* Microinterações editoriais: movimento curto, foco evidente e hit-area confortável. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-on-scroll {
+    clip-path: inset(0 0 7% 0 round 3px);
+    transition: opacity 260ms ease, transform 260ms ease, clip-path 320ms ease;
+  }
+  .reveal-on-scroll.is-revealed { clip-path: inset(0 round 3px); }
+  :where(.btn-primary,.btn-secondary,.catalog-record,.contact-card,.delivery-card) {
+    transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  }
+  :where(.btn-primary,.btn-secondary):active { transform: translateY(1px); }
+  :where(.catalog-record,.contact-card,.delivery-card):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(35,23,16,.08);
+  }
+}
+:where(#main-navigation a,.menu-toggle,.btn-primary,.btn-secondary,.gallery-controls button,.gallery-dot,.process-step,.contact-card a,.delivery-card a) {
+  min-height: 44px;
+}
+:where(#main-navigation a,.process-step,.gallery-controls button,.gallery-dot):focus-visible {
+  outline: 3px solid #9A704C;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll,.reveal-on-scroll.is-revealed,
+  :where(.btn-primary,.btn-secondary,.catalog-record,.contact-card,.delivery-card) {
+    clip-path: none!important;
+    transform: none!important;
+    transition: none!important;
+    animation: none!important;
+  }
+}
