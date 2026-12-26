@@ -5,6 +5,7 @@ module.exports=function registerPromotions(app,pool,authenticate){
  const route=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
  const admin=authenticate;
  const optionalLimit=value=>{if(value===null||value===undefined||value==='')return null;const parsed=Number(value);if(!Number.isSafeInteger(parsed)||parsed<1)throw fail('Limites de uso devem ser inteiros positivos.');return parsed;};
+ const validateDateRange=(start,end)=>{if(!start||!end)return;const parse=value=>new Date(String(value).replace(' ','T')+'Z').getTime();const a=parse(start),b=parse(end);if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)throw fail('A data final deve ser posterior à data inicial.');};
  const seasonReady=pool.execute("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('promo_coupons','promo_coupon_redemptions','promo_offers','promo_offer_items','seasonal_settings','seasonal_windows')").then(async ([rows])=>{
   const names=new Set(rows.map(row=>String(row.TABLE_NAME)));
   const required=['promo_coupons','promo_coupon_redemptions','promo_offers','promo_offer_items','seasonal_settings','seasonal_windows'];
@@ -32,13 +33,13 @@ module.exports=function registerPromotions(app,pool,authenticate){
  }));
  app.post('/api/admin/promotions/coupons',admin,route(async(req,res)=>{
   await requireSchema();const b=req.body||{},code=String(b.code||'').trim().toUpperCase(),type=String(b.type||'');
-  const value=Number(b.value),minimum=Number(b.min_order_value||0);
+  const value=Number(b.value),minimum=Number(b.min_order_value||0);validateDateRange(b.starts_at,b.expires_at);
   if(!/^[A-Z0-9_-]{3,40}$/.test(code)||!['percent','fixed'].includes(type)||!Number.isFinite(value)||value<=0||(type==='percent'&&value>100)||!Number.isFinite(minimum)||minimum<0)throw fail('Informe código, tipo, valor e mínimo válidos.');
   const [result]=await pool.execute("INSERT INTO promo_coupons(code,type,value,min_order_value,starts_at,expires_at,total_limit,per_customer_limit,active) VALUES(?,?,?,?,?,?,?,?,?)",[code,type,value,minimum||0,b.starts_at||null,b.expires_at||null,optionalLimit(b.total_limit),optionalLimit(b.per_customer_limit),b.active===false?0:1]);
   res.status(201).json({id:result.insertId});
  }));
  app.put('/api/admin/promotions/coupons/:id',admin,route(async(req,res)=>{
-  await requireSchema();const b=req.body||{},id=Number(req.params.id),code=String(b.code||'').trim().toUpperCase(),type=String(b.type||''),value=Number(b.value),minimum=Number(b.min_order_value||0);
+  await requireSchema();const b=req.body||{},id=Number(req.params.id),code=String(b.code||'').trim().toUpperCase(),type=String(b.type||''),value=Number(b.value),minimum=Number(b.min_order_value||0);validateDateRange(b.starts_at,b.expires_at);
   if(!Number.isSafeInteger(id)||id<1||!/^[A-Z0-9_-]{3,40}$/.test(code)||!['percent','fixed'].includes(type)||!Number.isFinite(value)||value<=0||(type==='percent'&&value>100)||!Number.isFinite(minimum)||minimum<0)throw fail('Dados do cupom inválidos.');
   const [result]=await pool.execute("UPDATE promo_coupons SET code=?,type=?,value=?,min_order_value=?,starts_at=?,expires_at=?,total_limit=?,per_customer_limit=?,active=? WHERE id=?",[code,type,value,minimum,b.starts_at||null,b.expires_at||null,optionalLimit(b.total_limit),optionalLimit(b.per_customer_limit),b.active===false?0:1,id]);
   if(!result.affectedRows)throw fail('Cupom não encontrado.',404);res.json({updated:true});
@@ -57,18 +58,18 @@ module.exports=function registerPromotions(app,pool,authenticate){
   res.json([...offers.values()].slice(0,200));
  }));
  app.post('/api/admin/promotions/offers',admin,route(async(req,res)=>{
-  await requireSchema();const b=req.body||{},name=String(b.name||'').trim(),target=String(b.target_type||''),kind=String(b.discount_type||''),value=Number(b.value||0);
+  await requireSchema();const b=req.body||{},name=String(b.name||'').trim(),target=String(b.target_type||''),kind=String(b.discount_type||''),value=Number(b.value||0);validateDateRange(b.starts_at,b.ends_at);
   if(!name||name.length>120||!['all','product','category','combo'].includes(target))throw fail('Dados da oferta inválidos.');
   if(target==='combo'){
    const items=Array.isArray(b.items)?b.items:[];if(items.length<2||items.length>10||items.some(x=>!Number.isSafeInteger(Number(x.product_id))||Number(x.product_id)<1||!Number.isInteger(Number(x.quantity))||Number(x.quantity)<1)||!Number.isFinite(Number(b.promo_price))||Number(b.promo_price)<=0)throw fail('Combo exige de 2 a 10 produtos, quantidades e preço promocional.');
-  }else if(!['percent','fixed','price'].includes(kind)||!Number.isFinite(value)||value<=0||(kind==='percent'&&value>100)||(target==='product'&&!Number(b.product_id))||(target==='category'&&!Number(b.category_id)))throw fail('Regra de desconto da oferta inválida.');
+  }else if(!['percent','fixed','price'].includes(kind)||!Number.isFinite(value)||value<=0||(kind==='percent'&&value>100)||(target==='product'&&(!Number.isSafeInteger(Number(b.product_id))||Number(b.product_id)<1))||(target==='category'&&(!Number.isSafeInteger(Number(b.category_id))||Number(b.category_id)<1)))throw fail('Regra de desconto da oferta inválida.');
   const c=await pool.getConnection();try{await c.beginTransaction();const [result]=await c.execute("INSERT INTO promo_offers(name,target_type,product_id,category_id,discount_type,value,min_quantity,promo_price,starts_at,ends_at,active) VALUES(?,?,?,?,?,?,?,?,?,?,?)",[name,target,b.product_id||null,b.category_id||null,kind||'price',value||0,Math.max(1,Number(b.min_quantity)||1),b.promo_price||null,b.starts_at||null,b.ends_at||null,b.active===false?0:1]);const id=result.insertId;
    if(target==='combo')for(const item of b.items)await c.execute("INSERT INTO promo_offer_items(offer_id,product_id,quantity) VALUES(?,?,?)",[id,Number(item.product_id),Number(item.quantity)]);
    await c.commit();res.status(201).json({id});
   }catch(error){await c.rollback();throw error}finally{c.release();}
  }));
  app.put('/api/admin/promotions/offers/:id',admin,route(async(req,res)=>{
-  await requireSchema();const b=req.body||{},id=Number(req.params.id),name=String(b.name||'').trim(),target=String(b.target_type||''),kind=String(b.discount_type||''),value=Number(b.value||0);
+  await requireSchema();const b=req.body||{},id=Number(req.params.id),name=String(b.name||'').trim(),target=String(b.target_type||''),kind=String(b.discount_type||''),value=Number(b.value||0);validateDateRange(b.starts_at,b.ends_at);
   if(!Number.isSafeInteger(id)||id<1||!name||name.length>120||!['all','product','category','combo'].includes(target))throw fail('Dados da oferta inválidos.');
   if(target==='combo'){const items=Array.isArray(b.items)?b.items:[];if(items.length<2||items.length>10||items.some(x=>!Number.isSafeInteger(Number(x.product_id))||Number(x.product_id)<1||!Number.isInteger(Number(x.quantity))||Number(x.quantity)<1)||!Number.isFinite(Number(b.promo_price))||Number(b.promo_price)<=0)throw fail('Combo inválido.');}
   else if(!['percent','fixed','price'].includes(kind)||!Number.isFinite(value)||value<=0||(kind==='percent'&&value>100)||(target==='product'&&!Number(b.product_id))||(target==='category'&&!Number(b.category_id)))throw fail('Regra de oferta inválida.');
