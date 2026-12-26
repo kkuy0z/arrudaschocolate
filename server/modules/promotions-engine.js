@@ -35,7 +35,6 @@ async function getSeason(conn, now = new Date(), explicitOverride = null) {
   if (settings?.mode === 'force' && valid.has(settings.forced_season)) return { season: settings.forced_season, label: settings.forced_season === 'padrao' ? '' : settings.forced_season, mode: 'force', reason: 'configured', referenceDate };
   const year = Number(parts.year);
   const [windows] = await conn.execute("SELECT id,season,label,DATE_FORMAT(start_date,'%Y-%m-%d') AS start_date,DATE_FORMAT(end_date,'%Y-%m-%d') AS end_date,year_override FROM seasonal_windows WHERE active=1 AND (year_override IS NULL OR year_override=?) LIMIT 100", [year]);
-  const todayDate = new Date(today + 'T00:00:00.000Z');
   const daysBetween = (from, to) => Math.round((Date.parse(to + 'T00:00:00.000Z') - Date.parse(from + 'T00:00:00.000Z')) / 86400000);
   const candidates = [];
   for (const row of windows) {
