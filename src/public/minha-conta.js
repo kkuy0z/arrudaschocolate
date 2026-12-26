@@ -406,21 +406,60 @@
     finally{button.disabled=false;button.textContent="Solicitar novo código";}
   });
   $("deleteAccountCode")?.addEventListener("input",event=>{event.target.value=event.target.value.replace(/\D/g,"").slice(0,6);});
-  $("deleteAccountForm")?.addEventListener("submit",async event=>{
-    event.preventDefault();
-    const button=event.submitter,feedback=$("deleteAccountFeedback");
+  const deletionModal=$("accountDeletionModal");
+  const closeDeletionModal=()=>{
+    if(!deletionModal)return;
+    deletionModal.hidden=true;
+    document.body.classList.remove("account-deletion-modal-open");
+    $("requestAccountDeletionCode")?.focus();
+  };
+  const openDeletionModal=()=>{
+    if(!deletionModal)return;
+    $("accountDeletionModalTitle").textContent="Confirmar exclusão da conta";
+    $("accountDeletionModalDescription").textContent="Esta ação desativará sua conta e removerá seus dados pessoais. O histórico financeiro será preservado de forma anonimizada. Deseja continuar?";
+    $("accountDeletionModalFeedback").textContent="";
+    $("cancelAccountDeletion").hidden=false;
+    $("confirmAccountDeletion").hidden=false;
+    $("confirmAccountDeletion").disabled=false;
+    $("confirmAccountDeletion").textContent="Sim, excluir conta";
+    deletionModal.hidden=false;
+    document.body.classList.add("account-deletion-modal-open");
+    $("cancelAccountDeletion").focus();
+  };
+  $("cancelAccountDeletion")?.addEventListener("click",closeDeletionModal);
+  deletionModal?.addEventListener("click",event=>{if(event.target===deletionModal)closeDeletionModal();});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&deletionModal&&!deletionModal.hidden)closeDeletionModal();});
+  async function executeAccountDeletion(){
+    const button=$("confirmAccountDeletion"),feedback=$("deleteAccountFeedback"),modalFeedback=$("accountDeletionModalFeedback");
     const confirmText=$("deleteAccountConfirmation").value.trim();
-    if(confirmText!=="EXCLUIR"){feedback.textContent="Digite exatamente EXCLUIR para confirmar.";return;}
-    if(!confirm("Esta ação desativará sua conta e removerá seus dados pessoais. Deseja continuar?"))return;
-    button.disabled=true;button.textContent="Excluindo conta…";
+    if(confirmText!=="EXCLUIR"){closeDeletionModal();feedback.textContent="Digite exatamente EXCLUIR para confirmar."; $("deleteAccountConfirmation").focus();return;}
+    button.disabled=true;button.textContent="Excluindo conta…";modalFeedback.textContent="Processando a exclusão com segurança…";
     try{
       const result=await api("/api/storefront/account",{method:"DELETE",body:JSON.stringify({codigo:$("deleteAccountCode").value,confirmacao:confirmText})});
       localStorage.removeItem("arruda_customer");
-      if(result.externalCleanupPending)alert("Sua conta foi desativada. Alguns dados de pagamento no provedor externo precisam de conferência pela loja.");
-      alert("Conta excluída e dados pessoais anonimizados. O histórico financeiro foi preservado.");
-      location.replace("/minha-conta.html?account_deleted=1");
-      location.href="/minha-conta.html?deleted=1";
-    }catch(error){feedback.textContent=error.message;button.disabled=false;button.textContent="Confirmar exclusão permanente";}
+      $("accountDeletionModalTitle").textContent="Conta excluída";
+      $("accountDeletionModalDescription").textContent=result.externalCleanupPending
+        ?"Sua conta foi desativada e seus dados pessoais foram anonimizados. O histórico financeiro foi preservado. Alguns dados de pagamento no provedor externo ainda precisam de conferência pela loja."
+        :"Sua conta foi desativada e seus dados pessoais foram anonimizados. O histórico financeiro foi preservado.";
+      modalFeedback.textContent="";
+      $("accountDeletionModalIcon")?.classList.add("success");
+      $("cancelAccountDeletion").hidden=true;
+      button.disabled=false;button.textContent="Voltar ao início";
+      button.onclick=()=>location.replace("/minha-conta.html?account_deleted=1");
+      $("accountDeletionModal").querySelector(".account-deletion-modal-icon")?.classList.add("success");
+    }catch(error){
+      modalFeedback.textContent=error.message;
+      button.disabled=false;button.textContent="Tentar novamente";
+    }
+  }
+  $("confirmAccountDeletion")?.addEventListener("click",executeAccountDeletion);
+  $("deleteAccountForm")?.addEventListener("submit",event=>{
+    event.preventDefault();
+    const feedback=$("deleteAccountFeedback");
+    if(!/^\d{6}$/.test($("deleteAccountCode").value)){feedback.textContent="Informe o código de seis dígitos enviado ao seu e-mail."; $("deleteAccountCode").focus();return;}
+    const confirmText=$("deleteAccountConfirmation").value.trim();
+    if(confirmText!=="EXCLUIR"){feedback.textContent="Digite exatamente EXCLUIR para confirmar."; $("deleteAccountConfirmation").focus();return;}
+    openDeletionModal();
   });
 
   async function loadProfile(){
