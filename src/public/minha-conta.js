@@ -2,7 +2,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const normalizeCustomerName = value => String(value || "").normalize("NFC").trim().replace(/\s+/g, " ");
-  const validCustomerName = value => { const n=normalizeCustomerName(value); return n.length >= 2 && n.length <= 160 && /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(n); };
+  const validCustomerName = value => { const n=normalizeCustomerName(value); return n.length >= 2 && n.length <= 80 && /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(n); };
   const phoneDigits = value => String(value || "").replace(/\D/g, "").slice(0, 11);
   const formatPhone = value => { const d=phoneDigits(value); if(!d)return ""; if(d.length<=2)return "(" + d; if(d.length<=6)return "(" + d.slice(0,2) + ") " + d.slice(2); if(d.length<=10)return "(" + d.slice(0,2) + ") " + d.slice(2,6) + "-" + d.slice(6); return "(" + d.slice(0,2) + ") " + d.slice(2,7) + "-" + d.slice(7); };
   const validCustomerPhone = value => { const raw=String(value || "").trim(); return !raw || (/^[+\d\s().-]+$/.test(raw) && [10,11].includes(raw.replace(/\D/g,"").length)); };
