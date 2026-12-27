@@ -81,13 +81,13 @@
     loading = true;
     const offersHost = $("active-offers");
     const reviewsHost = $("customer-reviews");
-    if (!offersHost || !reviewsHost) return;
+    if (!offersHost && !reviewsHost) return;
     try {
       const response = await fetch("/api/public/spotlight", { cache: "no-store" });
       if (!response.ok) return;
       const data = await response.json();
       const offers = Array.isArray(data.offers) ? data.offers : [];
-      if (offersHost) { offersHost.querySelector(".spotlight-offers-list")?.remove(); offersHost.hidden = true; }
+      if (offersHost) { offersHost.querySelector(".spotlight-offers-list")?.remove(); offersHost.querySelector(".spotlight-empty-state")?.remove(); offersHost.hidden = true; }
       const reviewsList = reviewsHost?.querySelector("#customer-reviews-list");
       if (reviewsList) reviewsList.replaceChildren();
       if (reviewsHost) reviewsHost.hidden = true;
@@ -106,6 +106,9 @@
           track("view_promotion", { promotion_id: String(offer.id), promotion_name: String(offer.title).slice(0, 80) });
         });
         offersHost.append(list);
+        offersHost.hidden = false;
+      } else if (offersHost) {
+        offersHost.append(node("p", "spotlight-empty-state", "No momento, não há ofertas vigentes. Consulte o cardápio para conhecer todos os produtos."));
         offersHost.hidden = false;
       } else if (offersHost) {
         offersHost.append(node("p", "spotlight-empty-state", "No momento, não há ofertas vigentes. Consulte o cardápio para conhecer todos os produtos."));
