@@ -1,0 +1,27 @@
+(()=>{"use strict";
+const sidebar=document.querySelector(".sidebar");
+if(!sidebar||sidebar.dataset.navEnhanced==="true")return;
+sidebar.dataset.navEnhanced="true";
+const nav=sidebar.querySelector(".nav");if(!nav)return;
+const menu=sidebar.querySelector(".sidebar-more-menu")||document.createElement("div");
+menu.className="sidebar-more-menu";menu.id="adminMoreMenu";menu.setAttribute("aria-label","Mais opções");menu.setAttribute("role","menu");menu.hidden=true;
+const oldTrigger=sidebar.querySelector("[data-admin-more]");
+const trigger=oldTrigger||document.createElement("button");trigger.type="button";trigger.className="sidebar-more-trigger";trigger.dataset.adminMore="";trigger.setAttribute("aria-expanded","false");trigger.setAttribute("aria-controls",menu.id);trigger.setAttribute("aria-haspopup","menu");
+trigger.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Mais</span>';
+const children=[...nav.children].filter(node=>node!==trigger);const pinned=children.slice(0,3);const overflow=children.slice(3);nav.replaceChildren(...pinned,trigger);if(!menu.isConnected)sidebar.append(menu);overflow.forEach(node=>menu.append(node));
+const current=location.pathname;
+const ensureLink=(label,href)=>{let link=[...menu.querySelectorAll("a")].find(a=>a.textContent.trim().toLowerCase()===label.toLowerCase());if(!link){link=document.createElement("a");link.textContent=label;menu.append(link);}link.href=href;link.setAttribute("role","menuitem");if(current===href.split("?")[0]){link.classList.add("active");link.setAttribute("aria-current","page");}return link;};
+let category=menu.querySelector('[data-view="categories"]');
+if(category){if(current!=="/admin/"){const a=document.createElement("a");a.href="/admin/?view=categories";a.textContent="Categorias";a.setAttribute("role","menuitem");category.replaceWith(a);}else category.setAttribute("role","menuitem");}else ensureLink("Categorias","/admin/?view=categories");
+const management=menu.querySelector(".admin-more-link");if(management){management.href="/admin/gestao.html";management.querySelector("span")&&(management.querySelector("span").textContent="Gestão");management.setAttribute("role","menuitem");if(current==="/admin/gestao.html"){management.classList.add("active");management.setAttribute("aria-current","page");}}else ensureLink("Gestão","/admin/gestao.html");
+ensureLink("Promoções","/admin/promocoes.html");ensureLink("Avaliações","/admin/avaliacoes.html");ensureLink("Confirmação Pix","/admin/pix-confirmacao.html");
+const logout=sidebar.querySelector("#logout")||document.createElement("button");
+if(!logout.id){logout.id="logout";logout.type="button";logout.className="logout";logout.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sair</span>';}
+logout.classList.add("menu-logout");logout.setAttribute("role","menuitem");menu.append(logout);
+if(!logout.dataset.logoutBound){logout.dataset.logoutBound="true";logout.addEventListener("click",async()=>{logout.disabled=true;try{await fetch("/api/admin/logout",{method:"POST",credentials:"same-origin",cache:"no-store"});}catch(error){}try{localStorage.removeItem("arruda_admin_token");}catch(error){}location.replace("/admin/login");});}
+const setOpen=open=>{menu.hidden=!open;menu.classList.toggle("is-open",open);trigger.setAttribute("aria-expanded",String(open));if(open)menu.querySelector("a,button")?.focus({preventScroll:true});};
+trigger.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();setOpen(menu.hidden);});
+menu.addEventListener("click",event=>{if(event.target.closest("a"))setOpen(false);});
+document.addEventListener("click",event=>{if(!sidebar.contains(event.target))setOpen(false);});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!menu.hidden){setOpen(false);trigger.focus({preventScroll:true});}});
+})();
