@@ -161,16 +161,26 @@
   function renderOfferCard(offer, index) {
     const card = node("article", "spotlight-offer-card");
     const media = node("div", "spotlight-offer-media");
-    const image = node("img", "", ""); image.src = offer.image_url || "/assets/destaques/destaque-3.jpg"; image.alt = ""; image.loading = "lazy"; image.decoding = "async"; image.width = 640; image.height = 360; media.append(image);
+    const image = node("img", "spotlight-offer-image", "");
+    image.src = offer.image_url || "/assets/destaques/destaque-3.jpg";
+    image.alt = offer.title ? String(offer.title) : "Oferta da Arruda's Chocolates";
+    image.loading = "lazy"; image.decoding = "async"; image.width = 640; image.height = 800;
+    media.append(image);
     media.append(node("span", "spotlight-offer-badge", offer.badge || (offer.discount_type === "percent" ? Number(offer.value).toLocaleString("pt-BR") + "% OFF" : "Oferta especial")));
+    const shade = node("div", "spotlight-offer-shade");
     const copy = node("div", "spotlight-offer-copy");
-    copy.append(node("h3", "", offer.title), node("p", "spotlight-description", offer.description || "Condição especial disponível no período."));
+    copy.append(node("h3", "", offer.title || "Oferta especial"));
+    copy.append(node("p", "spotlight-description", offer.description || "Uma seleção especial para aproveitar."));
     if (Number(offer.current_price) > 0) appendOfferPrices(copy, offer);
-    else copy.append(node("p", "spotlight-rule", offer.discount_rule || "Consulte a condição no cardápio."));
-    if (offer.ends_at) copy.append(node("small", "spotlight-validity", "Válida até " + shortDate(offer.ends_at)));
-    const cta = node("a", "spotlight-offer-cta", "Ir ao cardápio"); cta.href = "/cardapio.html#catalogo"; copy.append(cta);
-    card.append(media, copy); card.dataset.offerIndex = String(index);
-    track("view_promotion", { promotion_id: String(offer.id), promotion_name: String(offer.title).slice(0, 80) });
+    else if (offer.discount_rule) copy.append(node("p", "spotlight-rule", offer.discount_rule));
+    if (offer.ends_at) copy.append(node("small", "spotlight-validity", "Até " + shortDate(offer.ends_at)));
+    const cta = node("a", "spotlight-offer-cta", "Ver no cardápio");
+    cta.href = "/cardapio.html#catalogo";
+    copy.append(cta);
+    media.append(shade, copy);
+    card.append(media);
+    card.dataset.offerIndex = String(index);
+    track("view_promotion", { promotion_id: String(offer.id), promotion_name: String(offer.title || "Oferta especial").slice(0, 80) });
     return card;
   }
   function renderOffers(section, offers) {
