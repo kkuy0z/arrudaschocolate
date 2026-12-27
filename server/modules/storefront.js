@@ -1015,6 +1015,17 @@ if(promotionsAvailable&&pricing.coupon)await connection.execute("INSERT INTO pro
   app.post("/api/storefront/orders/:code/cancel", customerAuth, async (req, res, next) => {
     let connection;
     try {
+      // A rota depende dos metadados de confirmação manual do Pix.
+      // Falha de schema deve ser reportada como indisponibilidade, nunca como 500 genérico.
+      try {
+        await pixSchemaReady;
+      } catch (schemaError) {
+        console.error("[OrderCancel] pix_schema_unavailable", {
+          code: String(schemaError?.code || "SCHEMA_ERROR").slice(0, 48),
+          message: String(schemaError?.message || "schema unavailable").slice(0, 240),
+        });
+        return res.status(503).json({ erro: "O cancelamento está temporariamente indisponível porque o banco precisa ser atualizado. Entre em contato com a loja." });
+      }
       connection = await pool.getConnection();
       await connection.beginTransaction();
       const [[order]] = await connection.execute(
@@ -1077,8 +1088,17 @@ if(promotionsAvailable&&pricing.coupon)await connection.execute("INSERT INTO pro
       return res.json({ cancelled: true, codigo: String(req.params.code), status: "cancelado" });
     } catch (error) {
       try { await connection?.rollback(); } catch {}
+      console.error("[OrderCancel] transaction_failed", {
+        code: String(error?.code || "UNCLASSIFIED").slice(0, 48),
+        errno: Number(error?.errno) || null,
+        sqlState: String(error?.sqlState || "").slice(0, 8) || null,
+        message: String(error?.message || "unknown").slice(0, 300),
+      });
       if (Number.isInteger(error.status) && error.status >= 400 && error.status < 500) {
         return res.status(error.status).json({ erro: error.message || "Não foi possível cancelar o pedido." });
+      }
+      if (["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR", "ER_BAD_NULL_ERROR"].includes(String(error?.code || ""))) {
+        return res.status(503).json({ erro: "O banco de dados ainda não está compatível com o cancelamento. Entre em contato com a loja." });
       }
       return next(error);
     } finally {
