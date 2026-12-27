@@ -2841,3 +2841,17 @@ html{scroll-padding-top:calc(88px + env(safe-area-inset-top,0px))}
   #encomenda .process-icon,
   #encomenda .process-detail{transition:none!important;animation:none!important}
 }
+
+/* Plataformas de pedido — retirar o filtro rosado dos logotipos. */
+#onde-pedir .delivery-logo img{filter:none!important}
+#onde-pedir .delivery-card{
+  border-color:#d9e1d3;
+  background:#f4f6f0;
+}
+#onde-pedir .delivery-unavailable{
+  border-color:#b9c8b3;
+  color:#40583f;
+  background:#edf2e9;
+}
+#onde-pedir .delivery-header .section-label{color:#536b52}
+#onde-pedir .delivery-card h3{color:#35271d}
