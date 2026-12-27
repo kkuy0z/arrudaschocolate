@@ -42,10 +42,13 @@
         if (contact) new ResizeObserver(positionFloatingControl).observe(contact);
       }
     }
-    const target = admin
-      ? document.querySelector(".main-content") || document.querySelector("#app") || document.body
-      : document.querySelector("#section-profile .data-card") || document.querySelector("#section-profile") || document.querySelector("main") || document.body;
-    target.prepend(host);
+    if (admin) {
+      const target = document.querySelector(".main-content") || document.querySelector("#app") || document.body;
+      target.prepend(host);
+    } else {
+      host.querySelector(".arruda-push-copy")?.setAttribute("aria-hidden", "true");
+      document.body.append(host);
+    }
     const button = host.querySelector("button");
     const buttonLabel = host.querySelector("#arruda-push-label");
     const setButtonLabel = value => { buttonLabel.textContent = value; button.setAttribute("aria-label", value); };
