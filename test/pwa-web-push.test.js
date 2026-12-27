@@ -26,7 +26,7 @@ test("service workers não interceptam endpoints nem armazenam APIs", () => {
   }
 });
 
-test("backend usa Web Push VAPID e remove endpoints inválidos", () => {
+test("interface Push explica incompatibilidade e oferece acompanhamento alternativo", () => {\n  const ui = read("src/public/push-ui.js");\n  assert.match(ui, /AbortError/);\n  assert.match(ui, /serviço Push deste navegador não respondeu/);\n  assert.match(ui, /showFallback/);\n  assert.match(ui, /Acompanhar pedidos/);\n  assert.match(ui, /navigator\.serviceWorker\.ready/);\n  assert.match(ui, /Notification\.permission === "denied"/);\n});\n\ntest("backend usa Web Push VAPID e remove endpoints inválidos", () => {
   const backend = read("server/modules/push-notifications.js");
   assert.match(backend, /setVapidDetails/);
   assert.match(backend, /sendNotification/);
