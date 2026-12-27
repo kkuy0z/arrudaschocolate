@@ -812,12 +812,12 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       const promotionSelect=await promotionsReady()?"p.discount_amount,p.coupon_code,p.discount_snapshot,p.offer_snapshot":"0 AS discount_amount,NULL AS coupon_code,NULL AS discount_snapshot,NULL AS offer_snapshot";
       const [orders] = await pool.execute(
         `SELECT p.id,p.codigo,p.status,COALESCE(p.fulfillment_status,CASE WHEN p.status='pronto' THEN 'pronto' WHEN p.status='saiu_entrega' THEN 'saiu_para_entrega' WHEN p.status='concluido' THEN 'entregue' WHEN p.status='cancelado' THEN 'cancelado' ELSE 'em_preparo' END) AS fulfillment_status,DATE_FORMAT(p.fulfillment_updated_at,'%Y-%m-%dT%H:%i:%sZ') AS fulfillment_updated_at,p.total,p.subtotal,${promotionSelect},p.taxa_entrega,p.tipo_entrega,p.delivery_status,p.criado_em,
-          latest.pagamento_status,latest.metodo,latest.confirmed_at,latest.payment_recorded_at
+          latest.pagamento_status,latest.metodo,latest.confirmed_by,latest.confirmed_at,latest.confirmed_amount,latest.payment_recorded_at
          FROM pedidos p
          LEFT JOIN (
-           SELECT ranked.pedido_id,ranked.cliente_id,ranked.pagamento_status,ranked.metodo,ranked.confirmed_at,ranked.payment_recorded_at
+           SELECT ranked.pedido_id,ranked.cliente_id,ranked.pagamento_status,ranked.metodo,ranked.confirmed_by,ranked.confirmed_at,ranked.confirmed_amount,ranked.payment_recorded_at
            FROM (
-             SELECT a.pedido_id,a.cliente_id,a.status AS pagamento_status,a.metodo,a.confirmed_at,a.payment_recorded_at,
+             SELECT a.pedido_id,a.cliente_id,a.status AS pagamento_status,a.metodo,a.confirmed_by,a.confirmed_at,a.confirmed_amount,a.payment_recorded_at,
                ROW_NUMBER() OVER (
                  PARTITION BY a.pedido_id,a.cliente_id
                  ORDER BY a.criado_em DESC,a.id DESC
@@ -1013,8 +1013,9 @@ if(promotionsAvailable&&pricing.coupon)await connection.execute("INSERT INTO pro
   });
 
   app.post("/api/storefront/orders/:code/cancel", customerAuth, async (req, res, next) => {
-    const connection = await pool.getConnection();
+    let connection;
     try {
+      connection = await pool.getConnection();
       await connection.beginTransaction();
       const [[order]] = await connection.execute(
         "SELECT id,codigo,cliente_nome,cliente_email,total,status AS order_status FROM pedidos WHERE codigo=? AND cliente_id=? LIMIT 1 FOR UPDATE",
@@ -1029,20 +1030,24 @@ if(promotionsAvailable&&pricing.coupon)await connection.execute("INSERT INTO pro
         return res.status(409).json({ erro: "Este pedido não pode mais ser cancelado pelo site. Entre em contato com a loja." });
       }
       const [[attempt]] = await connection.execute(
-        "SELECT id,status,confirmed_at,payment_recorded_at FROM storefront_payment_attempts WHERE pedido_id=? AND cliente_id=? ORDER BY id DESC LIMIT 1 FOR UPDATE",
+        "SELECT id,status,confirmed_by,confirmed_at,confirmed_amount,payment_recorded_at FROM storefront_payment_attempts WHERE pedido_id=? AND cliente_id=? ORDER BY id DESC LIMIT 1 FOR UPDATE",
         [order.id, req.customer.id]
       );
       const [[paymentCount]] = await connection.execute(
         "SELECT COUNT(*) AS total FROM pagamentos WHERE pedido_id=?",
         [order.id]
       );
-      if (!attempt || String(attempt.status) !== "pending" ||
-          attempt.confirmed_at || attempt.payment_recorded_at || Number(paymentCount.total) > 0) {
+      const attemptStatus = String(attempt?.status || "");
+      const hasConfirmation = Boolean(attempt?.confirmed_by || attempt?.confirmed_at ||
+        attempt?.confirmed_amount !== null && attempt?.confirmed_amount !== undefined ||
+        attempt?.payment_recorded_at);
+      if (!attempt || !["pending", "expired"].includes(attemptStatus) ||
+          hasConfirmation || Number(paymentCount.total) > 0) {
         await connection.rollback();
         return res.status(409).json({ erro: "O pagamento não está comprovadamente pendente ou já possui registro financeiro. Entre em contato com a loja." });
       }
       const [paymentUpdate] = await connection.execute(
-        "UPDATE storefront_payment_attempts SET status='cancelled',status_detail='customer_cancelled' WHERE id=? AND status='pending' AND confirmed_at IS NULL AND payment_recorded_at IS NULL",
+        "UPDATE storefront_payment_attempts SET status='cancelled',status_detail='customer_cancelled' WHERE id=? AND status IN ('pending','expired') AND confirmed_by IS NULL AND confirmed_at IS NULL AND confirmed_amount IS NULL AND payment_recorded_at IS NULL",
         [attempt.id]
       );
       if (paymentUpdate.affectedRows !== 1) {
@@ -1058,17 +1063,28 @@ if(promotionsAvailable&&pricing.coupon)await connection.execute("INSERT INTO pro
         return res.status(409).json({ erro: "O pedido mudou de situação. Atualize a página." });
       }
       await connection.commit();
-      app.locals.publishOrderUpdate?.({type:"order:updated",customerId:req.customer.id,order:{id:order.id,codigo:order.codigo,fulfillment_status:"cancelado"}});
-      notifyOrderStatus({to:order.cliente_email,customerName:order.cliente_nome,orderCode:order.codigo,total:order.total,status:"cancelado",accountUrl:baseUrl()+"/minha-conta.html"});
+      try {
+        app.locals.publishOrderUpdate?.({type:"order:updated",customerId:req.customer.id,order:{id:order.id,codigo:order.codigo,fulfillment_status:"cancelado"}});
+      } catch (pushError) {
+        console.error("[OrderCancel] realtime_dispatch_failed", String(pushError.message || "unknown").slice(0, 160));
+      }
+      if (order.cliente_email) {
+        void Promise.resolve().then(() => notifyOrderStatus({
+          to:order.cliente_email,customerName:order.cliente_nome,orderCode:order.codigo,
+          total:order.total,status:"cancelado",accountUrl:baseUrl()+"/minha-conta.html"
+        })).catch(error => console.error("[OrderCancel] email_dispatch_failed", String(error.message || "unknown").slice(0, 160)));
+      }
       return res.json({ cancelled: true, codigo: String(req.params.code), status: "cancelado" });
     } catch (error) {
-      try { await connection.rollback(); } catch {}
+      try { await connection?.rollback(); } catch {}
+      if (Number.isInteger(error.status) && error.status >= 400 && error.status < 500) {
+        return res.status(error.status).json({ erro: error.message || "Não foi possível cancelar o pedido." });
+      }
       return next(error);
     } finally {
-      connection.release();
+      connection?.release();
     }
   });
-
   app.get("/api/storefront/orders/:code", customerAuth, async (req, res, next) => {
     try{await pixSchemaReady}catch(error){return next(error)}
     try {
@@ -1082,8 +1098,8 @@ if(promotionsAvailable&&pricing.coupon)await connection.execute("INSERT INTO pro
           (SELECT a.qr_code_base64 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS qr_code_base64,
           (SELECT DATE_FORMAT(a.expires_at,'%Y-%m-%dT%H:%i:%sZ') FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS expires_at,
           (SELECT DATE_FORMAT(a.expires_at,'%Y-%m-%dT%H:%i:%sZ') FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS pix_expires_at,
-          CASE WHEN (SELECT a.status FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1)='confirmed' AND (SELECT a.confirmed_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) IS NOT NULL AND (SELECT a.payment_recorded_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) IS NOT NULL THEN NULL ELSE (SELECT GREATEST(0,TIMESTAMPDIFF(SECOND,UTC_TIMESTAMP(),a.expires_at)) FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) END AS seconds_remaining,
-          CASE WHEN (SELECT a.status FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1)='confirmed' AND (SELECT a.confirmed_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) IS NOT NULL AND (SELECT a.payment_recorded_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) IS NOT NULL THEN 0 WHEN (SELECT a.expires_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) IS NOT NULL AND (SELECT a.expires_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1)<=UTC_TIMESTAMP() THEN 1 ELSE 0 END AS is_pix_expired,
+          CASE WHEN (SELECT a.status FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1)='confirmed' AND (SELECT a.confirmed_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) IS NOT NULL AND (SELECT a.confirmed_by FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) IS NOT NULL AND (SELECT a.confirmed_amount FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) IS NOT NULL AND (SELECT a.payment_recorded_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) IS NOT NULL THEN NULL ELSE (SELECT GREATEST(0,TIMESTAMPDIFF(SECOND,UTC_TIMESTAMP(),a.expires_at)) FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) END AS seconds_remaining,
+          CASE WHEN (SELECT a.status FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1)='confirmed' AND (SELECT a.confirmed_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) IS NOT NULL AND (SELECT a.confirmed_by FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) IS NOT NULL AND (SELECT a.confirmed_amount FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) IS NOT NULL AND (SELECT a.payment_recorded_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) IS NOT NULL THEN 0 WHEN (SELECT a.expires_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) IS NOT NULL AND (SELECT a.expires_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1)<=UTC_TIMESTAMP() THEN 1 ELSE 0 END AS is_pix_expired,
           (SELECT a.confirmed_by FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS confirmed_by,\n          (SELECT a.confirmed_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS confirmed_at,
           (SELECT a.payment_recorded_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS payment_recorded_at,\n          (SELECT a.confirmed_amount FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS confirmed_amount,
           (SELECT a.fee_amount FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.cliente_id=p.cliente_id ORDER BY a.criado_em DESC,a.id DESC LIMIT 1) AS fee_amount,
