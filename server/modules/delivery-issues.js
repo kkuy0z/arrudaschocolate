@@ -30,7 +30,7 @@ module.exports = function registerDeliveryIssues(app, pool, authenticate) {
     app.locals.publishOrderUpdate?.({ type, customerId: Number(row.cliente_id), order: { id: Number(row.id), codigo: row.codigo, fulfillment_status: row.fulfillment_status, delivery_status: row.delivery_status } });
   };
   const validReasons = new Set(["not_arrived", "wrong_address", "missing_items", "damaged_package", "other"]);
-  const baseUrl = () => String(process.env.BASE_URL || "https://arrudaschocolates.com.br").replace(/\/+$/, "");
+  const baseUrl = () => String(process.env.BASE_URL || "https://www.arrudaschocolates.com.br").replace(/\/+$/, "");
 
   async function sendIssueAlert(order, reason, note) {
     const recipients = String(process.env.ADMIN_EMAILS || "").split(",").map(v => v.trim()).filter(v => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v));
