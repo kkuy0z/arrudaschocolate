@@ -27,7 +27,7 @@ function itemHtml(item){
 }
 function orderHtml(order){
  const status=currentStatus(order),items=parseItems(order.itens||order.itens_snapshot),digits=phone(order.cliente_telefone),whatsapp=digits?'https://wa.me/'+digits:'';
- const paid=order.pagamento_status==='confirmed',method=order.metodo_pagamento||'Pix Nubank PJ';
+ const paid=order.pagamento_status==='confirmed'&&Boolean(String(order.confirmed_by||'').trim())&&Boolean(order.confirmed_at)&&Number(order.confirmed_amount)>0&&Boolean(order.payment_recorded_at),method=order.metodo_pagamento||'Pix Nubank PJ';
  const discount=Number(order.discount_amount||0),coupon=String(order.coupon_code||'');
  const financeLabel=paid?'Confirmado':(String(method).toLowerCase().includes('pix')?'Pix Pendente':'Pagamento pendente');
  const customerPhone=whatsapp?'<a class="phone" href="'+whatsapp+'" target="_blank" rel="noopener noreferrer">'+esc(order.cliente_telefone||'Abrir WhatsApp')+' · WhatsApp</a>':'<span class="item-meta">Telefone não informado</span>';
