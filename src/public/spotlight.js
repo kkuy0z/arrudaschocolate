@@ -124,7 +124,8 @@
 
     banner.append(codeWrap, validity, close);
     const promo = section.querySelector(".spotlight-promo-content");
-    section.insertBefore(banner, promo || section.firstChild);
+    const headingEnd = section.querySelector(".spotlight-section-subtitle")?.nextSibling || section.firstChild;
+    section.insertBefore(banner, promo || headingEnd);
   }
   function showCouponToast(section, message, error = false) {
     let toast = section.querySelector(".spotlight-coupon-toast");
