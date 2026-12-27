@@ -47,11 +47,21 @@ test("interface Push explica incompatibilidade e oferece acompanhamento alternat
   assert.match(ui, /expectedWorker/);
   assert.match(ui, /registration\.active\?\.scriptURL !== expectedWorker/);
   assert.match(ui, /getSubscription\(\)/);
+  assert.match(ui, /\/api\/push\/vapid-public-key/);
+  assert.match(ui, /typeof data\.publicKey !== "string"/);
+  assert.match(ui, /server-route/);
+  assert.match(ui, /server-config/);
 });
 
 test("backend usa Web Push VAPID e remove endpoints inválidos", () => {
   const backend = read("server/modules/push-notifications.js");
   assert.match(backend, /setVapidDetails/);
+  assert.match(backend, /\/api\/push\/vapid-public-key/);
+  assert.match(backend, /\/api\/push\/public-key/);
+  assert.match(backend, /\/api\/push\/subscriptions/);
+  assert.match(backend, /\/api\/push\/test/);
+  assert.match(backend, /Cache-Control/);
+  assert.match(backend, /status\(503\)/);
   assert.match(backend, /sendNotification/);
   assert.match(backend, /status === 404 \|\| status === 410/);
   assert.match(backend, /DELETE FROM push_subscriptions/);
