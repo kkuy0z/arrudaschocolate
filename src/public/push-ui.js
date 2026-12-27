@@ -1,6 +1,15 @@
 "use strict";
 (() => {
   const admin = location.pathname.startsWith("/admin/");
+  const PREFERENCE_KEY = "arruda_push_preference_v1";
+  const readPreference = () => {
+    try { return localStorage.getItem(PREFERENCE_KEY) === "enabled"; }
+    catch { return false; }
+  };
+  const savePreference = enabled => {
+    try { localStorage.setItem(PREFERENCE_KEY, enabled ? "enabled" : "disabled"); }
+    catch (error) { log("preference-storage", error); }
+  };
   const DEBUG = new URLSearchParams(location.search).get("pushDebug") === "1";
   const log = (stage, error) => {
     if (!DEBUG) return;
@@ -303,6 +312,18 @@
     const update = async () => {
       button.disabled = true;
       try {
+        // A permissão e a assinatura do navegador sobrevivem ao fechamento do site.
+        // A preferência local mantém a escolha visual neste dispositivo; o servidor
+        // continua sendo a fonte de verdade da assinatura vinculada à conta.
+        if (readPreference() && supported && Notification.permission === "granted") {
+          await getRegistration();
+          current = await registration.pushManager.getSubscription();
+          if (current) {
+            host.hidden = true;
+            return;
+          }
+          savePreference(false);
+        }
         if (!supported) {
           say("Este navegador não oferece suporte completo a notificações Push.");
           showFallback();
@@ -321,6 +342,7 @@
           try {
             await postJson("/api/push/subscriptions", { subscription: current.toJSON() });
             accountData.subscribed = true;
+            savePreference(true);
           } catch (error) {
             handleError(error);
             showFallback();
@@ -329,6 +351,7 @@
           }
         }
         if (current && accountData.subscribed === true && Notification.permission === "granted") {
+          savePreference(true);
           host.hidden = true;
           return;
         }
@@ -357,6 +380,7 @@
         current = await registration.pushManager.getSubscription();
         if (current && buttonLabel.textContent === "Sincronizar") {
           await persist(current);
+          savePreference(true);
           say("Assinatura existente sincronizada com o servidor.");
           hideFallback();
         } else if (current) {
@@ -374,6 +398,7 @@
           }
           await current.unsubscribe();
           current = null;
+          savePreference(false);
           say("Notificações desativadas neste dispositivo.");
           showFallback();
         } else {
@@ -395,6 +420,7 @@
           } catch (error) {
             throw error;
           }
+          savePreference(true);
           say("Notificações ativadas neste dispositivo.");
           hideFallback();
           host.hidden = true;
