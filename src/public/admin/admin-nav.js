@@ -113,7 +113,7 @@
     });
   }
 
-  const isAdminHome = current === "/admin/" || current === "/admin";
+
   const primaryActive = [
     isAdminHome && (!view || view === "overview"),
     isAdminHome && view === "products",
