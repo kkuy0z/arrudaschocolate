@@ -260,7 +260,7 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       <table role="presentation" class="email-card" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#ffffff" style="width:100%;max-width:520px;background-color:#ffffff;border:1px solid #e8dfd5;border-radius:16px;overflow:hidden;">
         <tr>
           <td class="email-header" align="center" bgcolor="#23140d" style="padding:30px 22px 26px;background-color:#23140d;border-radius:15px 15px 0 0;">
-            <img src="https://arrudaschocolates.com.br/inicio/favicon.svg" width="88" height="88" alt="Logo Arruda's Chocolates" style="display:block;width:88px;height:88px;max-width:100%;margin:0 auto 15px;border:0;border-radius:50%;outline:none;text-decoration:none;">
+            <img src="https://www.arrudaschocolates.com.br/inicio/favicon.svg" width="88" height="88" alt="Logo Arruda's Chocolates" style="display:block;width:88px;height:88px;max-width:100%;margin:0 auto 15px;border:0;border-radius:50%;outline:none;text-decoration:none;">
             <div class="email-brand" style="font-family:Georgia,'Times New Roman',serif;font-size:25px;line-height:1.25;font-weight:bold;letter-spacing:.2px;color:#ffffff;">Arruda's Chocolates</div>
             <div style="margin-top:8px;font-size:10px;line-height:1.5;letter-spacing:2.5px;text-transform:uppercase;color:#d9c5b2;">Um carinho em cada detalhe</div>
           </td>
