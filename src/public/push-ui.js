@@ -21,12 +21,13 @@
     const worker = admin ? "/admin/sw.js" : "/sw.js";
     let registration, current;
     const update = async () => {
-      if (!supported) { button.disabled = true; say("Este navegador não oferece suporte a notificações push."); return; }
+      if (!supported) { button.disabled = true; say(/iPhone|iPad|iPod/i.test(navigator.userAgent) ? "No iPhone ou iPad, adicione o site à Tela de Início para habilitar notificações." : "Este navegador não oferece suporte a notificações push."); return; }
       try {
         const accountResponse = await fetch("/api/push/status", { credentials: "same-origin", cache: "no-store" });
         const accountData = await accountResponse.json().catch(() => ({}));
         if (accountResponse.status === 401) { host.hidden = true; return; }
-        if (!accountResponse.ok && accountResponse.status !== 503) throw new Error(accountData.erro || "Não foi possível consultar sua conta.");
+        if (accountResponse.status === 503) { button.disabled = true; say(accountData.erro || "Notificações ainda não configuradas."); return; }
+        if (!accountResponse.ok) throw new Error(accountData.erro || "Não foi possível consultar sua conta.");
         registration = await navigator.serviceWorker.register(worker, { scope: base });
         current = await registration.pushManager.getSubscription();
         button.textContent = current ? "Desativar" : "Ativar";
