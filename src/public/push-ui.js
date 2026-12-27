@@ -222,7 +222,11 @@
         if (iosDevice && !installedApp) throw new Error("No iPhone ou iPad, adicione o site à Tela de Início antes de ativar notificações.");
         if (!registration) await getRegistration();
         current = await registration.pushManager.getSubscription();
-        if (current) {
+        if (current && button.textContent === "Sincronizar") {
+          await persist(current);
+          say("Assinatura existente sincronizada com o servidor.");
+          hideFallback();
+        } else if (current) {
           const response = await fetch("/api/push/subscriptions", {
             method: "DELETE", credentials: "same-origin", cache: "no-store",
             headers: { "Content-Type": "application/json" },
