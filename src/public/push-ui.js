@@ -41,16 +41,43 @@
     const base = admin ? "/admin/" : "/";
     const worker = admin ? "/admin/sw.js" : "/sw.js";
     const expectedScope = new URL(base, location.origin).href;
+    const expectedWorker = new URL(worker, location.origin).href;
     let registration = null;
     let current = null;
 
-    const decodeKey = value => {
-      if (typeof value !== "string" || !value.trim()) throw new Error("Chave pública VAPID ausente.");
-      const normalized = value.trim().replace(/-/g, "+").replace(/_/g, "/");
-      if (!/^[A-Za-z0-9+/]+={0,2}$/.test(normalized)) throw new Error("Chave pública VAPID inválida.");
-      const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
-      const bytes = Uint8Array.from(atob(padded), char => char.charCodeAt(0));
-      if (bytes.length !== 65 || bytes[0] !== 4) throw new Error("Chave pública VAPID inválida para P-256.");
+    const decodeKey = async value => {
+      if (typeof value !== "string" || !value.trim()) {
+        const error = new Error("A chave pública VAPID não foi configurada no servidor.");
+        error.stage = "config";
+        throw error;
+      }
+      const encoded = value.trim();
+      if (!/^[A-Za-z0-9_-]{87}$/.test(encoded)) {
+        const error = new Error("A chave pública VAPID precisa estar em Base64 URL-safe, sem padding, e representar 65 bytes P-256.");
+        error.stage = "vapid";
+        throw error;
+      }
+      let bytes;
+      try {
+        const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/") + "=";
+        bytes = Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+      } catch {
+        const error = new Error("A chave pública VAPID não está em Base64 URL-safe válido.");
+        error.stage = "vapid";
+        throw error;
+      }
+      if (bytes.length !== 65 || bytes[0] !== 4) {
+        const error = new Error("A chave pública VAPID não contém um ponto P-256 não comprimido de 65 bytes.");
+        error.stage = "vapid";
+        throw error;
+      }
+      try {
+        await crypto.subtle.importKey("raw", bytes, { name: "ECDH", namedCurve: "P-256" }, false, []);
+      } catch {
+        const error = new Error("A chave pública VAPID não é um ponto válido da curva P-256. Confira VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY.");
+        error.stage = "vapid";
+        throw error;
+      }
       return bytes;
     };
     const explainPermission = () => {
@@ -109,6 +136,12 @@
       const reg = await navigator.serviceWorker.register(worker, { scope: base });
       if (reg.scope !== expectedScope) throw new Error("Escopo do Service Worker incompatível com esta área.");
       registration = await waitForActive(reg);
+      if (registration.scope !== expectedScope) {
+        throw new Error("O Service Worker foi registrado em um escopo diferente do esperado.");
+      }
+      if (registration.active?.scriptURL !== expectedWorker) {
+        throw new Error("O Service Worker ativo não corresponde à área " + (admin ? "administrativa" : "do cliente") + ".");
+      }
       return registration;
     };
     const getPublicKey = async () => {
@@ -156,7 +189,10 @@
       }
       if (error?.name === "NotAllowedError" || Notification.permission === "denied") return say(explainPermission());
       if (error?.stage === "persist") return say("A assinatura foi criada, mas não foi salva no servidor (HTTP " + (error.httpStatus || "sem resposta") + "). Tente sincronizar novamente.");
-      if (error?.stage === "subscribe" || error?.name === "AbortError" || error?.name === "PushTimeoutError") return say("O navegador não conseguiu criar a assinatura Push. Confira a conexão, o suporte do navegador e tente novamente.");
+      if (error?.stage === "vapid") return say("A chave VAPID do servidor é inválida. A equipe responsável deve conferir VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY; não é necessário alterar as permissões do navegador.");
+      if (error?.stage === "subscribe" && (error?.name === "InvalidAccessError" || error?.name === "DataError" || error?.name === "TypeError")) return say("O navegador rejeitou a chave VAPID ou os parâmetros da assinatura. Confira a configuração VAPID do servidor e tente novamente.");
+      if (error?.stage === "subscribe" && (error?.name === "AbortError" || error?.name === "PushTimeoutError" || error?.name === "NetworkError")) return say("O serviço Push do navegador não respondeu. Verifique a conexão e tente novamente; Shields, extensões de privacidade/anúncios ou VPN podem bloquear a comunicação. Se persistir, teste outra rede ou navegador. A chave VAPID também precisa estar válida.");
+      if (error?.stage === "subscribe") return say("O navegador não conseguiu concluir a assinatura Push. Verifique se o serviço Push é compatível e se Shields, extensões ou VPN não estão bloqueando a conexão.");
       say(error?.message || "Não foi possível ativar notificações neste dispositivo.");
     };
     const persist = async subscription => {
