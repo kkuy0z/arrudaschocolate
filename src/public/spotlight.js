@@ -136,6 +136,24 @@
     toast.onpointerenter = pause; toast.onpointerleave = dismiss; toast.onfocusin = pause; toast.onfocusout = dismiss;
     dismiss();
   }
+  function appendOfferPrices(host, offer) {
+    const original = Number(offer.original_price), current = Number(offer.current_price);
+    const validDiscount = Number.isFinite(original) && Number.isFinite(current) && original > current && current > 0;
+    const row = node("div", "spotlight-price-row");
+    row.setAttribute("aria-label", validDiscount
+      ? "De " + money(original) + " por " + money(current) + ". Economia de " + Math.round((1 - current / original) * 100) + "%."
+      : "Preço: " + money(current));
+    if (validDiscount) {
+      const percent = Math.round((1 - current / original) * 100);
+      row.append(node("del", "spotlight-price-old", money(original)));
+      row.append(node("span", "spotlight-price-current-label", "Por"));
+      row.append(node("strong", "spotlight-price-current", money(current)));
+      row.append(node("span", "spotlight-price-saving", "-" + percent + "%"));
+    } else if (Number.isFinite(current) && current > 0) {
+      row.append(node("strong", "spotlight-price-current", money(current)));
+    }
+    if (row.childNodes.length) host.append(row);
+  }
   function renderOfferCard(offer, index) {
     const card = node("article", "spotlight-offer-card");
     const media = node("div", "spotlight-offer-media");
@@ -143,11 +161,8 @@
     media.append(node("span", "spotlight-offer-badge", offer.badge || (offer.discount_type === "percent" ? Number(offer.value).toLocaleString("pt-BR") + "% OFF" : "Oferta especial")));
     const copy = node("div", "spotlight-offer-copy");
     copy.append(node("h3", "", offer.title), node("p", "spotlight-description", offer.description || "Condição especial disponível no período."));
-    if (offer.original_price !== null && offer.original_price !== undefined && offer.current_price !== null && offer.current_price !== undefined) {
-      const prices = node("div", "spotlight-price-row"); prices.append(node("del", "spotlight-price-old", money(offer.original_price)), node("strong", "spotlight-price-current", money(offer.current_price))); copy.append(prices);
-    } else {
-      copy.append(node("p", "spotlight-rule", offer.discount_rule || (offer.current_price !== null && offer.current_price !== undefined ? money(offer.current_price) : "Consulte a condição no cardápio.")));
-    }
+    if (Number(offer.current_price) > 0) appendOfferPrices(copy, offer);
+    else copy.append(node("p", "spotlight-rule", offer.discount_rule || "Consulte a condição no cardápio."));
     if (offer.ends_at) copy.append(node("small", "spotlight-validity", "Válida até " + shortDate(offer.ends_at)));
     const cta = node("a", "spotlight-offer-cta", "Ir ao cardápio"); cta.href = "/cardapio.html#catalogo"; copy.append(cta);
     card.append(media, copy); card.dataset.offerIndex = String(index);
@@ -174,7 +189,7 @@
       const image = node("img", "spotlight-banner-image"); image.src = offer.image_url || "/assets/destaques/destaque-3.jpg"; image.alt = ""; image.loading = index === 0 ? "eager" : "lazy"; image.decoding = "async"; image.width = 1200; image.height = 520;
       const shade = node("div", "spotlight-banner-shade");
       const text = node("div", "spotlight-banner-copy"); text.append(node("span", "spotlight-banner-kicker", offer.badge || "Destaque da casa"), node("h3", "", offer.title), node("p", "", offer.discount_rule || offer.description || "Conheça a condição especial."));
-      if (offer.current_price !== null && offer.current_price !== undefined) text.append(node("strong", "spotlight-banner-price", money(offer.current_price)));
+      if (Number(offer.current_price) > 0) appendOfferPrices(text, offer);
       const cta = node("a", "spotlight-banner-cta", "Ver oferta"); cta.href = "/cardapio.html#catalogo"; text.append(cta);
       slide.append(image, shade, text); slide.setAttribute("aria-roledescription", "slide"); slide.setAttribute("aria-label", (index + 1) + " de " + Math.min(offers.length, 3)); trackNode.append(slide);
       const dot = node("button", "spotlight-carousel-dot"); dot.type = "button"; dot.setAttribute("aria-label", "Mostrar oferta " + (index + 1)); dot.addEventListener("click", () => show(index)); dots.append(dot);
