@@ -77,9 +77,9 @@
   ]
 }
 </script>
-  <link rel="stylesheet" href="/spotlight.css?v=20261227-fullbleed-offers-1">
+  <link rel="stylesheet" href="/spotlight.css?v=20261227-season-sync-1">
   <script src="/analytics.js?v=20261226-ga4-consent-2" defer></script>
-  <script src="/spotlight.js?v=20261227-editorial-offers-5" defer></script>
+  <script src="/spotlight.js?v=20261227-season-sync-1" defer></script>
 </head>
 
   <body>
@@ -133,9 +133,11 @@
       </div>
     </section>
 
-    <section id="active-offers" class="spotlight-section" aria-labelledby="active-offers-title" hidden>
+    <section id="active-offers" class="spotlight-section" aria-labelledby="active-offers-title" aria-busy="true">
       <h2 id="active-offers-title">Ofertas <em>especiais</em></h2>
       <p class="spotlight-section-subtitle">Condições selecionadas para aproveitar nossos sabores.</p>
+      <div class="spotlight-coupon-placeholder" aria-hidden="true">Consultando cupons disponíveis...</div>
+      <div class="spotlight-loading-placeholder" role="status" aria-live="polite">Carregando ofertas especiais...</div>
     </section>\n\n    <!-- CATEGORIAS — COLEÇÃO -->
 
     <section id="categorias" class="catalog-section">
