@@ -132,10 +132,12 @@ module.exports = function registerManagement(app, pool, autenticar) {
   const connection=await pool.getConnection();
   try{
    await connection.beginTransaction();
-   const [[current]]=await connection.execute('SELECT id,codigo,cliente_id,cliente_nome,cliente_email,total,status,tipo_entrega,delivery_status,origem FROM pedidos WHERE id=? FOR UPDATE',[req.params.id]);
+   const [[current]]=await connection.execute('SELECT id,codigo,cliente_id,cliente_nome,cliente_email,total,status,tipo_entrega,fulfillment_status,delivery_status,origem FROM pedidos WHERE id=? FOR UPDATE',[req.params.id]);
    if(!current){await connection.rollback();return res.status(404).json({erro:'Pedido não encontrado.'})}
    const terminal=['concluido','cancelado'];
    if(current.status===status){await connection.commit();return res.json({mensagem:'Pedido já estava neste status.',unchanged:true})}
+   if(current.tipo_entrega==='retirada'&&status==='saiu_entrega'){await connection.rollback();return res.status(409).json({erro:'Pedidos para retirada não possuem etapa de saída para entrega. O último status da loja é Pronto.'})}
+   if(current.tipo_entrega==='retirada'&&(current.fulfillment_status==='pronto'||current.status==='pronto')&&status!=='pronto'){await connection.rollback();return res.status(409).json({erro:'O pedido para retirada já está pronto. Aguarde a confirmação de recebimento do cliente.'})}
    if(terminal.includes(current.status)){await connection.rollback();return res.status(409).json({erro:'Pedido encerrado; o status não pode ser reaberto.'})}
    if(current.origem==='site'){
     const [[attempt]]=await connection.execute("SELECT id,status,confirmed_by,confirmed_at,confirmed_amount,payment_recorded_at FROM storefront_payment_attempts WHERE pedido_id=? ORDER BY id DESC LIMIT 1 FOR UPDATE",[current.id]);
