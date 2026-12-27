@@ -234,3 +234,54 @@ html[data-season="dia_dos_pais"]{--spotlight-surface:rgba(255,255,255,.95)}
  .spotlight-banner-track,.spotlight-banner-image,.spotlight-offer-card,.spotlight-offer-card img,.spotlight-banner-cta,.spotlight-offer-cta,.spotlight-coupon-copy-button{transition:none!important;transform:none!important}
  .spotlight-banner-slide:hover .spotlight-banner-image,.spotlight-offer-card:hover,.spotlight-offer-card:hover .spotlight-offer-media img{transform:none!important}
 }
+
+
+/* Cupom integrado ao cabeçalho da vitrine: compacto, neutro e sazonal. */
+#active-offers .spotlight-coupon-banner{
+  position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;
+  width:100%;margin:0 0 18px;padding:10px 12px;
+  border:1px solid var(--spotlight-border);border-radius:10px;
+  background:color-mix(in srgb,var(--spotlight-accent) 5%,var(--spotlight-surface));
+  color:var(--spotlight-ink,#23140d);box-shadow:none;
+}
+#active-offers .spotlight-coupon-value{
+  color:var(--spotlight-accent);font:800 13px/1.2 "DM Sans",sans-serif;
+  letter-spacing:.025em;white-space:nowrap;
+}
+#active-offers .spotlight-coupon-code-wrap{
+  display:inline-flex;align-items:center;gap:9px;padding:0;border:0;
+  border-radius:0;background:transparent;box-shadow:none;
+}
+#active-offers .spotlight-coupon-code-label,
+#active-offers .spotlight-coupon-validity{color:#594b42;font-size:10px;line-height:1.35}
+#active-offers .spotlight-coupon-code{color:#23140d;font-size:12px;letter-spacing:.07em}
+#active-offers .spotlight-coupon-copy-button{
+  min-height:30px;padding:5px 10px;border:1px solid var(--spotlight-border);
+  border-radius:6px;background:var(--spotlight-surface);color:#23140d;
+  font-size:10px;font-weight:700;cursor:pointer;transition:background .16s ease;
+}
+#active-offers .spotlight-coupon-copy-button:hover{background:color-mix(in srgb,var(--spotlight-accent) 10%,white)}
+#active-offers .spotlight-coupon-copy-button:focus-visible,
+#active-offers .spotlight-coupon-close:focus-visible{outline:3px solid var(--spotlight-accent);outline-offset:2px}
+#active-offers .spotlight-coupon-validity{margin-left:auto;white-space:nowrap}
+#active-offers .spotlight-coupon-close{
+  display:grid;place-items:center;align-self:center;flex:0 0 28px;
+  width:28px;min-width:28px;height:28px;min-height:28px;margin-left:0;padding:0;
+  border:0;border-radius:50%;background:transparent;color:#594b42;
+  font:400 20px/1 "DM Sans",sans-serif;cursor:pointer;
+}
+#active-offers .spotlight-coupon-close::before,
+#active-offers .spotlight-coupon-close::after{display:none}
+#active-offers .spotlight-coupon-toast{
+  right:10px;bottom:calc(100% + 6px);z-index:5;
+  border-color:var(--spotlight-border);background:#fff;color:#23140d;
+}
+#active-offers .spotlight-coupon-toast.is-error{border-color:#9b2929;color:#7d2020}
+@media(max-width:700px){
+  #active-offers .spotlight-coupon-banner{gap:8px 12px;padding:10px}
+  #active-offers .spotlight-coupon-validity{margin-left:0}
+  #active-offers .spotlight-coupon-close{margin-left:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  #active-offers .spotlight-coupon-copy-button{transition:none!important}
+}
