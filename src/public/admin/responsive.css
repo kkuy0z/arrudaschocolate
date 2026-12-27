@@ -187,7 +187,7 @@ body{padding-left:var(--admin-safe-left);padding-right:var(--admin-safe-right)}
     flex:1 1 auto;min-width:0;width:auto;max-width:100%;
     display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
     gap:4px;margin:0;padding:0 2px;
-    overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+    overflow-x:hidden!important;overflow-y:hidden;overscroll-behavior-x:contain;
     scrollbar-width:none;
   }
   .app .nav::-webkit-scrollbar{display:none}
@@ -481,7 +481,7 @@ html,body,#app,.app{max-width:100%;min-width:320px}
   .app .panel-head>*{max-width:100%}
 }
 @media(orientation:landscape) and (max-height:520px){
-  .app .sidebar{max-height:calc(100dvh - 16px);overflow-y:auto}
+  .app .sidebar{max-height:calc(100dvh - 16px);overflow-y:visible!important;}
   :where([role="dialog"],[aria-modal="true"],.modal,.dialog,.drawer,.leave-dialog){
     max-height:calc(100dvh - 16px);overflow-y:auto;
   }
@@ -497,3 +497,14 @@ html,body,#app,.app{max-width:100%;min-width:320px}
 .sidebar .sidebar-more-menu[hidden]{display:none!important}
 .sidebar .sidebar-more-menu :is(a,button),.sidebar .sidebar-more-menu :is(a,button) span{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important}
 @media(prefers-reduced-motion:reduce){.sidebar .nav,.sidebar .nav *,.sidebar .sidebar-more-menu,.sidebar .sidebar-more-menu *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Sobrescrita final: nav administrativa sem scroll e menu Mais sempre acionável. */
+#app>.sidebar,.admin-app>.sidebar,.app .sidebar,.sidebar{overflow:visible!important}
+#app>.sidebar .nav,.admin-app>.sidebar .nav,.app .sidebar .nav,.sidebar .nav{display:flex!important;overflow:hidden!important;overflow-x:hidden!important;overflow-y:hidden!important;scrollbar-width:none!important}
+#app>.sidebar .nav::-webkit-scrollbar,.sidebar .nav::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+#app>.sidebar [data-admin-more],.admin-app>.sidebar [data-admin-more],.sidebar [data-admin-more]{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#app>.sidebar .sidebar-more-menu,.admin-app>.sidebar .sidebar-more-menu,.sidebar .sidebar-more-menu{scrollbar-width:none!important;-ms-overflow-style:none!important}
+#app>.sidebar .sidebar-more-menu::-webkit-scrollbar,.sidebar .sidebar-more-menu::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+#app>.sidebar .sidebar-more-menu[hidden],.admin-app>.sidebar .sidebar-more-menu[hidden],.sidebar .sidebar-more-menu[hidden]{display:none!important}
+#app>.sidebar .sidebar-more-menu :is(a,button),#app>.sidebar .sidebar-more-menu :is(a,button) span,.sidebar .sidebar-more-menu :is(a,button),.sidebar .sidebar-more-menu :is(a,button) span{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important}
+@media(prefers-reduced-motion:reduce){#app>.sidebar .nav,#app>.sidebar .nav *,.sidebar .nav,.sidebar .nav *,.sidebar .sidebar-more-menu,.sidebar .sidebar-more-menu *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
