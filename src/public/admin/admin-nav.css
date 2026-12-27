@@ -344,3 +344,116 @@ html:is([data-season],:not([data-season])) :is(.admin-app>.admin-main,#app>.main
     animation:none!important;transition:none!important;
   }
 }
+
+
+/* Navegação unificada — desktop e mobile, com alvos acessíveis e contraste consistente. */
+html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar){
+  width:88px!important;left:14px!important;top:14px!important;bottom:14px!important;
+  padding:14px 7px!important;gap:10px!important;align-items:center!important;
+  border-radius:18px!important;overflow:hidden!important;
+}
+html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .sidebar-brand{
+  min-height:52px!important;flex:0 0 52px!important;margin:0 0 4px!important;
+}
+html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .sidebar-brand img{
+  width:46px!important;height:46px!important;flex-basis:46px!important;
+  display:block!important;object-fit:cover!important;
+}
+html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .nav{
+  flex:1 1 auto!important;min-height:0!important;width:100%!important;
+  align-items:stretch!important;gap:6px!important;padding:2px 0 8px!important;
+  overflow-x:hidden!important;overflow-y:auto!important;scrollbar-width:thin!important;
+}
+html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .nav :is(a,button),
+html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .sidebar-more-menu :is(a,button){
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  min-height:60px!important;flex:0 0 60px!important;padding:7px 4px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:5px!important;border:1px solid transparent!important;
+  border-radius:12px!important;color:#FFFFFF!important;background:transparent!important;
+  font:600 10px/1.2 "DM Sans",Arial,sans-serif!important;text-align:center!important;
+}
+html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .nav :is(a,button) svg,
+html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .sidebar-more-menu :is(a,button) svg{
+  display:block!important;width:21px!important;height:21px!important;flex:0 0 21px!important;
+  margin:0!important;stroke:currentColor!important;
+}
+html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .nav :is(a,button) span,
+html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .sidebar-more-menu :is(a,button) span{
+  display:block!important;width:100%!important;color:inherit!important;font-size:10px!important;
+  line-height:1.2!important;text-align:center!important;white-space:normal!important;
+  overflow-wrap:anywhere!important;word-break:normal!important;
+}
+html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .nav :is(a,button):is(:hover,:focus-visible,.active,[aria-current="page"]),
+html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .sidebar-more-menu :is(a,button):is(:hover,:focus-visible,.active,[aria-current="page"]){
+  color:#FFFFFF!important;background:var(--admin-nav-active,#493323)!important;
+  border-color:var(--admin-nav-accent,#C7A35B)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important;
+}
+html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .nav :is(a,button):is(.active,[aria-current="page"])::before{
+  content:""!important;position:absolute!important;left:3px!important;top:8px!important;bottom:8px!important;
+  width:3px!important;border-radius:3px!important;background:var(--admin-nav-accent,#C7A35B)!important;
+}
+html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar)>.logout{
+  width:100%!important;min-width:0!important;min-height:56px!important;flex:0 0 56px!important;
+  margin:6px 0 0!important;padding:7px 4px!important;border:1px solid rgba(255,255,255,.24)!important;
+  border-top:1px solid rgba(255,255,255,.24)!important;border-radius:12px!important;
+  color:#FFFFFF!important;background:rgba(0,0,0,.12)!important;
+}
+html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar)>.logout:hover{
+  color:#FFFFFF!important;background:var(--admin-nav-active,#493323)!important;
+  border-color:var(--admin-nav-accent,#C7A35B)!important;
+}
+html:is([data-season],:not([data-season])) .admin-app>.admin-main{width:calc(100% - 146px)!important;margin-left:124px!important}
+html:is([data-season],:not([data-season])) #app>.main-content{width:min(1500px,calc(100% - 146px))!important;margin-left:124px!important}
+html:is([data-season],:not([data-season])) #app>.main{margin-left:124px!important}
+@media(max-width:850px) and (min-width:651px){
+  html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar){width:78px!important;left:10px!important;padding:12px 5px!important}
+  html:is([data-season],:not([data-season])) .admin-app>.admin-main{width:calc(100% - 112px)!important;margin-left:96px!important}
+  html:is([data-season],:not([data-season])) #app>:is(.main-content,.main){width:calc(100% - 112px)!important;margin-left:96px!important}
+}
+@media(max-width:650px){
+  html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar){
+    position:relative!important;inset:auto!important;width:auto!important;min-width:0!important;
+    min-height:82px!important;height:auto!important;margin:8px 10px 14px!important;
+    padding:9px 10px!important;display:flex!important;flex-direction:row!important;
+    align-items:center!important;justify-content:flex-start!important;gap:9px!important;
+    overflow:hidden!important;border-radius:15px!important;
+  }
+  html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .sidebar-brand{
+    width:46px!important;min-width:46px!important;flex:0 0 46px!important;
+    min-height:46px!important;margin:0!important;
+  }
+  html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .nav{
+    min-width:0!important;min-height:60px!important;flex:1 1 auto!important;
+    flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+    gap:6px!important;padding:0 2px!important;overflow-x:auto!important;overflow-y:hidden!important;
+    scroll-behavior:smooth!important;overscroll-behavior-x:contain!important;
+    -webkit-overflow-scrolling:touch!important;scrollbar-width:thin!important;
+  }
+  html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .nav :is(a,button),
+  html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .sidebar-more-menu :is(a,button){
+    width:66px!important;min-width:66px!important;max-width:66px!important;
+    min-height:60px!important;height:60px!important;flex:0 0 66px!important;
+    padding:6px 3px!important;gap:4px!important;
+  }
+  html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar)>.logout{
+    width:52px!important;min-width:52px!important;max-width:52px!important;
+    min-height:52px!important;height:52px!important;flex:0 0 52px!important;
+    margin:0!important;padding:5px 2px!important;border:1px solid rgba(255,255,255,.3)!important;
+    border-radius:11px!important;
+  }
+  html:is([data-season],:not([data-season])) .admin-app>.admin-main,
+  html:is([data-season],:not([data-season])) #app>:is(.main-content,.main){
+    width:auto!important;margin:0!important;padding:18px 14px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) .nav{
+    scroll-behavior:auto!important;
+  }
+  html:is([data-season],:not([data-season])) :is(.admin-app>.sidebar,#app>.sidebar) *,
+  html:is([data-season],:not([data-season])) :is(.admin-app>.admin-main,#app>.main-content,#app>.main) *{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;
+  }
+}
