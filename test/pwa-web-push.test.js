@@ -50,6 +50,13 @@ test("interface Push explica incompatibilidade e oferece acompanhamento alternat
   assert.match(ui, /arruda-push-enter/);
   assert.match(ui, /prefers-reduced-motion:reduce/);
   assert.match(ui, /setButtonLabel/);
+  assert.match(ui, /requireAuthenticated/);
+  assert.match(ui, /const accountData = await requireAuthenticated\(\)/);
+  assert.match(ui, /response\.status === 401 \|\| data\.authenticated !== true/);
+  assert.match(ui, /right:24px;left:auto/);
+  assert.match(ui, /Permitir notificações/);
+  assert.match(ui, /#arruda-push-label/);
+  assert.match(ui, /display:none!important/);
   assert.match(ui, /expectedWorker/);
   assert.match(ui, /registration\.active\?\.scriptURL !== expectedWorker/);
   assert.match(ui, /getSubscription\(\)/);
