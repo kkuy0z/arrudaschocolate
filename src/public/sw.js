@@ -31,7 +31,7 @@ self.addEventListener("notificationclick", event => {
   const target = new URL(event.notification.data?.url || "/", self.location.origin);
   if (target.origin !== self.location.origin || !target.pathname.startsWith(SCOPE)) target.pathname = "/";
   event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
-    const existing = list.find(client => new URL(client.url).origin === self.location.origin && new URL(client.url).pathname.startsWith(SCOPE));
+    const existing = list.find(client => new URL(client.url).origin === self.location.origin && new URL(client.url).pathname.startsWith(SCOPE) && !new URL(client.url).pathname.startsWith("/admin/"));
     return existing ? existing.navigate(target.href).then(() => existing.focus()) : self.clients.openWindow(target.href);
   }));
 });
