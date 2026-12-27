@@ -179,7 +179,7 @@ function registerPixEmailWebhook(app, pool) {
         orderCode: order.codigo,
         total: cents / 100,
         items: items.map(item => ({ name: item.produto_nome, quantity: item.quantidade, total: item.total })),
-        accountUrl: (process.env.PUBLIC_BASE_URL || "https://arrudaschocolates.com.br") + "/minha-conta.html",
+        accountUrl: (process.env.PUBLIC_BASE_URL || "https://www.arrudaschocolates.com.br") + "/minha-conta.html",
         confirmedBy: "auto:nubank-email",
         confirmedAt: new Date().toISOString(),
       };
