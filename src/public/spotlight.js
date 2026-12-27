@@ -104,7 +104,7 @@
         offersHost.append(list);
         offersHost.hidden = false;
       }
-      renderReviews(reviewsHost, Array.isArray(data.reviews) ? data.reviews : [], data.review_summary || data.reviewSummary || {});
+      if (reviewsHost) renderReviews(reviewsHost, Array.isArray(data.reviews) ? data.reviews : [], data.review_summary || data.reviewSummary || {});
     } catch { /* Seções opcionais permanecem ocultas em caso de falha. */ }
     finally { loading = false; }
   }
