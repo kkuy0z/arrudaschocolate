@@ -513,3 +513,99 @@ html[data-season="dia_dos_pais"]{--spotlight-surface:rgba(255,255,255,.95)}
 @media(max-width:650px){#active-offers.spotlight-section{width:calc(100% - 24px);padding:20px 15px;border-radius:16px}#active-offers .spotlight-banner-slide{aspect-ratio:4/5;min-height:0}#active-offers .spotlight-banner-shade{background:linear-gradient(0deg,rgba(15,9,6,.94),rgba(15,9,6,.42) 68%,rgba(15,9,6,.18))}#active-offers .spotlight-banner-copy{width:100%;gap:9px;padding:20px}#active-offers .spotlight-banner-copy h3{font-size:clamp(27px,8vw,36px)}#active-offers .spotlight-offer-rail{grid-template-columns:minmax(0,1fr);gap:14px}#active-offers .spotlight-offer-card{width:min(100%,440px);margin-inline:auto}#active-offers .spotlight-offer-rail:has(> .spotlight-offer-card:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}#active-offers .spotlight-offer-rail:has(> .spotlight-offer-card:nth-child(2)) .spotlight-offer-card{width:100%}#active-offers .spotlight-offer-card .spotlight-offer-copy{padding:15px}#active-offers .spotlight-offer-card .spotlight-offer-copy h3{font-size:19px}#active-offers .spotlight-offer-card .spotlight-description{font-size:11px}#active-offers .spotlight-offer-card .spotlight-price-current{font-size:21px}#active-offers .spotlight-offer-card .spotlight-offer-cta{min-height:40px;font-size:11px}}
 @media(max-width:390px){#active-offers .spotlight-offer-rail:has(> .spotlight-offer-card:nth-child(2)){grid-template-columns:minmax(0,1fr)}#active-offers .spotlight-offer-card{aspect-ratio:4/4.6}}
 @media(prefers-reduced-motion:reduce){#active-offers .spotlight-offer-card:hover .spotlight-offer-image,#active-offers .spotlight-offer-card .spotlight-offer-image{transform:none!important;transition:none!important}#active-offers .spotlight-offer-rail{scroll-behavior:auto!important}}
+
+
+/* Full-bleed sazonal: fundo contínuo no viewport, conteúdo alinhado à grade do site. */
+:root{
+  --offers-fullbleed-start:#5a1422;
+  --offers-fullbleed-mid:#741b2b;
+  --offers-fullbleed-end:#3b101b;
+  --offers-filigree:rgba(239,204,157,.16);
+}
+html[data-season="natal"]{
+  --offers-fullbleed-start:#641525;
+  --offers-fullbleed-mid:#861f32;
+  --offers-fullbleed-end:#430f1c;
+  --offers-filigree:rgba(245,211,164,.2);
+}
+html[data-season="pascoa"]{
+  --offers-fullbleed-start:#38234f;
+  --offers-fullbleed-mid:#56336f;
+  --offers-fullbleed-end:#281a3b;
+  --offers-filigree:rgba(226,205,246,.18);
+}
+html[data-season="dia_dos_namorados"]{
+  --offers-fullbleed-start:#64172d;
+  --offers-fullbleed-mid:#84213d;
+  --offers-fullbleed-end:#3c1023;
+  --offers-filigree:rgba(255,211,219,.18);
+}
+html[data-season="dia_das_maes"]{
+  --offers-fullbleed-start:#61283f;
+  --offers-fullbleed-mid:#813852;
+  --offers-fullbleed-end:#3d1b30;
+  --offers-filigree:rgba(255,222,235,.18);
+}
+html[data-season="dia_dos_pais"]{
+  --offers-fullbleed-start:#18334b;
+  --offers-fullbleed-mid:#254b68;
+  --offers-fullbleed-end:#102638;
+  --offers-filigree:rgba(211,230,246,.18);
+}
+html[data-season="dia_das_criancas"]{
+  --offers-fullbleed-start:#174b50;
+  --offers-fullbleed-mid:#21666a;
+  --offers-fullbleed-end:#10373c;
+  --offers-filigree:rgba(218,245,233,.18);
+}
+#active-offers.spotlight-section{
+  box-sizing:border-box;
+  width:100%;
+  max-width:none;
+  margin:clamp(28px,4.5vw,58px) 0;
+  padding:clamp(38px,5.5vw,72px) max(20px,calc((100vw - 1180px)/2));
+  border:0;
+  border-radius:0;
+  background:
+    radial-gradient(ellipse at 96% 4%,var(--offers-filigree),transparent 34%),
+    linear-gradient(112deg,var(--offers-fullbleed-start) 0%,var(--offers-fullbleed-mid) 52%,var(--offers-fullbleed-end) 100%);
+  color:#fff8ed;
+  box-shadow:none;
+  isolation:isolate;
+}
+#active-offers.spotlight-section::before,
+#active-offers.spotlight-section::after{
+  width:clamp(210px,25vw,330px);
+  height:clamp(210px,25vw,330px);
+  border-color:var(--offers-filigree);
+  background:repeating-radial-gradient(ellipse at center,transparent 0 17px,var(--offers-filigree) 18px 19px,transparent 20px 31px);
+  opacity:.72;
+}
+#active-offers.spotlight-section::before{top:-205px;right:clamp(-155px,-8vw,-80px)}
+#active-offers.spotlight-section::after{bottom:-245px;left:clamp(-155px,-8vw,-80px)}
+#active-offers.spotlight-section > :not(style){
+  position:relative;
+  z-index:1;
+  width:min(100%,1180px);
+  max-width:1180px;
+  margin-left:auto;
+  margin-right:auto;
+}
+#active-offers #active-offers-title{color:#fff8ed}
+#active-offers .spotlight-section-subtitle{color:#f5e4df}
+#active-offers .spotlight-promo-content{margin-top:0}
+#active-offers .spotlight-banner-controls{background:var(--offers-fullbleed-end)}
+@media(max-width:650px){
+  #active-offers.spotlight-section{
+    width:100%;
+    margin-block:30px;
+    padding:34px 16px 40px;
+    border-radius:0;
+  }
+  #active-offers.spotlight-section::before{top:-185px;right:-125px}
+  #active-offers.spotlight-section::after{bottom:-220px;left:-130px}
+}
+@media(prefers-reduced-motion:reduce){
+  #active-offers.spotlight-section,
+  #active-offers.spotlight-section *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
