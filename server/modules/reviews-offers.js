@@ -44,6 +44,9 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     const [commercialOffers] = await pool.execute(
       "SELECT id,name,target_type,discount_type,value,promo_price,starts_at,ends_at FROM promo_offers WHERE active=1 AND (starts_at IS NULL OR starts_at<=UTC_TIMESTAMP()) AND (ends_at IS NULL OR ends_at>=UTC_TIMESTAMP()) ORDER BY id DESC LIMIT 6"
     );
+    const [activeCoupons] = await pool.execute(
+      "SELECT c.id,c.code,c.type,c.value,c.min_order_value,c.starts_at,c.expires_at FROM promo_coupons c WHERE c.active=1 AND (c.starts_at IS NULL OR c.starts_at<=UTC_TIMESTAMP()) AND (c.expires_at IS NULL OR c.expires_at>=UTC_TIMESTAMP()) AND (c.total_limit IS NULL OR (SELECT COUNT(*) FROM promo_coupon_redemptions r WHERE r.coupon_id=c.id)<c.total_limit) ORDER BY (c.expires_at IS NULL) ASC,c.expires_at ASC,c.id DESC LIMIT 3"
+    );
     const formatMoney = (value) => Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     const mappedCommercialOffers = commercialOffers.map((offer) => {
       let discountRule = "Condição especial disponível no período da oferta.";
@@ -52,7 +55,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
       else if (offer.discount_type === "fixed") discountRule = formatMoney(offer.value) + " de desconto por unidade.";
       else if (offer.discount_type === "price") discountRule = "Preço promocional: " + formatMoney(offer.value) + ".";
       const target = offer.target_type === "all" ? "Válida para a loja" : offer.target_type === "product" ? "Oferta de produto" : offer.target_type === "category" ? "Oferta de categoria" : "Oferta especial";
-      return { id: offer.id, title: offer.name, description: target, discount_rule: discountRule, coupon_code: null, starts_at: offer.starts_at, ends_at: offer.ends_at, source: "promo_offers" };
+      return { id: offer.id, title: offer.name, description: target, discount_rule: discountRule, coupon_code: null, starts_at: offer.starts_at, ends_at: offer.ends_at, source: "promo_offers", target_type: offer.target_type, discount_type: offer.discount_type, value: Number(offer.value || 0), promo_price: offer.promo_price === null ? null : Number(offer.promo_price) };
     });
     const featuredEditorial = editorialOffers.filter((offer) => Number(offer.priority) > 0);
     const fallbackEditorial = editorialOffers.filter((offer) => Number(offer.priority) <= 0);
@@ -70,7 +73,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     } catch (error) {
       if (!isMissingReviewSchema(error)) throw error;
     }
-    res.json({ offers, reviews, review_summary: reviewSummary });
+    res.json({ offers, coupons: activeCoupons, reviews, review_summary: reviewSummary });
   }));
 
   app.get("/api/storefront/orders/:code/review", customerAuth, asyncRoute(async (req, res) => {
