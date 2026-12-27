@@ -215,9 +215,8 @@
     const show = (index) => { active = (index + slides.length) % slides.length; trackNode.style.transform = "translateX(-" + (active * 100) + "%)"; dots.querySelectorAll("button").forEach((dot, i) => { dot.classList.toggle("is-active", i === active); dot.setAttribute("aria-current", i === active ? "true" : "false"); }); };
     prev.addEventListener("click", () => show(active - 1)); next.addEventListener("click", () => show(active + 1));
     controls.append(prev, dots, next); carousel.append(trackNode, controls); featured.append(carousel);
-    const grid = node("div", "spotlight-offer-rail");
-    offers.forEach((offer, index) => grid.append(renderOfferCard(offer, index)));
-    content.append(featured, node("div", "spotlight-offer-rail-heading", "Ofertas para aproveitar"), grid);
+    // Mantém apenas o carrossel em destaque; remove a lista repetida de cards promocionais.
+    content.append(featured);
     section.append(content); section.hidden = false; show(0);
   }
   let loading = false;
