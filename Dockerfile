@@ -12,7 +12,8 @@ COPY . .
 # Ensure the uploads directory exists at runtime.
 RUN mkdir -p /app/uploads
 
-ENV PORT=3000
-EXPOSE 3000
+# Hostless runtime exposes the application on port 8000.
+ENV PORT=8000
+EXPOSE 8000
 
 CMD ["npm", "start"]
