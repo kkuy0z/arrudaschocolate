@@ -30,7 +30,7 @@
         const rect = contact.getBoundingClientRect();
         const gap = 12;
         const bottom = Math.max(12, window.innerHeight - rect.top + gap);
-        host.style.bottom = "calc(" + bottom + "px + env(safe-area-inset-bottom, 0px))";
+        host.style.bottom = bottom + "px";
         host.style.right = Math.max(12, window.innerWidth - rect.right) + "px";
       };
       positionFloatingControl();
