@@ -126,7 +126,11 @@ app.use(
   }),
 );
 
-// Protege operações que alteram estado contra requisições iniciadas por outros sites.\n// Webhooks de terceiros usam validação própria por assinatura.\napp.use(createCsrfProtection(allowedOrigins));\n\napp.use(express.json({
+// Protege operações que alteram estado contra requisições iniciadas por outros sites.
+// Webhooks de terceiros usam validação própria por assinatura.
+app.use(createCsrfProtection(allowedOrigins));
+
+app.use(express.json({
   limit: "10mb",
   // Atribui o buffer já recebido pelo body-parser sem duplicá-lo na RAM.
   // A assinatura HMAC dos webhooks usa estes bytes exatamente como chegaram.
