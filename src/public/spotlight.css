@@ -315,3 +315,88 @@ html[data-season="dia_dos_pais"]{--spotlight-surface:rgba(255,255,255,.95)}
  #active-offers .spotlight-price-row{gap:5px 7px}
  #active-offers .spotlight-price-current{font-size:16px}
 }
+
+
+/* Fechamento visual compartilhado da vitrine de ofertas. */
+#active-offers.spotlight-section{
+  margin-top:0;margin-bottom:10px;
+  border-color:transparent;
+  box-shadow:0 6px 22px rgba(35,20,13,.035);
+}
+#active-offers .spotlight-offer-card{
+  border-color:color-mix(in srgb,var(--spotlight-accent) 11%,transparent);
+  box-shadow:0 5px 18px rgba(35,20,13,.045);
+}
+#active-offers .spotlight-offer-card:hover{
+  border-color:color-mix(in srgb,var(--spotlight-accent) 22%,transparent);
+}
+#active-offers .spotlight-offer-card .spotlight-offer-copy{
+  gap:11px;padding:22px;
+}
+#active-offers .spotlight-offer-card .spotlight-offer-copy h3{
+  font-size:clamp(19px,1.8vw,22px);line-height:1.2;
+}
+#active-offers .spotlight-offer-card .spotlight-description{
+  color:#51463e;font-size:14px;line-height:1.6;
+}
+#active-offers .spotlight-offer-card .spotlight-validity{
+  color:#5b4c42;font-size:12px;line-height:1.45;
+}
+#active-offers .spotlight-offer-card .spotlight-price-old{font-size:13px;color:#62574f}
+#active-offers .spotlight-offer-card .spotlight-price-current{font-size:22px}
+#active-offers .spotlight-offer-card .spotlight-price-saving{min-height:23px;font-size:11px}
+#active-offers .spotlight-offer-card .spotlight-offer-badge{font-size:11px}
+#active-offers .spotlight-offer-card .spotlight-offer-cta{
+  min-height:48px;padding:12px 18px;font-size:14px;
+}
+#active-offers .spotlight-banner-controls{gap:16px}
+#active-offers .spotlight-carousel-arrow{
+  min-width:76px;min-height:40px;padding:8px 12px;font-size:12px;
+}
+#active-offers .spotlight-carousel-dot{flex:0 0 8px;width:8px;height:8px}
+#active-offers .spotlight-carousel-dot.is-active{flex-basis:20px;width:20px;height:8px}
+#active-offers .spotlight-coupon-banner{
+  border-color:color-mix(in srgb,var(--spotlight-accent) 18%,transparent);
+}
+#active-offers .spotlight-coupon-value{font-size:14px}
+#active-offers .spotlight-coupon-code{font-size:13px}
+#active-offers .spotlight-coupon-validity{font-size:12px;color:#51463e}
+#active-offers .spotlight-coupon-copy-button{min-height:36px;padding:7px 12px;font-size:12px}
+#active-offers .spotlight-coupon-close{min-width:32px;width:32px;height:32px;min-height:32px;font-size:21px}
+#active-offers .spotlight-price-current-label{font-size:12px;color:#51463e}
+#active-offers .spotlight-price-current{font-size:clamp(18px,2vw,22px)}
+#active-offers .spotlight-price-saving{font-size:11px;min-height:23px}
+#active-offers .spotlight-banner-copy .spotlight-price-old,
+#active-offers .spotlight-banner-copy .spotlight-price-current-label{color:#fff}
+
+/* O cardápio mantém o pattern natalino pontilhado, sem camadas esticadas em faixas. */
+:root[data-season="natal"] body:has(.editorial-hero){
+  background-color:#F7F8F4!important;
+  background-image:
+    radial-gradient(circle at 18px 22px,rgba(199,163,91,.22) 1px,transparent 1.8px),
+    radial-gradient(circle at 82px 76px,rgba(31,74,56,.10) 1px,transparent 1.8px),
+    linear-gradient(180deg,#FBFCF9 0%,#F4F7F2 100%)!important;
+  background-size:168px 168px,210px 210px,100% 100%!important;
+  background-repeat:repeat,repeat,no-repeat!important;
+  background-attachment:scroll!important;
+}
+#active-offers + .page-wrap#catalogo{padding-top:clamp(22px,3vw,36px)}
+.editorial-hero + #active-offers{margin-top:0}
+@media(max-width:700px){
+  #active-offers .spotlight-offer-card .spotlight-offer-copy{padding:19px}
+  #active-offers .spotlight-offer-card .spotlight-offer-copy h3{font-size:20px}
+  #active-offers .spotlight-offer-card .spotlight-description{font-size:14px}
+  #active-offers .spotlight-offer-card .spotlight-validity{font-size:12px}
+  #active-offers .spotlight-offer-card .spotlight-offer-cta{min-height:46px;font-size:13px}
+  #active-offers .spotlight-carousel-arrow{min-width:70px;min-height:40px}
+}
+@media(max-width:420px){
+  #active-offers .spotlight-offer-card .spotlight-offer-copy{padding:17px}
+  #active-offers .spotlight-coupon-banner{gap:9px 11px}
+}
+@media(prefers-reduced-motion:reduce){
+  #active-offers .spotlight-offer-card,
+  #active-offers .spotlight-offer-card:hover,
+  #active-offers .spotlight-carousel-arrow,
+  #active-offers .spotlight-offer-cta{transition:none!important;transform:none!important}
+}
