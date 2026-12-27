@@ -33,7 +33,7 @@
   const formatDate = (value) => {
     if (!value) return "";
     const date = new Date(String(value).replace(" ", "T") + (String(value).includes("Z") ? "" : "Z"));
-    return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).format(date);
+    return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric", timeZone: "America/Sao_Paulo" }).format(date);
   };
   function renderReviews(section, reviews, summary) {
     if (!reviews.length) return;
@@ -75,47 +75,126 @@
     });
     section.hidden = false;
   }
+  const money = (value) => Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const shortDate = (value) => formatDate(value).replace(" de ", " ").replace(".", "");
+  const couponDismissKey = "arruda_coupon_banner_dismissed";
+  function renderCoupon(section, coupons) {
+    section.replaceChildren();
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem(couponDismissKey) === "1"; } catch {}
+    const coupon = coupons[0];
+    if (!coupon || dismissed) { section.hidden = true; return; }
+    const copy = node("div", "spotlight-coupon-copy");
+    copy.append(node("span", "spotlight-coupon-kicker", "CONDIÇÃO ESPECIAL"));
+    copy.append(node("strong", "spotlight-coupon-value", coupon.type === "percent" ? Number(coupon.value).toLocaleString("pt-BR") + "% OFF" : money(coupon.value) + " de desconto"));
+    const details = node("p", "spotlight-coupon-details", "Use o código abaixo" + (Number(coupon.min_order_value) > 0 ? " em pedidos a partir de " + money(coupon.min_order_value) : "") + ".");
+    copy.append(details);
+    const code = node("strong", "spotlight-coupon-code", coupon.code);
+    const codeWrap = node("div", "spotlight-coupon-code-wrap");
+    codeWrap.append(code);
+    const copyButton = node("button", "spotlight-coupon-copy-button", "Copiar código");
+    copyButton.type = "button";
+    copyButton.addEventListener("click", async () => {
+      try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(coupon.code);
+        else {
+          const field = node("textarea", "spotlight-copy-fallback");
+          field.value = coupon.code; field.setAttribute("readonly", ""); document.body.append(field); field.select();
+          const copied = document.execCommand("copy"); field.remove(); if (!copied) throw new Error("copy");
+        }
+        showCouponToast(section, "Código copiado: " + coupon.code);
+      } catch { showCouponToast(section, "Não foi possível copiar. Selecione o código para copiar.", true); }
+    });
+    codeWrap.append(copyButton);
+    const validity = node("small", "spotlight-coupon-validity", coupon.expires_at ? "Válido até " + shortDate(coupon.expires_at) : "Enquanto houver disponibilidade.");
+    const close = node("button", "spotlight-coupon-close", "Fechar");
+    close.type = "button"; close.setAttribute("aria-label", "Ocultar faixa de cupom nesta sessão");
+    close.addEventListener("click", () => {
+      try { sessionStorage.setItem(couponDismissKey, "1"); } catch {}
+      section.hidden = true; section.replaceChildren();
+    });
+    section.append(copy, codeWrap, validity, close);
+    section.hidden = false;
+  }
+  function showCouponToast(section, message, error = false) {
+    let toast = section.querySelector(".spotlight-coupon-toast");
+    if (!toast) { toast = node("div", "spotlight-coupon-toast"); toast.setAttribute("role", "status"); toast.setAttribute("aria-live", "polite"); section.append(toast); }
+    toast.textContent = message; toast.classList.toggle("is-error", error); toast.hidden = false;
+    let timer = 0;
+    const dismiss = () => { window.clearTimeout(timer); timer = window.setTimeout(() => { toast.hidden = true; }, 3200); };
+    const pause = () => window.clearTimeout(timer);
+    toast.onpointerenter = pause; toast.onpointerleave = dismiss; toast.onfocusin = pause; toast.onfocusout = dismiss;
+    dismiss();
+  }
+  function renderOfferCard(offer, index) {
+    const card = node("article", "spotlight-offer-card");
+    const media = node("div", "spotlight-offer-media");
+    const image = node("img", "", ""); image.src = offer.image_url || "/assets/destaques/destaque-3.jpg"; image.alt = ""; image.loading = "lazy"; image.decoding = "async"; image.width = 640; image.height = 360; media.append(image);
+    media.append(node("span", "spotlight-offer-badge", offer.badge || (offer.discount_type === "percent" ? Number(offer.value).toLocaleString("pt-BR") + "% OFF" : "Oferta especial")));
+    const copy = node("div", "spotlight-offer-copy");
+    copy.append(node("h3", "", offer.title), node("p", "spotlight-description", offer.description || "Condição especial disponível no período."));
+    if (offer.original_price !== null && offer.original_price !== undefined && offer.current_price !== null && offer.current_price !== undefined) {
+      const prices = node("div", "spotlight-price-row"); prices.append(node("del", "spotlight-price-old", money(offer.original_price)), node("strong", "spotlight-price-current", money(offer.current_price))); copy.append(prices);
+    } else {
+      copy.append(node("p", "spotlight-rule", offer.discount_rule || (offer.current_price !== null && offer.current_price !== undefined ? money(offer.current_price) : "Consulte a condição no cardápio.")));
+    }
+    if (offer.ends_at) copy.append(node("small", "spotlight-validity", "Válida até " + shortDate(offer.ends_at)));
+    const cta = node("a", "spotlight-offer-cta", "Ir ao cardápio"); cta.href = "/cardapio.html#catalogo"; copy.append(cta);
+    card.append(media, copy); card.dataset.offerIndex = String(index);
+    track("view_promotion", { promotion_id: String(offer.id), promotion_name: String(offer.title).slice(0, 80) });
+    return card;
+  }
+  function renderOffers(section, offers) {
+    section.querySelector(".spotlight-promo-content")?.remove();
+    const content = node("div", "spotlight-promo-content");
+    if (!offers.length) {
+      content.append(node("p", "spotlight-empty-state", "No momento, não há ofertas vigentes. Consulte o cardápio para conhecer nossos doces, chocolates e encomendas."));
+      section.append(content); section.hidden = false; return;
+    }
+    const featured = node("div", "spotlight-featured");
+    const carousel = node("div", "spotlight-banner-carousel");
+    const trackNode = node("div", "spotlight-banner-track");
+    const controls = node("div", "spotlight-banner-controls");
+    const prev = node("button", "spotlight-carousel-arrow", "Anterior"); prev.type = "button"; prev.setAttribute("aria-label", "Ver oferta anterior");
+    const next = node("button", "spotlight-carousel-arrow", "Próxima"); next.type = "button"; next.setAttribute("aria-label", "Ver próxima oferta");
+    const dots = node("div", "spotlight-carousel-dots"); dots.setAttribute("role", "group"); dots.setAttribute("aria-label", "Selecionar oferta em destaque");
+    let active = 0;
+    const slides = offers.slice(0, 3).map((offer, index) => {
+      const slide = node("article", "spotlight-banner-slide");
+      const image = node("img", "spotlight-banner-image"); image.src = offer.image_url || "/assets/destaques/destaque-3.jpg"; image.alt = ""; image.loading = index === 0 ? "eager" : "lazy"; image.decoding = "async"; image.width = 1200; image.height = 520;
+      const shade = node("div", "spotlight-banner-shade");
+      const text = node("div", "spotlight-banner-copy"); text.append(node("span", "spotlight-banner-kicker", "DESTAQUE ARRUDA'S"), node("h3", "", offer.title), node("p", "", offer.discount_rule || offer.description || "Conheça a condição especial."));
+      const cta = node("a", "spotlight-banner-cta", "Ver oferta"); cta.href = "/cardapio.html#catalogo"; text.append(cta);
+      slide.append(image, shade, text); slide.setAttribute("aria-roledescription", "slide"); slide.setAttribute("aria-label", (index + 1) + " de " + Math.min(offers.length, 3)); trackNode.append(slide);
+      const dot = node("button", "spotlight-carousel-dot"); dot.type = "button"; dot.setAttribute("aria-label", "Mostrar oferta " + (index + 1)); dot.addEventListener("click", () => show(index)); dots.append(dot);
+      return slide;
+    });
+    const show = (index) => { active = (index + slides.length) % slides.length; trackNode.style.transform = "translateX(-" + (active * 100) + "%)"; dots.querySelectorAll("button").forEach((dot, i) => { dot.classList.toggle("is-active", i === active); dot.setAttribute("aria-current", i === active ? "true" : "false"); }); };
+    prev.addEventListener("click", () => show(active - 1)); next.addEventListener("click", () => show(active + 1));
+    controls.append(prev, dots, next); carousel.append(trackNode, controls); featured.append(carousel);
+    const grid = node("div", "spotlight-offer-rail");
+    offers.forEach((offer, index) => grid.append(renderOfferCard(offer, index)));
+    content.append(featured, node("div", "spotlight-offer-rail-heading", "Ofertas para aproveitar"), grid);
+    section.append(content); section.hidden = false; show(0);
+  }
   let loading = false;
   async function load() {
-    if (loading || document.hidden) return;
+    const offersHost = $("active-offers"), couponHost = $("active-coupon-banner"), reviewsHost = $("customer-reviews");
+    if (loading || document.hidden || (!offersHost && !couponHost && !reviewsHost)) return;
     loading = true;
-    const offersHost = $("active-offers");
-    const reviewsHost = $("customer-reviews");
-    if (!offersHost && !reviewsHost) return;
     try {
-      const response = await fetch("/api/public/spotlight", { cache: "no-store" });
+      const response = await fetch("/api/public/spotlight", { cache: "no-store", headers: { "Cache-Control": "no-cache" } });
       if (!response.ok) return;
       const data = await response.json();
-      const offers = Array.isArray(data.offers) ? data.offers : [];
-      if (offersHost) { offersHost.querySelector(".spotlight-offers-list")?.remove(); offersHost.querySelector(".spotlight-empty-state")?.remove(); offersHost.hidden = true; }
-      const reviewsList = reviewsHost?.querySelector("#customer-reviews-list");
-      if (reviewsList) reviewsList.replaceChildren();
-      if (reviewsHost) reviewsHost.hidden = true;
-      if (offersHost && offers.length) {
-        const list = node("div", "spotlight-offers-list");
-        offers.forEach((offer) => {
-          const card = node("article", "spotlight-offer");
-          const media = node("div", "spotlight-offer-media");
-          const image = node("img", "", ""); image.src = offer.image_url || "/assets/destaques/destaque-3.jpg"; image.alt = ""; image.loading = "lazy"; image.decoding = "async"; image.width = 640; image.height = 360; media.append(image);
-          media.append(node("span", "spotlight-offer-badge", offer.badge || (offer.discount_type === "percent" ? Number(offer.value).toLocaleString("pt-BR") + "% OFF" : "Oferta especial")));
-          const copy = node("div", "spotlight-offer-copy"); copy.append(node("h3", "", offer.title), node("p", "spotlight-description", offer.description), node("p", "spotlight-rule", offer.discount_rule));
-          if (offer.ends_at) copy.append(node("small", "spotlight-validity", "Válida até " + formatDate(offer.ends_at)));
-          const cta = node("a", "spotlight-offer-cta", "Ver no cardápio"); cta.href = "/cardapio.html#catalogo"; copy.append(cta); card.append(media, copy);
-          if (offer.coupon_code) card.append(node("span", "spotlight-code", "Cupom: " + offer.coupon_code));
-          list.append(card);
-          track("view_promotion", { promotion_id: String(offer.id), promotion_name: String(offer.title).slice(0, 80) });
-        });
-        offersHost.append(list);
-        offersHost.hidden = false;
-      } else if (offersHost) {
-        offersHost.append(node("p", "spotlight-empty-state", "No momento, não há ofertas vigentes. Consulte o cardápio para conhecer todos os produtos."));
-        offersHost.hidden = false;
-      } else if (offersHost) {
-        offersHost.append(node("p", "spotlight-empty-state", "No momento, não há ofertas vigentes. Consulte o cardápio para conhecer todos os produtos."));
-        offersHost.hidden = false;
+      if (couponHost) renderCoupon(couponHost, Array.isArray(data.coupons) ? data.coupons : []);
+      if (offersHost) renderOffers(offersHost, Array.isArray(data.offers) ? data.offers : []);
+      if (reviewsHost) {
+        const reviewsList = reviewsHost.querySelector("#customer-reviews-list");
+        if (reviewsList) reviewsList.replaceChildren();
+        reviewsHost.hidden = true;
+        renderReviews(reviewsHost, Array.isArray(data.reviews) ? data.reviews : [], data.review_summary || data.reviewSummary || {});
       }
-      if (reviewsHost) renderReviews(reviewsHost, Array.isArray(data.reviews) ? data.reviews : [], data.review_summary || data.reviewSummary || {});
-    } catch { /* Seções opcionais permanecem ocultas em caso de falha. */ }
+    } catch { /* Conteúdo promocional é complementar; mantém o restante da loja disponível. */ }
     finally { loading = false; }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true });
