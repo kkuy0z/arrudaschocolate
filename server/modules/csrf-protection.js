@@ -25,8 +25,7 @@ module.exports = function createCsrfProtection(allowedOrigins) {
     // Webhooks de terceiros não usam cookies de sessão do navegador; cada integração
     // valida sua própria assinatura criptográfica antes de aceitar o evento.
     const path = String(req.path || "");
-    if (path.startsWith("/api/webhooks/") || path === "/api/webhooks" ||
-        path.startsWith("/api/pix-email/") || path.startsWith("/api/whatsapp/meta/webhook")) {
+    if (path.startsWith("/api/webhooks/") || path === "/api/webhooks") {
       return next();
     }
 
