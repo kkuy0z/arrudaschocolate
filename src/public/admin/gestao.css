@@ -418,3 +418,8 @@ button[data-hold-confirm][aria-busy="true"]{box-shadow:inset 0 -2px 0 color-mix(
 
 .coupon-entry .actions{align-items:center;flex-wrap:wrap}.coupon-entry .offer-status-chip{display:inline-flex;align-items:center;min-height:26px;padding:5px 9px;border-radius:30px;background:#edf1ed;color:#31563d;font-size:10px;font-weight:700;white-space:nowrap}
 .coupon-entry .offer-status-chip.is-scheduled{background:#fff3dc;color:#754d13}.coupon-entry .offer-status-chip.is-expired,.coupon-entry .offer-status-chip.is-inactive{background:#f1eeee;color:#5c5552}
+
+.offer-preview-prices{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin-top:5px}
+.offer-preview-prices del{color:#62574f;font-size:11px;text-decoration:line-through}
+.offer-preview-prices strong{color:var(--accent,#74452f);font-size:18px;font-weight:900}
+.offer-preview-prices span{padding:3px 7px;border-radius:5px;background:var(--accent,#74452f);color:#fff;font-size:10px;font-weight:800}
