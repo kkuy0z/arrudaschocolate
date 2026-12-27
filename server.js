@@ -72,6 +72,7 @@ const normalizeOrigin = (value) => {
     return "";
   }
 };
+const createCsrfProtection = require("./server/modules/csrf-protection");
 const allowedOrigins = new Set([
   ...String(process.env.CORS_ORIGIN || "")
     .split(",")
