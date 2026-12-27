@@ -18,7 +18,7 @@ ensureLink("Promoções","/admin/promocoes.html");ensureLink("Avaliações","/ad
 const logout=sidebar.querySelector("#logout")||document.createElement("button");
 if(!logout.id){logout.id="logout";logout.type="button";logout.className="logout";logout.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sair</span>';}
 logout.classList.add("menu-logout");logout.setAttribute("role","menuitem");menu.append(logout);
-if(!logout.dataset.logoutBound){logout.dataset.logoutBound="true";logout.addEventListener("click",async()=>{logout.disabled=true;try{await fetch("/api/admin/logout",{method:"POST",credentials:"same-origin",cache:"no-store"});}catch(error){}try{localStorage.removeItem("arruda_admin_token");}catch(error){}location.replace("/admin/login");});}
+if(!logout.dataset.logoutBound&&!["/admin/","/admin/gestao.html"].includes(current)){logout.dataset.logoutBound="true";logout.addEventListener("click",async()=>{logout.disabled=true;try{await fetch("/api/admin/logout",{method:"POST",credentials:"same-origin",cache:"no-store"});}catch(error){}try{localStorage.removeItem("arruda_admin_token");}catch(error){}location.replace("/admin/login");});}
 const setOpen=open=>{menu.hidden=!open;menu.classList.toggle("is-open",open);trigger.setAttribute("aria-expanded",String(open));if(open)menu.querySelector("a,button")?.focus({preventScroll:true});};
 trigger.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();setOpen(menu.hidden);});
 menu.addEventListener("click",event=>{if(event.target.closest("a"))setOpen(false);});
