@@ -2855,3 +2855,64 @@ html{scroll-padding-top:calc(88px + env(safe-area-inset-top,0px))}
 }
 #onde-pedir .delivery-header .section-label{color:#536b52}
 #onde-pedir .delivery-card h3{color:#35271d}
+
+/* Encomendas e plataformas — acento amarelo/dourado no lugar do rosa. */
+#encomenda{
+  --order-accent:#9a711d;
+  --order-accent-strong:#76530d;
+  --order-accent-soft:#fbf3dc;
+  --order-border:#e7d6a7;
+  background:
+    radial-gradient(ellipse at 12% 10%,rgba(207,165,67,.13),transparent 34%),
+    var(--branco);
+}
+#encomenda .order-copy .section-label,
+#encomenda .order-notes-kicker,
+#encomenda .order-copy h1 em,
+#encomenda .order-copy h2 em,
+#encomenda .order-note-number{color:#8a6417}
+#encomenda .order-notes-icon{
+  background:#fbf3dc;
+  color:#76530d;
+}
+#encomenda .process-curve path{stroke:#e7d6a7}
+#encomenda .process-step:hover,
+#encomenda .process-step:focus-visible{border-color:#9a711d}
+#encomenda .process-step.is-active{
+  background:#fbf3dc;
+  border-color:#9a711d;
+}
+#encomenda .process-icon{color:#76530d;border-color:#e7d6a7}
+#encomenda .process-step.is-active .process-icon,
+#encomenda .process-step:hover .process-icon{
+  background:#9a711d;
+  border-color:#9a711d;
+  color:#fff;
+}
+#encomenda .process-step .process-icon--check,
+#encomenda .process-step.is-active .process-icon--check,
+#encomenda .process-step:hover .process-icon--check{
+  color:#fff;
+  background:#8a6417;
+  border-color:#8a6417;
+}
+#encomenda .process-detail{border-left-color:#9a711d}
+#encomenda .process-detail-kicker{color:#76530d}
+#encomenda .process-detail a{text-decoration-color:#9a711d}
+#encomenda .process-detail a:hover{color:#76530d}
+#onde-pedir .delivery-card{
+  border-color:#e7d6a7;
+  background:#fbf7ea;
+}
+#onde-pedir .delivery-unavailable{
+  border-color:#d8bd78;
+  color:#76530d;
+  background:#fbf3dc;
+}
+#onde-pedir .delivery-header .section-label{color:#8a6417}
+#onde-pedir .delivery-card h3{color:#35271d}
+@media(prefers-reduced-motion:reduce){
+  #encomenda .process-step,
+  #encomenda .process-icon,
+  #encomenda .process-detail{transition:none!important;animation:none!important}
+}
