@@ -29,10 +29,16 @@ test("service workers não interceptam endpoints nem armazenam APIs", () => {
 test("interface Push explica incompatibilidade e oferece acompanhamento alternativo", () => {
   const ui = read("src/public/push-ui.js");
   assert.match(ui, /AbortError/);
-  assert.match(ui, /serviço Push deste navegador não respondeu/);
+  assert.match(ui, /PushTimeoutError/);
+  assert.match(ui, /applicationServerKey/);
+  assert.match(ui, /expectedScope/);
+  assert.match(ui, /subscribeWithTimeout/);
+  assert.match(ui, /HTTP /);
+  assert.match(ui, /explainPermission/);
+  assert.match(ui, /pushDebug/);
   assert.match(ui, /showFallback/);
   assert.match(ui, /Acompanhar pedidos/);
-  assert.match(ui, /navigator\.serviceWorker\.ready/);
+  assert.doesNotMatch(ui, /navigator\.serviceWorker\.ready/);
   assert.match(ui, /Notification\.permission === "denied"/);
 });
 
