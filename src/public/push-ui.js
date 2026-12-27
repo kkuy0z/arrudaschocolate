@@ -15,9 +15,9 @@
     host.id = "arruda-push-control";
     host.setAttribute("aria-label", "Notificações");
     if (!admin) host.classList.add("arruda-push-floating");
-    host.innerHTML = '<div class="arruda-push-copy"><small id="arruda-push-status" role="status" aria-live="polite">Verificando compatibilidade...</small><a id="arruda-push-fallback" hidden></a></div><button id="arruda-push-toggle" type="button" aria-label="Ativar notificações"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="arruda-push-label">Notificações</span></button>';
+    host.innerHTML = '<div class="arruda-push-copy"><small id="arruda-push-status" role="status" aria-live="polite">Verificando compatibilidade...</small><a id="arruda-push-fallback" hidden></a></div><button id="arruda-push-toggle" type="button" aria-label="Permitir notificações"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="arruda-push-label">Permitir notificações</span></button>';
     const style = document.createElement("style");
-    style.textContent = '#arruda-push-control{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:14px 16px;border:1px solid #d7e2eb;border-radius:13px;background:#fff;color:#173b63;font:13px/1.4 "DM Sans",Arial,sans-serif}#arruda-push-control .arruda-push-copy{display:grid;gap:5px;min-width:0}#arruda-push-control small{color:#52687c;font-size:11px}#arruda-push-fallback{color:#52687c;font-size:11px;font-weight:700;text-decoration:underline}#arruda-push-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 15px;border:1px solid #173b63;border-radius:999px;background:#173b63;color:#fff;font:700 12px "DM Sans",Arial,sans-serif;cursor:pointer}#arruda-push-toggle svg{width:18px;height:18px;flex:0 0 18px}#arruda-push-toggle:disabled{opacity:.55;cursor:not-allowed}#arruda-push-toggle:focus-visible,#arruda-push-fallback:focus-visible{outline:3px solid #b68443;outline-offset:3px}#arruda-push-control.arruda-push-floating{position:fixed;left:24px;bottom:24px;z-index:1199;display:block;width:auto;max-width:calc(100vw - 32px);margin:0;padding:0;border:0;border-radius:999px;background:transparent;box-shadow:none;color:#fff;animation:arruda-push-enter .68s cubic-bezier(.2,.8,.2,1) both}#arruda-push-control.arruda-push-floating .arruda-push-copy{position:absolute;left:0;bottom:calc(100% + 11px);width:min(310px,calc(100vw - 32px));gap:7px;padding:12px 14px;border:1px solid rgba(91,61,39,.16);border-radius:14px;background:#fffdfa;color:#352319;box-shadow:0 10px 30px rgba(35,23,16,.18);opacity:0;visibility:hidden;transform:translateY(7px);transition:opacity .2s ease,transform .2s ease,visibility .2s ease}#arruda-push-control.arruda-push-floating.has-status .arruda-push-copy{opacity:1;visibility:visible;transform:translateY(0)}#arruda-push-control.arruda-push-floating small{color:#594638;font-size:11px;line-height:1.5}#arruda-push-control.arruda-push-floating #arruda-push-fallback{color:#76502f}#arruda-push-control.arruda-push-floating #arruda-push-toggle{min-height:56px;padding:0 18px;border:1px solid rgba(255,255,255,.35);background:#23140d;color:#fffaf4;box-shadow:0 8px 24px rgba(34,11,0,.24);font-size:13px;transition:transform .22s ease,background .22s ease,box-shadow .22s ease}#arruda-push-control.arruda-push-floating #arruda-push-toggle:hover{transform:translateY(-4px);background:#3b2418;box-shadow:0 12px 28px rgba(34,11,0,.29)}#arruda-push-control.arruda-push-floating #arruda-push-toggle svg{width:21px;height:21px}#arruda-push-control.arruda-push-floating #arruda-push-toggle:active{transform:translateY(-1px)}@keyframes arruda-push-enter{from{opacity:0;transform:translate3d(0,24px,0) scale(.94)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}@media(max-width:650px){#arruda-push-control.arruda-push-floating{left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:calc(50vw - 18px)}#arruda-push-control.arruda-push-floating #arruda-push-toggle{min-height:54px;gap:7px;padding:0 12px;font-size:11px}#arruda-push-control.arruda-push-floating #arruda-push-toggle svg{width:19px;height:19px}}@media(prefers-reduced-motion:reduce){#arruda-push-control *{transition:none!important;animation:none!important}}';
+    style.textContent = '#arruda-push-control{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:14px 16px;border:1px solid #d7e2eb;border-radius:13px;background:#fff;color:#173b63;font:13px/1.4 "DM Sans",Arial,sans-serif}#arruda-push-control .arruda-push-copy{display:grid;gap:5px;min-width:0}#arruda-push-control small{color:#52687c;font-size:11px}#arruda-push-fallback{color:#52687c;font-size:11px;font-weight:700;text-decoration:underline}#arruda-push-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 15px;border:1px solid #173b63;border-radius:999px;background:#173b63;color:#fff;font:700 12px "DM Sans",Arial,sans-serif;cursor:pointer}#arruda-push-toggle svg{width:18px;height:18px;flex:0 0 18px}#arruda-push-toggle:disabled{opacity:.55;cursor:not-allowed}#arruda-push-toggle:focus-visible,#arruda-push-fallback:focus-visible{outline:3px solid #b68443;outline-offset:3px}#arruda-push-control.arruda-push-floating{position:fixed;right:24px;left:auto;bottom:24px;z-index:1199;display:block;width:auto;max-width:calc(100vw - 32px);margin:0;padding:0;border:0;border-radius:999px;background:transparent;box-shadow:none;color:#fff;animation:arruda-push-enter .68s cubic-bezier(.2,.8,.2,1) both}#arruda-push-control.arruda-push-floating .arruda-push-copy{display:none!important}#arruda-push-control.arruda-push-floating #arruda-push-toggle{width:56px;min-width:56px;height:56px;min-height:56px;padding:0 16px;flex-direction:row-reverse;gap:10px;overflow:hidden;white-space:nowrap;transition:width .24s ease,min-width .24s ease,padding .24s ease,background .22s ease,box-shadow .22s ease}#arruda-push-control.arruda-push-floating #arruda-push-label{display:block;width:0;max-width:0;overflow:hidden;opacity:0;transition:max-width .24s ease,opacity .16s ease}#arruda-push-control.arruda-push-floating #arruda-push-toggle:hover,#arruda-push-control.arruda-push-floating #arruda-push-toggle:focus-visible{width:224px;min-width:224px;justify-content:flex-start;padding:0 18px}#arruda-push-control.arruda-push-floating #arruda-push-toggle:hover #arruda-push-label,#arruda-push-control.arruda-push-floating #arruda-push-toggle:focus-visible #arruda-push-label{width:auto;max-width:170px;opacity:1}#arruda-push-control.arruda-push-floating #arruda-push-toggle svg{flex:0 0 21px}#arruda-push-control.arruda-push-floating .arruda-push-copy{position:absolute;left:0;bottom:calc(100% + 11px);width:min(310px,calc(100vw - 32px));gap:7px;padding:12px 14px;border:1px solid rgba(91,61,39,.16);border-radius:14px;background:#fffdfa;color:#352319;box-shadow:0 10px 30px rgba(35,23,16,.18);opacity:0;visibility:hidden;transform:translateY(7px);transition:opacity .2s ease,transform .2s ease,visibility .2s ease}#arruda-push-control.arruda-push-floating.has-status .arruda-push-copy{opacity:1;visibility:visible;transform:translateY(0)}#arruda-push-control.arruda-push-floating small{color:#594638;font-size:11px;line-height:1.5}#arruda-push-control.arruda-push-floating #arruda-push-fallback{color:#76502f}#arruda-push-control.arruda-push-floating #arruda-push-toggle{min-height:56px;padding:0 18px;border:1px solid rgba(255,255,255,.35);background:#23140d;color:#fffaf4;box-shadow:0 8px 24px rgba(34,11,0,.24);font-size:13px;transition:transform .22s ease,background .22s ease,box-shadow .22s ease}#arruda-push-control.arruda-push-floating #arruda-push-toggle:hover{transform:translateY(-4px);background:#3b2418;box-shadow:0 12px 28px rgba(34,11,0,.29)}#arruda-push-control.arruda-push-floating #arruda-push-toggle svg{width:21px;height:21px}#arruda-push-control.arruda-push-floating #arruda-push-toggle:active{transform:translateY(-1px)}@keyframes arruda-push-enter{from{opacity:0;transform:translate3d(0,24px,0) scale(.94)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}@media(max-width:650px){#arruda-push-control.arruda-push-floating{right:12px;left:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px)}#arruda-push-control.arruda-push-floating #arruda-push-toggle{width:54px;min-width:54px;height:54px;min-height:54px;padding:0 15px;font-size:11px}#arruda-push-control.arruda-push-floating #arruda-push-toggle:hover,#arruda-push-control.arruda-push-floating #arruda-push-toggle:focus-visible{width:min(224px,calc(100vw - 24px));min-width:min(224px,calc(100vw - 24px))}#arruda-push-control.arruda-push-floating #arruda-push-toggle svg{width:19px;height:19px}}@media(prefers-reduced-motion:reduce){#arruda-push-control *{transition:none!important;animation:none!important}}';
     document.head.append(style);
     const target = admin
       ? document.querySelector(".main-content") || document.querySelector("#app") || document.body
@@ -32,9 +32,9 @@
     const say = value => { status.textContent = value; if (userInteracted) host.classList.add("has-status"); };
     const showFallback = () => {
       fallback.hidden = false;
-      fallback.href = admin ? "/admin/pedidos.html" : "/minha-conta.html?auth=customer";
-      fallback.textContent = admin ? "Acompanhar pedidos no painel" : "Acompanhar pedidos na minha conta";
-      if (!admin) host.classList.add("has-status");
+      if (!admin) return;
+      fallback.href = "/admin/pedidos.html";
+      fallback.textContent = "Acompanhar pedidos no painel";
     };
     const hideFallback = () => { fallback.hidden = true; };
     const supported = "serviceWorker" in navigator && "PushManager" in window &&
@@ -240,6 +240,7 @@
       } else {
         log(error?.stage || "setup", error);
       }
+      if (error?.httpStatus === 401) { host.hidden = true; return; }
       if (error?.name === "NotAllowedError" || Notification.permission === "denied") return say(explainPermission());
       if (error?.stage === "server-route") return say("O endpoint do serviço Push está indisponível no servidor. A equipe técnica precisa verificar /api/push/vapid-public-key e a implantação da API. Isso não é um bloqueio de permissão ou do Shields.");
       if (error?.stage === "server-config") return say(error.message || "O serviço Push está temporariamente indisponível por configuração do servidor.");
@@ -249,6 +250,25 @@
       if (error?.stage === "subscribe" && (error?.name === "AbortError" || error?.name === "PushTimeoutError" || error?.name === "NetworkError")) return say("O navegador não conseguiu alcançar o serviço de notificações Push, mesmo após uma nova tentativa. A chave VAPID e o servidor já foram verificados nesta etapa. Feche e reabra o navegador e confira se a rede permite o serviço Push do navegador. Se continuar, este navegador ou perfil pode não conseguir usar Push nesta rede.");
       if (error?.stage === "subscribe") return say("O navegador não conseguiu concluir a assinatura Push. Verifique se o serviço Push é compatível e se Shields, extensões ou VPN não estão bloqueando a conexão.");
       say(error?.message || "Não foi possível ativar notificações neste dispositivo.");
+    };
+    const getAccountStatus = async () => {
+      const response = await fetch("/api/push/status", { credentials: "same-origin", cache: "no-store" });
+      const data = await response.json().catch(() => ({}));
+      return { response, data };
+    };
+    const requireAuthenticated = async () => {
+      const { response, data } = await getAccountStatus();
+      if (response.status === 401 || data.authenticated !== true) {
+        host.hidden = true;
+        return null;
+      }
+      if (response.status === 503) {
+        const error = new Error(data.erro || "Notificações ainda não configuradas.");
+        error.stage = "server-config";
+        throw error;
+      }
+      if (!response.ok) throw new Error(data.erro || "Não foi possível validar sua sessão.");
+      return data;
     };
     const persist = async subscription => {
       try {
@@ -272,16 +292,9 @@
           showFallback();
           return;
         }
+        const accountData = await requireAuthenticated();
+        if (!accountData) return;
         await getRegistration();
-        const accountResponse = await fetch("/api/push/status", { credentials: "same-origin", cache: "no-store" });
-        const accountData = await accountResponse.json().catch(() => ({}));
-        if (accountData.authenticated !== true) { host.hidden = true; return; }
-        if (accountResponse.status === 503) {
-          say(accountData.erro || "Notificações ainda não configuradas.");
-          showFallback();
-          return;
-        }
-        if (!accountResponse.ok) throw new Error(accountData.erro || "Não foi possível consultar sua conta.");
         current = await registration.pushManager.getSubscription();
         if (current && !accountData.subscribed) {
           try {
@@ -294,7 +307,7 @@
             return;
           }
         }
-        setButtonLabel(current ? "Desativar" : "Notificações");
+        setButtonLabel(current ? "Desativar notificações" : "Permitir notificações");
         if (current) { say("Notificações ativadas neste dispositivo."); hideFallback(); }
         else if (Notification.permission === "denied") { say(explainPermission()); showFallback(); }
         else { say("Este dispositivo está pronto para tentar ativar notificações."); hideFallback(); }
@@ -311,6 +324,8 @@
       button.disabled = true;
       hideFallback();
       try {
+        const accountData = await requireAuthenticated();
+        if (!accountData) return;
         if (!supported) throw new Error("Este navegador não oferece suporte completo a notificações Push.");
         if (iosDevice && !installedApp) throw new Error("No iPhone ou iPad, adicione o site à Tela de Início antes de ativar notificações.");
         if (!registration) await getRegistration();
@@ -363,7 +378,7 @@
         showFallback();
       } finally {
         button.disabled = false;
-        setButtonLabel(current ? "Desativar" : "Notificações");
+        setButtonLabel(current ? "Desativar notificações" : "Permitir notificações");
       }
     });
     void update();
