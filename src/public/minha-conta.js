@@ -13,7 +13,7 @@
   const activeReadControllers = new Set();
   let pixCountdownTimer=null;
   let paymentStatusPollTimer=null;
-  const isPaymentConfirmed=order=>normalize(order?.pagamento_status)==="confirmed"&&Boolean(order?.confirmed_at)&&Boolean(order?.payment_recorded_at);
+  const isPaymentConfirmed=order=>normalize(order?.pagamento_status)==="confirmed"&&Boolean(String(order?.confirmed_by||"").trim())&&Boolean(order?.confirmed_at)&&Number.isFinite(Number(order?.confirmed_amount))&&Number(order.confirmed_amount)>0&&Boolean(order?.payment_recorded_at);
   const steps = [
     ["Pedido realizado","Compra registrada no sistema."],
     ["Pagamento pendente","Aguardando a identificação do Pix."],
@@ -279,7 +279,7 @@
       else if(deliveryState==="resolved")panel.append(safeText("strong","Ocorrência atualizada"),safeText("p",order.delivery_issue_resolution_note||"A equipe atualizou a situação do seu pedido.","muted"));
       if(panel.childNodes.length)host.append(panel);
     }
-    const canCancelOrder=normalize(order.status)==="pendente"&&normalize(order.pagamento_status)==="pending";
+    const canCancelOrder=normalize(order.status)==="pendente"&&["pending","expired"].includes(normalize(order.pagamento_status))&&!isPaymentConfirmed(order);
     if(canCancelOrder){
       const cancelButton=safeText("button","Cancelar pedido","danger-button");
       cancelButton.type="button";
@@ -611,9 +611,8 @@
   }
   async function deleteAddress(id){if(!confirm("Deseja excluir este endereço?"))return;try{await api("/api/storefront/addresses/"+id,{method:"DELETE"});await loadAddresses();}catch(e){alert(e.message);}}
   const pendingPaymentStatuses=["pending","created","in_process","authorized","waiting","pendente","em_analise","aguardando_pagamento"];
-  const paidPaymentStatuses=["processed","approved","recebido","paid","confirmado","confirmed"];
   const isPendingPayment=p=>pendingPaymentStatuses.includes(normalize(p.status));
-  const isPaidPayment=p=>paidPaymentStatuses.includes(normalize(p.status));
+  const isPaidPayment=p=>normalize(p.status)==="confirmed"&&Boolean(String(p.confirmed_by||"").trim())&&Boolean(p.confirmed_at)&&Number.isFinite(Number(p.confirmed_amount))&&Number(p.confirmed_amount)>0&&Boolean(p.payment_recorded_at);
   function paymentStatusLabel(payment){const status=normalize(payment.status);if(isPaidPayment(payment))return "Pagamento confirmado";if(isPendingPayment(payment))return "Pagamento pendente";if(["cancelado","cancelada","cancelled","canceled","failed","rejected","recusado"].includes(status))return "Pagamento cancelado";if(["refunded","reembolsado","reembolsada"].includes(status))return "Pagamento reembolsado";return statusLabel(payment.status);}
   function paymentStatusClass(payment){const status=normalize(payment.status);if(isPaidPayment(payment))return "good";if(isPendingPayment(payment))return "wait";if(["cancelado","cancelada","cancelled","canceled","failed","rejected","recusado"].includes(status))return "neutral";if(["refunded","reembolsado","reembolsada"].includes(status))return "refund";return "progress";}
   function openReceipt(payment){
