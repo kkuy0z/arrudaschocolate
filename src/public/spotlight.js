@@ -239,6 +239,7 @@
         reviewsHost.hidden = true;
         renderReviews(reviewsHost, Array.isArray(data.reviews) ? data.reviews : [], data.review_summary || data.reviewSummary || {});
       }
+      if (offersHost) offersHost.setAttribute("aria-busy", "false");
     } catch { /* Conteúdo promocional é complementar; mantém o restante da loja disponível. */ }
     finally { loading = false; }
   }
