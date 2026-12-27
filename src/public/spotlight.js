@@ -102,6 +102,9 @@
           field.value = coupon.code; field.setAttribute("readonly", ""); document.body.append(field); field.select();
           const copied = document.execCommand("copy"); field.remove(); if (!copied) throw new Error("copy");
         }
+        copyButton.textContent = "Copiado";
+        copyButton.classList.add("is-copied");
+        window.setTimeout(() => { copyButton.textContent = "Copiar código"; copyButton.classList.remove("is-copied"); }, 1800);
         showCouponToast(section, "Código copiado: " + coupon.code);
       } catch { showCouponToast(section, "Não foi possível copiar. Selecione o código para copiar.", true); }
     });
@@ -163,7 +166,8 @@
       const slide = node("article", "spotlight-banner-slide");
       const image = node("img", "spotlight-banner-image"); image.src = offer.image_url || "/assets/destaques/destaque-3.jpg"; image.alt = ""; image.loading = index === 0 ? "eager" : "lazy"; image.decoding = "async"; image.width = 1200; image.height = 520;
       const shade = node("div", "spotlight-banner-shade");
-      const text = node("div", "spotlight-banner-copy"); text.append(node("span", "spotlight-banner-kicker", "DESTAQUE ARRUDA'S"), node("h3", "", offer.title), node("p", "", offer.discount_rule || offer.description || "Conheça a condição especial."));
+      const text = node("div", "spotlight-banner-copy"); text.append(node("span", "spotlight-banner-kicker", offer.badge || "Destaque da casa"), node("h3", "", offer.title), node("p", "", offer.discount_rule || offer.description || "Conheça a condição especial."));
+      if (offer.current_price !== null && offer.current_price !== undefined) text.append(node("strong", "spotlight-banner-price", money(offer.current_price)));
       const cta = node("a", "spotlight-banner-cta", "Ver oferta"); cta.href = "/cardapio.html#catalogo"; text.append(cta);
       slide.append(image, shade, text); slide.setAttribute("aria-roledescription", "slide"); slide.setAttribute("aria-label", (index + 1) + " de " + Math.min(offers.length, 3)); trackNode.append(slide);
       const dot = node("button", "spotlight-carousel-dot"); dot.type = "button"; dot.setAttribute("aria-label", "Mostrar oferta " + (index + 1)); dot.addEventListener("click", () => show(index)); dots.append(dot);
