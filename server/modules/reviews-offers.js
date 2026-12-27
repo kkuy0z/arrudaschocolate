@@ -48,6 +48,20 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
       "SELECT c.id,c.code,c.type,c.value,c.min_order_value,c.starts_at,c.expires_at FROM promo_coupons c WHERE c.active=1 AND (c.starts_at IS NULL OR c.starts_at<=UTC_TIMESTAMP()) AND (c.expires_at IS NULL OR c.expires_at>=UTC_TIMESTAMP()) AND (c.total_limit IS NULL OR (SELECT COUNT(*) FROM promo_coupon_redemptions r WHERE r.coupon_id=c.id)<c.total_limit) ORDER BY (c.expires_at IS NULL) ASC,c.expires_at ASC,c.id DESC LIMIT 3"
     );
     const formatMoney = (value) => Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const [catalogPrices] = await pool.execute(
+      "SELECT id,preco,categoria_id FROM produtos WHERE disponivel=TRUE ORDER BY id LIMIT 500"
+    );
+    const priceByProduct = new Map(catalogPrices.map((product) => [Number(product.id), Number(product.preco)]));
+    const [comboItems] = await pool.execute(
+      "SELECT oi.offer_id,oi.product_id,oi.quantity FROM promo_offer_items oi INNER JOIN promo_offers o ON o.id=oi.offer_id WHERE o.active=1 AND o.target_type='combo' AND (o.starts_at IS NULL OR o.starts_at<=UTC_TIMESTAMP()) AND (o.ends_at IS NULL OR o.ends_at>=UTC_TIMESTAMP()) ORDER BY oi.offer_id,oi.product_id LIMIT 500"
+    );
+    const comboOriginalByOffer = new Map();
+    for (const item of comboItems) {
+      const original = priceByProduct.get(Number(item.product_id));
+      if (!(original > 0)) continue;
+      comboOriginalByOffer.set(Number(item.offer_id), (comboOriginalByOffer.get(Number(item.offer_id)) || 0) + original * Math.max(1, Number(item.quantity) || 1));
+    }
+    const productRows = new Map(catalogPrices.map((product) => [Number(product.id), product]));
     const mappedCommercialOffers = commercialOffers.map((offer) => {
       let discountRule = "Condição especial disponível no período da oferta.";
       if (offer.target_type === "combo") discountRule = "Combo por " + formatMoney(offer.promo_price) + ".";
@@ -55,7 +69,39 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
       else if (offer.discount_type === "fixed") discountRule = formatMoney(offer.value) + " de desconto por unidade.";
       else if (offer.discount_type === "price") discountRule = "Preço promocional: " + formatMoney(offer.value) + ".";
       const target = offer.target_type === "all" ? "Válida para a loja" : offer.target_type === "product" ? "Oferta de produto" : offer.target_type === "category" ? "Oferta de categoria" : "Oferta especial";
-      return { id: offer.id, title: offer.name, description: target, discount_rule: discountRule, coupon_code: null, starts_at: offer.starts_at, ends_at: offer.ends_at, source: "promo_offers", target_type: offer.target_type, discount_type: offer.discount_type, value: Number(offer.value || 0), promo_price: offer.promo_price === null ? null : Number(offer.promo_price) };
+      let originalPrice = null, currentPrice = null;
+      if (offer.target_type === "combo") {
+        const original = comboOriginalByOffer.get(Number(offer.id));
+        const promotional = Number(offer.promo_price);
+        if (Number.isFinite(original) && original > promotional && promotional > 0) { originalPrice = original; currentPrice = promotional; }
+      } else {
+        const eligible = catalogPrices.filter((product) =>
+          offer.target_type === "all" ||
+          (offer.target_type === "product" && Number(product.id) === Number(offer.product_id)) ||
+          (offer.target_type === "category" && Number(product.categoria_id) === Number(offer.category_id))
+        );
+        for (const product of eligible) {
+          const original = Number(product.preco);
+          let promotional = original;
+          if (offer.discount_type === "percent") promotional = original * (1 - Math.min(100, Math.max(0, Number(offer.value))) / 100);
+          else if (offer.discount_type === "fixed") promotional = Math.max(0, original - Number(offer.value));
+          else if (offer.discount_type === "price") promotional = Number(offer.value);
+          promotional = Math.round((promotional + Number.EPSILON) * 100) / 100;
+          if (original > 0 && promotional > 0 && promotional < original && (originalPrice === null || promotional < currentPrice)) {
+            originalPrice = original; currentPrice = promotional;
+          }
+        }
+      }
+      const discountPercent = originalPrice !== null && currentPrice !== null
+        ? Math.round((1 - currentPrice / originalPrice) * 100)
+        : null;
+      return {
+        id: offer.id, title: offer.name, description: target, discount_rule: discountRule,
+        coupon_code: null, starts_at: offer.starts_at, ends_at: offer.ends_at, source: "promo_offers",
+        target_type: offer.target_type, discount_type: offer.discount_type, value: Number(offer.value || 0),
+        promo_price: offer.promo_price === null ? null : Number(offer.promo_price),
+        original_price: originalPrice, current_price: currentPrice, discount_percent: discountPercent
+      };
     });
     const featuredEditorial = editorialOffers.filter((offer) => Number(offer.priority) > 0);
     const fallbackEditorial = editorialOffers.filter((offer) => Number(offer.priority) <= 0);
