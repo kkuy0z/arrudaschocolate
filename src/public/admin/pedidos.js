@@ -31,10 +31,12 @@ function orderHtml(order){
  const discount=Number(order.discount_amount||0),coupon=String(order.coupon_code||'');
  const financeLabel=paid?'Confirmado':(String(method).toLowerCase().includes('pix')?'Pix Pendente':'Pagamento pendente');
  const customerPhone=whatsapp?'<a class="phone" href="'+whatsapp+'" target="_blank" rel="noopener noreferrer">'+esc(order.cliente_telefone||'Abrir WhatsApp')+' · WhatsApp</a>':'<span class="item-meta">Telefone não informado</span>';
- const terminal=['entregue','cancelado'].includes(status),busy=pendingUpdates.has(String(order.id));
+ const pickupReady=order.tipo_entrega==='retirada'&&status==='pronto';
+ const availableStatuses=order.tipo_entrega==='retirada'?statuses.filter(s=>s.id!=='saiu_para_entrega'):statuses;
+ const terminal=['entregue','cancelado'].includes(status)||pickupReady,busy=pendingUpdates.has(String(order.id));
  const actions=order.delivery_status==='delivery_issue'
   ?'<button class="status-button" type="button" data-delivery-action="resume_delivery">Retomar entrega</button><button class="status-button" type="button" data-delivery-action="manual_resolution">Resolução manual</button>'
-  :statuses.map(s=>'<button class="status-button'+(status===s.id?' is-current':'')+'" type="button" data-next-status="'+s.id+'" aria-pressed="'+String(status===s.id)+'" '+(status===s.id||busy||terminal?'disabled':'')+'>'+s.label+'</button>').join('');
+  :availableStatuses.map(s=>'<button class="status-button'+(status===s.id?' is-current':'')+'" type="button" data-next-status="'+s.id+'" aria-pressed="'+String(status===s.id)+'" '+(status===s.id||busy||terminal?'disabled':'')+'>'+s.label+'</button>').join('');
  return '<article class="order" data-order-id="'+esc(order.id)+'">'+
  '<div class="order-head"><div><div class="code">'+esc(order.codigo)+'</div><div class="date">'+date(order.criado_em)+'</div></div><div class="total">'+money(order.total)+'</div></div>'+
  '<div class="status-grid"><section class="status-panel financial-panel"><div class="panel-kicker">Pagamento</div><div class="finance-row"><span class="badge '+(paid?'paid':'pending')+'">'+financeLabel+'</span><span class="badge method">'+esc(method)+'</span></div>'+(paid?'<div class="received">Valor recebido: <strong>'+money(order.valor_recebido||0)+'</strong></div>':'')+'</section>'+
