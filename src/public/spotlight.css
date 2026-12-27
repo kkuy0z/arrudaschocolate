@@ -45,3 +45,5 @@ html[data-season="dia_dos_pais"]{--spotlight-surface:rgba(255,255,255,.95)}
 .spotlight-offer-cta{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin-top:auto;padding:10px 15px;border-radius:8px;background:var(--accent,#477657);color:#fff!important;font-size:11px;font-weight:800;text-decoration:none}
 .spotlight-offer-cta:focus-visible{outline:3px solid #23140d;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.spotlight-offer,.spotlight-offer-cta{transition:none!important;animation:none!important}}
+
+.spotlight-empty-state{margin:18px 0 0;padding:18px;border:1px dashed var(--line,#e5d9cc);border-radius:12px;background:var(--white,#fffdfa);color:var(--muted,#806f62);font-size:13px;line-height:1.55}
