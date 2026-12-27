@@ -8,7 +8,15 @@ menu.className="sidebar-more-menu";menu.id="adminMoreMenu";menu.setAttribute("ar
 const oldTrigger=sidebar.querySelector("[data-admin-more]");
 const trigger=oldTrigger||document.createElement("button");trigger.type="button";trigger.className="sidebar-more-trigger";trigger.dataset.adminMore="";trigger.setAttribute("aria-expanded","false");trigger.setAttribute("aria-controls",menu.id);trigger.setAttribute("aria-haspopup","menu");
 trigger.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Mais</span>';
-const children=[...nav.children].filter(node=>node!==trigger);const pinned=children.slice(0,3);const overflow=children.slice(3);nav.replaceChildren(...pinned,trigger);if(!menu.isConnected)sidebar.append(menu);overflow.forEach(node=>menu.append(node));
+const children=[...nav.children].filter(node=>node!==trigger);
+const findPrimary=(kind)=>children.find(node=>kind==="home"?(node.matches('[data-view="overview"]')||node.getAttribute("href")==="/admin/"):kind==="products"?(node.matches('[data-view="products"]')||node.getAttribute("href")==="/admin/?view=products"): (node.matches('[data-module="orders"]')||node.getAttribute("href")==="/admin/pedidos.html"));
+const home=findPrimary("home")||document.createElement("a");
+if(!home.isConnected){home.href="/admin/";home.innerHTML='<span>Início</span>';}
+let products=findPrimary("products");
+if(!products){products=document.createElement("a");products.href="/admin/?view=products";products.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 8 8-5 8 5-8 5-8-5Z"/><path d="M4 8v9l8 4 8-4V8M12 13v8"/></svg><span>Produtos</span>';products.title="Produtos";}
+let orders=findPrimary("orders");
+if(!orders){orders=document.createElement("a");orders.href="/admin/pedidos.html";orders.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg><span>Pedidos</span>';orders.title="Pedidos";}
+const pinned=[home,products,orders];const overflow=children.filter(node=>!pinned.includes(node));nav.replaceChildren(...pinned,trigger);if(!menu.isConnected)sidebar.append(menu);overflow.forEach(node=>menu.append(node));
 const current=location.pathname;
 const ensureLink=(label,href)=>{let link=[...menu.querySelectorAll("a")].find(a=>a.textContent.trim().toLowerCase()===label.toLowerCase());if(!link){link=document.createElement("a");link.textContent=label;menu.append(link);}link.href=href;link.setAttribute("role","menuitem");if(current===href.split("?")[0]){link.classList.add("active");link.setAttribute("aria-current","page");}return link;};
 let category=menu.querySelector('[data-view="categories"]');
