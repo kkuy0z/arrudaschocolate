@@ -62,7 +62,7 @@ No serviço Node.js do Hostless, configure `MERCADOPAGO_ACCESS_TOKEN` e `MERCADO
 
 - **Sandbox:** use o Access Token de teste gerado no painel de desenvolvedores do Mercado Pago e valide com usuários/contas de teste. Mantenha o serviço e os dados de teste isolados.
 - **Produção:** substitua pelo Access Token de produção da conta da loja e configure o segredo de webhook correspondente à URL de produção.
-- URL do webhook Pix: `https://arrudaschocolates.com.br/api/webhooks/mercadopago`.
+- URL do webhook Pix: `https://www.arrudaschocolates.com.br/api/webhooks/mercadopago`.
 - O webhook valida a assinatura e consulta `GET /v1/payments/:id` na API antes de persistir a situação.
 - Após alterar variáveis no Hostless, aguarde o deploy/restart e confira os logs sem expor valores secretos.
 
@@ -114,8 +114,8 @@ O smoke test valida health check, páginas públicas, sitemap e bloqueio de uma 
 1. Build/install command: `npm ci`.
 2. Start command: `npm start`.
 3. Configure as variáveis da tabela em **Environment**. Não copie valores secretos para o repositório.
-4. Configure `CORS_ORIGIN=https://arrudaschocolates.com.br` (preserve outras origens realmente necessárias).
-5. Configure `BASE_URL=https://arrudaschocolates.com.br`.
+4. Configure `CORS_ORIGIN=https://www.arrudaschocolates.com.br` (preserve outras origens realmente necessárias).
+5. Configure `BASE_URL=https://www.arrudaschocolates.com.br`.
 6. Confirme que `RESEND_API_KEY` está presente e que o domínio remetente está verificado no Resend.
 7. Confirme a conexão TLS do Railway conforme a configuração TLS do TiDB Cloud.
 
