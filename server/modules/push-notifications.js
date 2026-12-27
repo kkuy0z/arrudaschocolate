@@ -40,9 +40,19 @@ module.exports = function registerPushNotifications(app, pool, readAdminSession,
 
   app.get("/api/push/status", async (req, res, next) => {
     try {
-      const owner = await authenticateRole(req, res);
-      if (!owner) return;
+      const admin = await readAdminSession(req);
+      const customer = admin ? null : await readCustomerSession(req);
+      const owner = admin
+        ? { role: "admin", id: Number(admin.id) }
+        : customer
+          ? { role: "cliente", id: Number(customer.id) }
+          : null;
+
+      // A consulta de status é pública e não altera assinaturas.
+      // Visitantes recebem um estado neutro; operações de escrita continuam autenticadas.
+      if (!owner) return res.json({ enabled: configured, authenticated: false, subscribed: false });
       if (!configured) return res.status(503).json({ enabled: false, authenticated: true, erro: "Notificações ainda não configuradas." });
+
       const [rows] = await pool.execute(
         "SELECT id FROM push_subscriptions WHERE owner_id=? AND role=? ORDER BY updated_at DESC LIMIT 1",
         [owner.id, owner.role],
