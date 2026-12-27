@@ -114,7 +114,7 @@ test("checkout Pix não expõe liquidação simulada e confirmação manual exig
 
 test("comando de smoke test de produção está disponível", () => {
   const pkg = JSON.parse(read("package.json"));
-  assert.equal(pkg.scripts["smoke:prod"], "node scripts/smoke.js https://arrudaschocolates.com.br");
+  assert.equal(pkg.scripts["smoke:prod"], "node scripts/smoke.js https://www.arrudaschocolates.com.br");
 });
 
 
