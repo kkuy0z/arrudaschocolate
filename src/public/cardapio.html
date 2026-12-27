@@ -23,7 +23,8 @@
 
   <title>Cardápio de Chocolates e Doces Artesanais | Arruda’s Chocolates</title>
   <link rel="stylesheet" href="/performance.css?v=20261225-orders-live-1">
-  <link rel="stylesheet" href="/seasonal.css?v=20261226-ux-microinteractions-1">\n  <link rel="stylesheet" href="/spotlight.css?v=20261227-dad-palette-1">
+  <link rel="stylesheet" href="/seasonal.css?v=20261226-ux-microinteractions-1">
+  <link rel="stylesheet" href="/spotlight.css?v=20261227-dad-palette-1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -369,9 +370,11 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
   <section id="active-offers" class="spotlight-section" aria-labelledby="active-offers-title" aria-busy="true">
       <h2 id="active-offers-title">Ofertas <em>especiais</em></h2>
       <p class="spotlight-section-subtitle">Condições selecionadas para aproveitar nossos sabores.</p>
-      <div class="spotlight-coupon-placeholder" aria-hidden="true">Consultando cupons disponíveis...</div>
-      <div class="spotlight-loading-placeholder" role="status" aria-live="polite">Carregando ofertas especiais...</div>
-    </section>\n\n  <main class="page-wrap" id="catalogo">
+      <div class="spotlight-coupon-placeholder" aria-hidden="true"><span class="spotlight-skeleton-line spotlight-skeleton-coupon"></span></div>
+      <div class="spotlight-loading-placeholder" role="status" aria-label="Carregando ofertas especiais" aria-live="polite"><span class="spotlight-skeleton-card"></span><span class="spotlight-skeleton-card"></span><span class="spotlight-skeleton-card"></span></div>
+    </section>
+
+  <main class="page-wrap" id="catalogo">
     <div class="section-intro">
       <div><span class="eyebrow">A seleção da casa</span><h2>Explore o cardápio</h2><p>Sabores preparados com cuidado, para compartilhar ou presentear.</p></div>
     </div>
