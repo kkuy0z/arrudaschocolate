@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/performance.css?v=20261226-admin-hub-1">
   <link rel="stylesheet" href="/pascoa-panels.css?v=20261226-panels-1">
   <link rel="stylesheet" href="/namorados-panels.css?v=20261226-love-panels-3">
-<link rel="stylesheet" href="/admin/gestao.css?v=20261226-delete-checkmark-1">
+<link rel="stylesheet" href="/admin/gestao.css?v=20261226-offer-commerce-1">
   <link rel="stylesheet" href="/seasonal-components.css?v=20261226-admin-sidebar-aa-1">
 
 <script src="/seasonal.js?v=20261226-memory-lifecycle-2"></script>
@@ -40,7 +40,7 @@
 </div><div class="actions"><button class="btn primary" type="submit">Salvar cupom</button><button class="btn" id="couponClear" type="button">Limpar</button></div></form></div>
 <div class="panel"><h2>Cupons cadastrados</h2><div class="list" id="couponList"></div></div></section>
 <section id="offersPanel" class="hidden">
-<div class="panel"><h2 id="offerHeading">Cadastrar oferta</h2><form id="offerForm"><input type="hidden" id="offerId"><div class="grid">
+<div class="panel"><h2 id="offerHeading">Cadastrar oferta</h2><p class="muted">Configure condição e vigência. Datas seguem o fuso de Brasília (America/Sao_Paulo).</p><form id="offerForm"><input type="hidden" id="offerId"><div class="grid">
 <div class="field"><label for="offerName">Nome</label><input id="offerName" maxlength="120" required></div>
 <div class="field"><label for="offerTarget">Aplicação</label><select id="offerTarget"><option value="all">Todos os produtos</option><option value="product">Produto específico</option><option value="category">Categoria</option><option value="combo">Combo de produtos</option></select></div>
 <div class="field"><label for="offerKind">Regra</label><select id="offerKind"><option value="percent">Desconto percentual</option><option value="fixed">Desconto fixo por unidade</option><option value="price">Preço promocional por unidade</option></select></div>
@@ -52,8 +52,8 @@
 <div class="field"><label for="offerEnds">Fim</label><input id="offerEnds" type="datetime-local"></div>
 <div class="field"><label for="offerActive">Situação</label><select id="offerActive"><option value="1">Ativa</option><option value="0">Inativa</option></select></div>
 <div class="field wide" id="offerItemsWrap"><label for="offerItems">Itens do combo (um por linha: ID do produto,quantidade)</label><textarea id="offerItems" placeholder="Ex.: ID do produto,quantidade"></textarea></div>
-</div><p class="muted">A oferta por produto/categoria usa o preço vigente no cardápio. Para combos, informe ao menos dois produtos e o preço total do conjunto.</p><div class="actions"><button class="btn primary" type="submit">Salvar oferta</button><button class="btn" id="offerClear" type="button">Limpar</button></div></form></div>
-<div class="panel"><h2>Ofertas cadastradas</h2><div class="list" id="offerList"></div></div></section>
+</div><div class="offer-preview-wrap"><div><p class="eyebrow">PRÉVIA DO CLIENTE</p><h3>Como a oferta será exibida</h3><p class="muted">Atualizada enquanto você preenche.</p></div><article id="offerPreview" class="offer-preview-card" aria-live="polite"><div class="offer-preview-media"><span class="offer-preview-badge">Condição especial</span></div><div class="offer-preview-copy"><strong id="offerPreviewTitle">Sua oferta aparecerá aqui</strong><p id="offerPreviewRule">Informe a regra e o valor.</p><small id="offerPreviewValidity">Defina a validade.</small></div></article></div><p class="muted">A oferta por produto/categoria usa o preço vigente no cardápio. Para combos, informe ao menos dois produtos e o preço total do conjunto.</p><div class="actions"><button class="btn primary" type="submit">Salvar oferta</button><button class="btn" id="offerClear" type="button">Limpar</button></div></form></div>
+<div class="panel"><div class="panel-head"><div><h2>Ofertas cadastradas</h2><p class="muted">Acompanhe a vigência e altere o status sem abrir o registro.</p></div><label class="offer-filter-label" for="offerStatusFilter">Exibir<select id="offerStatusFilter"><option value="all">Todas</option><option value="active">Ativa hoje</option><option value="scheduled">Agendada</option><option value="expired">Expirada</option><option value="inactive">Inativa</option></select></label></div><div class="list" id="offerList"></div></div></section>
 <section id="seasonPanel" class="hidden">
 <div class="panel"><div class="panel-head"><div><p class="eyebrow">CALENDÁRIO DA LOJA</p><h2>Decoração automática</h2></div><span class="season-status" id="seasonCurrentStatus" aria-live="polite">Consultando tema ativo…</span></div><div class="season-current" id="seasonCurrentDetails"><strong id="seasonCurrentName">Carregando tema atual</strong><span id="seasonCurrentReason">Aguardando resolução do calendário.</span><small id="seasonReferenceDate"></small></div><form id="seasonForm"><div class="grid"><div class="field"><label for="seasonMode">Modo</label><select id="seasonMode"><option value="auto">Automático pelas datas</option><option value="force">Forçar um tema</option><option value="off">Desligar decoração</option></select></div><div class="field"><label for="seasonForced">Tema forçado</label><select id="seasonForced"><option value="padrao">Padrão</option><option value="pascoa">Páscoa</option><option value="dia_das_maes">Dia das Mães</option><option value="dia_dos_namorados">Dia dos Namorados</option><option value="dia_dos_pais">Dia dos Pais</option><option value="dia_das_criancas">Dia das Crianças</option><option value="natal">Natal</option></select></div></div><div class="actions"><button class="btn primary" type="submit">Salvar tema</button></div></form></div>
 <div class="panel"><h2>Períodos personalizados</h2><form id="windowForm"><div class="grid">
@@ -68,7 +68,7 @@
 sidebar.addEventListener('click',event=>{const item=event.target.closest('button[data-view],button[data-module]');if(!item)return;const view=item.dataset.view,module=item.dataset.module;const views=['overview','products','categories'],modules=['orders','production','company'];if(view&&views.includes(view))location.assign('/admin/?view='+encodeURIComponent(view));else if(module&&modules.includes(module))location.assign('/admin/?module='+encodeURIComponent(module));});
 const logout=sidebar.querySelector('#logout');logout?.addEventListener('click',async()=>{logout.disabled=true;try{await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});}catch(e){}localStorage.removeItem('arruda_admin_token');location.replace('/admin/login');});
 })();
-</script><script src="/admin/promocoes.js?v=20261226-delete-checkmark-1" defer></script><script src="/admin/avaliacoes.js?v=20261226-delete-checkmark-1" defer></script>
+</script><script src="/admin/promocoes.js?v=20261226-offer-commerce-1" defer></script><script src="/admin/avaliacoes.js?v=20261226-delete-checkmark-1" defer></script>
 <script>
 (()=>{'use strict';
 const forms=[...document.querySelectorAll('#couponForm,#offerForm,#seasonForm,#windowForm')];
