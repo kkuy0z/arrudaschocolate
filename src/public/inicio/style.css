@@ -2791,3 +2791,53 @@ html{scroll-padding-top:calc(88px + env(safe-area-inset-top,0px))}
 :where(header nav a,.menu-toggle,.hero-buttons a,#encomendar,.gallery-controls button,.process-step,.contact-card a){min-height:44px}
 @media(max-width:800px){html{scroll-padding-top:calc(66px + env(safe-area-inset-top,0px))}:where(#hero,#categorias,#destaque,#encomenda,#contato){scroll-margin-top:calc(66px + env(safe-area-inset-top,0px))}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* Encomendas — identidade neutra chocolate e sálvia, sem rosa herdado. */
+#encomenda{
+  --order-accent:#536b52;
+  --order-accent-strong:#40583f;
+  --order-accent-soft:#edf2e9;
+  --order-border:#d9e1d3;
+  background:
+    radial-gradient(ellipse at 12% 10%,rgba(83,107,82,.08),transparent 34%),
+    var(--branco);
+}
+#encomenda .order-copy .section-label,
+#encomenda .order-notes-kicker{color:#536b52}
+#encomenda .order-copy h1 em,
+#encomenda .order-copy h2 em{color:#536b52}
+#encomenda .order-notes-icon{
+  background:var(--order-accent-soft);
+  color:var(--order-accent-strong);
+}
+#encomenda .order-note-number{color:#536b52}
+#encomenda .process-curve path{stroke:var(--order-border)}
+#encomenda .process-step:hover,
+#encomenda .process-step:focus-visible{border-color:var(--order-accent)}
+#encomenda .process-step.is-active{
+  background:var(--order-accent-soft);
+  border-color:var(--order-accent);
+}
+#encomenda .process-icon{color:var(--order-accent-strong)}
+#encomenda .process-step.is-active .process-icon,
+#encomenda .process-step:hover .process-icon{
+  background:var(--order-accent);
+  border-color:var(--order-accent);
+  color:#fff;
+}
+#encomenda .process-step .process-icon--check,
+#encomenda .process-step.is-active .process-icon--check,
+#encomenda .process-step:hover .process-icon--check{
+  color:#fff;
+  background:#536b52;
+  border-color:#536b52;
+}
+#encomenda .process-detail{border-left-color:var(--order-accent)}
+#encomenda .process-detail-kicker{color:var(--order-accent-strong)}
+#encomenda .process-detail a{text-decoration-color:var(--order-accent)}
+#encomenda .process-detail a:hover{color:var(--order-accent-strong)}
+@media(prefers-reduced-motion:reduce){
+  #encomenda .process-step,
+  #encomenda .process-icon,
+  #encomenda .process-detail{transition:none!important;animation:none!important}
+}
