@@ -80,6 +80,7 @@
   const couponDismissKey = "arruda_coupon_banner_dismissed";
   function renderCoupon(section, coupons) {
     section.querySelector(".spotlight-coupon-banner")?.remove();
+    section.querySelector(".spotlight-coupon-placeholder")?.remove();
     let dismissed = false;
     try { dismissed = sessionStorage.getItem(couponDismissKey) === "1"; } catch {}
     const coupon = coupons.find((item) => item && item.code);
@@ -186,6 +187,7 @@
   }
   function renderOffers(section, offers) {
     section.querySelector(".spotlight-promo-content")?.remove();
+    section.querySelector(".spotlight-loading-placeholder")?.remove();
     const content = node("div", "spotlight-promo-content");
     if (!offers.length) {
       content.append(node("p", "spotlight-empty-state", "No momento, não há ofertas vigentes. Consulte o cardápio para conhecer nossos doces, chocolates e encomendas."));
@@ -240,8 +242,9 @@
     } catch { /* Conteúdo promocional é complementar; mantém o restante da loja disponível. */ }
     finally { loading = false; }
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true });
-  else load();
+  // O script usa defer: o HTML já foi analisado. Inicia o fetch sem aguardar
+  // DOMContentLoaded, mantendo o primeiro paint independente da API.
+  void load();
   // Atualiza após alterações no admin sem exigir reload; uma única rotina e sem listeners duplicados.
   window.setInterval(() => { if (!document.hidden) void load(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) void load(); });
