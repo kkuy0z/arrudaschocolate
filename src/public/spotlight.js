@@ -40,6 +40,9 @@
     const header = section.querySelector(".customer-reviews-header");
     const summaryNode = section.querySelector("#customer-reviews-summary");
     const list = section.querySelector("#customer-reviews-list");
+    // A seção pode existir em páginas sem o markup completo de avaliações.
+    // Não interrompe o restante do destaque por ausência desses elementos.
+    if (!summaryNode || !list) return;
     const average = Number(summary?.average) || 0;
     const total = Number(summary?.total) || 0;
     summaryNode.textContent = total
