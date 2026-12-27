@@ -21,7 +21,7 @@ const root=document.documentElement;
     pascoa:'/pascoa-theme.css?v=20261226-pattern-continuity-1',
     dia_dos_namorados:'/namorados-theme.css?v=20261226-pattern-continuity-1',
     dia_das_maes:'/maes-theme.css?v=20261226-pattern-continuity-1',
-    dia_dos_pais:'/pais-theme.css?v=20261227-blue-yellow-white-1'
+    dia_dos_pais:'/pais-theme.css?v=20261227-final-pink-audit-1'
   };
 
 const seasonStorageKey='arruda:seasonal-theme:update';
