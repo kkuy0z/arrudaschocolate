@@ -145,11 +145,43 @@
       return registration;
     };
     const getPublicKey = async () => {
-      const response = await fetch("/api/push/public-key", { credentials: "same-origin", cache: "no-store" });
+      let response;
+      try {
+        response = await fetch("/api/push/vapid-public-key", { credentials: "same-origin", cache: "no-store" });
+      } catch (cause) {
+        const error = new Error("Não foi possível alcançar o endpoint de configuração do serviço Push.");
+        error.stage = "server-route";
+        error.cause = cause;
+        throw error;
+      }
       const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.enabled) {
-        const error = new Error(data.erro || "Notificações não configuradas no servidor.");
-        error.stage = "config";
+      if (response.status === 404) {
+        const error = new Error("A rota /api/push/vapid-public-key não foi encontrada no servidor. Verifique a versão implantada da API.");
+        error.stage = "server-route";
+        error.httpStatus = 404;
+        throw error;
+      }
+      if (response.status === 503) {
+        const error = new Error(data.erro || "Serviço Push indisponível: configure as chaves VAPID no servidor.");
+        error.stage = "server-config";
+        error.httpStatus = 503;
+        throw error;
+      }
+      if (!response.ok) {
+        const error = new Error(data.erro || "O servidor não conseguiu fornecer a chave pública VAPID.");
+        error.stage = "server-route";
+        error.httpStatus = response.status;
+        throw error;
+      }
+      if (typeof data.publicKey !== "string" || !data.publicKey.trim()) {
+        const error = new Error("O endpoint do serviço Push respondeu sem uma chave pública VAPID válida.");
+        error.stage = "server-config";
+        error.httpStatus = response.status;
+        throw error;
+      }
+      if (data.enabled !== true) {
+        const error = new Error(data.erro || "Serviço Push desabilitado no servidor.");
+        error.stage = "server-config";
         error.httpStatus = response.status;
         throw error;
       }
@@ -188,6 +220,8 @@
         log(error?.stage || "setup", error);
       }
       if (error?.name === "NotAllowedError" || Notification.permission === "denied") return say(explainPermission());
+      if (error?.stage === "server-route") return say("O endpoint do serviço Push está indisponível no servidor. A equipe técnica precisa verificar /api/push/vapid-public-key e a implantação da API. Isso não é um bloqueio de permissão ou do Shields.");
+      if (error?.stage === "server-config") return say(error.message || "O serviço Push está temporariamente indisponível por configuração do servidor.");
       if (error?.stage === "persist") return say("A assinatura foi criada, mas não foi salva no servidor (HTTP " + (error.httpStatus || "sem resposta") + "). Tente sincronizar novamente.");
       if (error?.stage === "vapid") return say("A chave VAPID do servidor é inválida. A equipe responsável deve conferir VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY; não é necessário alterar as permissões do navegador.");
       if (error?.stage === "subscribe" && (error?.name === "InvalidAccessError" || error?.name === "DataError" || error?.name === "TypeError")) return say("O navegador rejeitou a chave VAPID ou os parâmetros da assinatura. Confira a configuração VAPID do servidor e tente novamente.");
