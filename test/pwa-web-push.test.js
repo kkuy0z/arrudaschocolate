@@ -40,6 +40,13 @@ test("interface Push explica incompatibilidade e oferece acompanhamento alternat
   assert.match(ui, /Acompanhar pedidos/);
   assert.doesNotMatch(ui, /navigator\.serviceWorker\.ready/);
   assert.match(ui, /Notification\.permission === "denied"/);
+  assert.match(ui, /\[A-Za-z0-9_-\]\{87\}/);
+  assert.match(ui, /subtle\.importKey\("raw", bytes, \{ name: "ECDH", namedCurve: "P-256" \}/);
+  assert.match(ui, /Shields, extensões de privacidade\/anúncios ou VPN/);
+  assert.match(ui, /serviço Push do navegador não respondeu/);
+  assert.match(ui, /expectedWorker/);
+  assert.match(ui, /registration\.active\?\.scriptURL !== expectedWorker/);
+  assert.match(ui, /getSubscription\(\)/);
 });
 
 test("backend usa Web Push VAPID e remove endpoints inválidos", () => {
