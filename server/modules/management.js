@@ -124,7 +124,10 @@ module.exports = function registerManagement(app, pool, autenticar) {
   res.json(rows);
  }));
  app.patch('/api/admin/orders/:id/status',autenticar,asyncRoute(async(req,res)=>{
-  const valid=['pendente','confirmado','em_producao','pronto','saiu_entrega','concluido','cancelado'],status=String(req.body?.status||'');
+  const statusAliases={em_preparo:'em_producao',saiu_para_entrega:'saiu_entrega',entregue:'concluido'};
+  const requestedStatus=String(req.body?.status||'');
+  const status=statusAliases[requestedStatus]||requestedStatus;
+  const valid=['pendente','confirmado','em_producao','pronto','saiu_entrega','concluido','cancelado'];
   if(!valid.includes(status))return res.status(400).json({erro:'Status inválido.'});
   const connection=await pool.getConnection();
   try{
