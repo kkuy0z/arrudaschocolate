@@ -676,3 +676,54 @@ html[data-season]{
   #active-offers.spotlight-section,
   #active-offers.spotlight-section *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* Skeletons compactos: reservam espaço sem texto solto nem deslocamento de layout. */
+#active-offers .spotlight-loading-placeholder{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:12px;
+  min-height:0;
+  height:clamp(76px,10vw,112px);
+  margin-top:14px;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+#active-offers .spotlight-skeleton-card{
+  display:block;
+  min-width:0;
+  border:1px solid var(--offers-border);
+  border-radius:10px;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--offers-bg-end) 84%,white 16%),color-mix(in srgb,var(--offers-bg-end) 65%,white 35%),color-mix(in srgb,var(--offers-bg-end) 84%,white 16%));
+  background-size:200% 100%;
+  animation:spotlight-skeleton-shimmer 1.5s ease-in-out infinite;
+  opacity:.72;
+}
+#active-offers .spotlight-coupon-placeholder{
+  min-height:32px;
+  height:32px;
+  margin:12px 0 16px;
+  padding:0 12px;
+  border:0;
+  background:transparent;
+}
+#active-offers .spotlight-skeleton-line{
+  display:block;
+  width:min(220px,48%);
+  height:9px;
+  border-radius:99px;
+  background:color-mix(in srgb,var(--offers-highlight) 52%,transparent);
+  opacity:.7;
+}
+@keyframes spotlight-skeleton-shimmer{
+  0%{background-position:100% 0}
+  100%{background-position:-100% 0}
+}
+@media(max-width:650px){
+  #active-offers .spotlight-loading-placeholder{height:72px;gap:8px}
+  #active-offers .spotlight-coupon-placeholder{height:28px;min-height:28px;margin:10px 0 14px}
+}
+@media(prefers-reduced-motion:reduce){
+  #active-offers .spotlight-skeleton-card{animation:none!important}
+}
