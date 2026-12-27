@@ -212,3 +212,66 @@ html[data-season="dia_dos_pais"] .page-wrap{
   background-position:0 0,0 0!important;
   background-attachment:scroll,fixed!important;
 }
+
+/* Auditoria final — estados interativos exclusivamente no tema Dia dos Pais. */
+html[data-season="dia_dos_pais"] #hero .btn-secondary{
+  background:rgba(255,255,255,.12)!important;
+}
+html[data-season="dia_dos_pais"] :is(.category,.filter-open,.sort-select,.search-mobile,.header-search,.bag-button,.menu-button){
+  border-color:var(--dad-line)!important;
+}
+html[data-season="dia_dos_pais"] :is(.category:hover,.category:focus-visible,.filter-open:hover,.sort-select:hover){
+  background:#EAF3F9!important;color:var(--dad-deep)!important;border-color:var(--dad-blue)!important;
+}
+html[data-season="dia_dos_pais"] .category.active:is(:hover,:focus-visible){
+  background:var(--dad-deep)!important;color:#FFFFFF!important;border-color:var(--dad-gold)!important;
+}
+html[data-season="dia_dos_pais"] .favorite-button{
+  color:var(--dad-deep)!important;background:#FFFFFF!important;border-color:var(--dad-line)!important;
+}
+html[data-season="dia_dos_pais"] .favorite-button[aria-pressed="true"]{
+  color:var(--dad-deep)!important;background:#FFF8DF!important;border-color:var(--dad-gold)!important;
+}
+html[data-season="dia_dos_pais"] :is(.add-button,.checkout-button):not(:disabled):is(:hover,:focus-visible),
+html[data-season="dia_dos_pais"] #encomendar:is(:hover,:focus-visible),
+html[data-season="dia_dos_pais"] .btn-primary:is(:hover,:focus-visible){
+  background:#24517C!important;border-color:var(--dad-yellow)!important;color:#FFFFFF!important;
+}
+html[data-season="dia_dos_pais"] :is(input,textarea,select,.field input,.field textarea,.field select,.form-field input,.search):is(:hover,:focus-visible){
+  border-color:var(--dad-blue)!important;outline-color:var(--dad-blue)!important;
+  box-shadow:0 0 0 3px rgba(79,134,181,.16)!important;
+}
+html[data-season="dia_dos_pais"] :is(.catalog-record,.contact-card,.delivery-card,.grid .card,.product-card,.catalog-card):is(:hover,:focus-within){
+  border-color:var(--dad-gold)!important;
+  box-shadow:0 10px 28px rgba(23,59,99,.11)!important;
+}
+html[data-season="dia_dos_pais"] :is(.product-badge,.status,.badge,.tag){
+  color:var(--dad-deep)!important;background:#FFF8DF!important;border-color:var(--dad-gold)!important;
+}
+html[data-season="dia_dos_pais"] .favorite-button:focus-visible,
+html[data-season="dia_dos_pais"] :is(a,button,input,select,textarea,[tabindex]):focus-visible{
+  outline:2px solid var(--dad-blue)!important;outline-offset:3px!important;
+  box-shadow:0 0 0 3px rgba(79,134,181,.16)!important;
+}
+html[data-season="dia_dos_pais"] #active-offers.spotlight-section{
+  background:linear-gradient(135deg,#173B63 0%,#24517C 58%,#173B63 100%)!important;
+  border-color:var(--dad-gold)!important;color:#FFFFFF!important;
+}
+html[data-season="dia_dos_pais"] #active-offers :is(h2,h3,p,.spotlight-section-subtitle,.spotlight-banner-copy,.spotlight-description,.spotlight-price-caption){
+  color:#FFFFFF!important;
+}
+html[data-season="dia_dos_pais"] #active-offers :is(.spotlight-coupon-banner,.spotlight-banner-carousel,.spotlight-offer-card){
+  border-color:rgba(244,211,107,.58)!important;
+}
+html[data-season="dia_dos_pais"] #active-offers :is(.spotlight-coupon-value,.spotlight-banner-kicker,.spotlight-banner-copy h3,.spotlight-offer-rail-heading){
+  color:#F4D36B!important;
+}
+html[data-season="dia_dos_pais"] #active-offers :is(.spotlight-coupon-copy-button,.spotlight-banner-cta){
+  color:var(--dad-deep)!important;background:#F4D36B!important;border-color:#F4D36B!important;
+}
+html[data-season="dia_dos_pais"] #active-offers .spotlight-coupon-copy-button:hover{
+  background:#E8C04A!important;border-color:#E8C04A!important;
+}
+html[data-season="dia_dos_pais"] #active-offers .spotlight-carousel-arrow{
+  color:#FFFFFF!important;border-color:#F4D36B!important;
+}
