@@ -7,4 +7,4 @@ Disallow: /minha-conta
 Disallow: /api/
 Disallow: /checkout
 
-Sitemap: https://arrudaschocolates.com.br/sitemap.xml
+Sitemap: https://www.arrudaschocolates.com.br/sitemap.xml
