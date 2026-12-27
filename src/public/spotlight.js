@@ -137,19 +137,23 @@
     dismiss();
   }
   function appendOfferPrices(host, offer) {
-    const original = Number(offer.original_price), current = Number(offer.current_price);
-    const validDiscount = Number.isFinite(original) && Number.isFinite(current) && original > current && current > 0;
+    const originalRaw = offer.original_price ?? offer.compare_at_price ?? offer.originalPrice ?? offer.preco_original;
+    const currentRaw = offer.current_price ?? offer.sale_price ?? offer.currentPrice ?? offer.preco_promocional;
+    const original = Number(originalRaw), current = Number(currentRaw);
+    const validDiscount = originalRaw !== null && originalRaw !== undefined &&
+      currentRaw !== null && currentRaw !== undefined &&
+      Number.isFinite(original) && Number.isFinite(current) && original > current && current > 0;
     const row = node("div", "spotlight-price-row");
-    row.setAttribute("aria-label", validDiscount
-      ? "De " + money(original) + " por " + money(current) + ". Economia de " + Math.round((1 - current / original) * 100) + "%."
-      : "Preço: " + money(current));
     if (validDiscount) {
       const percent = Math.round((1 - current / original) * 100);
-      row.append(node("del", "spotlight-price-old", money(original)));
-      row.append(node("span", "spotlight-price-current-label", "Por"));
-      row.append(node("strong", "spotlight-price-current", money(current)));
-      row.append(node("span", "spotlight-price-saving", "-" + percent + "%"));
+      row.setAttribute("aria-label", "De " + money(original) + " por " + money(current) + ". Economia de " + percent + "%.");
+      const oldGroup = node("span", "spotlight-price-before");
+      oldGroup.append(node("span", "spotlight-price-caption", "De"), node("del", "spotlight-price-old", money(original)));
+      const currentGroup = node("span", "spotlight-price-now");
+      currentGroup.append(node("span", "spotlight-price-current-label", "Por"), node("strong", "spotlight-price-current", money(current)));
+      row.append(oldGroup, currentGroup, node("span", "spotlight-price-saving", percent + "% OFF"));
     } else if (Number.isFinite(current) && current > 0) {
+      row.setAttribute("aria-label", "Preço: " + money(current));
       row.append(node("strong", "spotlight-price-current", money(current)));
     }
     if (row.childNodes.length) host.append(row);
@@ -188,7 +192,7 @@
       const slide = node("article", "spotlight-banner-slide");
       const image = node("img", "spotlight-banner-image"); image.src = offer.image_url || "/assets/destaques/destaque-3.jpg"; image.alt = ""; image.loading = index === 0 ? "eager" : "lazy"; image.decoding = "async"; image.width = 1200; image.height = 520;
       const shade = node("div", "spotlight-banner-shade");
-      const text = node("div", "spotlight-banner-copy"); text.append(node("span", "spotlight-banner-kicker", offer.badge || "Destaque da casa"), node("h3", "", offer.title), node("p", "", offer.discount_rule || offer.description || "Conheça a condição especial."));
+      const text = node("div", "spotlight-banner-copy"); text.append(node("span", "spotlight-banner-kicker", offer.badge || "Destaque da casa"), node("h3", "", offer.title), node("p", "", offer.description || (Number(offer.current_price) > 0 ? "Uma condição especial para aproveitar." : offer.discount_rule || "Conheça a condição especial.")));
       if (Number(offer.current_price) > 0) appendOfferPrices(text, offer);
       const cta = node("a", "spotlight-banner-cta", "Ver oferta"); cta.href = "/cardapio.html#catalogo"; text.append(cta);
       slide.append(image, shade, text); slide.setAttribute("aria-roledescription", "slide"); slide.setAttribute("aria-label", (index + 1) + " de " + Math.min(offers.length, 3)); trackNode.append(slide);
