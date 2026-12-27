@@ -32,6 +32,24 @@ app.use((req, res, next) => {
   next();
 });
 
+// Consolida HTTP/domínio raiz no endereço público canônico da loja.
+// A URL original (caminho e query string) é preservada no redirecionamento.
+app.use((req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+  const host = String(req.headers.host || "").toLowerCase().replace(/:\\d+$/, "");
+  const forwardedProto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
+  if (host === "arrudaschocolates.com.br") {
+    return res.redirect(301, "https://www.arrudaschocolates.com.br" + req.originalUrl);
+  }
+  if (host === "www.arrudaschocolates.com.br" && forwardedProto === "http") {
+    return res.redirect(301, "https://www.arrudaschocolates.com.br" + req.originalUrl);
+  }
+  if (req.path === "/cardapio.html" && req.query.checkout === "1") {
+    res.setHeader("X-Robots-Tag", "noindex, follow");
+  }
+  next();
+});
+
 // Por padrão, não confia em cabeçalhos de encaminhamento enviados pelo cliente.
 // Configure TRUST_PROXY_HOPS somente se a origem estiver protegida para aceitar
 // conexões exclusivamente do proxy confiável correspondente.
