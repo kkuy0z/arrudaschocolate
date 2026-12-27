@@ -457,3 +457,40 @@ html:is([data-season],:not([data-season])) #app>.main{margin-left:124px!importan
     animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;
   }
 }
+
+
+/* Menu compacto "Mais": sem rolagem horizontal nem itens ocultos por corte. */
+.sidebar{position:relative;z-index:30;overflow:visible!important}
+.sidebar .nav{min-width:0!important;overflow:hidden!important;overscroll-behavior:contain}
+.sidebar .nav>*{flex-shrink:0!important}
+.sidebar .sidebar-more-trigger{min-width:48px!important;min-height:48px!important;width:60px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;cursor:pointer!important}
+.sidebar .sidebar-more-trigger svg{width:21px!important;height:21px!important;flex:0 0 21px!important}
+.sidebar .sidebar-more-trigger span{display:block!important;white-space:nowrap!important;font-size:10px!important;line-height:1.2!important}
+.sidebar .sidebar-more-menu{position:absolute!important;z-index:1000!important;left:calc(100% + 10px)!important;bottom:12px!important;top:auto!important;width:min(260px,calc(100vw - 32px))!important;max-height:min(72vh,520px)!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px!important;display:flex!important;flex-direction:column!important;gap:4px!important;background:var(--admin-panel,#FAF6F2)!important;color:#23140D!important;border:1px solid rgba(35,20,13,.22)!important;border-radius:15px!important;box-shadow:0 14px 36px rgba(20,10,4,.24)!important}
+.sidebar .sidebar-more-menu[hidden]{display:none!important}
+.sidebar .sidebar-more-menu :is(a,button){box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:48px!important;flex:0 0 48px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding:9px 12px!important;border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;color:#23140D!important;font:600 13px/1.25 "DM Sans",Arial,sans-serif!important;text-align:left!important;text-decoration:none!important;cursor:pointer!important}
+.sidebar .sidebar-more-menu :is(a,button) svg{width:20px!important;height:20px!important;flex:0 0 20px!important;stroke:currentColor!important}
+.sidebar .sidebar-more-menu :is(a,button):is(:hover,:focus-visible,.active,[aria-current="page"]){background:#23140D!important;color:#FFFFFF!important;border-color:#23140D!important;outline-offset:2px!important}
+.sidebar .sidebar-more-menu .menu-logout{margin-top:5px!important;border-top:1px solid rgba(35,20,13,.22)!important;border-radius:0 0 10px 10px!important;padding-top:12px!important}
+.sidebar .nav :is(button,a):is(:hover,:focus-visible,.active,[aria-current="page"]){color:#FFFFFF!important;background:#493323!important;border-color:#C7A35B!important}
+@media(max-width:650px){
+ .sidebar{box-sizing:border-box!important;width:calc(100% - 20px)!important;min-width:0!important;height:76px!important;min-height:76px!important;margin:8px 10px 14px!important;padding:8px 9px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;overflow:visible!important;border-radius:15px!important}
+ .sidebar .sidebar-brand{box-sizing:border-box!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;flex:0 0 44px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
+ .sidebar .sidebar-brand img,.sidebar .brand-logo{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;object-fit:cover!important}
+ .sidebar .nav{box-sizing:border-box!important;min-width:0!important;min-height:52px!important;height:52px!important;flex:1 1 auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:2px!important;padding:0!important;overflow:hidden!important;scrollbar-width:none!important}
+ .sidebar .nav::-webkit-scrollbar{display:none!important}
+ .sidebar .nav :is(button,a){box-sizing:border-box!important;width:clamp(46px,13.5vw,60px)!important;min-width:44px!important;max-width:60px!important;height:52px!important;min-height:48px!important;flex:1 1 0!important;padding:5px 2px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;white-space:normal!important}
+ .sidebar .nav :is(button,a) svg{width:19px!important;height:19px!important;flex:0 0 19px!important}
+ .sidebar .nav :is(button,a) span{display:block!important;max-width:100%!important;font-size:9px!important;line-height:1.1!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+ .sidebar .sidebar-more-trigger{width:clamp(46px,13.5vw,60px)!important;min-width:44px!important;max-width:60px!important;height:52px!important;min-height:48px!important;flex:1 1 0!important;padding:5px 2px!important}
+ .sidebar .sidebar-more-menu{left:auto!important;right:0!important;top:calc(100% + 7px)!important;bottom:auto!important;width:min(280px,calc(100vw - 36px))!important;max-height:min(68vh,460px)!important}
+}
+@media(max-width:360px){
+ .sidebar{gap:5px!important;padding-left:7px!important;padding-right:7px!important}
+ .sidebar .sidebar-brand,.sidebar .sidebar-brand img,.sidebar .brand-logo{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;flex-basis:40px!important}
+ .sidebar .nav :is(button,a),.sidebar .sidebar-more-trigger{min-width:44px!important;padding-left:1px!important;padding-right:1px!important}
+ .sidebar .nav :is(button,a) span,.sidebar .sidebar-more-trigger span{font-size:8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .sidebar .sidebar-more-menu,.sidebar .sidebar-more-menu *,.sidebar .nav *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
