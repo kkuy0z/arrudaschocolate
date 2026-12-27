@@ -122,41 +122,38 @@ module.exports = function registerManagement(app, pool, autenticar) {
   res.json(rows);
  }));
  app.patch('/api/admin/orders/:id/status',autenticar,asyncRoute(async(req,res)=>{
-  const id=Number(req.params.id),status=String(req.body?.status||'');
-  if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({erro:'Pedido inválido.'});
-  if(status==='entregue')return res.status(403).json({erro:'A confirmação de entrega deve ser feita pelo cliente no painel de acompanhamento.'});
-  if(!fulfillmentStatuses.includes(status))return res.status(400).json({erro:'Status operacional inválido.'});
+  const valid=['pendente','confirmado','em_producao','pronto','saiu_entrega','concluido','cancelado'],status=String(req.body?.status||'');
+  if(!valid.includes(status))return res.status(400).json({erro:'Status inválido.'});
   const connection=await pool.getConnection();
   try{
    await connection.beginTransaction();
-   const [[current]]=await connection.execute(
-    "SELECT id,codigo,cliente_id,COALESCE(fulfillment_status,CASE WHEN status='pronto' THEN 'pronto' WHEN status='saiu_entrega' THEN 'saiu_para_entrega' WHEN status='concluido' THEN 'entregue' WHEN status='cancelado' THEN 'cancelado' ELSE 'em_preparo' END) AS fulfillment_status,DATE_FORMAT(fulfillment_updated_at,'%Y-%m-%dT%H:%i:%sZ') AS fulfillment_updated_at,delivery_status,tipo_entrega FROM pedidos WHERE id=? FOR UPDATE",
-    [id]
-   );
-   if(!current){await connection.rollback();return res.status(404).json({erro:'Pedido não encontrado.'});}
-   if(current.fulfillment_status===status){
-    await connection.commit();
-    return res.json({id,fulfillment_status:current.fulfillment_status,fulfillment_updated_at:current.fulfillment_updated_at,unchanged:true});
+   const [[current]]=await connection.execute('SELECT id,codigo,cliente_id,cliente_nome,cliente_email,total,status,tipo_entrega,delivery_status,origem FROM pedidos WHERE id=? FOR UPDATE',[req.params.id]);
+   if(!current){await connection.rollback();return res.status(404).json({erro:'Pedido não encontrado.'})}
+   const terminal=['concluido','cancelado'];
+   if(current.status===status){await connection.commit();return res.json({mensagem:'Pedido já estava neste status.',unchanged:true})}
+   if(terminal.includes(current.status)){await connection.rollback();return res.status(409).json({erro:'Pedido encerrado; o status não pode ser reaberto.'})}
+   if(current.origem==='site'){
+    const [[attempt]]=await connection.execute("SELECT id,status,confirmed_by,confirmed_at,confirmed_amount,payment_recorded_at FROM storefront_payment_attempts WHERE pedido_id=? ORDER BY id DESC LIMIT 1 FOR UPDATE",[current.id]);
+    const [[paymentRows]]=await connection.execute("SELECT COUNT(*) AS total FROM pagamentos WHERE pedido_id=?",[current.id]);
+    const confirmed=Boolean(attempt&&attempt.status==='confirmed'&&attempt.confirmed_by&&String(attempt.confirmed_by).trim()&&attempt.confirmed_at&&attempt.confirmed_amount!==null&&attempt.confirmed_amount!==undefined&&attempt.payment_recorded_at);
+    if(status==='cancelado'){
+     if(confirmed||Number(paymentRows.total)>0||!attempt||!['pending','expired'].includes(String(attempt.status))||attempt.confirmed_by||attempt.confirmed_at||attempt.confirmed_amount!==null&&attempt.confirmed_amount!==undefined||attempt.payment_recorded_at){await connection.rollback();return res.status(409).json({erro:'O pedido não pode ser cancelado sem comprovação de pagamento pendente.'})}
+     const [changed]=await connection.execute("UPDATE storefront_payment_attempts SET status='cancelled',status_detail='admin_cancelled' WHERE id=? AND status IN ('pending','expired') AND confirmed_by IS NULL AND confirmed_at IS NULL AND confirmed_amount IS NULL AND payment_recorded_at IS NULL",[attempt.id]);
+     if(changed.affectedRows!==1){await connection.rollback();return res.status(409).json({erro:'O pagamento mudou de situação. Atualize a fila.'})}
+    }else if(status!=='pendente'&&!confirmed){await connection.rollback();return res.status(409).json({erro:'Confirme manualmente o recebimento do Pix antes de avançar o andamento deste pedido.'})}
+   }else if(status==='cancelado'){
+    const [[paymentRows]]=await connection.execute("SELECT COUNT(*) AS total FROM pagamentos WHERE pedido_id=?",[current.id]);
+    if(Number(paymentRows.total)>0){await connection.rollback();return res.status(409).json({erro:'Pedido com registro financeiro não pode ser cancelado por esta ação.'})}
    }
-   if(['cancelado','entregue'].includes(String(current.fulfillment_status||''))){
-    await connection.rollback();
-    return res.status(409).json({erro:'Pedido encerrado; o andamento não pode ser reaberto.'});
-   }
-   await connection.execute(
-    "UPDATE pedidos SET fulfillment_status=?,fulfillment_updated_at=UTC_TIMESTAMP(),delivery_status=CASE WHEN tipo_entrega='entrega' AND ?='saiu_para_entrega' AND delivery_status='not_applicable' THEN 'out_for_delivery' WHEN tipo_entrega='entrega' AND ?='entregue' AND delivery_status<>'delivery_issue' THEN 'delivered' ELSE delivery_status END,delivered_at=CASE WHEN tipo_entrega='entrega' AND ?='entregue' THEN COALESCE(delivered_at,UTC_TIMESTAMP()) ELSE delivered_at END WHERE id=?",
-    [status,status,status,status,id]
-   );
-   const [[updated]]=await connection.execute("SELECT fulfillment_status,DATE_FORMAT(fulfillment_updated_at,'%Y-%m-%dT%H:%i:%sZ') AS fulfillment_updated_at FROM pedidos WHERE id=?",[id]);
+   const fulfillmentStatus=({pendente:'em_preparo',confirmado:'em_preparo',em_producao:'em_preparo',pronto:'pronto',saiu_entrega:'saiu_para_entrega',concluido:'entregue',cancelado:'cancelado'})[status];
+   const [orderUpdate]=await connection.execute("UPDATE pedidos SET status=?,fulfillment_status=?,fulfillment_updated_at=UTC_TIMESTAMP(),delivery_status=CASE WHEN tipo_entrega='entrega' AND ?='saiu_entrega' AND delivery_status IN ('not_applicable','out_for_delivery') THEN 'out_for_delivery' WHEN tipo_entrega='entrega' AND ?='concluido' AND delivery_status<>'delivery_issue' THEN 'delivered' ELSE delivery_status END,delivered_at=CASE WHEN tipo_entrega='entrega' AND ?='concluido' THEN COALESCE(delivered_at,UTC_TIMESTAMP()) ELSE delivered_at END WHERE id=? AND status=?",[status,fulfillmentStatus,status,status,status,req.params.id,current.status]);
+   if(orderUpdate.affectedRows!==1){await connection.rollback();return res.status(409).json({erro:'O pedido mudou de situação. Atualize a fila.'})}
    await connection.commit();
-   app.locals.publishOrderUpdate?.({
-    type:'order:updated',
-    customerId:current.cliente_id,
-    order:{id,codigo:current.codigo,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at}
-   });
-   res.json({id,fulfillment_status:updated.fulfillment_status,fulfillment_updated_at:updated.fulfillment_updated_at,unchanged:false});
+   try{app.locals.publishOrderUpdate?.({type:'order:updated',customerId:current.cliente_id,order:{id:current.id,codigo:current.codigo,fulfillment_status:fulfillmentStatus}})}catch(error){console.error('[AdminOrder] realtime_dispatch_failed',String(error.message||'unknown').slice(0,160))}
+   if(current.cliente_email){const base=String(process.env.BASE_URL||'https://arrudaschocolates.com.br').replace(/\/+$/,'');void Promise.resolve().then(()=>notifyOrderStatus({to:current.cliente_email,customerName:current.cliente_nome,orderCode:current.codigo,total:current.total,status,accountUrl:base+'/minha-conta.html'})).catch(error=>console.error('[AdminOrder] email_dispatch_failed',String(error.message||'unknown').slice(0,160)))}
+   res.json({mensagem:'Status atualizado.',unchanged:false,fulfillment_status:fulfillmentStatus});
   }catch(error){try{await connection.rollback()}catch{}throw error}finally{connection.release()}
- }));
- app.get('/api/admin/pedidos',autenticar,asyncRoute(async(req,res)=>{
+ })); app.get('/api/admin/pedidos',autenticar,asyncRoute(async(req,res)=>{
   const bucket=String(req.query.bucket||'all').toLowerCase();
   if(!['all','active','history'].includes(bucket))return res.status(400).json({erro:'Filtro de fila inválido.'});
   const limit=Math.min(500,Math.max(1,Number.parseInt(req.query.limit,10)||100));
@@ -169,7 +166,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
   if(req.query.de){where+=' AND DATE(p.criado_em)>=?';args.push(req.query.de)}
   if(req.query.ate){where+=' AND DATE(p.criado_em)<=?';args.push(req.query.ate)}
   const [[count]]=await pool.execute('SELECT COUNT(*) total FROM pedidos p WHERE '+where,args);
-  const [rows]=await pool.execute('SELECT p.*,COALESCE((SELECT SUM(pg.valor) FROM pagamentos pg WHERE pg.pedido_id=p.id AND pg.status="recebido"),0) recebido,CASE WHEN EXISTS(SELECT 1 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND (a.confirmed_at IS NOT NULL OR a.payment_recorded_at IS NOT NULL OR a.status IN ("processed","confirmed"))) THEN "confirmed" WHEN EXISTS(SELECT 1 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id) THEN "pending" WHEN EXISTS(SELECT 1 FROM pagamentos pg WHERE pg.pedido_id=p.id AND pg.status="recebido") OR p.status IN ("confirmado","em_producao","pronto","saiu_entrega","concluido") THEN "confirmed" ELSE "pending" END AS pagamento_status,(SELECT CASE WHEN pm.provider="nubank_pix" THEN "Pix Nubank PJ" ELSE a.metodo END FROM storefront_payment_attempts a LEFT JOIN payment_methods pm ON pm.id=a.payment_method_id WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1) AS metodo_pagamento,COALESCE((SELECT a.confirmed_amount FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.confirmed_at IS NOT NULL ORDER BY a.id DESC LIMIT 1),(SELECT SUM(pg.valor) FROM pagamentos pg WHERE pg.pedido_id=p.id AND pg.status="recebido"),0) AS valor_recebido,COALESCE((SELECT JSON_ARRAYAGG(JSON_OBJECT("produto_nome",pi.produto_nome,"quantidade",pi.quantidade,"preco_unitario",pi.preco_unitario,"total",pi.total)) FROM pedido_itens pi WHERE pi.pedido_id=p.id),JSON_ARRAY()) itens_snapshot FROM pedidos p WHERE '+where+' ORDER BY p.criado_em DESC LIMIT '+limit+' OFFSET '+offset,args);
+  const [rows]=await pool.execute('SELECT p.*,COALESCE((SELECT SUM(pg.valor) FROM pagamentos pg WHERE pg.pedido_id=p.id AND pg.status="recebido"),0) recebido,CASE WHEN EXISTS(SELECT 1 FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.status="confirmed" AND a.confirmed_by IS NOT NULL AND TRIM(a.confirmed_by)<>"" AND a.confirmed_at IS NOT NULL AND a.confirmed_amount IS NOT NULL AND a.payment_recorded_at IS NOT NULL) THEN "confirmed" ELSE "pending" END AS pagamento_status,(SELECT a.confirmed_by FROM storefront_payment_attempts a WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1) AS confirmed_by,(SELECT a.confirmed_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1) AS confirmed_at,(SELECT a.confirmed_amount FROM storefront_payment_attempts a WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1) AS confirmed_amount,(SELECT a.payment_recorded_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1) AS payment_recorded_at,(SELECT CASE WHEN pm.provider="nubank_pix" THEN "Pix Nubank PJ" ELSE a.metodo END FROM storefront_payment_attempts a LEFT JOIN payment_methods pm ON pm.id=a.payment_method_id WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1) AS metodo_pagamento,COALESCE((SELECT a.confirmed_amount FROM storefront_payment_attempts a WHERE a.pedido_id=p.id AND a.status="confirmed" AND a.confirmed_by IS NOT NULL AND TRIM(a.confirmed_by)<>"" AND a.confirmed_at IS NOT NULL AND a.confirmed_amount IS NOT NULL AND a.payment_recorded_at IS NOT NULL ORDER BY a.id DESC LIMIT 1),0) AS valor_recebido,COALESCE((SELECT JSON_ARRAYAGG(JSON_OBJECT("produto_nome",pi.produto_nome,"quantidade",pi.quantidade,"preco_unitario",pi.preco_unitario,"total",pi.total)) FROM pedido_itens pi WHERE pi.pedido_id=p.id),JSON_ARRAY()) itens_snapshot FROM pedidos p WHERE '+where+' ORDER BY p.criado_em DESC LIMIT '+limit+' OFFSET '+offset,args);
   res.set('X-Total-Count',String(count.total));res.set('X-Limit',String(limit));res.set('X-Offset',String(offset));
   res.json(rows);
  }));
@@ -258,7 +255,7 @@ module.exports = function registerManagement(app, pool, autenticar) {
     }else if((m=url.match(/^\/api\/admin\/receitas\/itens\/(\d+)$/))&&method==='DELETE'){
      const [[item]]=await c.execute('SELECT receita_id FROM receita_itens WHERE id=?',[Number(m[1])]);if(item){await c.execute('DELETE FROM receita_itens WHERE id=?',[Number(m[1])]);}
     }else if((m=url.match(/^\/api\/admin\/pedidos\/(\d+)\/status$/))&&method==='PATCH'){
-     const valid=['pendente','confirmado','em_producao','pronto','saiu_entrega','concluido','cancelado'];if(!valid.includes(b.status))throw Object.assign(new Error('Status inválido.'),{status:400});await c.execute('UPDATE pedidos SET status=? WHERE id=?',[b.status,Number(m[1])]);
+     const valid=['pendente','confirmado','em_producao','pronto','saiu_entrega','concluido','cancelado'];if(!valid.includes(b.status))throw Object.assign(new Error('Status inválido.'),{status:400});const orderId=Number(m[1]);const [[order]]=await c.execute('SELECT id,origem,status FROM pedidos WHERE id=? FOR UPDATE',[orderId]);if(!order)throw Object.assign(new Error('Pedido não encontrado.'),{status:404});if(order.origem==='site'){const [[attempt]]=await c.execute('SELECT id,status,confirmed_by,confirmed_at,confirmed_amount,payment_recorded_at FROM storefront_payment_attempts WHERE pedido_id=? ORDER BY id DESC LIMIT 1 FOR UPDATE',[orderId]);const [[paymentRows]]=await c.execute('SELECT COUNT(*) AS total FROM pagamentos WHERE pedido_id=?',[orderId]);const confirmed=Boolean(attempt&&attempt.status==='confirmed'&&attempt.confirmed_by&&String(attempt.confirmed_by).trim()&&attempt.confirmed_at&&attempt.confirmed_amount!==null&&attempt.confirmed_amount!==undefined&&attempt.payment_recorded_at);if(b.status==='cancelado'){if(confirmed||Number(paymentRows.total)>0||!attempt||!['pending','expired'].includes(String(attempt.status))||attempt.confirmed_by||attempt.confirmed_at||attempt.confirmed_amount!==null&&attempt.confirmed_amount!==undefined||attempt.payment_recorded_at)throw Object.assign(new Error('O pedido não pode ser cancelado sem comprovação de pagamento pendente.'),{status:409});const [changed]=await c.execute("UPDATE storefront_payment_attempts SET status='cancelled',status_detail='admin_cancelled' WHERE id=? AND status IN ('pending','expired') AND confirmed_by IS NULL AND confirmed_at IS NULL AND confirmed_amount IS NULL AND payment_recorded_at IS NULL",[attempt.id]);if(changed.affectedRows!==1)throw Object.assign(new Error('O pagamento mudou de situação. Atualize a fila.'),{status:409});}else if(b.status!=='pendente'&&!confirmed)throw Object.assign(new Error('Confirme manualmente o recebimento do Pix antes de avançar o pedido.'),{status:409});}else if(b.status==='cancelado'){const [[paymentRows]]=await c.execute('SELECT COUNT(*) AS total FROM pagamentos WHERE pedido_id=?',[orderId]);if(Number(paymentRows.total)>0)throw Object.assign(new Error('Pedido com registro financeiro não pode ser cancelado.'),{status:409});}await c.execute('UPDATE pedidos SET status=? WHERE id=? AND status=?',[b.status,orderId,order.status]);
     }else if((m=url.match(/^\/api\/admin\/pedidos\/(\d+)\/pagamentos$/))&&method==='POST'){
      if(n(b.valor)<=0)throw Object.assign(new Error('Valor do pagamento inválido.'),{status:400});await c.execute('INSERT INTO pagamentos(pedido_id,valor,metodo,referencia) VALUES(?,?,?,?)',[Number(m[1]),n(b.valor),b.metodo||'pix',b.referencia||null]);
     }else if((m=url.match(/^\/api\/admin\/produtos\/(\d+)\/precificacao$/))&&method==='PUT'){
