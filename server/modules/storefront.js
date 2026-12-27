@@ -1017,7 +1017,7 @@ if(promotionsAvailable&&pricing.coupon)await connection.execute("INSERT INTO pro
     try {
       await connection.beginTransaction();
       const [[order]] = await connection.execute(
-        "SELECT id,codigo,cliente_nome,cliente_email,total,status AS order_status FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' LIMIT 1 FOR UPDATE",
+        "SELECT id,codigo,cliente_nome,cliente_email,total,status AS order_status FROM pedidos WHERE codigo=? AND cliente_id=? LIMIT 1 FOR UPDATE",
         [String(req.params.code), req.customer.id]
       );
       if (!order) {
