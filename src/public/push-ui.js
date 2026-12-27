@@ -188,28 +188,44 @@
       return decodeKey(data.publicKey);
     };
     const subscribeWithTimeout = async options => {
-      const pending = registration.pushManager.subscribe(options);
-      let timedOut = false;
-      pending.then(subscription => {
-        if (timedOut) subscription.unsubscribe().catch(() => {});
-      }).catch(() => {});
-      let timer;
-      try {
-        return await Promise.race([
-          pending,
-          new Promise((_, reject) => {
-            timer = setTimeout(() => {
-              timedOut = true;
-              const error = new Error("Tempo esgotado aguardando o serviço Push do navegador.");
-              error.name = "PushTimeoutError";
-              error.stage = "subscribe";
-              reject(error);
-            }, 25000);
-          })
-        ]);
-      } finally {
-        clearTimeout(timer);
+      const maxAttempts = 2;
+      let lastError;
+      for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+        let timedOut = false;
+        let timer;
+        try {
+          const pending = registration.pushManager.subscribe(options);
+          pending.then(subscription => {
+            if (timedOut) subscription.unsubscribe().catch(() => {});
+          }).catch(() => {});
+          const subscription = await Promise.race([
+            pending,
+            new Promise((_, reject) => {
+              timer = setTimeout(() => {
+                timedOut = true;
+                const error = new Error("Tempo esgotado aguardando o serviço Push do navegador.");
+                error.name = "PushTimeoutError";
+                error.stage = "subscribe";
+                reject(error);
+              }, 25000);
+            })
+          ]);
+          return subscription;
+        } catch (error) {
+          lastError = error;
+          if (attempt >= maxAttempts || !["AbortError", "NetworkError", "PushTimeoutError"].includes(error?.name)) {
+            error.stage = "subscribe";
+            error.attempt = attempt;
+            throw error;
+          }
+          log("subscribe-retry", Object.assign(new Error("Tentativa " + attempt + " falhou: " + (error.message || error.name)), { name: error.name }));
+          await new Promise(resolve => setTimeout(resolve, 1200));
+        } finally {
+          clearTimeout(timer);
+        }
       }
+      lastError.stage = "subscribe";
+      throw lastError;
     };
     const handleError = error => {
       if (error?.stage === "subscribe" || error?.name === "AbortError" || error?.name === "NotAllowedError") {
@@ -225,7 +241,7 @@
       if (error?.stage === "persist") return say("A assinatura foi criada, mas não foi salva no servidor (HTTP " + (error.httpStatus || "sem resposta") + "). Tente sincronizar novamente.");
       if (error?.stage === "vapid") return say("A chave VAPID do servidor é inválida. A equipe responsável deve conferir VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY; não é necessário alterar as permissões do navegador.");
       if (error?.stage === "subscribe" && (error?.name === "InvalidAccessError" || error?.name === "DataError" || error?.name === "TypeError")) return say("O navegador rejeitou a chave VAPID ou os parâmetros da assinatura. Confira a configuração VAPID do servidor e tente novamente.");
-      if (error?.stage === "subscribe" && (error?.name === "AbortError" || error?.name === "PushTimeoutError" || error?.name === "NetworkError")) return say("O serviço Push do navegador não respondeu. Verifique a conexão e tente novamente; Shields, extensões de privacidade/anúncios ou VPN podem bloquear a comunicação. Se persistir, teste outra rede ou navegador. A chave VAPID também precisa estar válida.");
+      if (error?.stage === "subscribe" && (error?.name === "AbortError" || error?.name === "PushTimeoutError" || error?.name === "NetworkError")) return say("O navegador não conseguiu alcançar o serviço de notificações Push, mesmo após uma nova tentativa. A chave VAPID e o servidor já foram verificados nesta etapa. Feche e reabra o navegador e confira se a rede permite o serviço Push do navegador. Se continuar, este navegador ou perfil pode não conseguir usar Push nesta rede.");
       if (error?.stage === "subscribe") return say("O navegador não conseguiu concluir a assinatura Push. Verifique se o serviço Push é compatível e se Shields, extensões ou VPN não estão bloqueando a conexão.");
       say(error?.message || "Não foi possível ativar notificações neste dispositivo.");
     };
