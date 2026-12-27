@@ -14,22 +14,27 @@
     const host = document.createElement("section");
     host.id = "arruda-push-control";
     host.setAttribute("aria-label", "Notificações");
-    host.innerHTML = '<div class="arruda-push-copy"><strong>Notificações</strong><small id="arruda-push-status" role="status" aria-live="polite">Verificando compatibilidade...</small><a id="arruda-push-fallback" hidden></a></div><button id="arruda-push-toggle" type="button">Ativar</button>';
+    if (!admin) host.classList.add("arruda-push-floating");
+    host.innerHTML = '<div class="arruda-push-copy"><small id="arruda-push-status" role="status" aria-live="polite">Verificando compatibilidade...</small><a id="arruda-push-fallback" hidden></a></div><button id="arruda-push-toggle" type="button" aria-label="Ativar notificações"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="arruda-push-label">Notificações</span></button>';
     const style = document.createElement("style");
-    style.textContent = '#arruda-push-control{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:14px 16px;border:1px solid #d7e2eb;border-radius:13px;background:#fff;color:#173b63;font:13px/1.4 "DM Sans",Arial,sans-serif}#arruda-push-control .arruda-push-copy{display:grid;gap:5px;min-width:0}#arruda-push-control small{color:#52687c;font-size:11px}#arruda-push-fallback{color:#173b63;font-size:11px;font-weight:700;text-decoration:underline}#arruda-push-toggle{min-height:40px;padding:0 15px;border:1px solid #173b63;border-radius:9px;background:#173b63;color:#fff;font:700 12px "DM Sans",Arial,sans-serif;cursor:pointer}#arruda-push-toggle:disabled{opacity:.55;cursor:not-allowed}#arruda-push-toggle:focus-visible,#arruda-push-fallback:focus-visible{outline:3px solid #b68443;outline-offset:3px}@media(max-width:420px){#arruda-push-control{align-items:flex-start;flex-direction:column}#arruda-push-toggle{width:100%}}@media(prefers-reduced-motion:reduce){#arruda-push-control *{transition:none!important}}';
+    style.textContent = '#arruda-push-control{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:14px 16px;border:1px solid #d7e2eb;border-radius:13px;background:#fff;color:#173b63;font:13px/1.4 "DM Sans",Arial,sans-serif}#arruda-push-control .arruda-push-copy{display:grid;gap:5px;min-width:0}#arruda-push-control small{color:#52687c;font-size:11px}#arruda-push-fallback{color:#52687c;font-size:11px;font-weight:700;text-decoration:underline}#arruda-push-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 15px;border:1px solid #173b63;border-radius:999px;background:#173b63;color:#fff;font:700 12px "DM Sans",Arial,sans-serif;cursor:pointer}#arruda-push-toggle svg{width:18px;height:18px;flex:0 0 18px}#arruda-push-toggle:disabled{opacity:.55;cursor:not-allowed}#arruda-push-toggle:focus-visible,#arruda-push-fallback:focus-visible{outline:3px solid #b68443;outline-offset:3px}#arruda-push-control.arruda-push-floating{position:fixed;left:24px;bottom:24px;z-index:1199;display:block;width:auto;max-width:calc(100vw - 32px);margin:0;padding:0;border:0;border-radius:999px;background:transparent;box-shadow:none;color:#fff;animation:arruda-push-enter .68s cubic-bezier(.2,.8,.2,1) both}#arruda-push-control.arruda-push-floating .arruda-push-copy{position:absolute;left:0;bottom:calc(100% + 11px);width:min(310px,calc(100vw - 32px));gap:7px;padding:12px 14px;border:1px solid rgba(91,61,39,.16);border-radius:14px;background:#fffdfa;color:#352319;box-shadow:0 10px 30px rgba(35,23,16,.18);opacity:0;visibility:hidden;transform:translateY(7px);transition:opacity .2s ease,transform .2s ease,visibility .2s ease}#arruda-push-control.arruda-push-floating.has-status .arruda-push-copy{opacity:1;visibility:visible;transform:translateY(0)}#arruda-push-control.arruda-push-floating small{color:#594638;font-size:11px;line-height:1.5}#arruda-push-control.arruda-push-floating #arruda-push-fallback{color:#76502f}#arruda-push-control.arruda-push-floating #arruda-push-toggle{min-height:56px;padding:0 18px;border:1px solid rgba(255,255,255,.35);background:#23140d;color:#fffaf4;box-shadow:0 8px 24px rgba(34,11,0,.24);font-size:13px;transition:transform .22s ease,background .22s ease,box-shadow .22s ease}#arruda-push-control.arruda-push-floating #arruda-push-toggle:hover{transform:translateY(-4px);background:#3b2418;box-shadow:0 12px 28px rgba(34,11,0,.29)}#arruda-push-control.arruda-push-floating #arruda-push-toggle svg{width:21px;height:21px}#arruda-push-control.arruda-push-floating #arruda-push-toggle:active{transform:translateY(-1px)}@keyframes arruda-push-enter{from{opacity:0;transform:translate3d(0,24px,0) scale(.94)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}@media(max-width:650px){#arruda-push-control.arruda-push-floating{left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:calc(50vw - 18px)}#arruda-push-control.arruda-push-floating #arruda-push-toggle{min-height:54px;gap:7px;padding:0 12px;font-size:11px}#arruda-push-control.arruda-push-floating #arruda-push-toggle svg{width:19px;height:19px}}@media(prefers-reduced-motion:reduce){#arruda-push-control *{transition:none!important;animation:none!important}}';
     document.head.append(style);
     const target = admin
       ? document.querySelector(".main-content") || document.querySelector("#app") || document.body
       : document.querySelector("#section-profile .data-card") || document.querySelector("#section-profile") || document.querySelector("main") || document.body;
     target.prepend(host);
     const button = host.querySelector("button");
+    const buttonLabel = host.querySelector("#arruda-push-label");
+    const setButtonLabel = value => { buttonLabel.textContent = value; button.setAttribute("aria-label", value); };
     const status = host.querySelector("small");
     const fallback = host.querySelector("#arruda-push-fallback");
-    const say = value => { status.textContent = value; };
+    let userInteracted = false;
+    const say = value => { status.textContent = value; if (userInteracted) host.classList.add("has-status"); };
     const showFallback = () => {
       fallback.hidden = false;
       fallback.href = admin ? "/admin/pedidos.html" : "/minha-conta.html?auth=customer";
       fallback.textContent = admin ? "Acompanhar pedidos no painel" : "Acompanhar pedidos na minha conta";
+      if (!admin) host.classList.add("has-status");
     };
     const hideFallback = () => { fallback.hidden = true; };
     const supported = "serviceWorker" in navigator && "PushManager" in window &&
@@ -285,11 +290,11 @@
           } catch (error) {
             handleError(error);
             showFallback();
-            button.textContent = "Sincronizar";
+            setButtonLabel("Sincronizar");
             return;
           }
         }
-        button.textContent = current ? "Desativar" : "Ativar";
+        setButtonLabel(current ? "Desativar" : "Notificações");
         if (current) { say("Notificações ativadas neste dispositivo."); hideFallback(); }
         else if (Notification.permission === "denied") { say(explainPermission()); showFallback(); }
         else { say("Este dispositivo está pronto para tentar ativar notificações."); hideFallback(); }
@@ -301,6 +306,8 @@
       }
     };
     button.addEventListener("click", async () => {
+      userInteracted = true;
+      host.classList.add("has-status");
       button.disabled = true;
       hideFallback();
       try {
@@ -308,7 +315,7 @@
         if (iosDevice && !installedApp) throw new Error("No iPhone ou iPad, adicione o site à Tela de Início antes de ativar notificações.");
         if (!registration) await getRegistration();
         current = await registration.pushManager.getSubscription();
-        if (current && button.textContent === "Sincronizar") {
+        if (current && buttonLabel.textContent === "Sincronizar") {
           await persist(current);
           say("Assinatura existente sincronizada com o servidor.");
           hideFallback();
@@ -356,7 +363,7 @@
         showFallback();
       } finally {
         button.disabled = false;
-        button.textContent = current ? "Desativar" : "Ativar";
+        setButtonLabel(current ? "Desativar" : "Notificações");
       }
     });
     void update();
