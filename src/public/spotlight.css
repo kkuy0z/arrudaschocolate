@@ -47,3 +47,49 @@ html[data-season="dia_dos_pais"]{--spotlight-surface:rgba(255,255,255,.95)}
 @media(prefers-reduced-motion:reduce){.spotlight-offer,.spotlight-offer-cta{transition:none!important;animation:none!important}}
 
 .spotlight-empty-state{margin:18px 0 0;padding:18px;border:1px dashed var(--line,#e5d9cc);border-radius:12px;background:var(--white,#fffdfa);color:var(--muted,#806f62);font-size:13px;line-height:1.55}
+
+/* Faixa de cupom e vitrine horizontal de promoções. */
+.spotlight-coupon-banner{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:clamp(12px,2vw,24px);width:min(1180px,calc(100% - 40px));margin:18px auto 26px;padding:18px clamp(16px,3vw,30px);border:1px solid rgba(255,255,255,.2);border-radius:16px;background:linear-gradient(110deg,var(--spotlight-accent,#74452f),#2b1c15 88%);color:#fff;box-shadow:0 12px 30px rgba(35,20,13,.14)}
+.spotlight-coupon-banner[hidden]{display:none!important}
+.spotlight-coupon-banner--fixed-header{margin-top:clamp(82px,9vw,112px)}
+.spotlight-coupon-copy{display:grid;gap:4px;min-width:0}.spotlight-coupon-kicker,.spotlight-banner-kicker{font-size:9px;font-weight:800;letter-spacing:.16em;color:#fff;opacity:.9}
+.spotlight-coupon-value{font:700 clamp(19px,2.6vw,27px)/1.1 "Playfair Display",Georgia,serif;color:#fff}
+.spotlight-coupon-details{margin:0;color:#fff;font-size:11px;line-height:1.45}
+.spotlight-coupon-code-wrap{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px dashed rgba(255,255,255,.75);border-radius:9px;background:rgba(255,255,255,.1)}
+.spotlight-coupon-code{font-size:14px;font-weight:900;letter-spacing:.1em;color:#fff}
+.spotlight-coupon-copy-button{min-height:36px;padding:7px 12px;border:0;border-radius:7px;background:#fff;color:#261a14;font-size:10px;font-weight:800;cursor:pointer}
+.spotlight-coupon-validity{color:#fff;font-size:10px;white-space:nowrap}
+.spotlight-coupon-close{align-self:start;min-width:32px;min-height:32px;padding:5px;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:transparent;color:#fff;font-size:0;cursor:pointer}
+.spotlight-coupon-close::before,.spotlight-coupon-close::after{content:"";display:block;width:13px;height:1.5px;margin:auto;background:#fff}
+.spotlight-coupon-close::before{transform:translateY(1px) rotate(45deg)}.spotlight-coupon-close::after{transform:rotate(-45deg)}
+.spotlight-coupon-toast{position:absolute;right:16px;bottom:-42px;z-index:2;padding:9px 13px;border:1px solid var(--spotlight-border);border-radius:8px;background:#fff;color:#23140d;font-size:11px;font-weight:700;box-shadow:0 6px 18px rgba(35,20,13,.14)}
+.spotlight-coupon-toast[hidden]{display:none}.spotlight-coupon-toast.is-error{border-color:#9b2929;color:#7d2020}
+.spotlight-copy-fallback{position:fixed!important;left:-9999px!important;top:0!important}
+.spotlight-promo-content{display:grid;gap:24px;margin-top:18px}
+.spotlight-featured{min-width:0}
+.spotlight-banner-carousel{position:relative;overflow:hidden;border-radius:16px;background:#241812}
+.spotlight-banner-track{display:flex;transition:transform .35s ease;will-change:transform}
+.spotlight-banner-slide{position:relative;flex:0 0 100%;min-width:0;aspect-ratio:16/6;overflow:hidden;background:#33231b}
+.spotlight-banner-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.spotlight-banner-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(22,13,9,.86),rgba(22,13,9,.52) 48%,rgba(22,13,9,.08))}
+.spotlight-banner-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;width:min(68%,620px);padding:clamp(18px,5vw,54px);color:#fff}
+.spotlight-banner-copy h3{margin:0;color:#fff;font:600 clamp(20px,3.4vw,38px)/1.12 "Playfair Display",Georgia,serif}
+.spotlight-banner-copy p{max-width:48ch;margin:0;color:#fff;font-size:clamp(11px,1.4vw,14px);line-height:1.5}
+.spotlight-banner-cta{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-top:5px;padding:9px 16px;border-radius:7px;background:#fff;color:#23140d!important;font-size:11px;font-weight:800;text-decoration:none}
+.spotlight-banner-controls{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px;background:var(--spotlight-surface,#fff)}
+.spotlight-carousel-arrow{min-width:38px;min-height:34px;padding:6px 10px;border:1px solid var(--spotlight-border);border-radius:7px;background:#fff;color:#23140d;font-size:10px;font-weight:700;cursor:pointer}
+.spotlight-carousel-dots{display:flex;align-items:center;justify-content:center;gap:7px}
+.spotlight-carousel-dot{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:#9a8d83;cursor:pointer}
+.spotlight-carousel-dot.is-active{width:22px;border-radius:8px;background:var(--spotlight-accent,#74452f)}
+.spotlight-offer-rail-heading{margin:0 0 -12px;color:var(--spotlight-ink,#23140d);font:600 19px/1.2 "Playfair Display",Georgia,serif}
+.spotlight-offer-rail{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--spotlight-accent) transparent;padding:2px 2px 14px}
+.spotlight-offer-card{display:flex;flex:0 0 clamp(230px,28vw,285px);flex-direction:column;min-width:0;overflow:hidden;scroll-snap-align:start;border:1px solid var(--spotlight-border);border-radius:13px;background:#fff;color:#23140d;box-shadow:0 5px 18px rgba(35,20,13,.06)}
+.spotlight-offer-card .spotlight-offer-media{aspect-ratio:16/10}.spotlight-offer-card .spotlight-offer-copy{flex:1;padding:14px}
+.spotlight-price-row{display:flex;align-items:baseline;gap:9px}.spotlight-price-old{color:#66584f;font-size:11px}.spotlight-price-current{color:#234b35;font-size:16px;font-weight:900}
+.spotlight-offer-card .spotlight-offer-cta{width:100%;margin-top:8px;background:#31563d;color:#fff!important}
+.spotlight-offer-card .spotlight-offer-copy h3{font-size:17px}
+.spotlight-coupon-copy-button:focus-visible,.spotlight-coupon-close:focus-visible,.spotlight-carousel-arrow:focus-visible,.spotlight-carousel-dot:focus-visible,.spotlight-banner-cta:focus-visible,.spotlight-offer-cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.spotlight-offer-cta:focus-visible,.spotlight-offer-card .spotlight-offer-cta:focus-visible{outline-color:#23140d}
+@media(max-width:700px){.spotlight-coupon-banner{grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;padding:15px}.spotlight-coupon-code-wrap{grid-column:1;grid-row:2;justify-self:start}.spotlight-coupon-validity{grid-column:1;grid-row:3}.spotlight-coupon-close{grid-column:2;grid-row:1;justify-self:end}.spotlight-coupon-copy{grid-column:1;grid-row:1}.spotlight-banner-slide{aspect-ratio:4/3}.spotlight-banner-copy{width:88%;padding:20px}.spotlight-banner-shade{background:linear-gradient(90deg,rgba(22,13,9,.88),rgba(22,13,9,.5))}.spotlight-banner-copy h3{font-size:clamp(19px,6vw,27px)}.spotlight-banner-copy p{font-size:11px}.spotlight-banner-cta{min-height:36px}.spotlight-coupon-banner--fixed-header{margin-top:78px}}
+@media(max-width:420px){.spotlight-coupon-banner{width:calc(100% - 24px)}.spotlight-coupon-code-wrap{flex-wrap:wrap}.spotlight-coupon-validity{font-size:9px}.spotlight-banner-slide{aspect-ratio:1/1}.spotlight-banner-copy{width:100%;padding:17px}.spotlight-banner-copy p{max-width:34ch}}
+@media(prefers-reduced-motion:reduce){.spotlight-banner-track{transition:none!important;transform:none!important}.spotlight-offer-rail{scroll-behavior:auto!important}.spotlight-coupon-toast{transition:none!important}}
