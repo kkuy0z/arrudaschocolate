@@ -28,6 +28,19 @@ module.exports = function registerPushNotifications(app, pool, readAdminSession,
     return res.json({ enabled: true, publicKey });
   });
 
+  app.get("/api/push/status", async (req, res, next) => {
+    try {
+      const owner = await authenticateRole(req, res);
+      if (!owner) return;
+      if (!configured) return res.status(503).json({ enabled: false, authenticated: true, erro: "Notificações ainda não configuradas." });
+      const [rows] = await pool.execute(
+        "SELECT id FROM push_subscriptions WHERE owner_id=? AND role=? ORDER BY updated_at DESC LIMIT 1",
+        [owner.id, owner.role],
+      );
+      return res.json({ enabled: true, authenticated: true, role: owner.role, subscribed: rows.length > 0 });
+    } catch (error) { return next(error); }
+  });
+
   app.post("/api/push/subscriptions", async (req, res, next) => {
     try {
       if (!configured) return res.status(503).json({ erro: "Notificações ainda não configuradas." });
