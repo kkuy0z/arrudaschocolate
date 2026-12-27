@@ -60,6 +60,7 @@ test("interface Push explica incompatibilidade e oferece acompanhamento alternat
   assert.match(ui, /expectedWorker/);
   assert.match(ui, /registration\.active\?\.scriptURL !== expectedWorker/);
   assert.match(ui, /getSubscription\(\)/);
+  assert.match(ui, /current && accountData\.subscribed === true && Notification\.permission === "granted"/);
   assert.match(ui, /\/api\/push\/vapid-public-key/);
   assert.match(ui, /typeof data\.publicKey !== "string"/);
   assert.match(ui, /server-route/);
