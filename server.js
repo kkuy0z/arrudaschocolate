@@ -11,6 +11,7 @@ const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const path = require("path");
 const { randomUUID, randomBytes } = require("crypto");
+const registerPushNotifications = require("./server/modules/push-notifications");
 const fs = require("fs");
 const multer = require("multer");
 
@@ -242,6 +243,8 @@ async function readCustomerSession(req) {
     return customer ? { ...customer, role: "customer" } : null;
   } catch { return null; }
 }
+
+registerPushNotifications(app, pool, readAdminSession, readCustomerSession);
 
 app.get("/minha-conta.html", async (req, res, next) => {
   setNoStore(res);
@@ -686,7 +689,10 @@ app.use((error, req, res, _next) => {
 function startHttpListener(listenerPort) {
   const server = http.createServer(app);
   const realtimeHub = app.locals.realtimeHub || (app.locals.realtimeHub = createRealtimeHub(pool, jwtSecret));
-  app.locals.publishOrderUpdate = realtimeHub.publishOrderUpdate;
+  app.locals.publishOrderUpdate = event => {
+    realtimeHub.publishOrderUpdate(event);
+    app.locals.pushOrderEvent?.(event);
+  };
   realtimeHub.attach(server);
   server.listen(listenerPort, "0.0.0.0", () => {
     console.log(
