@@ -1,0 +1,19 @@
+{
+  "id": "/admin/",
+  "name": "Arruda's Admin",
+  "short_name": "Arruda's Admin",
+  "description": "Painel administrativo da Arruda's Chocolates.",
+  "start_url": "/admin/gestao.html",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#fffdfa",
+  "theme_color": "#173b63",
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
