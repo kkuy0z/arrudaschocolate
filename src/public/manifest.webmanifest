@@ -3,7 +3,7 @@
   "name": "Arruda's Chocolates",
   "short_name": "Arruda's",
   "description": "Loja e pedidos da Arruda's Chocolates.",
-  "start_url": "/inicio.html",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#fffdfa",
