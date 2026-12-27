@@ -275,7 +275,7 @@
         await getRegistration();
         const accountResponse = await fetch("/api/push/status", { credentials: "same-origin", cache: "no-store" });
         const accountData = await accountResponse.json().catch(() => ({}));
-        if (accountResponse.status === 401) { host.hidden = true; return; }
+        if (accountData.authenticated !== true) { host.hidden = true; return; }
         if (accountResponse.status === 503) {
           say(accountData.erro || "Notificações ainda não configuradas.");
           showFallback();
