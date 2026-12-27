@@ -17,11 +17,14 @@
     const button = host.querySelector("button"), status = host.querySelector("small");
     const say = value => { status.textContent = value; };
     const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+    const iosDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const installedApp = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
     const base = admin ? "/admin/" : "/";
     const worker = admin ? "/admin/sw.js" : "/sw.js";
     let registration, current;
     const update = async () => {
-      if (!supported) { button.disabled = true; say(/iPhone|iPad|iPod/i.test(navigator.userAgent) ? "No iPhone ou iPad, adicione o site à Tela de Início para habilitar notificações." : "Este navegador não oferece suporte a notificações push."); return; }
+      if (iosDevice && !installedApp) { button.disabled = true; say("No iPhone ou iPad, adicione o site à Tela de Início para habilitar notificações."); return; }
+      if (!supported) { button.disabled = true; say("Este navegador não oferece suporte a notificações push."); return; }
       try {
         const accountResponse = await fetch("/api/push/status", { credentials: "same-origin", cache: "no-store" });
         const accountData = await accountResponse.json().catch(() => ({}));
@@ -42,7 +45,9 @@
         registration ||= await navigator.serviceWorker.register(worker, { scope: base });
         current ||= await registration.pushManager.getSubscription();
         if (current) {
-          await fetch("/api/push/subscriptions", { method: "DELETE", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: current.endpoint }) });
+          const removed = await fetch("/api/push/subscriptions", { method: "DELETE", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: current.endpoint }) });
+          const removedData = await removed.json().catch(() => ({}));
+          if (!removed.ok) throw new Error(removedData.erro || "Não foi possível desativar as notificações.");
           await current.unsubscribe();
           current = null;
           say("Notificações desativadas neste dispositivo.");
