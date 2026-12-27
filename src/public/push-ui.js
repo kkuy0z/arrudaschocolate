@@ -23,15 +23,15 @@
     const worker = admin ? "/admin/sw.js" : "/sw.js";
     let registration, current;
     const update = async () => {
-      if (iosDevice && !installedApp) { button.disabled = true; say("No iPhone ou iPad, adicione o site à Tela de Início para habilitar notificações."); return; }
-      if (!supported) { button.disabled = true; say("Este navegador não oferece suporte a notificações push."); return; }
       try {
+        if ("serviceWorker" in navigator) registration = await navigator.serviceWorker.register(worker, { scope: base });
+        if (iosDevice && !installedApp) { button.disabled = true; say("No iPhone ou iPad, adicione o site à Tela de Início para habilitar notificações."); return; }
+        if (!supported) { button.disabled = true; say("Este navegador não oferece suporte a notificações push."); return; }
         const accountResponse = await fetch("/api/push/status", { credentials: "same-origin", cache: "no-store" });
         const accountData = await accountResponse.json().catch(() => ({}));
         if (accountResponse.status === 401) { host.hidden = true; return; }
         if (accountResponse.status === 503) { button.disabled = true; say(accountData.erro || "Notificações ainda não configuradas."); return; }
         if (!accountResponse.ok) throw new Error(accountData.erro || "Não foi possível consultar sua conta.");
-        registration = await navigator.serviceWorker.register(worker, { scope: base });
         current = await registration.pushManager.getSubscription();
         button.textContent = current ? "Desativar" : "Ativar";
         say(current ? "Notificações ativadas neste dispositivo." : "Receba atualizações mesmo fora do site.");
