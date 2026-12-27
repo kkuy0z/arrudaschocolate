@@ -1017,13 +1017,7 @@ if(promotionsAvailable&&pricing.coupon)await connection.execute("INSERT INTO pro
     try {
       await connection.beginTransaction();
       const [[order]] = await connection.execute(
-        `SELECT p.id,p.codigo,p.cliente_nome,p.cliente_email,p.total,p.status AS order_status,a.id AS attempt_id,a.status AS payment_status,
-          a.confirmed_at,a.payment_recorded_at,
-          (SELECT COUNT(*) FROM pagamentos pg WHERE pg.pedido_id=p.id) AS payment_records
-         FROM pedidos p
-         LEFT JOIN storefront_payment_attempts a ON a.pedido_id=p.id AND a.cliente_id=p.cliente_id
-         WHERE p.codigo=? AND p.cliente_id=?
-         ORDER BY a.id DESC LIMIT 1 FOR UPDATE`,
+        "SELECT id,codigo,cliente_nome,cliente_email,total,status AS order_status FROM pedidos WHERE codigo=? AND cliente_id=? AND origem='site' LIMIT 1 FOR UPDATE",
         [String(req.params.code), req.customer.id]
       );
       if (!order) {
@@ -1034,14 +1028,22 @@ if(promotionsAvailable&&pricing.coupon)await connection.execute("INSERT INTO pro
         await connection.rollback();
         return res.status(409).json({ erro: "Este pedido não pode mais ser cancelado pelo site. Entre em contato com a loja." });
       }
-      if (!order.attempt_id || String(order.payment_status) !== "pending" ||
-          order.confirmed_at || order.payment_recorded_at || Number(order.payment_records) > 0) {
+      const [[attempt]] = await connection.execute(
+        "SELECT id,status,confirmed_at,payment_recorded_at FROM storefront_payment_attempts WHERE pedido_id=? AND cliente_id=? ORDER BY id DESC LIMIT 1 FOR UPDATE",
+        [order.id, req.customer.id]
+      );
+      const [[paymentCount]] = await connection.execute(
+        "SELECT COUNT(*) AS total FROM pagamentos WHERE pedido_id=?",
+        [order.id]
+      );
+      if (!attempt || String(attempt.status) !== "pending" ||
+          attempt.confirmed_at || attempt.payment_recorded_at || Number(paymentCount.total) > 0) {
         await connection.rollback();
         return res.status(409).json({ erro: "O pagamento não está comprovadamente pendente ou já possui registro financeiro. Entre em contato com a loja." });
       }
       const [paymentUpdate] = await connection.execute(
         "UPDATE storefront_payment_attempts SET status='cancelled',status_detail='customer_cancelled' WHERE id=? AND status='pending' AND confirmed_at IS NULL AND payment_recorded_at IS NULL",
-        [order.attempt_id]
+        [attempt.id]
       );
       if (paymentUpdate.affectedRows !== 1) {
         await connection.rollback();
