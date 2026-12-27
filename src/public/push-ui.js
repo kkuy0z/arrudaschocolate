@@ -328,7 +328,7 @@
             return;
           }
         }
-        if (Notification.permission === "granted") {
+        if (current && accountData.subscribed === true && Notification.permission === "granted") {
           host.hidden = true;
           return;
         }
