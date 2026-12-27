@@ -13,7 +13,7 @@
   const activeReadControllers = new Set();
   let pixCountdownTimer=null;
   let paymentStatusPollTimer=null;
-  const isPaymentConfirmed=order=>["confirmed","processed","recebido","paid","confirmado"].includes(normalize(order?.pagamento_status))||Boolean(order?.confirmed_at)||Boolean(order?.pagamentos?.length);
+  const isPaymentConfirmed=order=>["confirmed","processed","recebido","paid","confirmado"].includes(normalize(order?.pagamento_status))||Boolean(order?.confirmed_at);
   const steps = [
     ["Pedido realizado","Compra registrada no sistema."],
     ["Pagamento pendente","Aguardando a identificação do Pix."],
