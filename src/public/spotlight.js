@@ -4,7 +4,7 @@
   const node = (tag, className, text) => {
     const element = document.createElement(tag);
     if (className) element.className = className;
-    if (text !== undefined && text !== null) element.textContent = String(text);
+    if (text !== undefined && text !== null) element.textContent = String(text).replace(/\\r\\n|\\n|\\r/g, "\n");
     return element;
   };
   const svgIcon = (kind) => {
