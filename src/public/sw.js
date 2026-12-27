@@ -18,7 +18,7 @@ self.addEventListener("push", event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch {}
   const target = new URL(data.url || "/", self.location.origin);
-  if (target.origin !== self.location.origin || !target.pathname.startsWith(SCOPE)) target.pathname = "/";
+  if (target.origin !== self.location.origin || !target.pathname.startsWith(SCOPE) || target.pathname.startsWith("/admin/")) target.pathname = "/";
   event.waitUntil(self.registration.showNotification(String(data.title || "Arruda's Chocolates").slice(0, 80), {
     body: String(data.body || "Você tem uma atualização.").slice(0, 180),
     icon: "/pwa-icon.svg", badge: "/pwa-icon.svg",
@@ -29,7 +29,7 @@ self.addEventListener("push", event => {
 self.addEventListener("notificationclick", event => {
   event.notification.close();
   const target = new URL(event.notification.data?.url || "/", self.location.origin);
-  if (target.origin !== self.location.origin || !target.pathname.startsWith(SCOPE)) target.pathname = "/";
+  if (target.origin !== self.location.origin || !target.pathname.startsWith(SCOPE) || target.pathname.startsWith("/admin/")) target.pathname = "/";
   event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
     const existing = list.find(client => new URL(client.url).origin === self.location.origin && new URL(client.url).pathname.startsWith(SCOPE) && !new URL(client.url).pathname.startsWith("/admin/"));
     return existing ? existing.navigate(target.href).then(() => existing.focus()) : self.clients.openWindow(target.href);
