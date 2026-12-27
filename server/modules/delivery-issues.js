@@ -74,8 +74,28 @@ module.exports = function registerDeliveryIssues(app, pool, authenticate) {
         [String(req.params.code), req.customer.id]
       );
       if (!order) { await c.rollback(); return res.status(404).json({ erro: "Pedido não encontrado." }); }
-      if (order.tipo_entrega !== "entrega") { await c.rollback(); return res.status(409).json({ erro: "Este pedido não é uma entrega." }); }
       if (order.delivery_status === "delivered") { await c.commit(); return res.json({ delivery_status: "delivered", idempotent: true }); }
+      if (order.tipo_entrega === "retirada") {
+        if (order.fulfillment_status !== "pronto" && order.status !== "pronto") {
+          await c.rollback(); return res.status(409).json({ erro: "A confirmação estará disponível quando o pedido estiver pronto para retirada." });
+        }
+        const [updated] = await c.execute(
+          "UPDATE pedidos SET delivery_status='delivered',delivered_at=UTC_TIMESTAMP(),fulfillment_status='entregue',fulfillment_updated_at=UTC_TIMESTAMP() WHERE id=? AND tipo_entrega='retirada' AND (fulfillment_status='pronto' OR status='pronto') AND delivery_status<>'delivered'",
+          [order.id]
+        );
+        if (updated.affectedRows !== 1) { await c.rollback(); return res.status(409).json({ erro: "O pedido mudou de situação. Atualize o acompanhamento." }); }
+      } else {
+        if (order.tipo_entrega !== "entrega") { await c.rollback(); return res.status(409).json({ erro: "Modalidade de recebimento inválida." }); }
+        if (order.delivery_status !== "out_for_delivery" && order.fulfillment_status !== "saiu_para_entrega" && order.status !== "saiu_entrega") {
+          await c.rollback(); return res.status(409).json({ erro: "A confirmação estará disponível quando o pedido sair para entrega." });
+        }
+        const [updated] = await c.execute(
+          "UPDATE pedidos SET delivery_status='delivered',delivered_at=UTC_TIMESTAMP(),fulfillment_status='entregue',fulfillment_updated_at=UTC_TIMESTAMP() WHERE id=? AND tipo_entrega='entrega' AND (delivery_status='out_for_delivery' OR (delivery_status='not_applicable' AND (fulfillment_status='saiu_para_entrega' OR status='saiu_entrega')))",
+          [order.id]
+        );
+        if (updated.affectedRows !== 1) { await c.rollback(); return res.status(409).json({ erro: "O pedido mudou de situação. Atualize o acompanhamento." }); }
+      }
+      await c.commit(); return res.json({ delivery_status: "delivered", idempotent: true }); }
       if (order.delivery_status !== "out_for_delivery" && order.fulfillment_status !== "saiu_para_entrega" && order.status !== "saiu_entrega") {
         await c.rollback(); return res.status(409).json({ erro: "A confirmação estará disponível quando o pedido sair para entrega." });
       }
