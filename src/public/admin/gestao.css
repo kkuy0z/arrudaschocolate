@@ -415,3 +415,6 @@ button[data-hold-confirm][aria-busy="true"]{box-shadow:inset 0 -2px 0 color-mix(
 .offer-status-chip.is-scheduled{background:#fff3dc;color:#754d13}.offer-status-chip.is-expired,.offer-status-chip.is-inactive{background:#f1eeee;color:#5c5552}
 @media(max-width:650px){.offer-preview-wrap{grid-template-columns:1fr}.offer-entry .actions{justify-content:flex-start;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.offer-preview-card,.offer-status-chip{transition:none!important;animation:none!important}}
+
+.coupon-entry .actions{align-items:center;flex-wrap:wrap}.coupon-entry .offer-status-chip{display:inline-flex;align-items:center;min-height:26px;padding:5px 9px;border-radius:30px;background:#edf1ed;color:#31563d;font-size:10px;font-weight:700;white-space:nowrap}
+.coupon-entry .offer-status-chip.is-scheduled{background:#fff3dc;color:#754d13}.coupon-entry .offer-status-chip.is-expired,.coupon-entry .offer-status-chip.is-inactive{background:#f1eeee;color:#5c5552}
