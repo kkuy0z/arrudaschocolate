@@ -486,3 +486,14 @@ html,body,#app,.app{max-width:100%;min-width:320px}
     max-height:calc(100dvh - 16px);overflow-y:auto;
   }
 }
+
+/* Final override da navegação administrativa: a barra principal não rola. */
+.app .sidebar{overflow:visible!important}
+.app .sidebar .nav,.app .nav,.sidebar .nav{overflow:hidden!important;overflow-x:hidden!important;overflow-y:hidden!important;scrollbar-width:none!important;overscroll-behavior:contain!important}
+.app .nav::-webkit-scrollbar,.sidebar .nav::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.sidebar [data-admin-more]{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+.sidebar .sidebar-more-menu{scrollbar-width:none!important;-ms-overflow-style:none!important}
+.sidebar .sidebar-more-menu::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.sidebar .sidebar-more-menu[hidden]{display:none!important}
+.sidebar .sidebar-more-menu :is(a,button),.sidebar .sidebar-more-menu :is(a,button) span{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important}
+@media(prefers-reduced-motion:reduce){.sidebar .nav,.sidebar .nav *,.sidebar .sidebar-more-menu,.sidebar .sidebar-more-menu *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
