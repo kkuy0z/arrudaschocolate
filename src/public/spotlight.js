@@ -79,20 +79,22 @@
   const shortDate = (value) => formatDate(value).replace(" de ", " ").replace(".", "");
   const couponDismissKey = "arruda_coupon_banner_dismissed";
   function renderCoupon(section, coupons) {
-    section.replaceChildren();
+    section.querySelector(".spotlight-coupon-banner")?.remove();
     let dismissed = false;
     try { dismissed = sessionStorage.getItem(couponDismissKey) === "1"; } catch {}
-    const coupon = coupons[0];
-    if (!coupon || dismissed) { section.hidden = true; return; }
-    const copy = node("div", "spotlight-coupon-copy");
-    copy.append(node("span", "spotlight-coupon-kicker", "CONDIÇÃO ESPECIAL"));
-    copy.append(node("strong", "spotlight-coupon-value", coupon.type === "percent" ? Number(coupon.value).toLocaleString("pt-BR") + "% OFF" : money(coupon.value) + " de desconto"));
-    const details = node("p", "spotlight-coupon-details", "Use o código abaixo" + (Number(coupon.min_order_value) > 0 ? " em pedidos a partir de " + money(coupon.min_order_value) : "") + ".");
-    copy.append(details);
-    const code = node("strong", "spotlight-coupon-code", coupon.code);
+    const coupon = coupons.find((item) => item && item.code);
+    if (!coupon || dismissed) return;
+
+    const banner = node("div", "spotlight-coupon-banner");
+    banner.setAttribute("aria-label", "Cupom ativo");
+    const discount = coupon.type === "percent"
+      ? Number(coupon.value).toLocaleString("pt-BR") + "% OFF"
+      : money(coupon.value) + " OFF";
+    banner.append(node("strong", "spotlight-coupon-value", discount));
+
     const codeWrap = node("div", "spotlight-coupon-code-wrap");
-    codeWrap.append(code);
-    const copyButton = node("button", "spotlight-coupon-copy-button", "Copiar código");
+    codeWrap.append(node("span", "spotlight-coupon-code-label", "Código"), node("strong", "spotlight-coupon-code", coupon.code));
+    const copyButton = node("button", "spotlight-coupon-copy-button", "Copiar");
     copyButton.type = "button";
     copyButton.addEventListener("click", async () => {
       try {
@@ -102,22 +104,27 @@
           field.value = coupon.code; field.setAttribute("readonly", ""); document.body.append(field); field.select();
           const copied = document.execCommand("copy"); field.remove(); if (!copied) throw new Error("copy");
         }
-        copyButton.textContent = "Copiado";
-        copyButton.classList.add("is-copied");
-        window.setTimeout(() => { copyButton.textContent = "Copiar código"; copyButton.classList.remove("is-copied"); }, 1800);
-        showCouponToast(section, "Código copiado: " + coupon.code);
-      } catch { showCouponToast(section, "Não foi possível copiar. Selecione o código para copiar.", true); }
+        showCouponToast(banner, "Código copiado: " + coupon.code);
+      } catch {
+        showCouponToast(banner, "Não foi possível copiar. Selecione o código para copiar.", true);
+      }
     });
     codeWrap.append(copyButton);
-    const validity = node("small", "spotlight-coupon-validity", coupon.expires_at ? "Válido até " + shortDate(coupon.expires_at) : "Enquanto houver disponibilidade.");
-    const close = node("button", "spotlight-coupon-close", "Fechar");
-    close.type = "button"; close.setAttribute("aria-label", "Ocultar faixa de cupom nesta sessão");
+
+    const validity = node("small", "spotlight-coupon-validity", coupon.expires_at
+      ? "Até " + shortDate(coupon.expires_at)
+      : "Por tempo limitado");
+    const close = node("button", "spotlight-coupon-close", "×");
+    close.type = "button";
+    close.setAttribute("aria-label", "Ocultar cupom nesta sessão");
     close.addEventListener("click", () => {
       try { sessionStorage.setItem(couponDismissKey, "1"); } catch {}
-      section.hidden = true; section.replaceChildren();
+      banner.remove();
     });
-    section.append(copy, codeWrap, validity, close);
-    section.hidden = false;
+
+    banner.append(codeWrap, validity, close);
+    const promo = section.querySelector(".spotlight-promo-content");
+    section.insertBefore(banner, promo || section.firstChild);
   }
   function showCouponToast(section, message, error = false) {
     let toast = section.querySelector(".spotlight-coupon-toast");
@@ -183,15 +190,17 @@
   }
   let loading = false;
   async function load() {
-    const offersHost = $("active-offers"), couponHost = $("active-coupon-banner"), reviewsHost = $("customer-reviews");
-    if (loading || document.hidden || (!offersHost && !couponHost && !reviewsHost)) return;
+    const offersHost = $("active-offers"), reviewsHost = $("customer-reviews");
+    if (loading || document.hidden || (!offersHost && !reviewsHost)) return;
     loading = true;
     try {
       const response = await fetch("/api/public/spotlight", { cache: "no-store", headers: { "Cache-Control": "no-cache" } });
       if (!response.ok) return;
       const data = await response.json();
-      if (couponHost) renderCoupon(couponHost, Array.isArray(data.coupons) ? data.coupons : []);
-      if (offersHost) renderOffers(offersHost, Array.isArray(data.offers) ? data.offers : []);
+      if (offersHost) {
+        renderCoupon(offersHost, Array.isArray(data.coupons) ? data.coupons : []);
+        renderOffers(offersHost, Array.isArray(data.offers) ? data.offers : []);
+      }
       if (reviewsHost) {
         const reviewsList = reviewsHost.querySelector("#customer-reviews-list");
         if (reviewsList) reviewsList.replaceChildren();
