@@ -42,7 +42,7 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
     // O formulário atual de Gestão comercial grava em promo_offers, não em storefront_spotlight_offers.
     // Incluímos essas ofertas ativas na home; promoções editoriais com prioridade positiva continuam em primeiro lugar.
     const [commercialOffers] = await pool.execute(
-      "SELECT id,name,target_type,discount_type,value,promo_price,starts_at,ends_at FROM promo_offers WHERE active=1 AND (starts_at IS NULL OR starts_at<=UTC_TIMESTAMP()) AND (ends_at IS NULL OR ends_at>=UTC_TIMESTAMP()) ORDER BY id DESC LIMIT 6"
+      "SELECT id,name,target_type,product_id,category_id,discount_type,value,promo_price,starts_at,ends_at FROM promo_offers WHERE active=1 AND (starts_at IS NULL OR starts_at<=UTC_TIMESTAMP()) AND (ends_at IS NULL OR ends_at>=UTC_TIMESTAMP()) ORDER BY id DESC LIMIT 6"
     );
     const [activeCoupons] = await pool.execute(
       "SELECT c.id,c.code,c.type,c.value,c.min_order_value,c.starts_at,c.expires_at FROM promo_coupons c WHERE c.active=1 AND (c.starts_at IS NULL OR c.starts_at<=UTC_TIMESTAMP()) AND (c.expires_at IS NULL OR c.expires_at>=UTC_TIMESTAMP()) AND (c.total_limit IS NULL OR (SELECT COUNT(*) FROM promo_coupon_redemptions r WHERE r.coupon_id=c.id)<c.total_limit) ORDER BY (c.expires_at IS NULL) ASC,c.expires_at ASC,c.id DESC LIMIT 3"
@@ -61,7 +61,6 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
       if (!(original > 0)) continue;
       comboOriginalByOffer.set(Number(item.offer_id), (comboOriginalByOffer.get(Number(item.offer_id)) || 0) + original * Math.max(1, Number(item.quantity) || 1));
     }
-    const productRows = new Map(catalogPrices.map((product) => [Number(product.id), product]));
     const mappedCommercialOffers = commercialOffers.map((offer) => {
       let discountRule = "Condição especial disponível no período da oferta.";
       if (offer.target_type === "combo") discountRule = "Combo por " + formatMoney(offer.promo_price) + ".";
