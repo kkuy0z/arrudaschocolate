@@ -87,21 +87,28 @@
       if (!response.ok) return;
       const data = await response.json();
       const offers = Array.isArray(data.offers) ? data.offers : [];
-      offersHost.querySelector(".spotlight-offers-list")?.remove();
-      offersHost.hidden = true;
-      const reviewsList = reviewsHost.querySelector("#customer-reviews-list");
+      if (offersHost) { offersHost.querySelector(".spotlight-offers-list")?.remove(); offersHost.hidden = true; }
+      const reviewsList = reviewsHost?.querySelector("#customer-reviews-list");
       if (reviewsList) reviewsList.replaceChildren();
-      reviewsHost.hidden = true;
-      if (offers.length) {
+      if (reviewsHost) reviewsHost.hidden = true;
+      if (offersHost && offers.length) {
         const list = node("div", "spotlight-offers-list");
         offers.forEach((offer) => {
           const card = node("article", "spotlight-offer");
-          card.append(node("h3", "", offer.title), node("p", "", offer.description), node("p", "spotlight-rule", offer.discount_rule));
+          const media = node("div", "spotlight-offer-media");
+          const image = node("img", "", ""); image.src = offer.image_url || "/assets/destaques/destaque-3.jpg"; image.alt = ""; image.loading = "lazy"; image.decoding = "async"; image.width = 640; image.height = 360; media.append(image);
+          media.append(node("span", "spotlight-offer-badge", offer.badge || (offer.discount_type === "percent" ? Number(offer.value).toLocaleString("pt-BR") + "% OFF" : "Oferta especial")));
+          const copy = node("div", "spotlight-offer-copy"); copy.append(node("h3", "", offer.title), node("p", "spotlight-description", offer.description), node("p", "spotlight-rule", offer.discount_rule));
+          if (offer.ends_at) copy.append(node("small", "spotlight-validity", "Válida até " + formatDate(offer.ends_at)));
+          const cta = node("a", "spotlight-offer-cta", "Ver no cardápio"); cta.href = "/cardapio.html#catalogo"; copy.append(cta); card.append(media, copy);
           if (offer.coupon_code) card.append(node("span", "spotlight-code", "Cupom: " + offer.coupon_code));
           list.append(card);
           track("view_promotion", { promotion_id: String(offer.id), promotion_name: String(offer.title).slice(0, 80) });
         });
         offersHost.append(list);
+        offersHost.hidden = false;
+      } else if (offersHost) {
+        offersHost.append(node("p", "spotlight-empty-state", "No momento, não há ofertas vigentes. Consulte o cardápio para conhecer todos os produtos."));
         offersHost.hidden = false;
       }
       if (reviewsHost) renderReviews(reviewsHost, Array.isArray(data.reviews) ? data.reviews : [], data.review_summary || data.reviewSummary || {});
