@@ -22,11 +22,21 @@ module.exports = function registerPushNotifications(app, pool, readAdminSession,
     return null;
   };
 
-  app.get("/api/push/public-key", (_req, res) => {
-    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-    if (!configured) return res.status(503).json({ enabled: false, erro: "Notificações ainda não configuradas." });
-    return res.json({ enabled: true, publicKey });
-  });
+  const sendPublicKey = (_req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+    if (!configured) {
+      return res.status(503).json({
+        enabled: false,
+        erro: "Serviço Push indisponível: configure VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY e VAPID_SUBJECT no ambiente do servidor.",
+      });
+    }
+    return res.status(200).json({ enabled: true, publicKey });
+  };
+
+  // Caminho canônico usado pelo cliente e pelo painel; mantém alias legado.
+  app.get(["/api/push/vapid-public-key", "/api/push/public-key"], sendPublicKey);
 
   app.get("/api/push/status", async (req, res, next) => {
     try {
@@ -77,6 +87,37 @@ module.exports = function registerPushNotifications(app, pool, readAdminSession,
         await pool.execute("DELETE FROM push_subscriptions WHERE owner_id=? AND role=?", [owner.id, owner.role]);
       }
       return res.json({ removed: true });
+    } catch (error) { return next(error); }
+  });
+
+  app.post("/api/push/test", async (req, res, next) => {
+    try {
+      if (!configured) {
+        return res.status(503).json({ erro: "Serviço Push indisponível: as chaves VAPID não estão configuradas." });
+      }
+      const owner = await authenticateRole(req, res);
+      if (!owner) return;
+      const [rows] = await pool.execute(
+        "SELECT id,endpoint,p256dh,auth_key FROM push_subscriptions WHERE owner_id=? AND role=? ORDER BY updated_at DESC LIMIT 1",
+        [owner.id, owner.role],
+      );
+      if (!rows.length) return res.status(404).json({ sent: false, erro: "Este dispositivo ainda não possui uma assinatura Push ativa." });
+      const row = rows[0];
+      try {
+        await webpush.sendNotification(
+          { endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth_key } },
+          JSON.stringify({ title: "Teste de notificações", body: "As notificações da Arruda's Chocolates estão funcionando.", url: owner.role === "admin" ? "/admin/gestao.html" : "/minha-conta.html", tag: "push-test" }),
+          { TTL: 60, urgency: "normal" },
+        );
+      } catch (error) {
+        const status = Number(error.statusCode || error.status);
+        if (status === 404 || status === 410) {
+          await pool.execute("DELETE FROM push_subscriptions WHERE id=?", [row.id]);
+          return res.status(410).json({ sent: false, erro: "A assinatura deste dispositivo expirou. Ative as notificações novamente." });
+        }
+        throw error;
+      }
+      return res.json({ sent: true });
     } catch (error) { return next(error); }
   });
 
