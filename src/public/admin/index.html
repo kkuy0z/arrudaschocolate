@@ -1065,7 +1065,7 @@ body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
 <style id="admin-desktop-icon-label-navigation">
 /* Desktop: rail compacta com sete opções em grade uniforme */
 @media(min-width:651px){
-  #app>.sidebar [data-admin-more]{display:none!important;visibility:hidden!important;pointer-events:none!important;width:0!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
+  
   #app>.sidebar{
     display:grid!important;
     grid-template-columns:minmax(0,1fr)!important;
@@ -1153,7 +1153,7 @@ body,.app,.login-wrap{min-height:100vh;min-height:100svh;min-height:100dvh}
 }</style>
 
   <link rel="stylesheet" href="/responsive.css?v=20261223-a11y-2">
-  <link rel="stylesheet" href="/admin/responsive.css?v=20261223-final-1"><link rel="stylesheet" href="/auth-guard.css?v=20261226-session-guard-1">
+  <link rel="stylesheet" href="/admin/responsive.css?v=20261227-admin-nav-final-1"><link rel="stylesheet" href="/auth-guard.css?v=20261226-session-guard-1">
 <link rel="stylesheet" href="/performance.css?v=20261224-ux-1">
   <link rel="stylesheet" href="/seasonal-components.css?v=20261226-natal-all-pages-1">
   <script src="/seasonal.js?v=20261226-season-radial-1"></script>
@@ -1179,19 +1179,8 @@ body,#app,.app,.main{color:#2c1d14}
   color: #2c1d14 !important;
 }
 </style>
-<style id="admin-commercial-sidebar-fix">
-#app>.sidebar .sidebar-more-menu{min-height:0;max-height:calc(100vh - 150px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
-#app>.sidebar .sidebar-more-menu button,#app>.sidebar .admin-more-link{color:#594033!important}
-#app>.sidebar .sidebar-more-menu button:hover,#app>.sidebar .admin-more-link:hover{color:#2c1d14!important}
-#app>.sidebar .sidebar-more-menu button span,#app>.sidebar .admin-more-link span{white-space:normal!important;overflow-wrap:anywhere!important;min-width:0!important;line-height:1.2!important}
-#app>.sidebar .admin-more-link{grid-row:8!important;display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:42px!important;padding:4px 3px!important;text-align:center!important;font-size:8px!important;font-weight:700!important;color:#594033!important}
-#app>.sidebar .admin-more-link span{width:100%!important;max-width:100%!important}
-#app>.sidebar .sidebar-more-menu button[data-view="categories"],#app>.sidebar .sidebar-more-menu button[data-module="production"],#app>.sidebar .sidebar-more-menu button[data-module="company"]{color:#594033!important}
-#app>.sidebar .sidebar-more-menu button svg{color:inherit!important}
-@media(min-width:651px){#app>.sidebar{grid-template-rows:48px repeat(8,minmax(0,1fr))!important}#app>.sidebar .logout{grid-row:9!important}}
-@media(max-width:650px){#app>.sidebar .sidebar-more-menu{max-height:min(62vh,460px);overflow-y:auto;z-index:20}#app>.sidebar .admin-more-link{min-height:44px!important;font-size:11px!important;justify-content:flex-start!important;padding:9px 14px!important}}
-</style>
-<link rel="stylesheet" href="/admin/admin-nav.css?v=20261227-admin-more-1">
+
+<link rel="stylesheet" href="/admin/admin-nav.css?v=20261227-admin-nav-final-2">
 </head>
 <body data-auth-state="checking"><div class="auth-guard-loader" role="status" aria-live="polite" aria-label="Verificando acesso"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="3"/><path d="M24 6a18 18 0 0 1 18 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Verificando acesso</span></div><a class="skip-link" href="#app">Pular para o painel</a>
 <section class="login-wrap" id="loginView"><form class="login-card" id="loginForm"><a class="brand-lockup login-brand-link" href="/inicio/" aria-label="Arruda's Chocolates — voltar ao site"><img class="brand-logo" src="../../assets/logo.jpg" alt="Logo Arruda's Chocolates"><span><span class="brand">Arruda's Chocolates</span><span class="eyebrow">Painel administrativo</span></span></a><h1>Bem-vinda de volta.</h1><p class="login-intro">Acesse a área de gestão para organizar os produtos e categorias do seu cardápio.</p><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><p class="error" id="loginError"></p><button class="btn full" type="submit">Entrar no painel</button></form></section>
@@ -1328,5 +1317,5 @@ $("clearCategory").addEventListener("click",clearCategory);renderCategoryProduct
 $("categoriesTable").addEventListener("click",async e=>{const edit=e.target.dataset.editCategory,del=e.target.dataset.deleteCategory;if(edit){const c=categories.find(x=>String(x.id)===edit);$("categoryId").value=c.id;$("categoryName").value=c.nome;$("categoryDescription").value=c.descricao||"";$("categoryActive").checked=!!c.ativa;$("categoryFormTitle").textContent="Editar categoria";renderCategoryProductChoices(c.id);go("categories");window.scrollTo({top:0,behavior:"smooth"})}if(del&&await window.adminConfirm("Excluir esta categoria? Os produtos vinculados ficarão sem categoria.","Excluir categoria")){try{await request("/api/admin/categorias/"+del,{method:"DELETE"});categories=categories.filter(c=>String(c.id)!==String(del));products=products.map(p=>String(p.categoria_id||"")===String(del)?{...p,categoria_id:null,categoria_nome:null}:p);render();clearCategory();notify("Categoria removida da lista e adicionada às pendências.")}catch(err){notify(err.message)}}});
 if(location.pathname==="/admin/login"){document.body.dataset.authState="login";$("loginView").classList.remove("hidden");$("app").style.display="none";}
 else{showApp();}
-</script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js?v=0.18.5"></script><script src="/admin/drafts.js?v=20261225-orders-live-3"></script><script src="/admin/modules.js?v=20261226-delete-collapse-1"></script><script>(()=>{const p=new URLSearchParams(location.search),v=p.get("view"),m=p.get("module"),views=["overview","products","categories"],modules=["orders","production","company"];const selector=v&&views.includes(v)?'[data-view="'+v+'"]':m&&modules.includes(m)?'[data-module="'+m+'"]':null;if(selector)document.querySelector(selector)?.click();})();</script><script src="/admin/admin-nav.js?v=20261227-admin-more-5" defer></script>
+</script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js?v=0.18.5"></script><script src="/admin/drafts.js?v=20261225-orders-live-3"></script><script src="/admin/modules.js?v=20261226-delete-collapse-1"></script><script>(()=>{const p=new URLSearchParams(location.search),v=p.get("view"),m=p.get("module"),views=["overview","products","categories"],modules=["orders","production","company"];const selector=v&&views.includes(v)?'[data-view="'+v+'"]':m&&modules.includes(m)?'[data-module="'+m+'"]':null;if(selector)document.querySelector(selector)?.click();})();</script><script src="/admin/admin-nav.js?v=20261227-admin-nav-final-6" defer></script>
 </body></html>
