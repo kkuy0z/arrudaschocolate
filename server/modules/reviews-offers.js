@@ -102,9 +102,17 @@ module.exports = function registerReviewsOffers(app, pool, authenticate) {
         original_price: originalPrice, current_price: currentPrice, discount_percent: discountPercent
       };
     });
+    const pricedCommercialOffers = mappedCommercialOffers.filter((offer) =>
+      Number(offer.original_price) > Number(offer.current_price) && Number(offer.current_price) > 0
+    );
+    const unpricedCommercialOffers = mappedCommercialOffers.filter((offer) =>
+      !(Number(offer.original_price) > Number(offer.current_price) && Number(offer.current_price) > 0)
+    );
     const featuredEditorial = editorialOffers.filter((offer) => Number(offer.priority) > 0);
     const fallbackEditorial = editorialOffers.filter((offer) => Number(offer.priority) <= 0);
-    const offers = [...featuredEditorial, ...mappedCommercialOffers, ...fallbackEditorial].slice(0, 3);
+    // Ofertas comerciais com preços comparáveis vêm primeiro para que o banner e os cards
+    // priorizem dados reais "De/Por"; ofertas editoriais sem campos de preço seguem como fallback.
+    const offers = [...pricedCommercialOffers, ...featuredEditorial, ...unpricedCommercialOffers, ...fallbackEditorial].slice(0, 3);
     let reviewSummary = { total: 0, average: 0 };
     let reviews = [];
     try {
