@@ -2746,7 +2746,7 @@ button,.btn-primary,.btn-secondary,.hero-buttons a{max-width:100%;text-overflow:
 
 /* Hero: fallback explícito de alto contraste para o tema padrão. */
 html[data-season="padrao"] #hero .hero-content h1{color:#23140D!important}
-html[data-season="padrao"] #hero .hero-content h1 span{color:#8B674D!important}
+html[data-season="padrao"] #hero .hero-content h1 span{color:#2F6B45!important}
 
 
 /* Microinterações editoriais: movimento curto, foco evidente e hit-area confortável. */
