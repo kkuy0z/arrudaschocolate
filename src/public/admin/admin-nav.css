@@ -528,3 +528,7 @@ html:is([data-season],:not([data-season])) #app>.main{margin-left:124px!importan
 }
 @media(max-width:360px){.sidebar{gap:5px!important;padding-inline:7px!important}.sidebar .sidebar-brand,.sidebar .sidebar-brand img,.sidebar .brand-logo{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;flex-basis:38px!important}.sidebar .nav{gap:1px!important}.sidebar .nav :is(a,button),.sidebar .sidebar-more-trigger{min-width:38px!important;padding-inline:0!important}.sidebar .nav :is(a,button) span,.sidebar .sidebar-more-trigger span{font-size:7.5px!important}}
 @media(prefers-reduced-motion:reduce){.sidebar .nav,.sidebar .nav *,.sidebar .sidebar-more-menu,.sidebar .sidebar-more-menu *,.sidebar .sidebar-more-trigger{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Impede regras inline antigas de quebrarem palavras no menu. */
+#app>.sidebar .nav :is(a,button) span,.admin-app>.sidebar .nav :is(a,button) span{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;text-overflow:clip!important}
+#app>.sidebar .sidebar-more-menu :is(a,button),#app>.sidebar .sidebar-more-menu :is(a,button) span,#app>.sidebar .sidebar-more-menu .admin-more-link,#app>.sidebar .sidebar-more-menu .admin-more-link span{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;text-overflow:clip!important}
