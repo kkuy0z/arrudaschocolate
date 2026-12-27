@@ -23,6 +23,10 @@
     const update = async () => {
       if (!supported) { button.disabled = true; say("Este navegador não oferece suporte a notificações push."); return; }
       try {
+        const accountResponse = await fetch("/api/push/status", { credentials: "same-origin", cache: "no-store" });
+        const accountData = await accountResponse.json().catch(() => ({}));
+        if (accountResponse.status === 401) { host.hidden = true; return; }
+        if (!accountResponse.ok && accountResponse.status !== 503) throw new Error(accountData.erro || "Não foi possível consultar sua conta.");
         registration = await navigator.serviceWorker.register(worker, { scope: base });
         current = await registration.pushManager.getSubscription();
         button.textContent = current ? "Desativar" : "Ativar";
