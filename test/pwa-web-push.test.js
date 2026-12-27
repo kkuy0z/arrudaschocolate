@@ -46,6 +46,10 @@ test("interface Push explica incompatibilidade e oferece acompanhamento alternat
   assert.match(ui, /\[A-Za-z0-9_-\]\{87\}/);
   assert.match(ui, /subtle\.importKey\("raw", bytes, \{ name: "ECDH", namedCurve: "P-256" \}/);
   assert.match(ui, /serviço de notificações Push/);
+  assert.match(ui, /arruda-push-floating/);
+  assert.match(ui, /arruda-push-enter/);
+  assert.match(ui, /prefers-reduced-motion:reduce/);
+  assert.match(ui, /setButtonLabel/);
   assert.match(ui, /expectedWorker/);
   assert.match(ui, /registration\.active\?\.scriptURL !== expectedWorker/);
   assert.match(ui, /getSubscription\(\)/);
