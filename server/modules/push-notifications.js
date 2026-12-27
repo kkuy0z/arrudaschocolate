@@ -50,7 +50,12 @@ module.exports = function registerPushNotifications(app, pool, readAdminSession,
       const endpoint = clean(sub?.endpoint, 2048);
       const p256dh = clean(sub?.keys?.p256dh, 256);
       const auth = clean(sub?.keys?.auth, 256);
-      if (!/^https:\/\//i.test(endpoint) || !p256dh || !auth || endpoint.length < 20) {
+      let endpointHost = "";
+      try { endpointHost = new URL(endpoint).hostname.toLowerCase(); } catch {}
+      const trustedPushHost = endpointHost === "fcm.googleapis.com" || endpointHost === "updates.push.services.mozilla.com" || endpointHost === "web.push.apple.com" || endpointHost.endsWith(".notify.windows.com");
+      const validP256dh = /^[A-Za-z0-9_-]+$/.test(p256dh) && Buffer.from(p256dh, "base64url").length === 65;
+      const validAuth = /^[A-Za-z0-9_-]+$/.test(auth) && Buffer.from(auth, "base64url").length === 16;
+      if (!/^https:\/\//i.test(endpoint) || !trustedPushHost || !validP256dh || !validAuth || endpoint.length < 20) {
         return res.status(400).json({ erro: "Assinatura de notificações inválida." });
       }
       await pool.execute(
