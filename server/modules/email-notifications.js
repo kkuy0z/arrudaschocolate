@@ -2,7 +2,7 @@ const BRAND = {
   dark: "#23140d",
   cream: "#faf6f2",
   sage: "#5e8b7e",
-  site: "https://arrudaschocolates.com.br",
+  site: "https://www.arrudaschocolates.com.br",
 };
 
 function escapeHtml(value) {
