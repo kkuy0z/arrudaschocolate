@@ -278,7 +278,23 @@
       else if(deliveryState==="delivery_issue"){panel.append(safeText("strong","Ocorrência registrada"),safeText("p","Nossa equipe recebeu seu relato e está verificando o que aconteceu.","muted"));const whatsapp=safeText("a","Falar pelo WhatsApp · "+order.codigo,"inline-action");whatsapp.href="https://wa.me/?text="+encodeURIComponent("Olá! Estou entrando em contato sobre a ocorrência do pedido "+order.codigo+".");whatsapp.target="_blank";whatsapp.rel="noopener noreferrer";panel.append(whatsapp);}
       else if(deliveryState==="resolved")panel.append(safeText("strong","Ocorrência atualizada"),safeText("p",order.delivery_issue_resolution_note||"A equipe atualizou a situação do seu pedido.","muted"));
       if(panel.childNodes.length)host.append(panel);
-    }
+    }else if(normalize(order.tipo_entrega)==="retirada"){
+       const pickupState=normalize(order.delivery_status);
+       const panel=safeText("section","","delivery-confirmation-panel");
+       panel.style.cssText="margin:16px 0;padding:16px;border:1px solid #eadfd7;border-radius:12px;background:#faf6f2;color:#23140d;overflow-wrap:anywhere";
+       if(pickupState==="delivered"){
+         panel.append(safeText("strong","Retirada confirmada"),safeText("p","Obrigado por confirmar que recebeu seu pedido!","muted"));
+         const reviewButton=safeText("button","Avaliar este pedido","inline-action");reviewButton.type="button";reviewButton.style.cssText="min-height:42px;margin-top:8px";
+         reviewButton.addEventListener("click",()=>openReviewModal(order,reviewButton));panel.append(reviewButton);
+       }else if(normalize(order.fulfillment_status||order.status)==="pronto"){
+         panel.append(safeText("strong","Seu pedido está pronto para retirada."),safeText("p","Quando retirar seu pedido, confirme o recebimento aqui.","muted"));
+         const primary=safeText("button","Confirmar que retirei","primary");primary.type="button";primary.style.cssText="min-height:46px;width:100%;margin:8px 0";
+         primary.addEventListener("click",async()=>{primary.disabled=true;primary.textContent="Confirmando…";try{await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/confirm-delivery",{method:"POST",body:"{}"});await refreshDeliveryStatus(order);renderTracking(order);if(normalize(order.delivery_status)==="delivered")void openReviewModal(order);}catch(error){primary.disabled=false;primary.textContent="Confirmar que retirei";panel.append(safeText("p",error.message,"feedback error"));}});
+         panel.append(primary);
+       }
+       if(panel.childNodes.length)host.append(panel);
+     }
+     
     const canCancelOrder=normalize(order.status)==="pendente"&&["pending","expired"].includes(normalize(order.pagamento_status))&&!isPaymentConfirmed(order);
     if(canCancelOrder){
       const cancelButton=safeText("button","Cancelar pedido","danger-button");
