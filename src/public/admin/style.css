@@ -511,7 +511,7 @@ th {
     justify-content: center;
     gap: 4px;
     margin: 0;
-    overflow-x:hidden;overflow-y:hidden;scrollbar-width:none;
+    overflow-x:auto;
   }
   .nav button {
     width: auto;
