@@ -157,3 +157,7 @@ Configuração no Hostless:
 O domínio remetente precisa estar verificado no Resend. Não publique uma segunda entrada SPF: combine os mecanismos de todos os remetentes em um único TXT SPF. Os valores de SPF/DKIM/DMARC da Polpo Mail devem ser copiados literalmente de Admin console → Domain & DNS; os registros adicionais do Resend devem ser copiados do painel de domínio do Resend. Nunca substitua um DKIM ou SPF existente por um valor presumido.
 
 Não há migration nem DDL automático novo para notificações. A rotina de expiração atualiza apenas o status de tentativas Pix já existentes, usando `expires_at`, `confirmed_at` e `payment_recorded_at`.
+
+## PWA e notificações Web Push
+
+Consulte [docs/pwa-web-push.md](docs/pwa-web-push.md) para configurar as duas instalações, as chaves VAPID e executar manualmente o SQL de subscriptions no TiDB Cloud.
