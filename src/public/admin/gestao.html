@@ -22,7 +22,7 @@
 <main class="main-content">
 <header class="top"><div class="top-heading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-controls="adminSidebar" aria-expanded="false" aria-label="Abrir navegação"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div><p class="eyebrow">Arruda&#39;s Chocolates · Administração</p><h1>Gestão comercial</h1><p class="muted">Curadoria de avaliações, ofertas, cupons e temas sazonais.</p></div></div><a class="top-back" href="/admin/">Painel administrativo</a></header>
 <div id="message" role="status" aria-live="polite"></div><p id="admin-message" class="muted" role="status" aria-live="polite"></p>
-<nav class="tabs" aria-label="Gestão comercial"><button type="button" data-tab="reviews" aria-selected="false">Avaliações</button><button type="button" data-tab="offers" aria-selected="false">Ofertas</button><button type="button" data-tab="coupons" aria-selected="false">Cupons</button><button type="button" data-tab="season" aria-selected="false">Temas sazonais</button></nav>
+<nav class="tabs" aria-label="Gestão comercial"><button type="button" data-tab="coupons" aria-selected="false">Cupons e ofertas</button><button type="button" data-tab="reviews" aria-selected="false">Avaliações</button><button type="button" data-tab="season" aria-selected="false">Época do ano</button></nav>
 <section id="reviewsPanel" class="hidden"><div class="panel">
 <h2>Curadoria de avaliações</h2>
 <div class="filters"><label for="review-filter">Status</label><select id="review-filter"><option value="">Todas</option><option value="pending">Pendentes</option><option value="approved">Aprovadas</option><option value="rejected">Rejeitadas</option><option value="featured_on_home">Exibidas no início</option></select><button id="review-reload" class="btn secondary" type="button">Atualizar</button></div>
@@ -30,7 +30,7 @@
 </div></section>
 
 <section id="couponsPanel">
-<div class="panel"><h2 id="couponHeading">Cadastrar cupom</h2><p class="muted">Cupons ativos e dentro da validade aparecem automaticamente na faixa promocional da loja. Os horários seguem America/Sao_Paulo.</p><form id="couponForm"><input type="hidden" id="couponId"><div class="grid">
+<div class="panel"><h2 id="couponHeading">Cadastrar cupom</h2><p class="muted">Cupons ativos e dentro da validade aparecem automaticamente na faixa promocional da loja. Os horários seguem horário de Brasília.</p><form id="couponForm"><input type="hidden" id="couponId"><div class="grid">
 <div class="field"><label for="couponCode">Código</label><input id="couponCode" maxlength="40" required placeholder="EX: PASCOA10"></div>
 <div class="field"><label for="couponType">Tipo</label><select id="couponType"><option value="percent">Percentual (%)</option><option value="fixed">Valor fixo (R$)</option></select></div>
 <div class="field"><label for="couponValue">Valor</label><input id="couponValue" type="number" min="0.01" step="0.01" required></div>
@@ -43,18 +43,18 @@
 </div><div class="actions"><button class="btn primary" type="submit">Salvar cupom</button><button class="btn" id="couponClear" type="button">Limpar</button></div></form></div>
 <div class="panel"><h2>Cupons cadastrados</h2><div class="list" id="couponList"></div></div></section>
 <section id="offersPanel" class="hidden">
-<div class="panel"><h2 id="offerHeading">Cadastrar oferta</h2><p class="muted">Configure condição e vigência. Datas seguem o fuso de Brasília (America/Sao_Paulo).</p><form id="offerForm"><input type="hidden" id="offerId"><div class="grid">
+<div class="panel"><h2 id="offerHeading">Cadastrar oferta</h2><p class="muted">Configure condição e vigência. Datas seguem o fuso de Brasília (horário de Brasília).</p><form id="offerForm"><input type="hidden" id="offerId"><div class="grid">
 <div class="field"><label for="offerName">Nome</label><input id="offerName" maxlength="120" required></div>
 <div class="field"><label for="offerTarget">Aplicação</label><select id="offerTarget"><option value="all">Todos os produtos</option><option value="product">Produto específico</option><option value="category">Categoria</option><option value="combo">Combo de produtos</option></select></div>
 <div class="field"><label for="offerKind">Regra</label><select id="offerKind"><option value="percent">Desconto percentual</option><option value="fixed">Desconto fixo por unidade</option><option value="price">Preço promocional por unidade</option></select></div>
-<div class="field" id="offerProductWrap"><label for="offerProduct">ID do produto</label><select id="offerProduct"><option value="">Selecione um produto</option></select></div>
-<div class="field" id="offerCategoryWrap"><label for="offerCategory">ID da categoria</label><select id="offerCategory"><option value="">Selecione uma categoria</option></select></div>
+<div class="field" id="offerProductWrap"><label for="offerProduct">Produto</label><select id="offerProduct"><option value="">Selecione um produto</option></select></div>
+<div class="field" id="offerCategoryWrap"><label for="offerCategory">Categoria</label><select id="offerCategory"><option value="">Selecione uma categoria</option></select></div>
 <div class="field"><label for="offerValue">Valor (%, R$ ou preço/un.)</label><input id="offerValue" type="number" min="0.01" step="0.01" value="10"></div>
 <div class="field"><label for="offerPromoPrice">Preço total do combo (R$)</label><input id="offerPromoPrice" type="number" min="0.01" step="0.01"></div>
 <div class="field"><label for="offerStarts">Início</label><input id="offerStarts" type="datetime-local"></div>
 <div class="field"><label for="offerEnds">Fim</label><input id="offerEnds" type="datetime-local"></div>
 <div class="field"><label for="offerActive">Situação</label><select id="offerActive"><option value="1">Ativa</option><option value="0">Inativa</option></select></div>
-<div class="field wide" id="offerItemsWrap"><label for="offerItems">Itens do combo (um por linha: ID do produto,quantidade)</label><textarea id="offerItems" placeholder="Ex.: ID do produto,quantidade"></textarea></div>
+<div class="field wide" id="offerItemsWrap"><label for="offerItems">Itens do combo (um por linha: Produto,quantidade)</label><textarea id="offerItems" placeholder="Ex.: Produto,quantidade"></textarea></div>
 </div><div class="offer-preview-wrap"><div><p class="eyebrow">PRÉVIA DO CLIENTE</p><h3>Como a oferta será exibida</h3><p class="muted">Atualizada enquanto você preenche.</p></div><article id="offerPreview" class="offer-preview-card" aria-live="polite"><div class="offer-preview-media"><span class="offer-preview-badge">Condição especial</span></div><div class="offer-preview-copy" id="offerPreviewCopy"><strong id="offerPreviewTitle">Sua oferta aparecerá aqui</strong><p id="offerPreviewRule">Informe a regra e o valor.</p><small id="offerPreviewValidity">Defina a validade.</small></div></article></div><p class="muted">A oferta por produto/categoria usa o preço vigente no cardápio. Para combos, informe ao menos dois produtos e o preço total do conjunto.</p><div class="actions"><button class="btn primary" type="submit">Salvar oferta</button><button class="btn" id="offerClear" type="button">Limpar</button></div></form></div>
 <div class="panel"><div class="panel-head"><div><h2>Ofertas cadastradas</h2><p class="muted">Acompanhe a vigência e altere o status sem abrir o registro.</p></div><label class="offer-filter-label" for="offerStatusFilter">Exibir<select id="offerStatusFilter"><option value="all">Todas</option><option value="active">Ativa hoje</option><option value="scheduled">Agendada</option><option value="expired">Expirada</option><option value="inactive">Inativa</option></select></label></div><div class="list" id="offerList"></div></div></section>
 <section id="seasonPanel" class="hidden">
@@ -71,7 +71,7 @@
 sidebar.addEventListener('click',event=>{const item=event.target.closest('button[data-view],button[data-module]');if(!item)return;const view=item.dataset.view,module=item.dataset.module;const views=['overview','products','categories'],modules=['orders','production','company'];if(view&&views.includes(view))location.assign('/admin/?view='+encodeURIComponent(view));else if(module&&modules.includes(module))location.assign('/admin/?module='+encodeURIComponent(module));});
 const logout=sidebar.querySelector('#logout');logout?.addEventListener('click',async()=>{logout.disabled=true;try{await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});}catch(e){}localStorage.removeItem('arruda_admin_token');location.replace('/admin/login');});
 })();
-</script><script src="/admin/promocoes.js?v=20261227-coupon-status-1" defer></script><script src="/admin/avaliacoes.js?v=20261226-delete-checkmark-1" defer></script>
+</script><script src="/admin/promocoes.js?v=20261228-gestao-human-tabs-1" defer></script><script src="/admin/avaliacoes.js?v=20261228-gestao-human-tabs-1" defer></script>
 <script>
 (()=>{'use strict';
 const forms=[...document.querySelectorAll('#couponForm,#offerForm,#seasonForm,#windowForm')];
@@ -116,5 +116,5 @@ document.addEventListener('keydown',event=>{
 })();
 </script>
   <script src="/push-ui.js?v=20261227-admin-nav-fix-1" defer></script>
-<script src="/admin/admin-nav.js?v=20261228-admin-nav-stable-2" defer></script>
+<script src="/admin/admin-nav.js?v=20261228-human-navigation-1" defer></script>
 </body></html>
