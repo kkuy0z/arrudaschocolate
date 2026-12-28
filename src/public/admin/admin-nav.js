@@ -144,23 +144,6 @@
     node.setAttribute("role", "menuitem");
   });
 
-  const menuItems = [category, production, company, management, promotions, reviews, pix, logout];
-  const menuActive = [
-    isAdminHome && view === "categories",
-    isAdminHome && module === "production",
-    isAdminHome && module === "company",
-    current === "/admin/gestao.html",
-    current === "/admin/promocoes.html",
-    current === "/admin/avaliacoes.html",
-    current === "/admin/pix-confirmacao.html",
-    false
-  ];
-  menuItems.forEach((node, index) => {
-    node.classList.toggle("active", menuActive[index]);
-    if (menuActive[index]) node.setAttribute("aria-current", "page");
-    else node.removeAttribute("aria-current");
-  });
-
   const mobileQuery = window.matchMedia("(max-width: 767px)");
   const scrim = document.createElement("button");
   scrim.type = "button";
