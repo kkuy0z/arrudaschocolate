@@ -359,3 +359,12 @@ html:not([data-season="natal"]) .site-header .brand .brand-name {
 .grid > .card .price small {
   color: #665548;
 }
+
+
+/* Marca: somente “Arruda's” em verde; “Chocolates” permanece marrom. */
+html:not([data-season="natal"]) .site-header .brand .brand-name:first-child {
+  color: #315E50;
+}
+html:not([data-season="natal"]) .site-header .brand .brand-name:nth-child(2) {
+  color: #6B4935;
+}
