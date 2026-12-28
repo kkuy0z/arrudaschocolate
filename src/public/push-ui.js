@@ -410,6 +410,9 @@
         setButtonLabel(current ? "Desativar notificações" : "Permitir notificações");
       }
     });
+    // Atualiza o Service Worker em toda visita, mesmo sem login ou Push ativado.
+    // Isso remove workers antigos que ainda possam controlar a página.
+    void getRegistration().catch(error => log("worker-update", error));
     void update();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once: true });
