@@ -28,7 +28,7 @@ module.exports=function registerPromotions(app,pool,authenticate){
 
  app.get('/api/admin/promotions/coupons',admin,route(async(req,res)=>{
   await requireSchema();
-  const [rows]=await pool.execute("SELECT id,code,type,value,min_order_value,starts_at,expires_at,total_limit,per_customer_limit,active,created_at FROM promo_coupons ORDER BY id DESC LIMIT 200");
+  const [rows]=await pool.execute("SELECT id,code,type,value,min_order_value,starts_at,expires_at,total_limit,per_customer_limit,active,created_at FROM promo_coupons WHERE active=1 ORDER BY id DESC LIMIT 200");
   res.json(rows);
  }));
  app.post('/api/admin/promotions/coupons',admin,route(async(req,res)=>{
