@@ -6,7 +6,8 @@
   const view = params.get("view") || "";
   const module = params.get("module") || "";
   const sidebar = document.querySelector(".sidebar");
-  if (!sidebar) return;
+  if (!sidebar || sidebar.dataset.adminNavInitialized === "true") return;
+  sidebar.dataset.adminNavInitialized = "true";
 
   const nav = sidebar.querySelector(".nav");
   if (!nav) return;
@@ -18,8 +19,7 @@
   menu.setAttribute("role", "menu");
   menu.hidden = true;
 
-  const allItems = [...nav.children, ...menu.children];
-  const findItem = selector => allItems.find(node => node.matches?.(selector)) || null;
+  const findItem = selector => nav.querySelector(selector) || menu.querySelector(selector) || sidebar.querySelector(selector) || null;
   const makeIcon = kind => {
     const icons = {
       home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg>',
@@ -127,6 +127,7 @@
   });
 
   const menuItems = [category, production, company, management, promotions, reviews, pix, logout];
+  const desktopMenuItems = menuItems.filter(node => node !== logout);
   const menuActive = [
     isAdminHome && view === "categories",
     isAdminHome && module === "production",
@@ -184,7 +185,11 @@
     else closeMenu();
   };
 
+  let renderedMobile = null;
   const renderLayout = () => {
+    const mobile = mobileQuery.matches;
+    if (renderedMobile === mobile) return;
+    renderedMobile = mobile;
     closeMenu();
     if (mobileQuery.matches) {
       nav.replaceChildren(home, products, orders, trigger);
@@ -195,7 +200,8 @@
       trigger.hidden = false;
       trigger.removeAttribute("aria-hidden");
     } else {
-      nav.replaceChildren(home, products, orders, ...menuItems);
+      nav.replaceChildren(home, products, orders, ...desktopMenuItems);
+      sidebar.append(logout);
       menuItems.forEach(node => node.removeAttribute("role"));
       menu.hidden = true;
       menu.remove();
