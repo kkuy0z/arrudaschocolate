@@ -33,7 +33,7 @@ try{
 const requestedSeasonEarly=(new URLSearchParams(window.location.search).get('season')||'').trim().replace(/-/g,'_');
 if(validSeasons.has(requestedSeasonEarly))root.dataset.season=requestedSeasonEarly;
 else root.dataset.season=cachedSeason;
-const isCatalogPage=/(?:^|\\/)cardapio(?:\\.html)?\\/?$/i.test(window.location.pathname);
+const isCatalogPage=/(?:^|\/)cardapio(?:\.html)?\/?$/i.test(window.location.pathname);
 if(!isCatalogPage){
   const transitionStyle=document.createElement('style');
   transitionStyle.id='arruda-season-transition';
