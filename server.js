@@ -435,9 +435,33 @@ function slugify(value) {
 function validarProduto(body) {
   const nome = String(body.nome || "").trim();
   const preco = Number(body.preco);
-  if (!nome || nome.length > 160)
-    return "Informe um nome válido (até 160 caracteres).";
+  if (!nome || nome.length > 160) return "Informe um nome válido (até 160 caracteres).";
   if (!Number.isFinite(preco) || preco < 0) return "Informe um preço válido.";
+  if (body.opcoes !== undefined && body.opcoes !== null) {
+    let options = body.opcoes;
+    if (typeof options === "string") { try { options = JSON.parse(options); } catch { return "As opções do produto devem conter JSON válido."; } }
+    if (!options || typeof options !== "object" || Array.isArray(options)) return "As opções do produto devem ser um objeto JSON.";
+    if (Buffer.byteLength(JSON.stringify(options), "utf8") > 16000) return "As opções do produto excedem o limite permitido.";
+    if (options.groups !== undefined && (!Array.isArray(options.groups) || options.groups.length > 8)) return "Informe até 8 grupos de opções.";
+    for (const group of options.groups || []) {
+      if (!group || typeof group.key !== "string" || !group.key.trim() || !Array.isArray(group.options) || !group.options.length || group.options.length > 40) return "Cada grupo precisa de uma chave e de 1 a 40 opções.";
+      const values = new Set();
+      for (const option of group.options) {
+        const value = String(option?.value ?? option?.label ?? "").trim();
+        const label = String(option?.label ?? option?.value ?? "").trim();
+        if (!value || !label || value.length > 120 || label.length > 120 || values.has(value)) return "Há opções inválidas ou duplicadas em um grupo.";
+        values.add(value);
+      }
+    }
+    if (options.tiers !== undefined && (!Array.isArray(options.tiers) || options.tiers.length > 12)) return "Informe até 12 faixas de preço.";
+    let previousMin = 0;
+    for (const tier of [...(options.tiers || [])].sort((a,b)=>Number(a?.min)-Number(b?.min))) {
+      const min = Number(tier?.min), unitPrice = Number(tier?.unitPrice);
+      if (!Number.isInteger(min) || min < 1 || min <= previousMin || !Number.isFinite(unitPrice) || unitPrice < 0) return "As faixas de preço precisam ter quantidades inteiras crescentes e preços válidos.";
+      previousMin = min;
+    }
+    if (options.packages !== undefined && (!Array.isArray(options.packages) || options.packages.length > 20)) return "Informe até 20 opções de pacote.";
+  }
   return null;
 }
 
@@ -629,7 +653,7 @@ app.post("/api/admin/produtos", autenticar, async (req, res, next) => {
       ? Number(req.body.categoria_id)
       : null;
     const [result] = await pool.execute(
-      `INSERT INTO produtos (categoria_id, nome, slug, descricao, preco, imagem, disponivel, destaque, ordem, aceita_encomenda, unitario)\n       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO produtos (categoria_id, nome, slug, descricao, preco, imagem, disponivel, destaque, ordem, aceita_encomenda, unitario, opcoes)\n       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         categoriaId,
         nome,
@@ -642,6 +666,7 @@ app.post("/api/admin/produtos", autenticar, async (req, res, next) => {
         Number(req.body.ordem || 0),
         Boolean(req.body.aceita_encomenda),
         req.body.unitario !== false,
+        req.body.opcoes ? JSON.stringify(typeof req.body.opcoes === "string" ? JSON.parse(req.body.opcoes) : req.body.opcoes) : null,
       ],
     );
     res
@@ -661,7 +686,7 @@ app.put("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
       : null;
     const [result] = await pool.execute(
       `UPDATE produtos SET categoria_id = ?, nome = ?, descricao = ?, preco = ?, imagem = ?,
-       disponivel = ?, destaque = ?, ordem = ?, aceita_encomenda = ?, unitario = ? WHERE id = ?`,
+       disponivel = ?, destaque = ?, ordem = ?, aceita_encomenda = ?, unitario = ?, opcoes = ? WHERE id = ?`,
       [
         categoriaId,
         String(req.body.nome).trim(),
@@ -673,6 +698,7 @@ app.put("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
         Number(req.body.ordem || 0),
         Boolean(req.body.aceita_encomenda),
         req.body.unitario !== false,
+        req.body.opcoes ? JSON.stringify(typeof req.body.opcoes === "string" ? JSON.parse(req.body.opcoes) : req.body.opcoes) : null,
         Number(req.params.id),
       ],
     );
