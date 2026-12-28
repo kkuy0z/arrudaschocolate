@@ -33,18 +33,21 @@ try{
 const requestedSeasonEarly=(new URLSearchParams(window.location.search).get('season')||'').trim().replace(/-/g,'_');
 if(validSeasons.has(requestedSeasonEarly))root.dataset.season=requestedSeasonEarly;
 else root.dataset.season=cachedSeason;
-const transitionStyle=document.createElement('style');
-transitionStyle.id='arruda-season-transition';
-transitionStyle.textContent=`
-html{view-transition-name:root}
-::view-transition-old(root){animation:none}
-::view-transition-new(root){animation:arruda-season-fade .28s ease both}
-@keyframes arruda-season-fade{from{opacity:.9}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){
- ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none!important}
+const isCatalogPage=/(?:^|\\/)cardapio(?:\\.html)?\\/?$/i.test(window.location.pathname);
+if(!isCatalogPage){
+  const transitionStyle=document.createElement('style');
+  transitionStyle.id='arruda-season-transition';
+  transitionStyle.textContent=`
+  html{view-transition-name:root}
+  ::view-transition-old(root){animation:none}
+  ::view-transition-new(root){animation:arruda-season-fade .28s ease both}
+  @keyframes arruda-season-fade{from{opacity:.9}to{opacity:1}}
+  @media(prefers-reduced-motion:reduce){
+   ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none!important}
+  }
+  `;
+  (document.head||document.documentElement).appendChild(transitionStyle);
 }
-`;
-(document.head||document.documentElement).appendChild(transitionStyle);
 
 const requestedSeason=(new URLSearchParams(window.location.search).get('season')||'').trim().replace(/-/g,'_');
 const hasPreview=validSeasons.has(requestedSeason);
@@ -149,7 +152,8 @@ function clearSeasonTransition(){
 }
 function transitionSeason(value,point=null){
   const season=validSeasons.has(value)?value:'padrao';
-  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||root.dataset.season===season){applySeason(season);return;}
+  // No cardápio, atualize o tema sem capturar ou animar a página inteira.
+  if(isCatalogPage||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||root.dataset.season===season){applySeason(season);return;}
   if(typeof document.startViewTransition!=='function'||document.visibilityState!=='visible'||activeSeasonTransition){
     applySeason(season);
     return;
