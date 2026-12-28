@@ -256,7 +256,7 @@
       if(deliveryState==="out_for_delivery"){
         panel.append(safeText("strong","Seu pedido está a caminho!"),safeText("p","Quando receber, confirme aqui. Se houver algum problema, avise nossa equipe.","muted"));
         const primary=safeText("button","Confirmar recebimento","primary");primary.type="button";primary.style.cssText="min-height:46px;width:100%;margin:8px 0";
-        primary.addEventListener("click",async()=>{primary.disabled=true;primary.textContent="Confirmando…";try{await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/confirm-delivery",{method:"POST",body:"{}"});await refreshDeliveryStatus(order);renderTracking(order);if(normalize(order.delivery_status)==="delivered")void openReviewModal(order);}catch(error){primary.disabled=false;primary.textContent="Confirmar recebimento";panel.append(safeText("p",error.message,"feedback error"));}});
+        primary.addEventListener("click",async()=>{primary.disabled=true;primary.textContent="Confirmando…";try{await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/confirm-delivery",{method:"POST",body:"{}"});await refreshDeliveryStatus(order);renderTracking(order);if(normalize(order.delivery_status)==="delivered")window.ArrudaReviews?.invite(order.codigo);}catch(error){primary.disabled=false;primary.textContent="Confirmar recebimento";panel.append(safeText("p",error.message,"feedback error"));}});
         const secondary=safeText("button","Não recebi / Relatar problema","inline-action");secondary.type="button";secondary.style.cssText="min-height:42px;margin-top:4px";
         const form=safeText("form","","delivery-issue-form");form.hidden=true;form.style.cssText="display:grid;gap:10px;margin-top:12px";
         const label=safeText("label","Motivo do problema");label.style.cssText="display:grid;gap:6px;font-size:13px;font-weight:700";
@@ -289,7 +289,7 @@
        }else if(normalize(order.fulfillment_status||order.status)==="pronto"){
          panel.append(safeText("strong","Seu pedido está pronto para retirada."),safeText("p","Quando retirar seu pedido, confirme o recebimento aqui.","muted"));
          const primary=safeText("button","Confirmar que retirei","primary");primary.type="button";primary.style.cssText="min-height:46px;width:100%;margin:8px 0";
-         primary.addEventListener("click",async()=>{primary.disabled=true;primary.textContent="Confirmando…";try{await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/confirm-delivery",{method:"POST",body:"{}"});await refreshDeliveryStatus(order);renderTracking(order);if(normalize(order.delivery_status)==="delivered")void openReviewModal(order);}catch(error){primary.disabled=false;primary.textContent="Confirmar que retirei";panel.append(safeText("p",error.message,"feedback error"));}});
+         primary.addEventListener("click",async()=>{primary.disabled=true;primary.textContent="Confirmando…";try{await api("/api/storefront/orders/"+encodeURIComponent(order.codigo)+"/confirm-delivery",{method:"POST",body:"{}"});await refreshDeliveryStatus(order);renderTracking(order);if(normalize(order.delivery_status)==="delivered")window.ArrudaReviews?.invite(order.codigo);}catch(error){primary.disabled=false;primary.textContent="Confirmar que retirei";panel.append(safeText("p",error.message,"feedback error"));}});
          panel.append(primary);
        }
        if(panel.childNodes.length)host.append(panel);
