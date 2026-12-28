@@ -1785,3 +1785,49 @@ html[data-season="dia_dos_namorados"] #app>.sidebar .nav>button.active{
   #app>.sidebar.admin-nav-ready>.nav>.sidebar-more-menu.is-open{display:flex!important}
   #app>.sidebar.admin-nav-ready>.logout{display:none!important}
 }
+
+
+/* Correção definitiva do texto no menu Mais em telas pequenas.
+   Os botões do menu estavam herdando a largura fixa dos atalhos da barra,
+   comprimindo o texto em uma coluna estreita. */
+@media(max-width:767px){
+  #app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open>:is(a,button),
+  .admin-app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open>:is(a,button){
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    min-height:48px!important;
+    height:auto!important;
+    gap:12px!important;
+    padding:10px 12px!important;
+    text-align:left!important;
+    white-space:normal!important;
+  }
+  #app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open>:is(a,button)>svg,
+  .admin-app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open>:is(a,button)>svg{
+    display:block!important;
+    flex:0 0 19px!important;
+    width:19px!important;
+    height:19px!important;
+  }
+  #app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open>:is(a,button)>span,
+  .admin-app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open>:is(a,button)>span{
+    display:block!important;
+    flex:1 1 0%!important;
+    width:0!important;
+    min-width:0!important;
+    max-width:100%!important;
+    margin:0!important;
+    text-align:left!important;
+    white-space:normal!important;
+    word-break:normal!important;
+    overflow-wrap:break-word!important;
+    hyphens:none!important;
+    line-height:1.35!important;
+  }
+}
