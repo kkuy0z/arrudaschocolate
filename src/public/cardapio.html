@@ -1296,8 +1296,11 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
     }
     function checkout(){if(!cart.length)return;openOnlineCheckout();}
     async function loadCatalog(){
-      $("products").innerHTML = Array.from({length:6},()=>'<article class="ac-skeleton-card" aria-hidden="true"><div class="ac-skeleton ac-skeleton-photo"></div><div class="ac-skeleton-line"></div><div class="ac-skeleton-line short"></div><div class="ac-skeleton-line"></div></article>').join("");
-      $("resultCount").textContent = "Preparando o cardápio…";
+      const hasServerCatalog=$("products").dataset.serverRenderedCatalog==="true";
+      if(!hasServerCatalog){
+        $("products").innerHTML = Array.from({length:6},()=>'<article class="ac-skeleton-card" aria-hidden="true"><div class="ac-skeleton ac-skeleton-photo"></div><div class="ac-skeleton-line"></div><div class="ac-skeleton-line short"></div><div class="ac-skeleton-line"></div></article>').join("");
+        $("resultCount").textContent = "Preparando o cardápio…";
+      }
       try{
         const [categoryResponse,productResponse] = await Promise.all([
           fetch("/api/categorias",{cache:"no-store",headers:{Accept:"application/json"}}),
@@ -1319,6 +1322,10 @@ if(storefrontOpener?.isConnected)storefrontOpener.focus();
         renderCart();
       }catch(error){
         console.error("[Cardápio] Não foi possível carregar os produtos:",error);
+        if(hasServerCatalog){
+          $("resultCount").textContent = "Catálogo exibido com dados da página";
+          return;
+        }
         $("resultCount").textContent = "Catálogo indisponível";
         $("products").innerHTML = '<div class="empty"><strong>Estamos com uma conexão instável</strong><span id="catalogRetryText">Tentando novamente em 5s…</span><br><button type="button" class="filter-open" id="catalogRetryButton">Tentar agora</button></div>';
         let remaining=5, retryTimer;
