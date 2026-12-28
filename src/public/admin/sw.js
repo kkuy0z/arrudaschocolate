@@ -1,7 +1,7 @@
 "use strict";
-const CACHE = "arruda-admin-shell-v8";
+const CACHE = "arruda-admin-shell-v9";
 const SCOPE = "/admin/";
-const SHELL = ["/admin/gestao.html", "/admin/gestao.css?v=20261228-gestao-human-tabs-2", "/admin/admin-nav.js?v=20261228-human-navigation-2", "/admin/promocoes.js?v=20261228-gestao-human-tabs-2", "/admin/avaliacoes.js?v=20261228-gestao-human-tabs-2", "/admin/manifest.webmanifest", "/pwa-icon.svg"];
+const SHELL = ["/admin/gestao.html", "/admin/gestao.css?v=20261228-gestao-human-tabs-2", "/admin/admin-nav.js?v=20261228-human-navigation-3", "/admin/promocoes.js?v=20261228-gestao-human-tabs-2", "/admin/avaliacoes.js?v=20261228-gestao-human-tabs-2", "/admin/manifest.webmanifest", "/pwa-icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL.map(path => new Request(path, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
