@@ -1781,3 +1781,62 @@ html[data-season="dia_dos_namorados"] #app>.sidebar .nav>button.active{
     z-index: 100002 !important;
   }
 }
+
+
+/* Navegação administrativa: uma única geometria por breakpoint.
+   A barra só aparece depois que o JavaScript conclui a montagem dos itens. */
+#app>.sidebar:not(.admin-nav-ready){visibility:hidden!important;opacity:0!important}
+#app>.sidebar.admin-nav-ready{visibility:visible!important;opacity:1!important}
+@media(min-width:768px){
+  #app>.sidebar.admin-nav-ready{
+    position:fixed!important;inset:16px auto 16px 16px!important;
+    width:76px!important;height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0!important;padding:16px 8px!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    justify-content:flex-start!important;gap:10px!important;overflow:visible!important;
+  }
+  #app>.sidebar.admin-nav-ready>.nav{
+    display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+    align-items:center!important;justify-content:space-evenly!important;
+    width:100%!important;min-width:0!important;min-height:0!important;
+    margin:0!important;padding:0!important;gap:7px!important;overflow:visible!important;
+  }
+  #app>.sidebar.admin-nav-ready>.nav>:is(a,button){
+    display:flex!important;flex:0 0 58px!important;width:60px!important;
+    min-width:60px!important;min-height:58px!important;height:58px!important;
+    flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  }
+  #app>.sidebar.admin-nav-ready .sidebar-more-trigger,
+  #app>.sidebar.admin-nav-ready .sidebar-more-menu,
+  #app>.sidebar.admin-nav-ready .sidebar-more-scrim{display:none!important}
+  #app>.sidebar.admin-nav-ready>.logout{display:flex!important;margin-top:auto!important}
+}
+@media(max-width:767px){
+  #app>.sidebar.admin-nav-ready{
+    position:fixed!important;inset:auto 8px calc(8px + env(safe-area-inset-bottom,0px)) 8px!important;
+    width:auto!important;height:68px!important;min-height:68px!important;max-height:68px!important;
+    margin:0!important;padding:7px 8px!important;
+    display:flex!important;flex-direction:row!important;align-items:center!important;
+    justify-content:space-between!important;gap:6px!important;overflow:visible!important;
+  }
+  #app>.sidebar.admin-nav-ready>.sidebar-brand{
+    display:flex!important;flex:0 0 38px!important;width:38px!important;min-width:38px!important;
+    height:38px!important;margin:0!important;
+  }
+  #app>.sidebar.admin-nav-ready>.nav{
+    display:flex!important;flex:1 1 auto!important;flex-direction:row!important;
+    align-items:center!important;justify-content:space-between!important;
+    width:auto!important;min-width:0!important;min-height:52px!important;height:52px!important;
+    margin:0!important;padding:0 2px!important;gap:3px!important;overflow:visible!important;
+  }
+  #app>.sidebar.admin-nav-ready>.nav>:is(a,button){
+    display:flex!important;flex:1 1 0!important;width:auto!important;min-width:0!important;
+    max-width:none!important;height:50px!important;min-height:48px!important;
+    flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    padding:4px 1px!important;
+  }
+  #app>.sidebar.admin-nav-ready>.nav>.sidebar-more-trigger{display:flex!important}
+  #app>.sidebar.admin-nav-ready>.nav>.sidebar-more-menu{display:none!important}
+  #app>.sidebar.admin-nav-ready>.nav>.sidebar-more-menu.is-open{display:flex!important}
+  #app>.sidebar.admin-nav-ready>.logout{display:none!important}
+}
