@@ -144,61 +144,123 @@
     node.setAttribute("role", "menuitem");
   });
 
-  nav.replaceChildren(home, products, orders, trigger);
-  menu.replaceChildren(...menuItems);
-  if (!menu.isConnected) sidebar.append(menu);
-  menu.hidden = true;
-  sidebar.classList.add("admin-nav-ready");
-  trigger.classList.toggle("is-active", menuActive.slice(3, 7).some(Boolean) || menuActive[0] || menuActive[1] || menuActive[2]);
+  const menuItems = [category, production, company, management, promotions, reviews, pix, logout];
+  const menuActive = [
+    isAdminHome && view === "categories",
+    isAdminHome && module === "production",
+    isAdminHome && module === "company",
+    current === "/admin/gestao.html",
+    current === "/admin/promocoes.html",
+    current === "/admin/avaliacoes.html",
+    current === "/admin/pix-confirmacao.html",
+    false
+  ];
+  menuItems.forEach((node, index) => {
+    node.classList.toggle("active", menuActive[index]);
+    if (menuActive[index]) node.setAttribute("aria-current", "page");
+    else node.removeAttribute("aria-current");
+  });
 
-  const style = document.createElement("style");
-  style.id = "admin-nav-runtime-fix";
-  style.textContent = `
-    .sidebar,.admin-app>.sidebar,#app>.sidebar{overflow:visible!important;isolation:isolate!important}
-    #app>.sidebar .nav,.admin-app>.sidebar .nav,.sidebar .nav{display:flex!important;overflow:hidden!important;overflow-x:hidden!important;overflow-y:hidden!important;scrollbar-width:none!important}
-    #app>.sidebar .nav::-webkit-scrollbar,.sidebar .nav::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
-    #app>.sidebar [data-admin-more],.admin-app>.sidebar [data-admin-more],.sidebar [data-admin-more]{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:auto!important;min-width:40px!important;min-height:48px!important}
-    #app>.sidebar .sidebar-more-menu,.admin-app>.sidebar .sidebar-more-menu,.sidebar .sidebar-more-menu{display:flex!important;position:absolute!important;z-index:10000!important;left:calc(100% + 10px)!important;right:auto!important;top:12px!important;bottom:auto!important;width:280px!important;max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important;flex-direction:column!important;gap:4px!important;padding:8px!important;background:var(--admin-panel,#FAF6F2)!important;color:#23140D!important;border:1px solid rgba(35,20,13,.22)!important;border-radius:15px!important;box-shadow:0 14px 36px rgba(20,10,4,.24)!important}
-    .sidebar .sidebar-more-menu::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
-    #app>.sidebar .sidebar-more-menu[hidden],.admin-app>.sidebar .sidebar-more-menu[hidden],.sidebar .sidebar-more-menu[hidden]{display:none!important}
-    .sidebar .sidebar-more-menu :is(a,button){display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;min-height:44px!important;flex:0 0 44px!important;width:100%!important;min-width:0!important;padding:8px 12px!important;color:#23140D!important;background:transparent!important;border:1px solid transparent!important;border-radius:10px!important;font:650 13px/1.25 "DM Sans",Arial,sans-serif!important;text-align:left!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important}
-    #app>.sidebar .sidebar-more-menu :is(a,button),#app>.sidebar .sidebar-more-menu :is(a,button) span,#app>.sidebar .sidebar-more-menu .admin-more-link,#app>.sidebar .sidebar-more-menu .admin-more-link span,.sidebar .sidebar-more-menu :is(a,button),.sidebar .sidebar-more-menu :is(a,button) span{display:inline!important;width:auto!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;text-overflow:clip!important}
-    .sidebar .sidebar-more-menu :is(a,button):is(:hover,:focus-visible,.active,[aria-current="page"]){background:#493323!important;color:#FFFFFF!important;border-color:#C7A35B!important}
-    .sidebar .sidebar-more-menu :is(a,button):focus-visible,.sidebar [data-admin-more]:focus-visible{outline:3px solid #8A633E!important;outline-offset:3px!important}
-    @media(max-width:650px){
-      .admin-app>.sidebar,#app>.sidebar,.sidebar{position:relative!important;inset:auto!important;width:calc(100% - 20px)!important;height:76px!important;min-height:76px!important;margin:8px 10px 14px!important;padding:8px 9px!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:7px!important;overflow:visible!important}
-      .sidebar .sidebar-brand{width:40px!important;min-width:40px!important;flex:0 0 40px!important;margin:0!important}
-      #app>.sidebar .nav,.admin-app>.sidebar .nav,.sidebar .nav{display:flex!important;flex:1 1 auto!important;min-width:0!important;min-height:52px!important;height:52px!important;flex-direction:row!important;justify-content:space-between!important;gap:2px!important;overflow:hidden!important}
-      .sidebar .nav :is(a,button),.sidebar .sidebar-more-trigger{display:flex!important;flex:1 1 0!important;width:auto!important;min-width:38px!important;max-width:none!important;height:52px!important;min-height:48px!important;padding:4px 1px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
-      .sidebar .nav :is(a,button) span,.sidebar .sidebar-more-trigger span{font-size:8px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;word-break:keep-all!important;overflow-wrap:normal!important}
-      #app>.sidebar .sidebar-more-menu,.admin-app>.sidebar .sidebar-more-menu,.sidebar .sidebar-more-menu{left:auto!important;right:0!important;top:calc(100% + 8px)!important;bottom:auto!important;width:min(280px,calc(100vw - 36px))!important;max-height:min(64vh,480px)!important}
-    }
-    @media(prefers-reduced-motion:reduce){.sidebar .nav,.sidebar .nav *,.sidebar .sidebar-more-menu,.sidebar .sidebar-more-menu *,.sidebar [data-admin-more]{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-  `;
-  document.head.append(style);
+  const mobileQuery = window.matchMedia("(max-width: 767px)");
+  const scrim = document.createElement("button");
+  scrim.type = "button";
+  scrim.className = "sidebar-more-scrim";
+  scrim.setAttribute("aria-label", "Fechar menu Mais");
+  scrim.hidden = true;
+
+  menu.hidden = true;
+  menu.classList.remove("is-open");
+  menu.setAttribute("aria-hidden", "true");
+  trigger.setAttribute("aria-expanded", "false");
+  trigger.setAttribute("aria-controls", menu.id);
+  trigger.setAttribute("aria-haspopup", "menu");
+
+  const closeMenu = (returnFocus = false) => {
+    menu.hidden = true;
+    menu.classList.remove("is-open");
+    menu.setAttribute("aria-hidden", "true");
+    scrim.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+    if (returnFocus && mobileQuery.matches) trigger.focus({ preventScroll: true });
+  };
+
+  const openMenu = () => {
+    if (!mobileQuery.matches) return;
+    if (!menu.isConnected) document.body.append(menu);
+    if (!scrim.isConnected) document.body.append(scrim);
+    menu.hidden = false;
+    menu.classList.add("is-open");
+    menu.setAttribute("aria-hidden", "false");
+    scrim.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    menu.querySelector("a,button")?.focus({ preventScroll: true });
+  };
 
   const setOpen = open => {
-    menu.hidden = !open;
-    menu.classList.toggle("is-open", open);
-    trigger.setAttribute("aria-expanded", String(open));
-    if (open) menu.querySelector("a,button")?.focus({ preventScroll: true });
+    if (open) openMenu();
+    else closeMenu();
   };
-  trigger.addEventListener("click", event => {
+
+  const renderLayout = () => {
+    closeMenu();
+    if (mobileQuery.matches) {
+      nav.replaceChildren(home, products, orders, trigger);
+      menu.replaceChildren(...menuItems);
+      menuItems.forEach(node => node.setAttribute("role", "menuitem"));
+      if (!menu.isConnected) document.body.append(menu);
+      if (!scrim.isConnected) document.body.append(scrim);
+      trigger.hidden = false;
+      trigger.removeAttribute("aria-hidden");
+    } else {
+      nav.replaceChildren(home, products, orders, ...menuItems);
+      menuItems.forEach(node => node.removeAttribute("role"));
+      menu.hidden = true;
+      menu.remove();
+      scrim.hidden = true;
+      scrim.remove();
+      trigger.hidden = true;
+      trigger.setAttribute("aria-hidden", "true");
+    }
+    sidebar.classList.add("admin-nav-ready");
+    trigger.classList.toggle("is-active", menuActive.some(Boolean));
+  };
+
+  renderLayout();
+  if (mobileQuery.addEventListener) mobileQuery.addEventListener("change", renderLayout);
+  else mobileQuery.addListener(renderLayout);
+
+  const toggleMenu = event => {
     event.preventDefault();
     event.stopPropagation();
     setOpen(menu.hidden);
+  };
+  let lastPointerToggle = 0;
+  trigger.addEventListener("pointerup", event => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    lastPointerToggle = Date.now();
+    toggleMenu(event);
   });
+  trigger.addEventListener("click", event => {
+    if (Date.now() - lastPointerToggle < 800) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    toggleMenu(event);
+  });
+
   menu.addEventListener("click", event => {
-    if (event.target.closest("a,button")) setOpen(false);
+    if (event.target.closest("a,button")) closeMenu();
   });
+  scrim.addEventListener("click", () => closeMenu());
+  document.addEventListener("pointerdown", event => {
+    if (!menu.hidden && !menu.contains(event.target) && !trigger.contains(event.target)) closeMenu();
+  }, true);
   document.addEventListener("click", event => {
-    if (!sidebar.contains(event.target)) setOpen(false);
+    if (!menu.hidden && !menu.contains(event.target) && !trigger.contains(event.target)) closeMenu();
   });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !menu.hidden) {
-      setOpen(false);
-      trigger.focus({ preventScroll: true });
-    }
+    if (event.key === "Escape" && !menu.hidden) closeMenu(true);
     if (!menu.hidden && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
       const items = [...menu.querySelectorAll("a,button")].filter(item => !item.disabled);
       const index = items.indexOf(document.activeElement);
@@ -208,4 +270,5 @@
       }
     }
   });
+
 })();
