@@ -1711,3 +1711,73 @@ html[data-season="dia_dos_namorados"] #app>.sidebar .nav>button.active{
     padding: 18px 14px 28px !important;
   }
 }
+
+
+/* Correção mobile: garante o botão Mais visível e o painel acima de qualquer camada. */
+@media (max-width: 767px) {
+  .admin-app > .sidebar .sidebar-more-trigger,
+  #app > .sidebar .sidebar-more-trigger,
+  .app .sidebar .sidebar-more-trigger,
+  .sidebar .sidebar-more-trigger {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: relative !important;
+    z-index: 100001 !important;
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    min-height: 48px !important;
+    height: 50px !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+  }
+
+  .admin-app > .sidebar .sidebar-more-menu,
+  #app > .sidebar .sidebar-more-menu,
+  .app .sidebar .sidebar-more-menu,
+  .sidebar .sidebar-more-menu {
+    display: none !important;
+    position: fixed !important;
+    z-index: 100003 !important;
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: min(70dvh, 560px) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    padding: 10px !important;
+    border: 1px solid #d8c9bf !important;
+    border-radius: 14px !important;
+    background: #fffdfb !important;
+    color: #2c1d14 !important;
+    box-shadow: 0 18px 60px rgba(35,23,16,.22) !important;
+    box-sizing: border-box !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  .admin-app > .sidebar .sidebar-more-menu.is-open,
+  #app > .sidebar .sidebar-more-menu.is-open,
+  .app .sidebar .sidebar-more-menu.is-open,
+  .sidebar .sidebar-more-menu.is-open {
+    display: flex !important;
+  }
+
+  .admin-app > .sidebar .sidebar-more-scrim:not([hidden]),
+  #app > .sidebar .sidebar-more-scrim:not([hidden]),
+  .sidebar-more-scrim:not([hidden]) {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 100002 !important;
+  }
+}
