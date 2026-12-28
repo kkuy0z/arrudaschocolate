@@ -776,3 +776,46 @@ html:is([data-season],:not([data-season])) #app>.main{margin-left:124px!importan
     transition:none!important;
   }
 }
+
+
+/* Fonte única de verdade: sidebar desktop e barra inferior mobile. */
+.app .sidebar{position:fixed!important;isolation:isolate!important;display:flex!important;flex-direction:column!important}
+.app .sidebar .nav{flex:1 1 auto!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;justify-content:flex-start!important;gap:5px!important;padding-bottom:8px!important}
+.app .sidebar .nav>:is(button,a){flex:0 0 50px!important;min-height:50px!important}
+.app .sidebar>.logout{flex:0 0 50px!important;min-height:50px!important;margin-top:auto!important}
+@media(min-width:768px){
+ .app .sidebar{left:16px!important;top:16px!important;bottom:16px!important;width:76px!important;max-height:none!important;overflow:hidden!important}
+ .app .sidebar .nav{display:flex!important;flex-direction:column!important;align-items:center!important}
+ .app .sidebar .sidebar-more-trigger{display:none!important}
+ .app .sidebar .sidebar-more-menu{display:none!important}
+}
+@media(max-width:767px){
+ .app .sidebar{
+  position:fixed!important;inset:auto 8px calc(8px + env(safe-area-inset-bottom,0px)) 8px!important;
+  width:auto!important;height:auto!important;min-height:66px!important;max-height:92px!important;
+  margin:0!important;padding:7px 8px!important;display:flex!important;
+  flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
+  overflow:visible!important;z-index:100!important
+ }
+ .app .sidebar-brand{display:none!important}
+ .app .sidebar .nav{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  flex:1 1 auto!important;min-width:0!important;width:100%!important;
+  flex-direction:row!important;align-items:stretch!important;justify-content:stretch!important;
+  overflow:visible!important;padding:0!important;margin:0!important;gap:4px!important
+ }
+ .app .sidebar .nav>:is(button,a),.app .sidebar .nav>.sidebar-more-trigger{
+  display:flex!important;flex:initial!important;width:100%!important;min-width:0!important;
+  min-height:50px!important;height:50px!important;padding:4px 2px!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important
+ }
+ .app .sidebar .nav .sidebar-more-trigger{display:flex!important}
+ .app .sidebar>.logout{display:none!important}
+ .app .sidebar .sidebar-more-menu{display:none!important}
+ .app .sidebar .sidebar-more-menu.is-open{display:flex!important}
+ .app .main{margin:0!important;width:100%!important;max-width:none!important;
+  padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .app .sidebar,.app .sidebar *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
