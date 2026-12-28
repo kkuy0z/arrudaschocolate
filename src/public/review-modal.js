@@ -33,7 +33,7 @@
     previousFocus = null;
   }
 
-  async function open(orderCode) {
+  async function open(orderCode, initialRating = 0) {
     const code = String(orderCode || "").trim();
     if (!code) return;
     close();
@@ -99,7 +99,7 @@
       const ratingGroup = create("div", "arr-review-stars");
       ratingGroup.setAttribute("role", "group");
       ratingGroup.setAttribute("aria-label", "Selecione uma nota de 1 a 5");
-      let rating = 0;
+      let rating = Math.max(0, Math.min(5, Number(initialRating) || 0));
       const ratingButtons = [];
       const ratingText = create("span", "arr-review-rating-text", "Selecione de 1 a 5 estrelas");
       const updateStars = () => {
@@ -120,6 +120,7 @@
         ratingButtons.push(button);
         ratingGroup.append(button);
       }
+      updateStars();
 
       const commentLabel = create("label", "arr-review-label", "Comentário (opcional)");
       const comment = create("textarea", "arr-review-comment");
@@ -180,5 +181,17 @@
     }
   }
 
-  window.ArrudaReviews = Object.freeze({ open, close });
+
+  function invite(orderCode) {
+    const code=String(orderCode||"").trim();if(!code)return;
+    document.querySelector(".arr-review-toast")?.remove();
+    const toast=create("section","arr-review-toast");toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");
+    const copy=create("div","arr-review-toast-copy");copy.append(create("strong","","Seu pedido chegou!"),create("span","","Como foi sua experiência?"));
+    const stars=create("div","arr-review-toast-stars");stars.setAttribute("role","group");stars.setAttribute("aria-label","Escolha uma nota de 1 a 5 estrelas");let selected=0;const buttons=[];
+    const paint=()=>buttons.forEach((button,index)=>{button.setAttribute("aria-pressed",String(index+1===selected));button.textContent=index<selected?"★":"☆";});
+    for(let value=1;value<=5;value++){const button=create("button","",value<=selected?"★":"☆");button.type="button";button.setAttribute("aria-label",value+" "+(value===1?"estrela":"estrelas"));button.setAttribute("aria-pressed","false");button.addEventListener("click",()=>{selected=value;paint();});buttons.push(button);stars.append(button);}
+    const actions=create("div","arr-review-toast-actions");const rate=create("button","arr-review-toast-primary","Avaliar pedido");rate.type="button";rate.addEventListener("click",()=>{toast.remove();open(code,selected);});const dismiss=create("button","arr-review-toast-dismiss","Agora não");dismiss.type="button";dismiss.addEventListener("click",()=>toast.remove());actions.append(rate,dismiss);toast.append(copy,stars,actions);document.body.append(toast);
+  }
+
+  window.ArrudaReviews = Object.freeze({ open, invite, close });
 })();
