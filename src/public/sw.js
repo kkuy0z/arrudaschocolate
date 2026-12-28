@@ -1,7 +1,7 @@
 "use strict";
-const CACHE = "arruda-client-shell-v4";
+const CACHE = "arruda-client-shell-v5";
 const SCOPE = "/";
-const SHELL = ["/", "/cardapio.html", "/performance.css?v=20261225-orders-live-1", "/spotlight.css?v=20261227-notification-panel-cleanup-2", "/pwa-icon.svg", "/push-ui.js?v=20261227-admin-nav-fix-1"];
+const SHELL = ["/", "/cardapio.html", "/performance.css?v=20261225-orders-live-1", "/spotlight.css?v=20261227-notification-panel-cleanup-2", "/pwa-icon.svg", "/push-ui.js?v=20261227-admin-nav-fix-1", "/cardapio-mobile-fix.css?v=20261228-card-layout-1"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL.map(path => new Request(path, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
