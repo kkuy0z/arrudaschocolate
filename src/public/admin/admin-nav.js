@@ -21,12 +21,12 @@
     pix:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></svg>'
   };
   const definitions=[
-    {key:"home",label:"Início",href:"/admin/",selector:'[data-view="overview"],a[href="/admin/"]',active:isHome&&(!params.has("view")||view==="overview")},
-    {key:"products",label:"Produtos",href:"/admin/?view=products",selector:'[data-view="products"],a[href="/admin/?view=products"]',active:isHome&&view==="products"},
+    {key:"home",label:"Início",href:"/admin/",selector:'[data-view="overview"],a[href="/admin/"]',active:isHome&&((!params.has("view")&&!params.has("module"))||(view==="overview"&&!params.has("module")))},
+    {key:"products",label:"Produtos",href:"/admin/?view=products",selector:'[data-view="products"],a[href="/admin/?view=products"]',active:isHome&&view==="products"&&!params.has("module")},
     {key:"orders",label:"Pedidos",href:"/admin/pedidos.html",selector:'[data-module="orders"],a[href="/admin/pedidos.html"]',active:path==="/admin/pedidos.html"},
-    {key:"categories",label:"Categorias",href:"/admin/?view=categories",selector:'[data-view="categories"],a[href="/admin/?view=categories"]',active:isHome&&view==="categories"},
-    {key:"production",label:"Produção",href:"/admin/?module=production",selector:'[data-module="production"],a[href="/admin/?module=production"]',active:isHome&&module==="production"},
-    {key:"company",label:"Dados da empresa",href:"/admin/?module=company",selector:'[data-module="company"],a[href="/admin/?module=company"]',active:isHome&&module==="company"},
+    {key:"categories",label:"Categorias",href:"/admin/?view=categories",selector:'[data-view="categories"],a[href="/admin/?view=categories"]',active:isHome&&view==="categories"&&!params.has("module")},
+    {key:"production",label:"Produção",href:"/admin/?module=production",selector:'[data-module="production"],a[href="/admin/?module=production"]',active:isHome&&module==="production"&&!params.has("view")},
+    {key:"company",label:"Dados da empresa",href:"/admin/?module=company",selector:'[data-module="company"],a[href="/admin/?module=company"]',active:isHome&&module==="company"&&!params.has("view")},
     {key:"management",label:"Gestão comercial",href:"/admin/gestao.html?tab=coupons",selector:'.admin-more-link,a[href^="/admin/gestao.html"]',active:path==="/admin/gestao.html"},
     {key:"pix",label:"Confirmação Pix",href:"/admin/pix-confirmacao.html",selector:'a[href="/admin/pix-confirmacao.html"]',active:path==="/admin/pix-confirmacao.html"}
   ];
