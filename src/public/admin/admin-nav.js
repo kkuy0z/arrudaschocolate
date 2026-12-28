@@ -5,7 +5,7 @@
   if (!sidebar || !nav || sidebar.dataset.adminNavInitialized === "true") return;
   sidebar.dataset.adminNavInitialized = "true";
 
-  const path = location.pathname.replace(/\\/$/, "") || "/";
+  const path = (location.pathname.endsWith("/") ? location.pathname.slice(0, -1) : location.pathname) || "/";
   const params = new URLSearchParams(location.search);
   const isHome = path === "/admin";
   const view = params.get("view") || "overview";
