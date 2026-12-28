@@ -88,12 +88,11 @@
   const category = getOrCreate('[data-view="categories"],a[href="/admin/?view=categories"]', "Categorias", "/admin/?view=categories", "categories");
   const production = getOrCreate('[data-module="production"],a[href="/admin/?module=production"]', "Produção", "/admin/?module=production", "production");
   const company = getOrCreate('[data-module="company"],a[href="/admin/?module=company"]', "Dados da empresa", "/admin/?module=company", "company");
-  const management = getOrCreate(".admin-more-link,a[href^='/admin/gestao.html']", "Gestão", "/admin/gestao.html", "management");
-  const promotions = getOrCreate('a[href="/admin/promocoes.html"]', "Promoções", "/admin/promocoes.html", "promotions");
-  const reviews = getOrCreate('a[href="/admin/avaliacoes.html"]', "Avaliações", "/admin/avaliacoes.html", "reviews");
+  const management = getOrCreate(".admin-more-link,a[href^='/admin/gestao.html']", "Gestão comercial", "/admin/gestao.html?tab=coupons", "management");
+  sidebar.querySelectorAll('a[href="/admin/promocoes.html"],a[href="/admin/avaliacoes.html"]').forEach(node => node.remove());
   const pix = getOrCreate('a[href="/admin/pix-confirmacao.html"]', "Confirmação Pix", "/admin/pix-confirmacao.html", "pix");
 
-  let logout = sidebar.querySelector("#logout") || allItems.find(node => node.id === "logout");
+  let logout = sidebar.querySelector("#logout");
   const hadLogout = Boolean(logout);
   if (!logout) {
     logout = document.createElement("button");
@@ -126,18 +125,21 @@
     else node.removeAttribute("aria-current");
   });
 
-  const menuItems = [category, production, company, management, promotions, reviews, pix, logout];
+  const menuItems = [category, production, company, management, pix, logout];
   const desktopMenuItems = menuItems.filter(node => node !== logout);
   const menuActive = [
     isAdminHome && view === "categories",
     isAdminHome && module === "production",
     isAdminHome && module === "company",
     current === "/admin/gestao.html",
-    current === "/admin/promocoes.html",
-    current === "/admin/avaliacoes.html",
     current === "/admin/pix-confirmacao.html",
     false
   ];
+  sidebar.querySelectorAll(".active,[aria-current]").forEach(node => { node.classList.remove("active"); node.removeAttribute("aria-current"); });
+  [home, products, orders].forEach((node, index) => {
+    node.classList.toggle("active", primaryActive[index]);
+    if (primaryActive[index]) node.setAttribute("aria-current", "page");
+  });
   menuItems.forEach((node, index) => {
     node.classList.toggle("active", menuActive[index]);
     if (menuActive[index]) node.setAttribute("aria-current", "page");
