@@ -344,6 +344,13 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     }
   </style>
   <link rel="stylesheet" href="/cardapio-responsive.css?v=20261226-memory-budget-1">
+  <style id="catalog-brand-color-lock">
+    /* A marca do cardápio mantém as duas palavras em verde, inclusive nos temas sazonais. */
+    html[data-season] body .site-header a.brand > span > .brand-name,
+    html[data-season] body .site-header a.brand .brand-name {
+      color: #315E50 !important;
+    }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#catalogo">Pular para o conteúdo</a>
