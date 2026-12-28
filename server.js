@@ -210,6 +210,30 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
   },
 }));
 
+// Documentos HTML nunca podem ser armazenados pelo navegador, proxy ou CDN.
+// O wrapper impede que sendFile ou outra rota sobrescreva a política no-store.
+app.use((req, res, next) => {
+  const acceptsHtml = String(req.headers.accept || "").toLowerCase().includes("text/html");
+  const isDocument = (req.method === "GET" || req.method === "HEAD") &&
+    (acceptsHtml || req.path === "/" || /\\.html?$/i.test(req.path) || req.path.startsWith("/admin"));
+  if (!isDocument) return next();
+
+  const originalSetHeader = res.setHeader.bind(res);
+  const documentHeaders = {
+    "cache-control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+    "pragma": "no-cache",
+    "expires": "0",
+    "surrogate-control": "no-store",
+    "cdn-cache-control": "no-store"
+  };
+  res.setHeader = (name, value) => {
+    const key = String(name).toLowerCase();
+    return originalSetHeader(name, Object.prototype.hasOwnProperty.call(documentHeaders, key) ? documentHeaders[key] : value);
+  };
+  for (const [name, value] of Object.entries(documentHeaders)) originalSetHeader(name, value);
+  next();
+});
+
 // Página inicial original da loja.
 app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "src", "public", "inicio", "index.html")));
 
