@@ -201,7 +201,7 @@ const staticOptions = {
   },
 };
 app.use("/assets", express.static(path.join(__dirname, "src", "assets"), staticOptions));
-app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
+app.use("/uploads", express.static(uploadDir, {
   ...staticOptions,
   setHeaders(res) {
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -747,7 +747,7 @@ app.delete("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
   }
 });
 
-const uploadDir = path.join(__dirname, "uploads");
+const uploadDir = path.resolve(process.env.UPLOAD_DIR || path.join(__dirname, "uploads"));
 fs.mkdirSync(uploadDir, { recursive: true });
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -776,7 +776,8 @@ app.post(
       if (!image || image.mime !== req.file.mimetype) {
         return res.status(400).json({ erro: "O conteúdo enviado não corresponde a uma imagem JPG, PNG ou WEBP válida." });
       }
-      const filename = `produto-${require("crypto").randomUUID()}${image.ext}`;
+      await fs.promises.mkdir(uploadDir, { recursive: true });
+      const filename = `produto-${randomUUID()}${image.ext}`;
       await fs.promises.writeFile(path.join(uploadDir, filename), req.file.buffer, { flag: "wx", mode: 0o640 });
       res.status(201).json({ caminho: `/uploads/${filename}` });
     } catch (error) { next(error); }
