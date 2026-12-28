@@ -181,6 +181,8 @@ app.use((req, res, next) => {
   );
   next();
 });
+const uploadDir = path.resolve(process.env.UPLOAD_DIR || path.join(__dirname, "uploads"));
+fs.mkdirSync(uploadDir, { recursive: true });
 const staticOptions = {
   etag: true,
   lastModified: true,
@@ -747,8 +749,6 @@ app.delete("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
   }
 });
 
-const uploadDir = path.resolve(process.env.UPLOAD_DIR || path.join(__dirname, "uploads"));
-fs.mkdirSync(uploadDir, { recursive: true });
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 5, fieldSize: 16 * 1024, parts: 6, fieldNestingDepth: 2 },
