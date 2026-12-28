@@ -1237,3 +1237,20 @@ html[data-season="dia_dos_namorados"] #app>.sidebar .nav>button.active{
 @media (prefers-reduced-motion: reduce) {
   .admin-app > .sidebar *, #app > .sidebar *, .sidebar-more-scrim { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+
+/* Texto dos controles com contraste AA sobre fundos claros. */
+.admin-app > .sidebar .nav > :is(a,button),
+.admin-app > .sidebar .sidebar-more-trigger,
+.admin-app > .sidebar .sidebar-more-menu > :is(a,button),
+.admin-app > .sidebar .logout,
+#app > .sidebar .nav > :is(a,button),
+#app > .sidebar .sidebar-more-trigger,
+#app > .sidebar .sidebar-more-menu > :is(a,button),
+#app > .sidebar .logout {
+  color: #5b493f !important;
+}
+.admin-app > .sidebar .sidebar-more-menu > :is(a,button),
+#app > .sidebar .sidebar-more-menu > :is(a,button) {
+  color: #2c1d14 !important;
+}
