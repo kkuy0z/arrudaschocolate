@@ -15,15 +15,26 @@ test("manifests PWA mantêm escopos separados", () => {
   assert.equal(admin.name, "Arruda's Admin");
 });
 
-test("service workers não interceptam endpoints nem armazenam APIs", () => {
+test("service workers não armazenam nem interceptam arquivos da interface", () => {
   for (const file of ["src/public/sw.js", "src/public/admin/sw.js"]) {
     const sw = read(file);
-    assert.match(sw, /url\.pathname\.startsWith\("\/api\/"\)/);
-    assert.match(sw, /req\.method !== "GET"/);
-    assert.match(sw, /addAll/);
+    assert.doesNotMatch(sw, /addEventListener\("fetch"/);
+    assert.match(sw, /skipWaiting/);
+    assert.match(sw, /caches\.keys\(\)/);
+    assert.match(sw, /caches\.delete\(key\)/);
     assert.match(sw, /addEventListener\("push"/);
     assert.match(sw, /addEventListener\("notificationclick"/);
   }
+  assert.match(read("src/public/sw.js"), /arruda-client-/);
+  assert.match(read("src/public/admin/sw.js"), /arruda-admin-/);
+});
+
+test("documentos HTML recebem política no-store em qualquer rota", () => {
+  const backend = read("server.js");
+  assert.match(backend, /no-store, no-cache, must-revalidate, proxy-revalidate/);
+  assert.match(backend, /surrogate-control/);
+  assert.match(backend, /cdn-cache-control/);
+  assert.match(backend, /res\.setHeader = \(name, value\) =>/);
 });
 
 test("interface Push explica incompatibilidade e oferece acompanhamento alternativo", () => {
