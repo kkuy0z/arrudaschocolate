@@ -106,9 +106,6 @@
   logout.title = "Sair";
   logout.classList.remove("active");
   logout.removeAttribute("aria-current");
-  menu.append(logout);
-  nav.append(trigger, menu);
-
   let scrim = sidebar.querySelector(".sidebar-more-scrim") || document.querySelector(".sidebar-more-scrim");
   if (!scrim) {
     scrim = document.createElement("button");
@@ -131,6 +128,7 @@
     trigger.setAttribute("aria-expanded", "true");
     scrim.hidden = false;
   };
+
   trigger.addEventListener("click", () => menu.classList.contains("is-open") ? closeMenu() : openMenu());
   scrim.addEventListener("click", closeMenu);
   document.addEventListener("keydown", event => { if (event.key === "Escape") closeMenu(); });
@@ -139,5 +137,27 @@
     if (!sidebar.contains(event.target)) closeMenu();
   });
 
+  // Em notebook e telas grandes, todos os atalhos ficam visíveis diretamente.
+  // O botão "Mais" e o menu recolhido existem somente no layout mobile.
+  const mobileLayout = window.matchMedia("(max-width: 767px)");
+  const renderNavigation = () => {
+    closeMenu();
+    if (mobileLayout.matches) {
+      menu.replaceChildren(...items.slice(3), logout);
+      nav.replaceChildren(...items.slice(0, 3), trigger, menu);
+      sidebar.append(scrim);
+      scrim.hidden = true;
+      return;
+    }
+    menu.replaceChildren();
+    trigger.remove();
+    menu.remove();
+    scrim.remove();
+    nav.replaceChildren(...items);
+    sidebar.append(logout);
+  };
+
+  renderNavigation();
+  mobileLayout.addEventListener("change", renderNavigation);
   sidebar.classList.add("admin-nav-ready");
 })();
