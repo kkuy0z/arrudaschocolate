@@ -14,7 +14,6 @@
   const icons = {
     home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"/></svg>',
     products: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 8 8-5 8 5-8 5-8-5ZM4 8v9l8 4 8-4V8M12 13v8"/></svg>',
-    orders: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v18H6zM15 3v5h4M9 12h7M9 16h7"/></svg>',
     categories: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg>',
     production: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V6l6 3v12H3Z"/><path d="M7 17h2m3 0h2m3 0h2"/></svg>',
     company: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-3h4v3"/></svg>',
@@ -26,7 +25,6 @@
   const definitions = [
     { key: "home", label: "Início", href: "/admin/", selector: '[data-view="overview"],a[href="/admin/"]', active: isHome && ((!params.has("view") && !params.has("module")) || (view === "overview" && !params.has("module"))) },
     { key: "products", label: "Produtos", href: "/admin/?view=products", selector: '[data-view="products"],a[href="/admin/?view=products"]', active: isHome && view === "products" && !params.has("module") },
-    { key: "orders", label: "Pedidos", href: "/admin/pedidos.html", selector: '[data-module="orders"],a[href="/admin/pedidos.html"]', active: path === "/admin/pedidos.html" },
     { key: "categories", label: "Categorias", href: "/admin/?view=categories", selector: '[data-view="categories"],a[href="/admin/?view=categories"]', active: isHome && view === "categories" && !params.has("module") },
     { key: "production", label: "Produção", href: "/admin/?module=production", selector: '[data-module="production"],a[href="/admin/?module=production"]', active: isHome && module === "production" && !params.has("view") },
     { key: "company", label: "Dados da empresa", href: "/admin/?module=company", selector: '[data-module="company"],a[href="/admin/?module=company"]', active: isHome && module === "company" && !params.has("view") },
@@ -37,7 +35,6 @@
     const node = document.createElement(isHome ? "button" : "a");
     if (isHome) {
       if (item.key === "home" || item.key === "products" || item.key === "categories") node.dataset.view = item.key === "home" ? "overview" : item.key;
-      else if (item.key === "orders") node.dataset.module = "orders";
       else if (item.key === "production" || item.key === "company") node.dataset.module = item.key;
     } else {
       node.href = item.href;
