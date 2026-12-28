@@ -2883,3 +2883,15 @@ html{scroll-padding-top:calc(88px + env(safe-area-inset-top,0px))}
 #onde-pedir .delivery-unavailable{border-color:var(--bege)!important;color:var(--marrom)!important;background:var(--rosa)!important}
 #onde-pedir .delivery-header .section-label{color:var(--verde)!important}
 
+
+/* Textos destacados da identidade visual: todos em verde da marca. */
+:root{--verde:#315E50}
+#hero h1 > span,
+#encomenda .order-copy h2 em,
+#encomenda .order-copy > .section-label,
+#encomenda .order-notes-kicker,
+#encomenda .order-note-number,
+#encomenda .process-number{
+  color:#315E50!important;
+  -webkit-text-fill-color:#315E50!important;
+}
