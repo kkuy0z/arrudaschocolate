@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "arruda-admin-shell-v6";
+const CACHE = "arruda-admin-shell-v7";
 const SCOPE = "/admin/";
 const SHELL = ["/admin/gestao.html", "/admin/manifest.webmanifest", "/pwa-icon.svg"];
 self.addEventListener("install", event => {
