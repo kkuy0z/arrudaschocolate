@@ -518,7 +518,7 @@ async function sendAdminLoginCode(to, code) {
     method: "POST", headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
     body: JSON.stringify({ from, to: [to], subject: "Código de acesso administrativo | Arruda's Chocolates",
       text: "Seu código de acesso é " + code + ". Ele expira em 5 minutos e só pode ser usado uma vez.",
-      html: '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><body style="margin:0;padding:28px;background:#faf6f2;font-family:Arial,sans-serif;color:#23140d"><main style="max-width:480px;margin:auto;padding:28px;background:#fff;border:1px solid #eadfd5"><h1>Confirme seu acesso</h1><p>Seu código de segurança:</p><p style="font-size:32px;letter-spacing:9px;font-weight:bold;color:#5e8b7e">' + code + '</p><p>O código expira em 5 minutos e só pode ser usado uma vez.</p><p>Se você não tentou entrar, ignore esta mensagem.</p><p>Arruda\\'s Chocolates</p></main></body></html>' }),
+      html: '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><body style="margin:0;padding:28px;background:#faf6f2;font-family:Arial,sans-serif;color:#23140d"><main style="max-width:480px;margin:auto;padding:28px;background:#fff;border:1px solid #eadfd5"><h1>Confirme seu acesso</h1><p>Seu código de segurança:</p><p style="font-size:32px;letter-spacing:9px;font-weight:bold;color:#5e8b7e">' + code + '</p><p>O código expira em 5 minutos e só pode ser usado uma vez.</p><p>Se você não tentou entrar, ignore esta mensagem.</p><p>Arruda&#39;s Chocolates</p></main></body></html>' }),
     signal: AbortSignal.timeout(10000)
   });
   const result = await response.json().catch(() => ({}));
