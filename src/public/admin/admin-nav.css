@@ -532,3 +532,150 @@ html:is([data-season],:not([data-season])) #app>.main{margin-left:124px!importan
 /* Impede regras inline antigas de quebrarem palavras no menu. */
 #app>.sidebar .nav :is(a,button) span,.admin-app>.sidebar .nav :is(a,button) span{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;text-overflow:clip!important}
 #app>.sidebar .sidebar-more-menu :is(a,button),#app>.sidebar .sidebar-more-menu :is(a,button) span,#app>.sidebar .sidebar-more-menu .admin-more-link,#app>.sidebar .sidebar-more-menu .admin-more-link span{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;text-overflow:clip!important}
+
+
+/* Navegação final: destinos completos no desktop e gaveta isolada no mobile. */
+.admin-app>.sidebar .nav,#app>.sidebar .nav{
+  min-height:0!important;
+  flex:1 1 auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  scrollbar-width:none;
+}
+.admin-app>.sidebar .nav::-webkit-scrollbar,#app>.sidebar .nav::-webkit-scrollbar{display:none}
+.admin-app>.sidebar .nav>:is(a,button),#app>.sidebar .nav>:is(a,button){
+  box-sizing:border-box!important;
+  width:60px!important;
+  min-width:60px!important;
+  min-height:50px!important;
+  flex:0 0 50px!important;
+}
+.admin-app>.sidebar .nav>.logout,#app>.sidebar .nav>.logout{
+  display:flex!important;
+  width:60px!important;
+  min-width:60px!important;
+  min-height:50px!important;
+  flex:0 0 50px!important;
+  margin:0!important;
+  border:1px solid transparent!important;
+  border-radius:12px!important;
+}
+.admin-app>.sidebar .sidebar-more-trigger,#app>.sidebar .sidebar-more-trigger{display:none!important}
+.sidebar-more-scrim{display:none!important}
+.sidebar-more-menu[hidden]{display:none!important}
+@media(max-width:767px){
+  .admin-app>.sidebar,#app>.sidebar{
+    position:fixed!important;
+    z-index:100!important;
+    overflow:visible!important;
+  }
+  .admin-app>.sidebar .nav,#app>.sidebar .nav{
+    display:flex!important;
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow:hidden!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:3px!important;
+  }
+  .admin-app>.sidebar .nav>:is(a,button),#app>.sidebar .nav>:is(a,button){
+    display:flex!important;
+    flex:1 1 0!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    min-height:48px!important;
+    height:50px!important;
+    padding:4px 1px!important;
+  }
+  .admin-app>.sidebar .nav>.logout,#app>.sidebar .nav>.logout{display:none!important}
+  .admin-app>.sidebar .sidebar-more-trigger,#app>.sidebar .sidebar-more-trigger{
+    display:flex!important;
+    flex:1 1 0!important;
+    width:auto!important;
+    min-width:0!important;
+    min-height:48px!important;
+    height:50px!important;
+    padding:4px 1px!important;
+    pointer-events:auto!important;
+    touch-action:manipulation;
+  }
+  .sidebar-more-scrim:not([hidden]){
+    display:block!important;
+    position:fixed!important;
+    inset:0!important;
+    z-index:1000!important;
+    width:100vw!important;
+    height:100dvh!important;
+    min-height:100vh!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    border-radius:0!important;
+    background:rgba(25,16,11,.22)!important;
+    cursor:default!important;
+    pointer-events:auto!important;
+  }
+  .sidebar-more-menu:not([hidden]){
+    display:flex!important;
+    position:fixed!important;
+    z-index:1001!important;
+    left:auto!important;
+    right:12px!important;
+    top:auto!important;
+    bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;
+    width:min(320px,calc(100vw - 24px))!important;
+    max-width:calc(100vw - 24px)!important;
+    max-height:min(68dvh,520px)!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:4px!important;
+    padding:10px!important;
+    margin:0!important;
+    border:1px solid #d7c7ba!important;
+    border-radius:14px!important;
+    background:#fffdfa!important;
+    box-shadow:0 18px 48px rgba(24,14,8,.28)!important;
+    opacity:1!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+    transform:none!important;
+  }
+  .sidebar-more-menu :is(a,button){
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:46px!important;
+    flex:0 0 46px!important;
+    padding:9px 12px!important;
+    border:1px solid transparent!important;
+    border-radius:9px!important;
+    color:#231710!important;
+    background:transparent!important;
+    font:600 13px/1.25 "DM Sans",Arial,sans-serif!important;
+    text-align:left!important;
+    text-decoration:none!important;
+    white-space:nowrap!important;
+    pointer-events:auto!important;
+  }
+  .sidebar-more-menu :is(a,button):focus-visible,
+  .sidebar-more-menu :is(a,button):hover{
+    color:#231710!important;
+    background:#f2e9e1!important;
+    border-color:#b89b86!important;
+    outline:2px solid #6b4934!important;
+    outline-offset:1px!important;
+  }
+}
+@media(min-width:768px){
+  .sidebar-more-trigger,.sidebar-more-menu,.sidebar-more-scrim{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .sidebar-more-menu,.sidebar-more-menu *,.sidebar-more-trigger,.sidebar-more-scrim{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
