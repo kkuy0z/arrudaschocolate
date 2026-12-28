@@ -72,8 +72,8 @@
       try{localStorage.removeItem("arruda_admin_token");}catch{}
       location.replace("/admin/login");
     });
-    sidebar.append(logout);
   }
+  sidebar.append(logout);
   logout.classList.add("menu-logout");
 
   nav.addEventListener("click",event=>{
