@@ -1831,3 +1831,60 @@ html[data-season="dia_dos_namorados"] #app>.sidebar .nav>button.active{
     line-height:1.35!important;
   }
 }
+
+
+/* Menu Mais no celular: todos os atalhos precisam permanecer visíveis e legíveis.
+   Sobrescreve regras antigas da navegação lateral que comprimiam/ocultavam os itens. */
+@media(max-width:767px){
+  #app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open{
+    display:flex!important;
+    position:fixed!important;
+    left:12px!important;right:12px!important;
+    top:auto!important;
+    bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;
+    width:auto!important;max-width:none!important;
+    max-height:min(65dvh,480px)!important;
+    height:auto!important;min-height:0!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    flex-direction:column!important;align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:6px!important;padding:10px!important;
+    background:#fffdfb!important;color:#2c1d14!important;
+    border:1px solid #d8c9bf!important;border-radius:15px!important;
+    box-shadow:0 16px 42px rgba(35,23,16,.24)!important;
+    z-index:100003!important;
+  }
+  #app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open>*{
+    display:flex!important;position:relative!important;
+    box-sizing:border-box!important;
+    flex:0 0 auto!important;align-self:stretch!important;
+    width:100%!important;min-width:0!important;max-width:none!important;
+    height:auto!important;min-height:48px!important;max-height:none!important;
+    flex-direction:row!important;align-items:center!important;
+    justify-content:flex-start!important;gap:12px!important;
+    margin:0!important;padding:10px 12px!important;
+    color:#2c1d14!important;background:#f7f1ec!important;
+    border:1px solid #e6d9cf!important;border-radius:9px!important;
+    visibility:visible!important;opacity:1!important;
+    transform:none!important;overflow:visible!important;
+    text-align:left!important;text-decoration:none!important;
+    white-space:normal!important;
+  }
+  #app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open>*>svg{
+    display:block!important;flex:0 0 19px!important;
+    width:19px!important;height:19px!important;
+    color:inherit!important;stroke:currentColor!important;
+  }
+  #app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open>*>span{
+    display:block!important;flex:1 1 auto!important;
+    width:auto!important;min-width:0!important;max-width:none!important;
+    margin:0!important;color:inherit!important;
+    font:600 13px/1.35 "DM Sans",Arial,sans-serif!important;
+    text-align:left!important;white-space:normal!important;
+    word-break:normal!important;overflow-wrap:anywhere!important;
+  }
+  #app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open>.logout{
+    display:flex!important;min-height:48px!important;
+    margin-top:2px!important;border-top:1px solid #e6d9cf!important;
+  }
+}
