@@ -1180,7 +1180,7 @@ body,#app,.app,.main{color:#2c1d14}
 }
 </style>
 
-<link rel="stylesheet" href="/admin/admin-nav.css?v=20261228-admin-nav-stable-2">
+<link rel="stylesheet" href="/admin/admin-nav.css?v=20261228-dashboard-mobile-nav-1">
 <style id="admin-mobile-dashboard-fixes">
 :root{--admin-safe-top:env(safe-area-inset-top,0px);--admin-safe-bottom:env(safe-area-inset-bottom,0px)}
 @media(max-width:767px){
@@ -1199,6 +1199,22 @@ body,#app,.app,.main{color:#2c1d14}
   #app .admin-footer{padding-bottom:calc(18px + var(--admin-safe-bottom))!important}
 }
 @media(prefers-reduced-motion:reduce){#adminMoreMenu,.sidebar-more-scrim{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style id="admin-mobile-safe-layout-final">
+@media(max-width:767px){
+  #app .main{padding-top:calc(25px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+  #app .top{padding-top:6px!important;scroll-margin-top:env(safe-area-inset-top,0px)}
+  #app .sidebar{padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
+  #app .sidebar .nav :is(a,button){min-height:48px!important;min-width:44px!important}
+  #app .sidebar .nav .admin-more-link{display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-height:48px!important;min-width:44px!important;padding:6px 4px!important}
+  #app .sidebar .nav .admin-more-link span{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;max-width:100%!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;font-size:clamp(7px,1.8vw,9px)!important;line-height:1.15!important;text-align:center!important}
+  #adminMoreMenu .admin-more-link{min-height:48px!important}
+  #adminMoreMenu .admin-more-link span{display:inline!important;visibility:visible!important;opacity:1!important;white-space:normal!important}
+  .sidebar-more-scrim:not([hidden]){z-index:1001!important}
+  #adminMoreMenu.is-open{z-index:1002!important;max-height:calc(100dvh - 112px - env(safe-area-inset-bottom,0px))!important;overscroll-behavior:contain!important}
+  #app .admin-footer{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(prefers-reduced-motion:reduce){#app .sidebar,#app .sidebar * ,#adminMoreMenu,#adminMoreMenu *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body data-auth-state="checking"><div class="auth-guard-loader" role="status" aria-live="polite" aria-label="Verificando acesso"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="3"/><path d="M24 6a18 18 0 0 1 18 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Verificando acesso</span></div><a class="skip-link" href="#app">Pular para o painel</a>
