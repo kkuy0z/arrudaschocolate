@@ -46,7 +46,7 @@ dashboardMobileLayout.textContent=`
 dashboardMobileLayout.textContent += `
 /* Espaçamento externo do grid de KPIs e contraste dos rótulos secundários. */
 #overviewView .stats{box-sizing:border-box!important;padding-inline:12px!important}
-#overviewView .stats>.stat>span{color:#806e63!important}
+#overviewView .stats>.stat>span{color:#5A260C!important}
 @media(max-width:360px){#overviewView .stats{padding-inline:10px!important}}
 `;
 document.head.append(dashboardMobileLayout);
