@@ -346,8 +346,13 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
   <link rel="stylesheet" href="/cardapio-responsive.css?v=20261228-brand-color-stable-2">
   <style id="catalog-brand-color-lock">
     /* Identidade fixa do cardápio: não depende de atributos nem de temas sazonais. */
-    body > .site-header a.brand .brand-name {
+    body > .site-header a.brand .brand-name--arrudas {
       color: #315E50 !important;
+      transition: none !important;
+      animation: none !important;
+    }
+    body > .site-header a.brand .brand-name--chocolates {
+      color: #6B4935 !important;
       transition: none !important;
       animation: none !important;
     }
@@ -355,7 +360,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
 </head>
 <body>
 <header class="site-header">
-    <a class="brand" href="/inicio/" aria-label="Arruda's Chocolates — início"><img class="brand-mark" src="/assets/logo.jpg?v=20261225-orders-live-1" alt=""><span><span class="brand-name">Arruda's</span> <span class="brand-name">Chocolates</span></span></a>
+    <a class="brand" href="/inicio/" aria-label="Arruda's Chocolates — início"><img class="brand-mark" src="/assets/logo.jpg?v=20261225-orders-live-1" alt=""><span><span class="brand-name brand-name--arrudas">Arruda's</span> <span class="brand-name brand-name--chocolates">Chocolates</span></span></a>
     <nav class="header-nav" id="header-navigation" aria-label="Navegação principal"><a href="/inicio/">Início</a><a href="/inicio/#categorias">Catálogo</a><a href="/inicio/#destaque">Destaques</a><a href="#catalogo" class="active" aria-current="page">Cardápio</a><a href="/inicio/#contato">Contato</a></nav>
     <div class="header-actions">
       <input class="header-search" id="search" type="search" placeholder="Buscar um sabor..." aria-label="Buscar produtos">
@@ -366,7 +371,7 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
 
 <section class="editorial-hero" aria-labelledby="heroTitle">
     <div class="hero-copy">
-      <span class="brand-badge">Arruda's Chocolates · feito com carinho</span>
+      <span class="brand-badge"><span class="brand-name--arrudas">Arruda's</span> <span class="brand-name--chocolates">Chocolates</span> · feito com carinho</span>
       <div class="hero-kicker">Pequenos detalhes, grandes momentos</div>
       <h1 id="heroTitle">Um sabor especial<br><em>para cada <span class="occasion-highlight">ocasião.</span></em></h1>
       <p>Descubra nossos doces, bolos e outras delícias artesanais. Escolha seus favoritos e monte sua sacola.</p>
