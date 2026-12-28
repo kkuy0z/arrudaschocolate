@@ -1227,6 +1227,59 @@ body,#app,.app,.main{color:#2c1d14}
 .product-tier-fields h4{grid-column:1/-1}
 @media(max-width:560px){.product-tier-fields{grid-template-columns:1fr}.product-tier-fields h4{grid-column:auto}}
 </style>
+
+<style id="admin-products-visual-fix">
+/* Ajustes visuais exclusivos do painel principal e da tela Produtos. */
+@media(max-width:767px){
+  #app>.sidebar{
+    background:transparent!important;
+    background-image:none!important;
+    border-color:transparent!important;
+    box-shadow:none!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    isolation:isolate;
+    z-index:4!important;
+  }
+  #app>.main{position:relative;z-index:1;min-width:0;width:auto!important;max-width:100%;margin:0!important;padding-inline:clamp(12px,3.5vw,20px)!important;overflow-x:clip!important}
+  #app>.main>.top{position:relative;z-index:1;background:transparent!important;min-width:0;max-width:100%}
+  #productsView{width:100%;min-width:0;max-width:100%;overflow:visible}
+  #productsView>.product-form-panel,#productsView>.product-list-panel{box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin-inline:0}
+  #productsView .product-form-panel{padding:clamp(14px,3.5vw,22px)!important}
+  #productsView .panel-head>div{min-width:0}
+  #productsView .product-form-subtitle{overflow-wrap:anywhere}
+}
+@media(min-width:651px){
+  #app>.sidebar .nav :is(button,a) span,
+  #app>.sidebar>.logout span{
+    white-space:nowrap!important;
+    word-break:keep-all!important;
+    overflow-wrap:normal!important;
+    hyphens:none!important;
+    font-size:9px!important;
+    line-height:1.15!important;
+  }
+  #app>.sidebar .nav :is(button,a){min-width:0!important;overflow:visible!important}
+  #app>.sidebar>.logout{
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    flex:0 0 50px!important;
+    padding-inline:5px!important;
+    overflow:visible!important;
+  }
+}
+@media(max-width:650px){
+  #app>.sidebar .nav :is(button,a) span,
+  #app>.sidebar>.logout span{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important}
+  #app>.sidebar>.logout{width:auto!important;min-width:48px!important;max-width:none!important;flex:0 0 auto!important;padding-inline:7px!important;overflow:visible!important}
+  #app>.main #productsView .product-form-panel{margin-left:0!important;margin-right:0!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #app>.sidebar,#app>.sidebar * ,#app>.main #productsView *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
 </head>
 <body data-auth-state="checking"><div class="auth-guard-loader" role="status" aria-live="polite" aria-label="Verificando acesso"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="3"/><path d="M24 6a18 18 0 0 1 18 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Verificando acesso</span></div><a class="skip-link" href="#app">Pular para o painel</a>
 <section class="login-wrap" id="loginView"><form class="login-card" id="loginForm"><a class="brand-lockup login-brand-link" href="/inicio/" aria-label="Arruda's Chocolates — voltar ao site"><img class="brand-logo" src="../../assets/logo.jpg" alt="Logo Arruda's Chocolates"><span><span class="brand">Arruda's Chocolates</span><span class="eyebrow">Painel administrativo</span></span></a><h1>Bem-vinda de volta.</h1><p class="login-intro">Acesse a área de gestão para organizar os produtos e categorias do seu cardápio.</p><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div><p class="error" id="loginError"></p><button class="btn full" type="submit">Entrar no painel</button></form></section>
@@ -1380,5 +1433,5 @@ else if(token){
  });
 }else{showLogin();}
 </script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js?v=0.18.5"></script><script src="/admin/drafts.js?v=20261225-orders-live-3"></script><script src="/admin/modules.js?v=20261228-human-product-form-2"></script><script>(()=>{const p=new URLSearchParams(location.search),v=p.get("view"),m=p.get("module"),views=["overview","products","categories"],modules=["orders","production","company"];const selector=v&&views.includes(v)?'[data-view="'+v+'"]':m&&modules.includes(m)?'[data-module="'+m+'"]':null;if(selector)document.querySelector(selector)?.click();})();</script><script src="/admin/admin-nav.js?v=20261228-admin-nav-consolidation-1"></script>
-<link rel="stylesheet" href="/admin/admin-nav.css?v=20261228-mobile-more-fix-1">
+<link rel="stylesheet" href="/admin/admin-nav.css?v=20261228-products-layout-fix-1">
 </body></html>
