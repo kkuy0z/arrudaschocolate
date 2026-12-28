@@ -887,3 +887,113 @@ html:is([data-season],:not([data-season])) #app>.main{margin-left:124px!importan
 @media(prefers-reduced-motion:reduce){
   #app>.main-content .tabs *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Navegação única: todos os destinos aparecem uma vez e o item atual fica evidente. */
+.admin-app>.sidebar .nav,#app>.sidebar .nav{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  align-content:start!important;justify-items:stretch!important;
+  flex:1 1 auto!important;min-height:0!important;min-width:0!important;
+  overflow-x:hidden!important;overflow-y:auto!important;gap:5px!important;
+  padding:0 0 8px!important;scrollbar-width:thin!important;
+}
+.admin-app>.sidebar .nav>a,.admin-app>.sidebar .nav>button,
+#app>.sidebar .nav>a,#app>.sidebar .nav>button{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  min-height:48px!important;flex:0 0 auto!important;padding:7px 5px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:4px!important;border:1px solid transparent!important;
+  border-radius:11px!important;background:transparent!important;color:#514239!important;
+  text-align:center!important;text-decoration:none!important;font:600 10px/1.15 "DM Sans",Arial,sans-serif!important;
+}
+.admin-app>.sidebar .nav>a.active,.admin-app>.sidebar .nav>button.active,
+#app>.sidebar .nav>a.active,#app>.sidebar .nav>button.active{
+  background:#fff!important;border-color:#b9a79b!important;color:#281b14!important;
+  box-shadow:0 1px 3px rgba(34,11,0,.12)!important;
+}
+.admin-app>.sidebar .nav>a:focus-visible,.admin-app>.sidebar .nav>button:focus-visible,
+#app>.sidebar .nav>a:focus-visible,#app>.sidebar .nav>button:focus-visible{
+  outline:3px solid #1d5b3c!important;outline-offset:2px!important;
+}
+.admin-app>.sidebar .nav span,#app>.sidebar .nav span{
+  width:100%!important;color:inherit!important;font-size:10px!important;
+  line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+.admin-app>.sidebar .sidebar-more-menu,#app>.sidebar .sidebar-more-menu{display:none!important}
+.admin-app>.sidebar .sidebar-more-trigger,#app>.sidebar .sidebar-more-trigger{display:none!important}
+.admin-app>.sidebar .logout,#app>.sidebar .logout{
+  flex:0 0 auto!important;min-width:0!important;min-height:48px!important;
+  width:100%!important;margin:8px 0 0!important;padding:7px 5px!important;
+  border-top:1px solid rgba(34,11,0,.18)!important;color:#514239!important;
+}
+@media(max-width:767px){
+  .admin-app>.sidebar,#app>.sidebar{
+    position:relative!important;inset:auto!important;width:auto!important;
+    max-width:none!important;height:auto!important;min-height:0!important;
+    margin:10px!important;padding:10px!important;display:grid!important;
+    grid-template-columns:42px minmax(0,1fr)!important;align-items:start!important;
+    gap:8px 10px!important;overflow:visible!important;z-index:20!important;
+  }
+  .admin-app>.sidebar .sidebar-brand,#app>.sidebar .sidebar-brand{
+    grid-column:1!important;grid-row:1!important;width:42px!important;
+    height:42px!important;margin:0!important;align-self:start!important;
+  }
+  .admin-app>.sidebar .sidebar-brand img,#app>.sidebar .sidebar-brand img{
+    width:42px!important;height:42px!important;
+  }
+  .admin-app>.sidebar .nav,#app>.sidebar .nav{
+    grid-column:2!important;grid-row:1 / span 2!important;
+    display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    align-content:start!important;justify-items:stretch!important;
+    width:100%!important;min-width:0!important;max-height:none!important;
+    overflow:visible!important;gap:5px!important;padding:0!important;
+  }
+  .admin-app>.sidebar .nav>a,.admin-app>.sidebar .nav>button,
+  #app>.sidebar .nav>a,#app>.sidebar .nav>button{
+    width:100%!important;min-width:0!important;min-height:56px!important;
+    padding:6px 3px!important;flex:none!important;
+  }
+  .admin-app>.sidebar .logout,#app>.sidebar .logout{
+    grid-column:1!important;grid-row:2!important;width:42px!important;
+    min-width:42px!important;min-height:42px!important;margin:0!important;
+    border:1px solid rgba(34,11,0,.18)!important;border-radius:9px!important;
+  }
+  .admin-app>.admin-main,#app>.main-content,#app>.main{
+    width:auto!important;max-width:none!important;margin:0!important;
+    padding:20px 14px 38px!important;
+  }
+}
+@media(max-width:390px){
+  .admin-app>.sidebar .nav,#app>.sidebar .nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+html[data-season="natal"] .admin-app>.sidebar .nav>a,
+html[data-season="natal"] .admin-app>.sidebar .nav>button,
+html[data-season="natal"] #app>.sidebar .nav>a,
+html[data-season="natal"] #app>.sidebar .nav>button,
+html[data-season="pascoa"] .admin-app>.sidebar .nav>a,
+html[data-season="pascoa"] .admin-app>.sidebar .nav>button,
+html[data-season="pascoa"] #app>.sidebar .nav>a,
+html[data-season="pascoa"] #app>.sidebar .nav>button,
+html[data-season="dia_dos_namorados"] .admin-app>.sidebar .nav>a,
+html[data-season="dia_dos_namorados"] .admin-app>.sidebar .nav>button,
+html[data-season="dia_dos_namorados"] #app>.sidebar .nav>a,
+html[data-season="dia_dos_namorados"] #app>.sidebar .nav>button{
+  color:#fff!important;
+}
+html[data-season="natal"] .admin-app>.sidebar .nav>a.active,
+html[data-season="natal"] .admin-app>.sidebar .nav>button.active,
+html[data-season="natal"] #app>.sidebar .nav>a.active,
+html[data-season="natal"] #app>.sidebar .nav>button.active,
+html[data-season="pascoa"] .admin-app>.sidebar .nav>a.active,
+html[data-season="pascoa"] .admin-app>.sidebar .nav>button.active,
+html[data-season="pascoa"] #app>.sidebar .nav>a.active,
+html[data-season="pascoa"] #app>.sidebar .nav>button.active,
+html[data-season="dia_dos_namorados"] .admin-app>.sidebar .nav>a.active,
+html[data-season="dia_dos_namorados"] .admin-app>.sidebar .nav>button.active,
+html[data-season="dia_dos_namorados"] #app>.sidebar .nav>a.active,
+html[data-season="dia_dos_namorados"] #app>.sidebar .nav>button.active{
+  background:rgba(255,255,255,.2)!important;border-color:rgba(255,255,255,.65)!important;color:#fff!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .admin-app>.sidebar *,#app>.sidebar *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
