@@ -540,3 +540,29 @@ html:is([data-season],:not([data-season])) :is(.site-header,#site-header) #main-
 @media(prefers-reduced-motion:reduce){
   html:is([data-season],:not([data-season])) :is(.site-header,#site-header) :is(.header-nav a,#main-navigation a)::after{transition:none!important}
 }
+
+/* O contato integra a mesma faixa horizontal dos documentos legais. */
+html:is([data-season],:not([data-season])) body>footer.site-footer .footer-legal{
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:clamp(9px,1.6vw,20px)!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  white-space:nowrap!important;
+}
+html:is([data-season],:not([data-season])) body>footer.site-footer .footer-legal .footer-email-link{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  margin:0 0 0 clamp(4px,1vw,12px)!important;
+  padding:3px 0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--footer-ink)!important;
+  font:600 10px/1.4 "DM Sans",sans-serif!important;
+  white-space:nowrap!important;
+  text-decoration:underline!important;
+  text-underline-offset:3px!important;
+}
