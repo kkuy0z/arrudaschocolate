@@ -507,43 +507,82 @@ app.get(["/health", "/api/health"], async (_req, res) => {
   }
 });
 
+const adminLoginChallenges = new Map();
+const adminCodeLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 8, standardHeaders: "draft-7", legacyHeaders: false, message: { erro: "Muitas tentativas de código. Aguarde alguns minutos." } });
+function maskAdminEmail(value) { const [name, domain] = String(value || "").split("@"); return (name ? name.slice(0, 1) + "***" : "***") + "@" + (domain || ""); }
+async function sendAdminLoginCode(to, code) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) throw new Error("O envio de e-mails não está configurado. Configure RESEND_API_KEY.");
+  const from = process.env.RESEND_FROM || "Arruda's Chocolates <contato@arrudaschocolates.com.br>";
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST", headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
+    body: JSON.stringify({ from, to: [to], subject: "Código de acesso administrativo | Arruda's Chocolates",
+      text: "Seu código de acesso é " + code + ". Ele expira em 5 minutos e só pode ser usado uma vez.",
+      html: '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><body style="margin:0;padding:28px;background:#faf6f2;font-family:Arial,sans-serif;color:#23140d"><main style="max-width:480px;margin:auto;padding:28px;background:#fff;border:1px solid #eadfd5"><h1>Confirme seu acesso</h1><p>Seu código de segurança:</p><p style="font-size:32px;letter-spacing:9px;font-weight:bold;color:#5e8b7e">' + code + '</p><p>O código expira em 5 minutos e só pode ser usado uma vez.</p><p>Se você não tentou entrar, ignore esta mensagem.</p><p>Arruda\\'s Chocolates</p></main></body></html>' }),
+    signal: AbortSignal.timeout(10000)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(String(result.message || "Não foi possível enviar o código pelo e-mail.").slice(0, 200));
+}
 app.post("/api/admin/login", loginLimiter, async (req, res, next) => {
+  setNoStore(res);
   try {
     const body = req.body && typeof req.body === "object" ? req.body : {};
-    const email = String(body.email || "")
-      .trim()
-      .toLowerCase();
+    const email = String(body.email || "").trim().toLowerCase();
     const senha = String(body.senha || "");
-    if (!email || !senha)
-      return res.status(400).json({ erro: "Informe e-mail e senha." });
-    const [rows] = await pool.execute(
-      "SELECT id, nome, email, senha_hash, ativo FROM administradores WHERE email = ? LIMIT 1",
-      [email],
-    );
+    if (!email || !senha) return res.status(400).json({ erro: "Informe e-mail e senha." });
+    const [rows] = await pool.execute("SELECT id, nome, email, senha_hash, ativo FROM administradores WHERE email = ? LIMIT 1", [email]);
     const admin = rows[0];
-    if (
-      !admin ||
-      !admin.ativo ||
-      !(await bcrypt.compare(senha, admin.senha_hash))
-    ) {
-      return res.status(401).json({ erro: "E-mail ou senha inválidos." });
-    }
-    const token = jwt.sign(
-      { id: admin.id, nome: admin.nome, email: admin.email, role: "admin" },
-      jwtSecret,
-      { expiresIn: process.env.JWT_EXPIRES_IN || "8h" },
-    );
-    setAdminSessionCookie(res, token);
-    res.json({
-      token,
-      administrador: { id: admin.id, nome: admin.nome, email: admin.email },
-    });
-  } catch (error) {
-    error.operation = "admin_login";
-    next(error);
-  }
+    if (!admin || !admin.ativo || !(await bcrypt.compare(senha, admin.senha_hash))) return res.status(401).json({ erro: "E-mail ou senha inválidos." });
+    const code = String(randomBytes(4).readUInt32BE(0) % 1000000).padStart(6, "0");
+    const challengeId = randomUUID();
+    const salt = randomBytes(16).toString("hex");
+    const codeHash = require("crypto").createHash("sha256").update(salt + ":" + code).digest("hex");
+    adminLoginChallenges.set(challengeId, { adminId: Number(admin.id), email: admin.email, salt, codeHash, expiresAt: Date.now() + 300000, attempts: 0 });
+    try { await sendAdminLoginCode(admin.email, code); } catch (error) { adminLoginChallenges.delete(challengeId); throw error; }
+    res.json({ requiresCode: true, challengeId, emailMasked: maskAdminEmail(admin.email), expiresIn: 300 });
+  } catch (error) { error.operation = "admin_login_code_send"; next(error); }
 });
-
+app.post("/api/admin/login/verify", adminCodeLimiter, async (req, res, next) => {
+  setNoStore(res);
+  try {
+    const challengeId = String(req.body?.challengeId || "");
+    const code = String(req.body?.code || "").trim();
+    if (!/^[0-9a-f-]{36}$/.test(challengeId) || !/^\\d{6}$/.test(code)) return res.status(400).json({ erro: "Informe o código de 6 dígitos enviado ao seu e-mail." });
+    const challenge = adminLoginChallenges.get(challengeId);
+    if (!challenge || challenge.expiresAt < Date.now()) { adminLoginChallenges.delete(challengeId); return res.status(401).json({ erro: "Código expirado. Entre novamente para receber outro." }); }
+    challenge.attempts += 1;
+    const suppliedHash = require("crypto").createHash("sha256").update(challenge.salt + ":" + code).digest("hex");
+    if (challenge.attempts > 5 || suppliedHash !== challenge.codeHash) {
+      if (challenge.attempts >= 5) adminLoginChallenges.delete(challengeId);
+      return res.status(401).json({ erro: "Código inválido ou expirado." });
+    }
+    adminLoginChallenges.delete(challengeId);
+    const [rows] = await pool.execute("SELECT id, nome, email, ativo FROM administradores WHERE id = ? LIMIT 1", [challenge.adminId]);
+    const admin = rows[0];
+    if (!admin || !admin.ativo || admin.email !== challenge.email) return res.status(401).json({ erro: "Conta administrativa indisponível." });
+    const token = jwt.sign({ id: admin.id, nome: admin.nome, email: admin.email, role: "admin" }, jwtSecret, { expiresIn: process.env.JWT_EXPIRES_IN || "8h" });
+    setAdminSessionCookie(res, token);
+    res.json({ token, administrador: { id: admin.id, nome: admin.nome, email: admin.email } });
+  } catch (error) { error.operation = "admin_login_code_verify"; next(error); }
+});
+app.post("/api/admin/administradores", autenticar, async (req, res, next) => {
+  setNoStore(res);
+  try {
+    const nome = String(req.body?.nome || "").trim();
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    const senha = String(req.body?.senha || "");
+    if (!nome || nome.length > 120 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 190 || senha.length < 12 || senha.length > 128) return res.status(400).json({ erro: "Informe nome, e-mail válido e senha com pelo menos 12 caracteres." });
+    const hash = await bcrypt.hash(senha, 12);
+    try {
+      const [result] = await pool.execute("INSERT INTO administradores (nome, email, senha_hash, ativo) VALUES (?, ?, ?, TRUE)", [nome, email, hash]);
+      return res.status(201).json({ administrador: { id: Number(result.insertId), nome, email } });
+    } catch (error) {
+      if (error.code === "ER_DUP_ENTRY") return res.status(409).json({ erro: "Já existe um administrador com esse e-mail." });
+      throw error;
+    }
+  } catch (error) { error.operation = "admin_create_administrator"; next(error); }
+});
 app.post("/api/admin/logout", autenticar, (_req, res) => {
   setNoStore(res);
   clearAdminSessionCookie(res);
