@@ -548,7 +548,7 @@ app.post("/api/admin/login/verify", adminCodeLimiter, async (req, res, next) => 
   try {
     const challengeId = String(req.body?.challengeId || "");
     const code = String(req.body?.code || "").trim();
-    if (!/^[0-9a-f-]{36}$/.test(challengeId) || !/^\\d{6}$/.test(code)) return res.status(400).json({ erro: "Informe o código de 6 dígitos enviado ao seu e-mail." });
+    if (!/^[0-9a-f-]{36}$/.test(challengeId) || !/^\d{6}$/.test(code)) return res.status(400).json({ erro: "Informe o código de 6 dígitos enviado ao seu e-mail." });
     const challenge = adminLoginChallenges.get(challengeId);
     if (!challenge || challenge.expiresAt < Date.now()) { adminLoginChallenges.delete(challengeId); return res.status(401).json({ erro: "Código expirado. Entre novamente para receber outro." }); }
     challenge.attempts += 1;
@@ -572,7 +572,7 @@ app.post("/api/admin/administradores", autenticar, async (req, res, next) => {
     const nome = String(req.body?.nome || "").trim();
     const email = String(req.body?.email || "").trim().toLowerCase();
     const senha = String(req.body?.senha || "");
-    if (!nome || nome.length > 120 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 190 || senha.length < 12 || senha.length > 128) return res.status(400).json({ erro: "Informe nome, e-mail válido e senha com pelo menos 12 caracteres." });
+    if (!nome || nome.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 190 || senha.length < 12 || senha.length > 128) return res.status(400).json({ erro: "Informe nome, e-mail válido e senha com pelo menos 12 caracteres." });
     const hash = await bcrypt.hash(senha, 12);
     try {
       const [result] = await pool.execute("INSERT INTO administradores (nome, email, senha_hash, ativo) VALUES (?, ?, ?, TRUE)", [nome, email, hash]);
