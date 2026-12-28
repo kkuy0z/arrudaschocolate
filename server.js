@@ -181,8 +181,8 @@ app.use((req, res, next) => {
   );
   next();
 });
+// /uploads permanece somente para compatibilidade com arquivos antigos.
 const uploadDir = path.resolve(process.env.UPLOAD_DIR || path.join(__dirname, "uploads"));
-fs.mkdirSync(uploadDir, { recursive: true });
 const staticOptions = {
   etag: true,
   lastModified: true,
@@ -260,7 +260,7 @@ app.get("/cardapio.html", async (_req, res) => {
       const description = escapeHtml(product.descricao || "Preparado artesanalmente para você.");
       const category = escapeHtml(product.categoria_nome || "Especialidade");
       const imagePath = String(product.imagem || "").trim();
-      const image = /^(?:\/assets\/|\/uploads\/|https:\/\/)/i.test(imagePath)
+      const image = /^(?:\/assets\/|\/uploads\/|\/api\/images\/[0-9a-f-]{36}$|https:\/\/)/i.test(imagePath)
         ? '<img src="' + escapeHtml(imagePath) + '" width="640" height="736" alt="' + name + '" loading="' + (index < 3 ? "eager" : "lazy") + '" decoding="async">'
         : '<span class="no-photo">Arruda\'s Chocolates</span>';
       const hasPrice = Number(product.preco) > 0;
@@ -749,40 +749,7 @@ app.delete("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
   }
 });
 
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 5, fieldSize: 16 * 1024, parts: 6, fieldNestingDepth: 2 },
-  fileFilter: (_req, file, callback) => {
-    const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
-    callback(allowed.has(file.mimetype) ? null : new Error("Envie uma imagem JPG, PNG ou WEBP."), allowed.has(file.mimetype));
-  },
-});
-function detectarImagem(buffer) {
-  if (!Buffer.isBuffer(buffer)) return null;
-  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return { ext: ".jpg", mime: "image/jpeg" };
-  if (buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))) return { ext: ".png", mime: "image/png" };
-  if (buffer.length >= 12 && buffer.toString("ascii",0,4) === "RIFF" && buffer.toString("ascii",8,12) === "WEBP") return { ext: ".webp", mime: "image/webp" };
-  return null;
-}
-
-app.post(
-  "/api/admin/upload",
-  autenticar,
-  upload.single("imagem"),
-  async (req, res, next) => {
-    try {
-      if (!req.file) return res.status(400).json({ erro: "Selecione uma imagem." });
-      const image = detectarImagem(req.file.buffer);
-      if (!image || image.mime !== req.file.mimetype) {
-        return res.status(400).json({ erro: "O conteúdo enviado não corresponde a uma imagem JPG, PNG ou WEBP válida." });
-      }
-      await fs.promises.mkdir(uploadDir, { recursive: true });
-      const filename = `produto-${randomUUID()}${image.ext}`;
-      await fs.promises.writeFile(path.join(uploadDir, filename), req.file.buffer, { flag: "wx", mode: 0o640 });
-      res.status(201).json({ caminho: `/uploads/${filename}` });
-    } catch (error) { next(error); }
-  },
-);
+require("./server/modules/product-images")(app, pool, autenticar);
 
 require("./server/modules/management")(app, pool, autenticar);
 require("./server/modules/channels")(app, pool, autenticar);
