@@ -508,3 +508,69 @@ html,body,#app,.app{max-width:100%;min-width:320px}
 #app>.sidebar .sidebar-more-menu[hidden],.admin-app>.sidebar .sidebar-more-menu[hidden],.sidebar .sidebar-more-menu[hidden]{display:none!important}
 #app>.sidebar .sidebar-more-menu :is(a,button),#app>.sidebar .sidebar-more-menu :is(a,button) span,.sidebar .sidebar-more-menu :is(a,button),.sidebar .sidebar-more-menu :is(a,button) span{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important}
 @media(prefers-reduced-motion:reduce){#app>.sidebar .nav,#app>.sidebar .nav *,.sidebar .nav,.sidebar .nav *,.sidebar .sidebar-more-menu,.sidebar .sidebar-more-menu *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Correção final: o drawer Mais precisa ser um painel real, não display:contents. */
+@media(max-width:767px){
+  #app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open{
+    display:flex!important;
+    position:fixed!important;
+    inset:auto 12px calc(82px + env(safe-area-inset-bottom,0px)) 12px!important;
+    width:auto!important;
+    max-width:none!important;
+    max-height:min(62dvh,440px)!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:5px!important;
+    padding:10px!important;
+    border:1px solid rgba(44,29,20,.14)!important;
+    border-radius:15px!important;
+    background:#fff!important;
+    color:#231710!important;
+    box-shadow:0 14px 38px rgba(35,23,16,.22)!important;
+    z-index:100003!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+  }
+  #app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open>:is(a,button){
+    display:flex!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:48px!important;
+    height:auto!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:12px!important;
+    padding:10px 12px!important;
+    border:1px solid transparent!important;
+    border-radius:9px!important;
+    background:transparent!important;
+    color:#231710!important;
+    font:600 13px/1.3 "DM Sans",Arial,sans-serif!important;
+    text-align:left!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+  }
+  #app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open>:is(a,button) span{
+    display:block!important;
+    width:auto!important;
+    min-width:0!important;
+    color:#231710!important;
+    font-size:13px!important;
+    line-height:1.3!important;
+    text-align:left!important;
+    white-space:normal!important;
+    overflow:visible!important;
+  }
+  #app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open>:is(a,button):hover,
+  #app>.sidebar.admin-nav-ready>.nav>#adminMoreMenu.is-open>:is(a,button):focus-visible{
+    background:#f5eee9!important;
+    border-color:rgba(44,29,20,.1)!important;
+  }
+}
