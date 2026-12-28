@@ -215,7 +215,7 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
 app.use((req, res, next) => {
   const acceptsHtml = String(req.headers.accept || "").toLowerCase().includes("text/html");
   const isDocument = (req.method === "GET" || req.method === "HEAD") &&
-    (acceptsHtml || req.path === "/" || /\\.html?$/i.test(req.path) || req.path.startsWith("/admin"));
+    (acceptsHtml || req.path === "/" || /\.html?$/i.test(req.path) || req.path.startsWith("/admin"));
   if (!isDocument) return next();
 
   const originalSetHeader = res.setHeader.bind(res);
