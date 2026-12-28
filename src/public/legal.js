@@ -29,8 +29,7 @@
   };
   const style = document.createElement("style");
   style.textContent = `
-    .skip-link{position:absolute;z-index:10000;top:-60px;left:12px;padding:12px 16px;background:#231710;color:#fff;border-radius:6px}
-    .skip-link:focus{top:12px}
+
     .cookie-consent{position:fixed;z-index:9998;left:18px;right:18px;bottom:18px;max-width:760px;margin:auto;padding:20px;background:#fff;color:#231710;border:1px solid #b99b87;box-shadow:0 12px 40px #23171030;border-radius:12px;font:14px/1.55 "DM Sans",Arial,sans-serif}
     .cookie-consent h2{margin:0 0 6px;font-size:17px}.cookie-consent p{margin:0 0 12px}
     .cookie-actions{display:flex;flex-wrap:wrap;gap:8px}.cookie-actions button{padding:10px 14px;border:1px solid #231710;border-radius:6px;background:#231710;color:#fff;font-weight:600;cursor:pointer}
