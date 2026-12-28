@@ -213,6 +213,84 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
 // Página inicial original da loja.
 app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "src", "public", "inicio", "index.html")));
 
+// Cardápio com conteúdo inicial renderizado no servidor para rastreadores e clientes sem JS.
+app.get("/cardapio.html", async (_req, res) => {
+  try {
+    const [products] = await pool.execute(
+      "SELECT p.id, p.nome, p.slug, p.descricao, p.preco, p.imagem, p.destaque, p.ordem, p.unitario, p.opcoes, p.preco_promocional, p.quantidade_minima_promocional, c.nome AS categoria_nome FROM produtos p LEFT JOIN categorias c ON c.id = p.categoria_id WHERE p.disponivel = TRUE ORDER BY p.destaque DESC, p.ordem, p.nome",
+    );
+    const file = await fs.promises.readFile(
+      path.join(__dirname, "src", "public", "cardapio.html"),
+      "utf8",
+    );
+    const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    })[char]);
+    const formatPrice = (value) => Number(value || 0).toLocaleString("pt-BR", {
+      style: "currency", currency: "BRL",
+    });
+    const markup = products.map((product, index) => {
+      const name = escapeHtml(product.nome);
+      const description = escapeHtml(product.descricao || "Preparado artesanalmente para você.");
+      const category = escapeHtml(product.categoria_nome || "Especialidade");
+      const imagePath = String(product.imagem || "").trim();
+      const image = /^(?:\/assets\/|\/uploads\/|https:\/\/)/i.test(imagePath)
+        ? '<img src="' + escapeHtml(imagePath) + '" width="640" height="736" alt="' + name + '" loading="' + (index < 3 ? "eager" : "lazy") + '" decoding="async">'
+        : '<span class="no-photo">Arruda\'s Chocolates</span>';
+      const hasPrice = Number(product.preco) > 0;
+      const price = hasPrice
+        ? formatPrice(product.preco) + (product.unitario ? "<small>por unidade</small>" : "")
+        : "Preço a confirmar";
+      const promotion = Number(product.preco_promocional) > 0 &&
+        Number(product.quantidade_minima_promocional) > 0
+        ? "<small>" + formatPrice(product.preco_promocional) + " cada a partir de " + Number(product.quantidade_minima_promocional) + " unidades</small>"
+        : "";
+      let hasOptions = false;
+      try {
+        const options = typeof product.opcoes === "string" ? JSON.parse(product.opcoes) : product.opcoes;
+        hasOptions = (Array.isArray(options?.groups) && options.groups.length > 0) ||
+          (Array.isArray(options?.packages) && options.packages.length > 0);
+      } catch {}
+      return '<article class="card"><div class="photo">' + image +
+        (product.destaque ? '<span class="product-badge">Destaque da casa</span>' : "") +
+        '</div><div class="card-body"><div class="product-category">' + category +
+        '</div><h3>' + name + '</h3><p class="description">' + description +
+        '</p><div class="product-bottom"><div class="price">' + price + promotion +
+        (hasOptions ? "<small>Escolha uma opção ao adicionar</small>" : "") +
+        "</div></div></div></article>";
+    }).join("");
+    const emptyMarkup = '<div class="empty"><strong>Nosso cardápio está sendo atualizado.</strong>Volte em breve para conhecer nossos produtos.</div>';
+    let html = file.replace(
+      /<section class="grid" id="products">[\s\S]*?<\/section>/,
+      '<section class="grid" id="products" data-server-rendered-catalog="true">' + (markup || emptyMarkup) + "</section>",
+    );
+    html = html.replace(
+      /(<div class="results-count" id="resultCount"[^>]*>)[\s\S]*?(<\/div>)/,
+      "$1<strong>" + products.length + "</strong> " +
+        (products.length === 1 ? "produto disponível" : "produtos disponíveis") + "$2",
+    );
+    const itemList = {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "Cardápio Arruda's Chocolates",
+      "numberOfItems": products.length,
+      "itemListElement": products.map((product, index) => ({
+        "@type": "ListItem",
+        "position": index + 1,
+        "name": String(product.nome || ""),
+      })),
+    };
+    const jsonLd = JSON.stringify(itemList).replace(/</g, "\\u003c");
+    html = html.replace("</head>", '<script type="application/ld+json">' + jsonLd + "</script>\n</head>");
+    res.setHeader("Cache-Control", "no-cache, must-revalidate");
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    return res.send(html);
+  } catch (error) {
+    console.warn("[SEO] Renderização inicial do cardápio indisponível:", error.message);
+    return res.sendFile(path.join(__dirname, "src", "public", "cardapio.html"));
+  }
+});
+
 // Sessões de painel são verificadas antes de servir qualquer HTML privado.
 function readSessionCookie(req, name) {
   const prefix = name + "=";
