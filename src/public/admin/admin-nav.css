@@ -864,3 +864,5 @@ html:is([data-season],:not([data-season])) #app>.main{margin-left:124px!importan
 @media(prefers-reduced-motion:reduce){
   #app>.sidebar,#app>.sidebar *,.sidebar-more-menu,.sidebar-more-menu *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+@media(max-width:767px){.admin-app>.sidebar .nav,#app>.sidebar .nav{overflow:visible!important;flex-wrap:wrap!important;justify-content:center!important;gap:5px!important}.admin-app>.sidebar .nav>:is(a,button),#app>.sidebar .nav>:is(a,button){flex:1 1 0!important;min-width:54px!important}}
