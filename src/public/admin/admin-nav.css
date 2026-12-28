@@ -679,3 +679,100 @@ html:is([data-season],:not([data-season])) #app>.main{margin-left:124px!importan
 @media(prefers-reduced-motion:reduce){
   .sidebar-more-menu,.sidebar-more-menu *,.sidebar-more-trigger,.sidebar-more-scrim{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+
+/* Correção do popover mobile: ícones dimensionados e rótulos em uma linha. */
+@media(max-width:767px){
+  .sidebar-more-menu:not([hidden]){
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:5px!important;
+    padding:10px!important;
+    box-sizing:border-box!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+  }
+  .sidebar-more-menu :is(a,button){
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:12px!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:48px!important;
+    height:auto!important;
+    flex:0 0 auto!important;
+    box-sizing:border-box!important;
+    padding:11px 12px!important;
+    text-align:left!important;
+    white-space:nowrap!important;
+    word-break:keep-all!important;
+    overflow-wrap:normal!important;
+  }
+  .sidebar-more-menu :is(a,button) svg,
+  .sidebar-more-menu svg{
+    display:block!important;
+    width:20px!important;
+    height:20px!important;
+    min-width:20px!important;
+    min-height:20px!important;
+    max-width:none!important;
+    max-height:none!important;
+    flex:0 0 20px!important;
+    flex-shrink:0!important;
+    object-fit:contain!important;
+  }
+  .sidebar-more-menu :is(a,button) span{
+    display:block!important;
+    width:auto!important;
+    min-width:max-content!important;
+    flex:0 0 auto!important;
+    white-space:nowrap!important;
+    word-break:keep-all!important;
+    overflow-wrap:normal!important;
+    text-align:left!important;
+  }
+}
+
+/* Desktop: a lista ocupa o espaço restante e rola sem cortar os últimos destinos. */
+@media(min-width:768px){
+  .admin-app>.sidebar,#app>.sidebar{
+    box-sizing:border-box!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:calc(100dvh - 32px)!important;
+    overflow:hidden!important;
+  }
+  .admin-app>.sidebar .nav,#app>.sidebar .nav{
+    display:flex!important;
+    flex:1 1 0!important;
+    min-height:0!important;
+    height:auto!important;
+    max-height:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:contain!important;
+    scrollbar-width:thin!important;
+    scrollbar-color:rgba(255,255,255,.42) transparent!important;
+    padding:0 0 8px!important;
+  }
+  .admin-app>.sidebar .nav>:is(a,button),
+  #app>.sidebar .nav>:is(a,button){
+    flex-shrink:0!important;
+  }
+  .admin-app>.sidebar>.logout,#app>.sidebar>.logout{
+    flex:0 0 50px!important;
+    flex-shrink:0!important;
+    margin-top:auto!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .sidebar-more-menu,.sidebar-more-menu *,.admin-app>.sidebar .nav,#app>.sidebar .nav{
+    scroll-behavior:auto!important;
+    animation:none!important;
+    transition:none!important;
+  }
+}
