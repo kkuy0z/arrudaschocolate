@@ -43,6 +43,12 @@ dashboardMobileLayout.textContent=`
 }
 @media(prefers-reduced-motion:reduce){.measure-calc,.measure-calc *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 `;
+dashboardMobileLayout.textContent += `
+/* Espaçamento externo do grid de KPIs e contraste dos rótulos secundários. */
+#overviewView .stats{box-sizing:border-box!important;padding-inline:12px!important}
+#overviewView .stats>.stat>span{color:#806e63!important}
+@media(max-width:360px){#overviewView .stats{padding-inline:10px!important}}
+`;
 document.head.append(dashboardMobileLayout);
 const toggleMeasureCalc=()=>{const panel=document.getElementById('measureCalcPanel'),button=document.getElementById('measureCalcToggle'),show=panel.classList.contains('hidden');panel.classList.toggle('hidden',!show);button.setAttribute('aria-expanded',String(show));};
 document.getElementById('measureCalcToggle').addEventListener('click',toggleMeasureCalc);document.getElementById('measureCalcClose').addEventListener('click',toggleMeasureCalc);
