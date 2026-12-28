@@ -841,3 +841,26 @@ html:is([data-season],:not([data-season])) #app>.main{margin-left:124px!importan
   .sidebar-more-menu:not([hidden]){position:fixed!important;z-index:1001!important;left:auto!important;right:12px!important;top:calc(88px + env(safe-area-inset-top,0px))!important;bottom:auto!important;width:min(320px,calc(100vw - 24px))!important;max-height:calc(100dvh - 112px)!important;overflow-x:hidden!important;overflow-y:auto!important}
 }
 @media (prefers-reduced-motion:reduce){.admin-app>.sidebar,.admin-app>.sidebar * ,#app>.sidebar,#app>.sidebar *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Correções finais da navegação mobile: rótulos visíveis e alvos de toque consistentes. */
+@media(max-width:767px){
+  #app>.sidebar .nav .admin-more-link{
+    box-sizing:border-box!important;display:flex!important;flex:0 0 auto!important;
+    flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    gap:4px!important;min-width:44px!important;min-height:48px!important;padding:6px 4px!important;
+    overflow:visible!important;text-decoration:none!important;
+  }
+  #app>.sidebar .nav .admin-more-link svg{display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important}
+  #app>.sidebar .nav .admin-more-link span{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    width:100%!important;max-width:100%!important;overflow:visible!important;
+    text-overflow:clip!important;white-space:nowrap!important;word-break:keep-all!important;
+    font-size:clamp(7px,1.8vw,9px)!important;line-height:1.15!important;text-align:center!important;
+  }
+  #app>.sidebar .nav :is(a,button),#app>.sidebar .sidebar-more-trigger{min-height:48px!important}
+  .sidebar-more-menu:not([hidden]){overscroll-behavior:contain!important}
+  .sidebar-more-menu :is(a,button){min-height:48px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #app>.sidebar,#app>.sidebar *,.sidebar-more-menu,.sidebar-more-menu *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
