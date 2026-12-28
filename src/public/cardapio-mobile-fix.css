@@ -285,3 +285,64 @@
     transition: none !important;
   }
 }
+
+
+/* Cartões do catálogo: alturas consistentes, preços legíveis e ações sem sobreposição. */
+.grid > .card {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.grid > .card > .card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.grid > .card .description {
+  display: block;
+  min-height: 0;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: initial;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.grid > .card .product-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+.grid > .card .price {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.grid > .card .price small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.grid > .card .product-actions {
+  flex: 0 0 auto;
+  gap: 8px;
+  margin-right: 4px;
+}
+.grid > .card .favorite-button,
+.grid > .card .add-button {
+  flex: 0 0 34px;
+}
+@media (max-width: 380px) {
+  .grid > .card .product-bottom { gap: 7px; }
+  .grid > .card .product-actions { gap: 6px; margin-right: 3px; }
+  .grid > .card .favorite-button,
+  .grid > .card .add-button { flex-basis: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid > .card,
+  .grid > .card * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
