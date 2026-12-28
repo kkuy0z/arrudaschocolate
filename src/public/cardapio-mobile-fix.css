@@ -346,3 +346,16 @@
   .grid > .card,
   .grid > .card * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+
+/* Contraste AA para textos pequenos e identidade verde no cabeçalho padrão. */
+html:not([data-season="natal"]) .site-header .brand .brand-name {
+  color: #315E50;
+}
+.grid > .card .product-category {
+  color: #765238;
+}
+.grid > .card .description,
+.grid > .card .price small {
+  color: #665548;
+}
