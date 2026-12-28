@@ -1413,3 +1413,29 @@ html[data-season="dia_dos_namorados"] #app>.sidebar .nav>button.active{
     scroll-behavior: auto !important;
   }
 }
+
+@media (min-width: 651px) {
+  #app > .sidebar .sidebar-more-menu > .logout {
+    grid-row: 9 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    min-height: 46px !important;
+    margin: 0 !important;
+    padding: 9px 10px !important;
+    border-top: 1px solid rgba(44,29,20,.14) !important;
+    color: #49372e !important;
+  }
+  .admin-app > .sidebar .sidebar-more-menu > .logout {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    min-height: 46px !important;
+    margin-top: auto !important;
+    padding: 9px 10px !important;
+    border-top: 1px solid rgba(44,29,20,.14) !important;
+    color: #49372e !important;
+  }
+}
