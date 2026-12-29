@@ -40,8 +40,11 @@
   // Mantém a classe active exclusivamente no item correspondente da navegação.
   // O painel possui outros elementos [data-view], que não devem receber active.
   const setActiveNav = viewName => {
-    nav.querySelectorAll(':scope > [data-view]').forEach(node => {
-      const active = node.dataset.view === viewName;
+    // Limita o estado ativo aos itens que pertencem à navegação.
+    // Inclui os módulos dentro do menu "Mais" no celular.
+    nav.querySelectorAll('[data-view], [data-module]').forEach(node => {
+      const key = node.dataset.view || node.dataset.module;
+      const active = key === viewName;
       node.classList.toggle("active", active);
       if (active) node.setAttribute("aria-current", "page");
       else node.removeAttribute("aria-current");
