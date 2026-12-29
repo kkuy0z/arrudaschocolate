@@ -8,8 +8,14 @@
   const path = location.pathname.replace(/\/$/, "") || "/";
   const params = new URLSearchParams(location.search);
   const isHome = path === "/admin";
-  const view = params.get("view") || "overview";
-  const module = params.get("module") || "";
+  const validViews = ["overview", "products", "categories"];
+  const validModules = ["orders", "production", "company"];
+  const requestedView = params.get("view");
+  const requestedModule = params.get("module");
+  // A tela indicada por ?view= tem prioridade. Isso evita que um parâmetro
+  // antigo de módulo deixe Produtos/Categorias sem o estado ativo correto.
+  const view = validViews.includes(requestedView) ? requestedView : "overview";
+  const module = !validViews.includes(requestedView) && validModules.includes(requestedModule) ? requestedModule : "";
 
   const icons = {
     home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"/></svg>',
@@ -23,11 +29,11 @@
   };
 
   const definitions = [
-    { key: "home", label: "Início", href: "/admin/", selector: '[data-view="overview"],a[href="/admin/"]', active: isHome && ((!params.has("view") && !params.has("module")) || (view === "overview" && !params.has("module"))) },
-    { key: "products", label: "Produtos", href: "/admin/?view=products", selector: '[data-view="products"],a[href="/admin/?view=products"]', active: isHome && view === "products" && !params.has("module") },
-    { key: "categories", label: "Categorias", href: "/admin/?view=categories", selector: '[data-view="categories"],a[href="/admin/?view=categories"]', active: isHome && view === "categories" && !params.has("module") },
-    { key: "production", label: "Produção", href: "/admin/?module=production", selector: '[data-module="production"],a[href="/admin/?module=production"]', active: isHome && module === "production" && !params.has("view") },
-    { key: "company", label: "Dados da empresa", href: "/admin/?module=company", selector: '[data-module="company"],a[href="/admin/?module=company"]', active: isHome && module === "company" && !params.has("view") },
+    { key: "home", label: "Início", href: "/admin/", selector: '[data-view="overview"],a[href="/admin/"]', active: isHome && view === "overview" && !module },
+    { key: "products", label: "Produtos", href: "/admin/?view=products", selector: '[data-view="products"],a[href="/admin/?view=products"]', active: isHome && view === "products" },
+    { key: "categories", label: "Categorias", href: "/admin/?view=categories", selector: '[data-view="categories"],a[href="/admin/?view=categories"]', active: isHome && view === "categories" },
+    { key: "production", label: "Produção", href: "/admin/?module=production", selector: '[data-module="production"],a[href="/admin/?module=production"]', active: isHome && module === "production" },
+    { key: "company", label: "Dados da empresa", href: "/admin/?module=company", selector: '[data-module="company"],a[href="/admin/?module=company"]', active: isHome && module === "company" },
     { key: "management", label: "Gestão comercial", href: "/admin/gestao.html?tab=coupons", selector: '.admin-more-link,a[href^="/admin/gestao.html"]', active: path === "/admin/gestao.html" }
   ];
 
