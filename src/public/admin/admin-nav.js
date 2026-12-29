@@ -37,6 +37,18 @@
     { key: "management", label: "Gestão comercial", href: "/admin/gestao.html?tab=coupons", selector: '.admin-more-link,a[href^="/admin/gestao.html"]', active: path === "/admin/gestao.html" }
   ];
 
+  // Mantém a classe active exclusivamente no item correspondente da navegação.
+  // O painel possui outros elementos [data-view], que não devem receber active.
+  const setActiveNav = viewName => {
+    nav.querySelectorAll(':scope > [data-view]').forEach(node => {
+      const active = node.dataset.view === viewName;
+      node.classList.toggle("active", active);
+      if (active) node.setAttribute("aria-current", "page");
+      else node.removeAttribute("aria-current");
+    });
+  };
+  window.setAdminNavActive = setActiveNav;
+
   const makeItem = item => {
     const node = document.createElement(isHome ? "button" : "a");
     if (isHome) {
@@ -161,6 +173,12 @@
   };
 
   renderNavigation();
+  if (isHome) setActiveNav(view);
+  // Reaplica o estado após navegação interna, inclusive quando a tela muda sem recarregar.
+  nav.addEventListener("click", event => {
+    const item = event.target.closest(":scope > [data-view]");
+    if (item) setActiveNav(item.dataset.view);
+  });
   mobileLayout.addEventListener("change", renderNavigation);
   sidebar.classList.add("admin-nav-ready");
 })();
