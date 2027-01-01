@@ -664,8 +664,10 @@ app.get("/api/produtos", async (req, res, next) => {
   try {
     const params = [];
     let sql = `SELECT p.id, p.nome, p.slug, p.descricao, p.preco, p.imagem,
-      p.destaque, p.ordem, p.unitario, p.opcoes, p.preco_promocional, p.quantidade_minima_promocional, c.id AS categoria_id, c.nome AS categoria_nome, c.slug AS categoria_slug
+      p.destaque, p.ordem, p.unitario, p.opcoes, p.preco_promocional, p.quantidade_minima_promocional, c.id AS categoria_id, c.nome AS categoria_nome, c.slug AS categoria_slug,
+      fi.ingredients,fi.allergens,fi.cross_contact,fi.contains_gluten,fi.contains_lactose,fi.net_weight,fi.quantity_description,fi.storage_instructions,fi.shelf_life_description,fi.reviewed_at AS food_information_reviewed_at
       FROM produtos p LEFT JOIN categorias c ON c.id = p.categoria_id
+      LEFT JOIN product_food_information fi ON fi.product_id=p.id
       WHERE p.disponivel = TRUE`;
     if (req.query.categoria) {
       sql += " AND c.slug = ?";
