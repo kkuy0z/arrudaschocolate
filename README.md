@@ -95,7 +95,7 @@ Perfis:
 - **Atendimento:** consulta e atendimento de pedidos e ocorrências de entrega.
 - **Produção:** consulta da fila operacional e atividades de produção autorizadas.
 
-A autorização é aplicada no backend; ocultar um botão no frontend não substitui a validação da rota. Antes de produção, atribua explicitamente o perfil correto a cada administrador existente. Não mantenha contas de atendimento ou produção com perfil Proprietário.
+A autorização é aplicada no backend; ocultar um botão no frontend não substitui a validação da rota. A versão inicial do SQL adicionou a coluna com perfil Proprietário para compatibilidade. Como o script já foi executado, execute manualmente apenas o último `ALTER TABLE` acrescentado ao final do arquivo para que novas contas tenham perfil padrão Atendimento; não reexecute o script inteiro. Administradores existentes continuam como Proprietário até serem reclassificados. Revise a lista e atribua explicitamente o perfil correto a cada pessoa antes de liberar o deploy. Não mantenha contas de atendimento ou produção com perfil Proprietário.
 
 ## Pagamentos Pix
 
