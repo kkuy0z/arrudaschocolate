@@ -626,7 +626,7 @@ app.post("/api/admin/administradores", autenticar, async (req, res, next) => {
     const email = String(req.body?.email || "").trim().toLowerCase();
     const senha = String(req.body?.senha || "");
     const perfil = String(req.body?.perfil || "atendimento").trim().toLowerCase();
-    if (!["proprietario","gerente","atendimento","producao"].includes(perfil)) return res.status(400).json({ erro: "Selecione um perfil administrativo válido." });
+    if (!["proprietario","gerente","atendimento"].includes(perfil)) return res.status(400).json({ erro: "Selecione um perfil administrativo válido." });
     if (!nome || nome.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 190 || senha.length < 12 || senha.length > 128) return res.status(400).json({ erro: "Informe nome, e-mail válido e senha com pelo menos 12 caracteres." });
     const hash = await bcrypt.hash(senha, 12);
     try {
@@ -642,7 +642,7 @@ app.put("/api/admin/administradores/:id/perfil", autenticar, async (req,res,next
   setNoStore(res);
   try {
     const id=Number(req.params.id), perfil=String(req.body?.perfil||"").trim().toLowerCase();
-    if(!Number.isSafeInteger(id)||id<1||!["proprietario","gerente","atendimento","producao"].includes(perfil)) return res.status(400).json({erro:"Administrador ou perfil inválido."});
+    if(!Number.isSafeInteger(id)||id<1||!["proprietario","gerente","atendimento"].includes(perfil)) return res.status(400).json({erro:"Administrador ou perfil inválido."});
     if(id===Number(req.admin.id)&&perfil!=="proprietario") return res.status(409).json({erro:"Não é permitido retirar o próprio perfil de Proprietário nesta operação."});
     const [updated]=await pool.execute("UPDATE administradores SET perfil=? WHERE id=? AND ativo=TRUE",[perfil,id]);
     if(!updated.affectedRows) return res.status(404).json({erro:"Administrador não encontrado ou inativo."});
