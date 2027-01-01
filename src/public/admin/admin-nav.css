@@ -1946,3 +1946,75 @@ html[data-season="dia_dos_namorados"] #app>.sidebar .nav>button.active{
     margin-top:6px!important;
   }
 }
+
+
+/* Correção do seletor real: o painel usa .app#app.
+   A lista de navegação ocupa a altura disponível e rola internamente,
+   mantendo Gestão comercial acessível acima do botão Sair. */
+@media(min-width:768px){
+  .app#app>.sidebar.admin-nav-ready{
+    position:fixed!important;
+    top:12px!important;
+    bottom:12px!important;
+    left:12px!important;
+    height:auto!important;
+    max-height:none!important;
+    min-height:0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    overflow:hidden!important;
+    box-sizing:border-box!important;
+  }
+  .app#app>.sidebar.admin-nav-ready>.nav{
+    display:flex!important;
+    flex:1 1 0!important;
+    width:100%!important;
+    min-height:0!important;
+    height:auto!important;
+    max-height:none!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:4px!important;
+    padding:4px 0 8px!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    scrollbar-width:thin!important;
+  }
+  .app#app>.sidebar.admin-nav-ready>.nav>:is(a,button){
+    display:flex!important;
+    position:relative!important;
+    flex:0 0 52px!important;
+    width:60px!important;
+    min-width:60px!important;
+    max-width:60px!important;
+    height:52px!important;
+    min-height:52px!important;
+    max-height:52px!important;
+    margin:0!important;
+    padding:4px 2px!important;
+    box-sizing:border-box!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+  }
+  .app#app>.sidebar.admin-nav-ready>.nav>:is(a,button)>span{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    white-space:normal!important;
+    overflow-wrap:normal!important;
+    word-break:normal!important;
+    text-align:center!important;
+    line-height:1.12!important;
+  }
+  .app#app>.sidebar.admin-nav-ready>.logout{
+    display:flex!important;
+    flex:0 0 48px!important;
+    min-height:48px!important;
+    max-height:48px!important;
+    margin:6px 0 0!important;
+  }
+}
