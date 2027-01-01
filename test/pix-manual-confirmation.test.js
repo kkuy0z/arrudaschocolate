@@ -46,6 +46,7 @@ test("confirma Pix com valor exato e grava a confirmação dentro da transação
     reference: "AC-ORDER-123",
     confirmedAmount: "125.50",
     adminEmail: "admin@arrudaschocolates.com.br",
+    adminProfile: "proprietario",
     statementReviewed: true,
   });
 
@@ -67,6 +68,7 @@ test("recusa valor divergente e reverte a transação", async () => {
       reference: "AC-ORDER-123",
       confirmedAmount: "125.49",
       adminEmail: "admin@arrudaschocolates.com.br",
+      adminProfile: "proprietario",
       statementReviewed: true,
     }),
     error => error.status === 422 && error.expected_amount === 125.5,
@@ -85,6 +87,7 @@ test("retorna HTTP 409 quando o pagamento já foi confirmado", async () => {
       reference: "AC-ORDER-123",
       confirmedAmount: "125.50",
       adminEmail: "admin@arrudaschocolates.com.br",
+      adminProfile: "proprietario",
       statementReviewed: true,
     }),
     error => error.status === 409,
@@ -101,6 +104,7 @@ test("recusa confirmação sem conferência do extrato", async () => {
       reference: "AC-ORDER-123",
       confirmedAmount: "125.50",
       adminEmail: "admin@arrudaschocolates.com.br",
+      adminProfile: "proprietario",
       statementReviewed: false,
     }),
     error => error.status === 400,
