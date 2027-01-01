@@ -1,8 +1,9 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const tokenKey='arruda_admin_token';
-let activeStatus='',searchTimer=0,orders=[],loading=false,loadRequested=false,orderSocket=null,pageOffset=0,refreshTimer=null,eventRefreshTimer=null,reconnectTimer=null,loadController=null;const pageSize=20;
+const productionQueue=new URLSearchParams(location.search).get('fila')==='producao';let activeStatus=productionQueue?'em_preparo':'',searchTimer=0,orders=[],loading=false,loadRequested=false,orderSocket=null,pageOffset=0,refreshTimer=null,eventRefreshTimer=null,reconnectTimer=null,loadController=null;const pageSize=20;
 const pendingUpdates=new Set();
+if(productionQueue){const heading=document.querySelector('.top h1'),eyebrow=document.querySelector('.top .eyebrow'),description=document.querySelector('.top p:not(.eyebrow)');if(heading)heading.textContent='Fila de produção';if(eyebrow)eyebrow.textContent="Arruda's Chocolates · Operação";if(description)description.textContent='Pedidos em preparo. Confira os itens, acompanhe o pagamento e avance cada pedido quando estiver pronto.';document.querySelectorAll('[data-status]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.status==='em_preparo')));}
 const statuses=[
  {id:'em_preparo',label:'Em preparo'},
  {id:'pronto',label:'Pronto'},
