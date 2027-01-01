@@ -612,6 +612,20 @@ app.post("/api/admin/administradores", autenticar, async (req, res, next) => {
     }
   } catch (error) { error.operation = "admin_create_administrator"; next(error); }
 });
+app.put("/api/admin/administradores/:id/perfil", autenticar, async (req,res,next) => {
+  setNoStore(res);
+  try {
+    const id=Number(req.params.id), perfil=String(req.body?.perfil||"").trim().toLowerCase();
+    if(!Number.isSafeInteger(id)||id<1||!["proprietario","gerente","atendimento","producao"].includes(perfil)) return res.status(400).json({erro:"Administrador ou perfil inválido."});
+    if(id===Number(req.admin.id)&&perfil!=="proprietario") return res.status(409).json({erro:"Não é permitido retirar o próprio perfil de Proprietário nesta operação."});
+    const [updated]=await pool.execute("UPDATE administradores SET perfil=? WHERE id=? AND ativo=TRUE",[perfil,id]);
+    if(!updated.affectedRows) return res.status(404).json({erro:"Administrador não encontrado ou inativo."});
+    await pool.execute("UPDATE admin_sessions SET revoked_at=UTC_TIMESTAMP(),revoked_reason='permission_change' WHERE admin_id=? AND revoked_at IS NULL",[id]);
+    const [[admin]]=await pool.execute("SELECT id,nome,email,perfil FROM administradores WHERE id=? LIMIT 1",[id]);
+    return res.json({administrador:admin,sessoes_revogadas:true});
+  } catch(error) { next(error); }
+});
+
 app.post("/api/admin/logout", autenticar, async (req, res, next) => {
   setNoStore(res);
   try {
