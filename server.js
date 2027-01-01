@@ -829,20 +829,30 @@ app.post("/api/admin/produtos", autenticar, async (req, res, next) => {
 });
 
 app.put("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
+  const connection = await pool.getConnection();
   try {
     const invalid = validarProduto(req.body);
     if (invalid) return res.status(400).json({ erro: invalid });
-    const categoriaId = req.body.categoria_id
-      ? Number(req.body.categoria_id)
-      : null;
-    const [result] = await pool.execute(
+    const productId = Number(req.params.id);
+    const nextPrice = Number(req.body.preco);
+    await connection.beginTransaction();
+    const [[current]] = await connection.execute(
+      "SELECT id, preco FROM produtos WHERE id = ? FOR UPDATE",
+      [productId],
+    );
+    if (!current) {
+      await connection.rollback();
+      return res.status(404).json({ erro: "Produto não encontrado." });
+    }
+    const categoriaId = req.body.categoria_id ? Number(req.body.categoria_id) : null;
+    await connection.execute(
       `UPDATE produtos SET categoria_id = ?, nome = ?, descricao = ?, preco = ?, imagem = ?,
        disponivel = ?, destaque = ?, ordem = ?, aceita_encomenda = ?, unitario = ?, opcoes = ? WHERE id = ?`,
       [
         categoriaId,
         String(req.body.nome).trim(),
         String(req.body.descricao || "").trim() || null,
-        Number(req.body.preco),
+        nextPrice,
         req.body.imagem || null,
         req.body.disponivel !== false,
         Boolean(req.body.destaque),
@@ -850,14 +860,23 @@ app.put("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
         Boolean(req.body.aceita_encomenda),
         req.body.unitario !== false,
         req.body.opcoes ? JSON.stringify(typeof req.body.opcoes === "string" ? JSON.parse(req.body.opcoes) : req.body.opcoes) : null,
-        Number(req.params.id),
+        productId,
       ],
     );
-    if (!result.affectedRows)
-      return res.status(404).json({ erro: "Produto não encontrado." });
+    const previousPrice = Number(current.preco);
+    if (Math.round(previousPrice * 100) !== Math.round(nextPrice * 100)) {
+      await connection.execute(
+        "INSERT INTO product_price_history (product_id, old_price, new_price, changed_by, changed_by_name, changed_by_email, source) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [productId, previousPrice, nextPrice, req.admin?.id || null, req.admin?.nome || null, req.admin?.email || null, "produto"],
+      );
+    }
+    await connection.commit();
     res.json({ mensagem: "Produto atualizado." });
   } catch (error) {
+    try { await connection.rollback(); } catch {}
     next(error);
+  } finally {
+    connection.release();
   }
 });
 
