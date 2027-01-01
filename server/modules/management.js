@@ -329,11 +329,13 @@ module.exports = function registerManagement(app, pool, autenticar) {
   const filters=["p.origem='site'"],args=[];
   if(from){filters.push('p.criado_em>=?');args.push(from+' 00:00:00');}
   if(to){filters.push('p.criado_em<DATE_ADD(?,INTERVAL 1 DAY)');args.push(to+' 00:00:00');}
-  const latest="(SELECT a.id,a.status,a.confirmed_by,a.confirmed_at,a.confirmed_amount,a.payment_recorded_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1)";
-  const sql="SELECT p.id,p.codigo,p.criado_em,p.total,p.status AS pedido_status,p.cliente_nome,"+
-   "a.status AS tentativa_status,a.confirmed_by,a.confirmed_at,a.confirmed_amount,a.payment_recorded_at,"+
-   "CASE WHEN a.status='confirmed' AND a.confirmed_by IS NOT NULL AND TRIM(a.confirmed_by)<>'' AND a.confirmed_at IS NOT NULL AND a.confirmed_amount>0 AND a.payment_recorded_at IS NOT NULL THEN 'confirmado' ELSE 'pendente' END AS conciliacao_status "+
-   "FROM pedidos p LEFT JOIN "+latest+" a ON 1=1 WHERE "+filters.join(' AND ')+" ORDER BY p.criado_em DESC LIMIT 1000";
+  const sql="SELECT p.id,p.codigo,p.criado_em,p.total,p.status AS pedido_status,"+
+   "(SELECT a.status FROM storefront_payment_attempts a WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1) AS tentativa_status,"+
+   "(SELECT a.confirmed_by FROM storefront_payment_attempts a WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1) AS confirmed_by,"+
+   "(SELECT a.confirmed_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1) AS confirmed_at,"+
+   "(SELECT a.confirmed_amount FROM storefront_payment_attempts a WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1) AS confirmed_amount,"+
+   "(SELECT a.payment_recorded_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1) AS payment_recorded_at "+
+   "FROM pedidos p WHERE "+filters.join(' AND ')+" ORDER BY p.criado_em DESC LIMIT 1000";
   const [rows]=await pool.execute(sql,args);
   const summary={pedidos:rows.length,confirmados:0,pendentes:0,totalConfirmado:0,totalPendente:0,divergencias:0};
   for(const row of rows){
