@@ -28,6 +28,7 @@ function permissionFor(method, pathname) {
     if (verb === "GET" || verb === "HEAD") return [ROLE.OWNER, ROLE.MANAGER, ROLE.PRODUCTION];
     return [ROLE.OWNER, ROLE.MANAGER];
   }
+  if (/^\/api\/admin\/produtos\/[^/]+\/alimentacao$/.test(path) && verb === "PUT") return [ROLE.OWNER, ROLE.MANAGER, ROLE.PRODUCTION];
   if (/^\/api\/admin\/(?:produtos|categorias|fornecedores|promocoes|cupons|ofertas|avaliacoes|reviews)(?:\/|$)/.test(path)) {
     if (verb === "GET" || verb === "HEAD") return [ROLE.OWNER, ROLE.MANAGER, ROLE.SERVICE, ROLE.PRODUCTION];
     return [ROLE.OWNER, ROLE.MANAGER];
