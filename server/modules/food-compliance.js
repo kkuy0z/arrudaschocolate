@@ -115,9 +115,11 @@ module.exports = function registerFoodCompliance(app, pool, authenticate) {
     const conn=await pool.getConnection();
     try {
       await conn.beginTransaction();
-      const [[batch]]=await conn.execute("SELECT id,product_id,quantity_available,status FROM product_batches WHERE id=? FOR UPDATE",[id]);
+      const [[batch]]=await conn.execute("SELECT id,product_id,quantity_available,status,expires_at FROM product_batches WHERE id=? FOR UPDATE",[id]);
       if(!batch) throw Object.assign(new Error("Lote não encontrado."),{status:404});
       if(status==="disponivel" && Number(batch.quantity_available)<=0) throw Object.assign(new Error("Um lote sem quantidade não pode voltar a disponível."),{status:409});
+      if(status==="disponivel" && batch.expires_at && new Date(batch.expires_at).setUTCHours(0,0,0,0) < new Date().setUTCHours(0,0,0,0)) throw Object.assign(new Error("Um lote vencido não pode voltar a disponível."),{status:409});
+      if((status==="vendido"||status==="descartado") && Number(batch.quantity_available)>0) throw Object.assign(new Error("Registre a saída ou perda de toda a quantidade antes de marcar o lote como vendido ou descartado."),{status:409});
       await conn.execute("UPDATE product_batches SET status=? WHERE id=?",[status,id]);
       await conn.execute("INSERT INTO product_batch_movements(batch_id,product_id,movement_type,quantity,quantity_before,quantity_after,reason,responsible,created_by) VALUES(?,?,'ajuste',0,?,?,?, ?,?)",[id,batch.product_id,Number(batch.quantity_available),Number(batch.quantity_available),"Alteração de status: "+reason,clean(req.body?.responsavel,120),req.admin.id]);
       await conn.commit();
