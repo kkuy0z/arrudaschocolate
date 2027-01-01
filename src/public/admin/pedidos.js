@@ -25,6 +25,43 @@ function itemHtml(item){
  const name=item.produto_nome||item.name||'Produto',quantity=Number(item.quantidade??item.quantity??0),variation=item.variacao||item.selection||'',note=item.observacoes||item.notes||'';
  return '<div class="item"><div><div class="item-name">'+esc(name)+'</div><div class="item-meta">Quantidade: '+esc(quantity)+(variation?' · Variação: '+esc(variation):'')+'</div>'+(note?'<div class="note">Observação: '+esc(note)+'</div>':'')+'</div><div class="item-price">'+money(item.total)+'</div></div>';
 }
+function printOrderReceipt(order){
+ const popup=window.open('','_blank');
+ if(!popup){window.alert('Permita a abertura de janelas para imprimir o comprovante.');return;}
+ popup.opener=null;
+ const items=parseItems(order.itens||order.itens_snapshot);
+ const paid=order.pagamento_status==='confirmed'&&Boolean(String(order.confirmed_by||'').trim())&&Boolean(order.confirmed_at)&&Number(order.confirmed_amount)>0&&Boolean(order.payment_recorded_at);
+ const method=String(order.metodo_pagamento||'Pix Nubank PJ');
+ const itemRows=items.map(item=>{
+  const name=esc(item.produto_nome||item.name||'Produto');
+  const qty=Number(item.quantidade??item.quantity??0);
+  const variation=item.variacao||item.selection||'';
+  const note=item.observacoes||item.notes||'';
+  return '<tr><td><strong>'+name+'</strong>'+(variation?'<small>Variação: '+esc(variation)+'</small>':'')+(note?'<small>Observação: '+esc(note)+'</small>':'')+'</td><td>'+esc(qty)+'</td><td>'+money(item.preco_unitario??item.unit_price??0)+'</td><td>'+money(item.total??0)+'</td></tr>';
+ }).join('');
+ const delivery=order.tipo_entrega==='retirada'
+  ?'<p><strong>Retirada no local</strong></p>'
+  :'<p><strong>Entrega</strong><br>'+esc([order.endereco_rua,order.endereco_numero,order.endereco_complemento,order.endereco_bairro,order.endereco_cep,order.endereco_referencia].filter(Boolean).join(' · ')||order.endereco||'Endereço não informado')+'</p>';
+ const discount=Number(order.discount_amount||0);
+ const subtotal=Number(order.subtotal||0);
+ const fee=Number(order.taxa_entrega||order.delivery_fee||0);
+ const payment=paid
+  ?'<strong class="paid">Pagamento confirmado</strong><p>Valor confirmado: '+money(order.confirmed_amount)+'</p><p>Confirmação administrativa: '+esc(date(order.confirmed_at))+'</p>'
+  :'<strong class="pending">Pagamento pendente</strong><p>Este documento não confirma recebimento de valores.</p>';
+ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comprovante do pedido '+esc(order.codigo)+'</title><style>'+
+ 'body{font:14px/1.5 Arial,sans-serif;color:#23140d;margin:0;padding:28px}header{border-bottom:2px solid #315e50;padding-bottom:14px;margin-bottom:18px}h1{font-size:22px;margin:0}h2{font-size:14px;margin:22px 0 8px}p{margin:4px 0}.muted{color:#68564b;font-size:12px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px}.meta>div{padding:9px;border:1px solid #ddd;border-radius:6px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid #ddd;vertical-align:top}th{font-size:11px;text-transform:uppercase}td:nth-child(n+2),th:nth-child(n+2){text-align:right;white-space:nowrap}small{display:block;color:#68564b}.totals{margin:14px 0 0 auto;width:min(100%,300px)}.totals div{display:flex;justify-content:space-between;padding:4px 0}.grand{border-top:2px solid #23140d;margin-top:6px;padding-top:8px!important;font-size:17px;font-weight:bold}.paid{color:#245b3b}.pending{color:#8b4b12}.notice{margin-top:22px;padding:10px;border:1px solid #ddd;background:#faf7f2;font-size:11px}.actions{margin-top:22px;display:flex;gap:10px}.actions button{padding:10px 18px;border:1px solid #76513b;background:#fff;border-radius:6px}@media print{body{padding:0}.actions{display:none}@page{size:A4;margin:14mm}}'+
+ '</style></head><body><header><h1>Arruda’s Chocolates</h1><p class="muted">Comprovante do pedido · Documento operacional, não fiscal</p></header>'+
+ '<div class="meta"><div><strong>Pedido</strong><br>'+esc(order.codigo||'Não informado')+'</div><div><strong>Data</strong><br>'+esc(date(order.criado_em))+'</div><div><strong>Cliente</strong><br>'+esc(order.cliente_nome||'Não informado')+'</div><div><strong>Telefone</strong><br>'+esc(order.cliente_telefone||'Não informado')+'</div><div><strong>Andamento</strong><br>'+esc(statusLabel(currentStatus(order)))+'</div><div><strong>Pagamento</strong><br>'+esc(method)+'</div></div>'+
+ '<h2>Itens do pedido</h2><table><thead><tr><th>Produto</th><th>Qtd.</th><th>Unitário</th><th>Total</th></tr></thead><tbody>'+(itemRows||'<tr><td colspan="4">Itens não informados.</td></tr>')+'</tbody></table>'+
+ '<div class="totals"><div><span>Subtotal</span><strong>'+money(subtotal)+'</strong></div>'+(fee>0?'<div><span>Entrega</span><strong>'+money(fee)+'</strong></div>':'')+(discount>0?'<div><span>Desconto'+(order.coupon_code?' ('+esc(order.coupon_code)+')':'')+'</span><strong>−'+money(discount)+'</strong></div>':'')+'<div class="grand"><span>Total</span><strong>'+money(order.total)+'</strong></div></div>'+
+ '<h2>Entrega ou retirada</h2>'+delivery+
+ (order.observacoes?'<h2>Observações</h2><p>'+esc(order.observacoes)+'</p>':'')+
+ '<h2>Situação do pagamento</h2>'+payment+
+ '<div class="notice">Este comprovante resume os dados do pedido disponíveis no painel no momento da impressão. A situação “Pagamento pendente” não representa quitação. Documento operacional, sem valor de nota fiscal.</div>'+
+ '<div class="actions"><button onclick="window.print()">Imprimir</button><button onclick="window.close()">Fechar</button></div></body></html>';
+ popup.document.open();popup.document.write(html);popup.document.close();
+ popup.addEventListener('load',()=>{popup.focus();popup.print()},{once:true});
+}
 function orderHtml(order){
  const status=currentStatus(order),items=parseItems(order.itens||order.itens_snapshot),digits=phone(order.cliente_telefone),whatsapp=digits?'https://wa.me/'+digits:'';
  const paid=order.pagamento_status==='confirmed'&&Boolean(String(order.confirmed_by||'').trim())&&Boolean(order.confirmed_at)&&Number(order.confirmed_amount)>0&&Boolean(order.payment_recorded_at),method=order.metodo_pagamento||'Pix Nubank PJ';
@@ -46,7 +83,7 @@ function orderHtml(order){
  '<section><h2 class="section-title">Itens do pedido</h2><div class="items">'+(items.map(itemHtml).join('')||'<div class="item-meta">Itens não informados.</div>')+'</div></section></div>'+
  addressHtml(order)+(order.observacoes?'<div class="note">Observações do pedido: '+esc(order.observacoes)+'</div>':'')+
  (order.delivery_status==='delivery_issue'?'<div class="note">Ocorrência: '+esc(({not_arrived:'Pedido não chegou',wrong_address:'Endereço incorreto',missing_items:'Itens faltando',damaged_package:'Embalagem danificada',other:'Outro problema'})[order.delivery_issue_reason]||order.delivery_issue_reason||'Não informado')+' · '+esc(order.delivery_issue_note||'Sem observação')+'</div>':'')+
- '<div class="actions" role="group" aria-label="Atualizar andamento operacional">'+actions+'</div><div class="feedback" role="status" aria-live="polite"></div></article>';
+ '<div class="actions" role="group" aria-label="Atualizar andamento operacional">'+actions+'</div><div class="receipt-actions"><button class="status-button receipt-button" type="button" data-print-receipt="'+esc(order.id)+'">Imprimir comprovante</button></div><div class="feedback" role="status" aria-live="polite"></div></article>';
 }
 async function api(url,options={}){
  const method=String(options.method||'GET').toUpperCase();
@@ -151,7 +188,7 @@ async function resolveDeliveryIssue(button){
  try{await api('/api/admin/orders/'+encodeURIComponent(id)+'/delivery-issue',{method:'PATCH',body:JSON.stringify({action,note})});await load();}
  catch(error){group.forEach(item=>item.disabled=false);if(feedback)feedback.textContent=error.message;}
 }
-$('orders').addEventListener('click',event=>{if(event.target.closest('[data-page-prev]')){pageOffset=Math.max(0,pageOffset-pageSize);load();return;}if(event.target.closest('[data-page-next]')){pageOffset+=pageSize;load();return;}const issue=event.target.closest('[data-delivery-action]');if(issue){resolveDeliveryIssue(issue);return;}const button=event.target.closest('[data-next-status]');if(button)changeStatus(button)});
+$('orders').addEventListener('click',event=>{if(event.target.closest('[data-page-prev]')){pageOffset=Math.max(0,pageOffset-pageSize);load();return;}if(event.target.closest('[data-page-next]')){pageOffset+=pageSize;load();return;}const receipt=event.target.closest('[data-print-receipt]');if(receipt){const order=orders.find(item=>String(item.id)===String(receipt.dataset.printReceipt));if(order)printOrderReceipt(order);return;}const issue=event.target.closest('[data-delivery-action]');if(issue){resolveDeliveryIssue(issue);return;}const button=event.target.closest('[data-next-status]');if(button)changeStatus(button)});
 $('refresh').addEventListener('click',load);
 $('exportOrders')?.addEventListener('click',exportOrdersCsv);
 $('printOrders')?.addEventListener('click',printOrdersPage);
