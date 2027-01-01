@@ -10,7 +10,9 @@ const mysql = require("mysql2/promise");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const path = require("path");
-const { randomUUID, randomBytes } = require("crypto");
+const { randomUUID, randomBytes, createHash } = require("crypto");
+const adminSecurity = require("./server/modules/admin-security");
+const registerAdminAudit = require("./server/modules/audit-log");
 const registerPushNotifications = require("./server/modules/push-notifications");
 const fs = require("fs");
 const multer = require("multer");
@@ -350,9 +352,12 @@ async function readAdminSession(req) {
   if (!token) return null;
   try {
     const payload = jwt.verify(token, jwtSecret);
-    if (payload.role !== "admin" || !Number.isSafeInteger(Number(payload.id))) return null;
-    const [rows] = await pool.execute("SELECT id,nome,email FROM administradores WHERE id=? AND ativo=TRUE LIMIT 1", [Number(payload.id)]);
-    return rows[0] ? { ...payload, id: Number(payload.id) } : null;
+    if (payload.role !== "admin" || !Number.isSafeInteger(Number(payload.id)) || !payload.jti) return null;
+    const jtiHash = createHash("sha256").update(String(payload.jti)).digest("hex");
+    const [[session]] = await pool.execute("SELECT id FROM admin_sessions WHERE jti_hash=? AND admin_id=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP() LIMIT 1", [jtiHash, Number(payload.id)]);
+    if (!session) return null;
+    const [rows] = await pool.execute("SELECT id,nome,email,perfil FROM administradores WHERE id=? AND ativo=TRUE LIMIT 1", [Number(payload.id)]);
+    return rows[0] ? { ...payload, id: Number(payload.id), email: rows[0].email, nome: rows[0].nome, perfil: rows[0].perfil || "proprietario" } : null;
   } catch { return null; }
 }
 async function readCustomerSession(req) {
@@ -439,12 +444,14 @@ async function autenticar(req, res, next) {
     if (payload.role !== "admin" || !Number.isSafeInteger(Number(payload.id))) {
       return res.status(403).json({ erro: "Permissão insuficiente." });
     }
-    const [rows] = await pool.execute(
-      "SELECT id, nome, email FROM administradores WHERE id = ? AND ativo = TRUE LIMIT 1",
-      [Number(payload.id)],
-    );
+    if (!payload.jti) return res.status(401).json({ erro: "Sessão antiga. Entre novamente." });
+    const jtiHash = createHash("sha256").update(String(payload.jti)).digest("hex");
+    const [[session]] = await pool.execute("SELECT id FROM admin_sessions WHERE jti_hash=? AND admin_id=? AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP() LIMIT 1", [jtiHash, Number(payload.id)]);
+    if (!session) return res.status(401).json({ erro: "Sessão encerrada ou expirada. Entre novamente." });
+    const [rows] = await pool.execute("SELECT id,nome,email,perfil FROM administradores WHERE id = ? AND ativo = TRUE LIMIT 1", [Number(payload.id)]);
     if (!rows.length) return res.status(401).json({ erro: "Sessão inválida ou expirada." });
-    req.admin = { ...payload, id: Number(payload.id) };
+    req.admin = { ...payload, id: Number(payload.id), email: rows[0].email, nome: rows[0].nome, perfil: rows[0].perfil || "proprietario" };
+    if (!adminSecurity.hasPermission(req.admin.perfil, req.method, req.path)) return res.status(403).json({ erro: "Seu perfil não tem permissão para esta operação." });
     next();
   } catch {
     return res.status(401).json({ erro: "Sessão inválida ou expirada." });
@@ -510,7 +517,7 @@ app.get(["/health", "/api/health"], async (_req, res) => {
   }
 });
 
-const adminLoginChallenges = new Map();
+registerAdminAudit(app, pool);
 const adminCodeLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 8, standardHeaders: "draft-7", legacyHeaders: false, message: { erro: "Muitas tentativas de código. Aguarde alguns minutos." } });
 function maskAdminEmail(value) { const [name, domain] = String(value || "").split("@"); return (name ? name.slice(0, 1) + "***" : "***") + "@" + (domain || ""); }
 async function sendAdminLoginCode(to, code) {
@@ -540,9 +547,10 @@ app.post("/api/admin/login", loginLimiter, async (req, res, next) => {
     const code = String(randomBytes(4).readUInt32BE(0) % 1000000).padStart(6, "0");
     const challengeId = randomUUID();
     const salt = randomBytes(16).toString("hex");
-    const codeHash = require("crypto").createHash("sha256").update(salt + ":" + code).digest("hex");
-    adminLoginChallenges.set(challengeId, { adminId: Number(admin.id), email: admin.email, salt, codeHash, expiresAt: Date.now() + 300000, attempts: 0 });
-    try { await sendAdminLoginCode(admin.email, code); } catch (error) { adminLoginChallenges.delete(challengeId); throw error; }
+    const codeHash = createHash("sha256").update(salt + ":" + code).digest("hex");
+    await pool.execute("DELETE FROM admin_login_challenges WHERE admin_id=? AND consumed_at IS NULL", [Number(admin.id)]);
+    await pool.execute("INSERT INTO admin_login_challenges (challenge_id,admin_id,admin_email,salt,code_hash,attempts,expires_at) VALUES (?,?,?,?,?,0,DATE_ADD(UTC_TIMESTAMP(), INTERVAL 5 MINUTE))", [challengeId, Number(admin.id), admin.email, salt, codeHash]);
+    try { await sendAdminLoginCode(admin.email, code); } catch (error) { await pool.execute("DELETE FROM admin_login_challenges WHERE challenge_id=?", [challengeId]); throw error; }
     res.json({ requiresCode: true, challengeId, emailMasked: maskAdminEmail(admin.email), expiresIn: 300 });
   } catch (error) { error.operation = "admin_login_code_send"; next(error); }
 });
@@ -552,21 +560,35 @@ app.post("/api/admin/login/verify", adminCodeLimiter, async (req, res, next) => 
     const challengeId = String(req.body?.challengeId || "");
     const code = String(req.body?.code || "").trim();
     if (!/^[0-9a-f-]{36}$/.test(challengeId) || !/^\d{6}$/.test(code)) return res.status(400).json({ erro: "Informe o código de 6 dígitos enviado ao seu e-mail." });
-    const challenge = adminLoginChallenges.get(challengeId);
-    if (!challenge || challenge.expiresAt < Date.now()) { adminLoginChallenges.delete(challengeId); return res.status(401).json({ erro: "Código expirado. Entre novamente para receber outro." }); }
-    challenge.attempts += 1;
-    const suppliedHash = require("crypto").createHash("sha256").update(challenge.salt + ":" + code).digest("hex");
-    if (challenge.attempts > 5 || suppliedHash !== challenge.codeHash) {
-      if (challenge.attempts >= 5) adminLoginChallenges.delete(challengeId);
-      return res.status(401).json({ erro: "Código inválido ou expirado." });
-    }
-    adminLoginChallenges.delete(challengeId);
-    const [rows] = await pool.execute("SELECT id, nome, email, ativo FROM administradores WHERE id = ? LIMIT 1", [challenge.adminId]);
+    const connection = await pool.getConnection();
+    let challenge;
+    try {
+      await connection.beginTransaction();
+      const [[row]] = await connection.execute("SELECT challenge_id,admin_id,admin_email,salt,code_hash,attempts FROM admin_login_challenges WHERE challenge_id=? AND consumed_at IS NULL AND expires_at>UTC_TIMESTAMP() LIMIT 1 FOR UPDATE", [challengeId]);
+      challenge = row;
+      if (!challenge || Number(challenge.attempts) >= 5) { await connection.rollback(); return res.status(401).json({ erro: "Código expirado. Entre novamente para receber outro." }); }
+      const suppliedHash = createHash("sha256").update(challenge.salt + ":" + code).digest("hex");
+      const submitted = Buffer.from(suppliedHash, "hex"), expected = Buffer.from(challenge.code_hash, "hex");
+      if (submitted.length !== expected.length || !require("crypto").timingSafeEqual(submitted, expected)) {
+        await connection.execute("UPDATE admin_login_challenges SET attempts=attempts+1 WHERE challenge_id=?", [challengeId]);
+        await connection.commit();
+        return res.status(401).json({ erro: "Código inválido ou expirado." });
+      }
+      await connection.execute("UPDATE admin_login_challenges SET consumed_at=UTC_TIMESTAMP() WHERE challenge_id=? AND consumed_at IS NULL", [challengeId]);
+      await connection.commit();
+    } catch (error) { try { await connection.rollback(); } catch {} throw error; }
+    finally { connection.release(); }
+    const [rows] = await pool.execute("SELECT id, nome, email, ativo, perfil FROM administradores WHERE id = ? LIMIT 1", [challenge.admin_id]);
     const admin = rows[0];
-    if (!admin || !admin.ativo || admin.email !== challenge.email) return res.status(401).json({ erro: "Conta administrativa indisponível." });
-    const token = jwt.sign({ id: admin.id, nome: admin.nome, email: admin.email, role: "admin" }, jwtSecret, { expiresIn: process.env.JWT_EXPIRES_IN || "8h" });
+    if (!admin || !admin.ativo || admin.email !== challenge.admin_email) return res.status(401).json({ erro: "Conta administrativa indisponível." });
+    const jti = randomUUID();
+    const expiresIn = process.env.JWT_EXPIRES_IN || "8h";
+    const token = jwt.sign({ id: admin.id, nome: admin.nome, email: admin.email, role: "admin", jti }, jwtSecret, { expiresIn });
+    const decoded = jwt.decode(token);
+    await pool.execute("UPDATE admin_sessions SET revoked_at=UTC_TIMESTAMP(),revoked_reason='rotation' WHERE admin_id=? AND revoked_at IS NULL", [Number(admin.id)]);
+    await pool.execute("INSERT INTO admin_sessions (admin_id,jti_hash,expires_at) VALUES (?,?,FROM_UNIXTIME(?))", [Number(admin.id), createHash("sha256").update(jti).digest("hex"), Number(decoded.exp)]);
     setAdminSessionCookie(res, token);
-    res.json({ token, administrador: { id: admin.id, nome: admin.nome, email: admin.email } });
+    res.json({ token, administrador: { id: admin.id, nome: admin.nome, email: admin.email, perfil: admin.perfil || "proprietario" } });
   } catch (error) { error.operation = "admin_login_code_verify"; next(error); }
 });
 app.post("/api/admin/administradores", autenticar, async (req, res, next) => {
@@ -586,10 +608,14 @@ app.post("/api/admin/administradores", autenticar, async (req, res, next) => {
     }
   } catch (error) { error.operation = "admin_create_administrator"; next(error); }
 });
-app.post("/api/admin/logout", autenticar, (_req, res) => {
+app.post("/api/admin/logout", autenticar, async (req, res, next) => {
   setNoStore(res);
-  clearAdminSessionCookie(res);
-  res.json({ encerrada: true });
+  try {
+    const jtiHash = createHash("sha256").update(String(req.admin.jti)).digest("hex");
+    await pool.execute("UPDATE admin_sessions SET revoked_at=UTC_TIMESTAMP(),revoked_reason='logout' WHERE jti_hash=? AND admin_id=? AND revoked_at IS NULL", [jtiHash, req.admin.id]);
+    clearAdminSessionCookie(res);
+    res.json({ encerrada: true });
+  } catch (error) { next(error); }
 });
 
 app.get("/api/categorias", async (_req, res, next) => {
