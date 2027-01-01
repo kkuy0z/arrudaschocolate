@@ -105,3 +105,18 @@ body{background-color:#faf6f2}
 .ac-skeleton-line[style*="height:18px"]{height:18px}
 [aria-busy="true"]{cursor:progress}
 @media(prefers-reduced-motion:reduce){.ac-skeleton:after{animation:none;background:rgba(255,255,255,.3)}}
+
+
+/* UX transversal — alvos previsíveis, leitura estável e feedback acessível. */
+:where(button,[role="button"],a,input,select,textarea){touch-action:manipulation}
+:where(button,a,[role="button"]){min-height:44px}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid #76513b!important;outline-offset:3px!important;
+  box-shadow:0 0 0 2px #fff!important;
+}
+:where(.ac-skeleton,.ac-skeleton-card,.admin-skeleton-card){contain:layout paint}
+:where(.ac-skeleton,.admin-skeleton-card)::after{pointer-events:none}
+:where(.price,.total,.money,[data-money]){font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
