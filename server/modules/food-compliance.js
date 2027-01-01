@@ -15,6 +15,9 @@ module.exports = function registerFoodCompliance(app, pool, authenticate) {
   app.put("/api/admin/produtos/:id/alimentacao", authenticate, route(async (req,res) => {
     const id = Number(req.params.id), b = req.body || {};
     if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ erro: "Produto inválido." });
+    if (b.review_confirmed !== true) return res.status(400).json({ erro: "Confirme que ingredientes, alergênicos, contato cruzado e conservação foram revisados antes de salvar." });
+    const [[product]] = await pool.execute("SELECT id FROM produtos WHERE id=? LIMIT 1", [id]);
+    if (!product) return res.status(404).json({ erro: "Produto não encontrado." });
     const gluten = nullableBoolean(b.contains_gluten), lactose = nullableBoolean(b.contains_lactose);
     const weight = b.net_weight == null || b.net_weight === "" ? null : Number(b.net_weight);
     if (gluten === undefined || lactose === undefined || (weight !== null && (!Number.isFinite(weight) || weight < 0 || weight > 1000000))) return res.status(400).json({ erro: "Revise glúten, lactose e peso/quantidade." });
@@ -35,6 +38,9 @@ module.exports = function registerFoodCompliance(app, pool, authenticate) {
     if(!Number.isSafeInteger(productId)||productId<1||!code||!Number.isFinite(quantity)||quantity<=0||quantity>10000000) return res.status(400).json({erro:"Informe produto, código do lote e quantidade válidos."});
     const produced=b.produced_at?new Date(b.produced_at):null, expires=b.expires_at?new Date(b.expires_at):null;
     if((produced&&!Number.isFinite(produced.getTime()))||(expires&&!Number.isFinite(expires.getTime()))||(produced&&expires&&expires<=produced))return res.status(400).json({erro:"Confira as datas de produção e validade."});
+    const [[product]]=await pool.execute("SELECT id FROM produtos WHERE id=? LIMIT 1",[productId]);
+    if(!product)return res.status(404).json({erro:"Produto não encontrado."});
+    if(!["g","kg","ml","L","un"].includes(unit))return res.status(400).json({erro:"Unidade de lote inválida."});
     const [[food]]=await pool.execute("SELECT ingredients,allergens,cross_contact FROM product_food_information WHERE product_id=? LIMIT 1",[productId]);
     const [result]=await pool.execute("INSERT INTO product_batches(product_id,batch_code,produced_at,expires_at,quantity_produced,quantity_unit,storage_instructions,ingredients_snapshot,allergens_snapshot,cross_contact_snapshot,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?)",[productId,code,produced,expires,quantity,unit,clean(b.storage_instructions,500),food?.ingredients||null,food?.allergens||null,food?.cross_contact||null,req.admin.id]);
     res.status(201).json({id:Number(result.insertId),criado:true});
