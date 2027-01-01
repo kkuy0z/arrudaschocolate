@@ -25,6 +25,22 @@
       console.warn("[Cookies] Não foi possível salvar a preferência:", error);
     }
     window.dispatchEvent(new CustomEvent("arruda:cookie-consent", { detail: { choice } }));
+    try {
+      let clientRef = localStorage.getItem("arruda_privacy_client_ref");
+      if (!/^[0-9a-f-]{36}$/i.test(clientRef || "")) {
+        clientRef = crypto.randomUUID();
+        localStorage.setItem("arruda_privacy_client_ref", clientRef);
+      }
+      fetch("/api/privacy/consent", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ client_ref: clientRef, choice: choice === "accepted" ? "granted" : "denied" })
+      }).catch(error => console.warn("[Cookies] Não foi possível sincronizar a preferência:", error));
+    } catch (error) {
+      console.warn("[Cookies] Não foi possível preparar o registo de preferência:", error);
+    }
     render();
   };
   const style = document.createElement("style");
