@@ -423,21 +423,16 @@ module.exports = function registerStorefront(app, pool, authenticate) {
       if (Number(consumed.affectedRows) !== 1) return res.status(401).json({ erro: "Código inválido ou expirado. Solicite outro." });
       const adminEmails = new Set(String(process.env.ADMIN_EMAILS || "").split(",").map(value => value.trim().toLowerCase()).filter(Boolean));
       if (adminEmails.has(email)) {
-        let [[admin]] = await pool.execute("SELECT id,nome,email,ativo FROM administradores WHERE email=? LIMIT 1", [email]);
-        if (!admin) {
-          const passwordHash = await bcrypt.hash(crypto.randomBytes(48).toString("hex"), 12);
-          try {
-            const [created] = await pool.execute("INSERT INTO administradores(nome,email,senha_hash,ativo) VALUES(?,?,?,TRUE)", [String(challenge.nome || email.split("@")[0]).slice(0,120), email, passwordHash]);
-            admin = {id:created.insertId,nome:String(challenge.nome || email.split("@")[0]).slice(0,120),email,ativo:1};
-          } catch (error) {
-            if (error.code !== "ER_DUP_ENTRY") throw error;
-            [[admin]] = await pool.execute("SELECT id,nome,email,ativo FROM administradores WHERE email=? LIMIT 1", [email]);
-          }
-        }
-        if (!admin || !admin.ativo) return res.status(403).json({ erro: "A conta administrativa está desativada. Procure o responsável pelo sistema." });
-        const adminToken = jwt.sign({id:Number(admin.id),nome:admin.nome,email:admin.email,role:"admin"}, secret, {expiresIn:process.env.JWT_EXPIRES_IN || "8h"});
+        const [[admin]] = await pool.execute("SELECT id,nome,email,ativo,perfil FROM administradores WHERE email=? LIMIT 1", [email]);
+        if (!admin || !admin.ativo) return res.status(403).json({ erro: "A conta administrativa não está cadastrada ou está desativada. Procure o Proprietário." });
+        const jti = crypto.randomUUID();
+        const expiresIn = process.env.JWT_EXPIRES_IN || "8h";
+        const adminToken = jwt.sign({id:Number(admin.id),nome:admin.nome,email:admin.email,role:"admin",jti}, secret, {expiresIn});
+        const decoded = jwt.decode(adminToken);
+        await pool.execute("UPDATE admin_sessions SET revoked_at=UTC_TIMESTAMP(),revoked_reason='rotation' WHERE admin_id=? AND revoked_at IS NULL", [Number(admin.id)]);
+        await pool.execute("INSERT INTO admin_sessions(admin_id,jti_hash,expires_at) VALUES(?,?,FROM_UNIXTIME(?))", [Number(admin.id),hashCode(jti),Number(decoded.exp)]);
         setAdminCookie(res, adminToken);
-        return res.json({token:adminToken,role:"admin",administrador:{id:admin.id,nome:admin.nome,email:admin.email}});
+        return res.json({token:adminToken,role:"admin",administrador:{id:admin.id,nome:admin.nome,email:admin.email,perfil:admin.perfil||"proprietario"}});
       }
       let customer;
       if (challenge.nome) {
