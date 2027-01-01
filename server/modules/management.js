@@ -340,7 +340,8 @@ module.exports = function registerManagement(app, pool, autenticar) {
   const summary={pedidos:rows.length,confirmados:0,pendentes:0,totalConfirmado:0,totalPendente:0,divergencias:0};
   for(const row of rows){
    const total=Number(row.total)||0;
-   if(row.conciliacao_status==='confirmado'){
+   const confirmed=row.tentativa_status==='confirmed'&&Boolean(String(row.confirmed_by||'').trim())&&Boolean(row.confirmed_at)&&Number(row.confirmed_amount)>0&&Boolean(row.payment_recorded_at);
+   if(confirmed){
     summary.confirmados++;summary.totalConfirmado+=Number(row.confirmed_amount)||0;
     if(Math.abs((Number(row.confirmed_amount)||0)-total)>0.009)summary.divergencias++;
    }else{summary.pendentes++;summary.totalPendente+=total;}
