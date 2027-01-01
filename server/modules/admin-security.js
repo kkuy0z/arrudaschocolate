@@ -24,6 +24,7 @@ function permissionFor(method, pathname) {
     return [ROLE.OWNER, ROLE.MANAGER];
   }
   if (/^\/api\/admin\/upload$/.test(path)) return [ROLE.OWNER, ROLE.MANAGER];
+  if (/^\/api\/admin\/lotes(?:\/|$)/.test(path)) return [ROLE.OWNER, ROLE.MANAGER, ROLE.PRODUCTION];
   if (/^\/api\/admin\/(?:push|notifications|canais|channels)/.test(path)) return [ROLE.OWNER, ROLE.MANAGER];
   if (/^\/api\/admin\//.test(path)) return [ROLE.OWNER, ROLE.MANAGER];
   return [ROLE.OWNER, ROLE.MANAGER, ROLE.SERVICE, ROLE.PRODUCTION];
