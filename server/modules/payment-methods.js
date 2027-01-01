@@ -6,10 +6,7 @@ module.exports = function registerPaymentMethods(app, pool, authenticate) {
   app.locals.paymentMethodsReady = Promise.resolve();
 
   const adminAllowed = (req, res, next) => {
-    const allowed = new Set(String(process.env.ADMIN_EMAILS || "").split(",").map(value => value.trim().toLowerCase()).filter(Boolean));
-    if (!allowed.size || !allowed.has(String(req.admin?.email || "").toLowerCase())) {
-      return res.status(403).json({ erro: "Seu e-mail não está autorizado a consultar formas de pagamento." });
-    }
+    if (!["proprietario", "gerente"].includes(String(req.admin?.perfil || ""))) return res.status(403).json({ erro: "Somente Proprietário ou Gerente pode consultar formas de pagamento." });
     next();
   };
 
