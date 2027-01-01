@@ -21,11 +21,9 @@ test("Atendimento acessa pedidos e ocorrências, sem alterar catálogo ou pagame
   assert.equal(hasPermission("atendimento", "POST", "/api/admin/storefront/payments/ABC/confirm"), false);
 });
 
-test("Produção acessa fila operacional, mas não pagamentos nem gestão comercial", () => {
-  assert.equal(hasPermission("producao", "GET", "/api/admin/orders"), true);
-  assert.equal(hasPermission("producao", "PATCH", "/api/admin/orders/12/status"), true);
-  assert.equal(hasPermission("producao", "POST", "/api/admin/lotes"), true);
-  assert.equal(hasPermission("producao", "POST", "/api/admin/storefront/payments/ABC/confirm"), false);
+test("Perfil removido não recebe permissões administrativas", () => {
+  assert.equal(hasPermission("producao", "GET", "/api/admin/orders"), false);
+  assert.equal(hasPermission("producao", "POST", "/api/admin/lotes"), false);
   assert.equal(hasPermission("producao", "POST", "/api/admin/produtos"), false);
 });
 
