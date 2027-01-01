@@ -429,8 +429,14 @@ module.exports = function registerStorefront(app, pool, authenticate) {
         const expiresIn = process.env.JWT_EXPIRES_IN || "8h";
         const adminToken = jwt.sign({id:Number(admin.id),nome:admin.nome,email:admin.email,role:"admin",jti}, secret, {expiresIn});
         const decoded = jwt.decode(adminToken);
-        await pool.execute("UPDATE admin_sessions SET revoked_at=UTC_TIMESTAMP(),revoked_reason='rotation' WHERE admin_id=? AND revoked_at IS NULL", [Number(admin.id)]);
-        await pool.execute("INSERT INTO admin_sessions(admin_id,jti_hash,expires_at) VALUES(?,?,FROM_UNIXTIME(?))", [Number(admin.id),hashCode(jti),Number(decoded.exp)]);
+        const adminSessionConnection = await pool.getConnection();
+        try {
+          await adminSessionConnection.beginTransaction();
+          await adminSessionConnection.execute("UPDATE admin_sessions SET revoked_at=UTC_TIMESTAMP(),revoked_reason='rotation' WHERE admin_id=? AND revoked_at IS NULL", [Number(admin.id)]);
+          await adminSessionConnection.execute("INSERT INTO admin_sessions(admin_id,jti_hash,expires_at) VALUES(?,?,FROM_UNIXTIME(?))", [Number(admin.id),hashCode(jti),Number(decoded.exp)]);
+          await adminSessionConnection.commit();
+        } catch (sessionError) { try { await adminSessionConnection.rollback(); } catch {} throw sessionError; }
+        finally { adminSessionConnection.release(); }
         setAdminCookie(res, adminToken);
         return res.json({token:adminToken,role:"admin",administrador:{id:admin.id,nome:admin.nome,email:admin.email,perfil:admin.perfil||"proprietario"}});
       }
