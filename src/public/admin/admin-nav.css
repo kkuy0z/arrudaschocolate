@@ -1888,3 +1888,14 @@ html[data-season="dia_dos_namorados"] #app>.sidebar .nav>button.active{
     margin-top:2px!important;border-top:1px solid #e6d9cf!important;
   }
 }
+
+
+/* Ajustes finos dos rótulos da navegação compacta. */
+.admin-app>.sidebar .nav [data-view="categories"] span,
+#app>.sidebar .nav [data-view="categories"] span{
+  font-size:9px!important;
+  letter-spacing:-.2px!important;
+  white-space:nowrap!important;
+  overflow-wrap:normal!important;
+  word-break:keep-all!important;
+}
