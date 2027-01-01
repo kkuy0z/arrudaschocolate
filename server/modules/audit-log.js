@@ -4,8 +4,10 @@ const { randomUUID } = require("crypto");
 
 function classify(method, path) {
   const verb = String(method || "").toUpperCase();
+  if (verb === "POST" && /(?:confirm|confirmation|verify)/i.test(path)) return "confirm";
   if (verb === "POST") return "create";
   if (verb === "DELETE") return "delete";
+  if ((verb === "PUT" || verb === "PATCH") && /(?:perfil|permission)/i.test(path)) return "permission_change";
   if (verb === "PUT" || verb === "PATCH") return "update";
   return "action";
 }
