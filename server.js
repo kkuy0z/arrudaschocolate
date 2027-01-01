@@ -589,8 +589,14 @@ app.post("/api/admin/login/verify", adminCodeLimiter, async (req, res, next) => 
     const expiresIn = process.env.JWT_EXPIRES_IN || "8h";
     const token = jwt.sign({ id: admin.id, nome: admin.nome, email: admin.email, role: "admin", jti }, jwtSecret, { expiresIn });
     const decoded = jwt.decode(token);
-    await pool.execute("UPDATE admin_sessions SET revoked_at=UTC_TIMESTAMP(),revoked_reason='rotation' WHERE admin_id=? AND revoked_at IS NULL", [Number(admin.id)]);
-    await pool.execute("INSERT INTO admin_sessions (admin_id,jti_hash,expires_at) VALUES (?,?,FROM_UNIXTIME(?))", [Number(admin.id), createHash("sha256").update(jti).digest("hex"), Number(decoded.exp)]);
+    const sessionConnection = await pool.getConnection();
+    try {
+      await sessionConnection.beginTransaction();
+      await sessionConnection.execute("UPDATE admin_sessions SET revoked_at=UTC_TIMESTAMP(),revoked_reason='rotation' WHERE admin_id=? AND revoked_at IS NULL", [Number(admin.id)]);
+      await sessionConnection.execute("INSERT INTO admin_sessions (admin_id,jti_hash,expires_at) VALUES (?,?,FROM_UNIXTIME(?))", [Number(admin.id), createHash("sha256").update(jti).digest("hex"), Number(decoded.exp)]);
+      await sessionConnection.commit();
+    } catch (sessionError) { try { await sessionConnection.rollback(); } catch {} throw sessionError; }
+    finally { sessionConnection.release(); }
     setAdminSessionCookie(res, token);
     res.json({ token, administrador: { id: admin.id, nome: admin.nome, email: admin.email, perfil: admin.perfil || "proprietario" } });
   } catch (error) { error.operation = "admin_login_code_verify"; next(error); }
