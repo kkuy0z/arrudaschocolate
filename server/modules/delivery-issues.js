@@ -22,8 +22,7 @@ module.exports = function registerDeliveryIssues(app, pool, authenticate) {
     }
   };
   const adminAllowed = (req, res, next) => {
-    const allowed = new Set(String(process.env.ADMIN_EMAILS || "").split(",").map(v => v.trim().toLowerCase()).filter(Boolean));
-    if (!allowed.size || !allowed.has(String(req.admin?.email || "").toLowerCase())) return res.status(403).json({ erro: "Administrador não autorizado." });
+    if (!["proprietario", "gerente", "atendimento"].includes(String(req.admin?.perfil || ""))) return res.status(403).json({ erro: "Seu perfil não pode gerenciar ocorrências de entrega." });
     next();
   };
   const publish = (row, type = "order:updated") => {
