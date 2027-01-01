@@ -970,7 +970,7 @@ if(promotionsAvailable&&pricing.coupon)await connection.execute("INSERT INTO pro
     const connection=await pool.getConnection();
     try {
       await pixSchemaReady;
-      const result=await confirmPixPayment({connection,reference:req.params.reference,confirmedAmount:req.body?.confirmed_amount,adminEmail:req.admin?.email,observation:req.body?.observation,statementReviewed:req.body?.statement_reviewed===true,reviewExpired:req.body?.review_expired===true});
+      const result=await confirmPixPayment({connection,reference:req.params.reference,confirmedAmount:req.body?.confirmed_amount,adminEmail:req.admin?.email,adminProfile:req.admin?.perfil,observation:req.body?.observation,statementReviewed:req.body?.statement_reviewed===true,reviewExpired:req.body?.review_expired===true});
       if(result.confirmed){
         const [[confirmedOrder]]=await pool.execute("SELECT p.id AS pedido_id,p.codigo,p.cliente_id,p.cliente_nome,p.cliente_email,p.total,p.fulfillment_status,a.confirmed_by,a.confirmed_at,a.confirmed_amount FROM pedidos p INNER JOIN storefront_payment_attempts a ON a.pedido_id=p.id WHERE a.external_reference=? ORDER BY a.id DESC LIMIT 1",[req.params.reference]);
         if(confirmedOrder){
