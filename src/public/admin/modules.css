@@ -57,3 +57,24 @@ tr.admin-collapse.is-collapsing td{padding-block:0!important;border-block-width:
 
 /* Alertas objetivos de reposição de insumos. */
 .stock-alert-overview{border:1px solid #e2d7cf;background:#fffdfb}.stock-alert-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.stock-alert-metrics>div{display:flex;flex-direction:column;gap:5px;padding:15px;border:1px solid #e6ddd6;border-radius:10px;background:#fff}.stock-alert-metrics strong{font-size:clamp(24px,4vw,32px);line-height:1.1;font-variant-numeric:tabular-nums;color:#5a260c}.stock-alert-metrics span{font-size:12px;color:#604b40}.stock-alert-overview #stockAlertText{margin:0;font-size:12px;line-height:1.55;color:#604b40}@media(max-width:520px){.stock-alert-metrics{gap:8px}.stock-alert-metrics>div{padding:12px}}
+
+
+/* UX operacional: hierarquia curta, ações agrupadas e alertas sem ruído. */
+:where(.panel,.stat,.orders-card,.unified-order-card,#batchManager){min-width:0}
+:where(.panel,.orders-card,.unified-order-card,#batchManager) :where(button,a,[role="button"]){min-height:44px}
+:where(.panel,.orders-card,.unified-order-card,#batchManager) :where(button,a,[role="button"]):focus-visible{
+  outline:3px solid #315e50!important;outline-offset:3px!important;
+}
+:where(.stock-alert-overview,.batch-alert,[data-critical="true"]){
+  border-left-width:4px;
+}
+:where(.stock-alert-overview,.batch-alert) strong,
+:where(.stat strong,.stock-alert-metrics strong){font-variant-numeric:tabular-nums}
+:where(.actions,.dashboard-actions,.batch-actions){display:flex;flex-wrap:wrap;gap:10px}
+:where(.actions,.dashboard-actions,.batch-actions)>:is(button,a){min-width:44px}
+@media(max-width:767px){
+  :where(.actions,.dashboard-actions,.batch-actions)>:is(button,a){flex:1 1 140px}
+}
+@media(prefers-reduced-motion:reduce){
+  .module-view,.admin-collapse,.admin-success-check path{animation:none!important;transition:none!important}
+}
