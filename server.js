@@ -248,7 +248,7 @@ app.get("/inicio/cardapio.html", (_req, res) => res.redirect(301, "/cardapio.htm
 app.get("/cardapio.html", async (_req, res) => {
   try {
     const [products] = await pool.execute(
-      "SELECT p.id, p.nome, p.slug, p.descricao, p.preco, p.imagem, p.destaque, p.ordem, p.unitario, p.opcoes, p.preco_promocional, p.quantidade_minima_promocional, c.nome AS categoria_nome FROM produtos p LEFT JOIN categorias c ON c.id = p.categoria_id WHERE p.disponivel = TRUE ORDER BY p.destaque DESC, p.ordem, p.nome",
+      "SELECT p.id, p.nome, p.slug, p.descricao, p.preco, p.imagem, p.destaque, p.ordem, p.unitario, p.opcoes, p.preco_promocional, p.quantidade_minima_promocional, c.nome AS categoria_nome, fi.ingredients, fi.allergens, fi.cross_contact, fi.contains_gluten, fi.contains_lactose, fi.net_weight, fi.quantity_description, fi.storage_instructions, fi.shelf_life_description, fi.reviewed_at AS food_information_reviewed_at FROM produtos p LEFT JOIN categorias c ON c.id = p.categoria_id LEFT JOIN product_food_information fi ON fi.product_id=p.id WHERE p.disponivel = TRUE ORDER BY p.destaque DESC, p.ordem, p.nome",
     );
     const file = await fs.promises.readFile(
       path.join(__dirname, "src", "public", "cardapio.html"),
