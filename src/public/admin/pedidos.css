@@ -87,3 +87,11 @@ html:not([data-season]) .admin-app>.admin-main nav.tabs .tab:focus-visible{
 @media(prefers-reduced-motion:reduce){
  .top-actions :is(a,button){transition:none!important}
 }
+
+
+/* Comprovante individual: ação separada do fluxo de mudança de status. */
+.receipt-actions{display:flex;justify-content:flex-end;margin-top:8px}
+.receipt-button{min-height:44px;padding:0 16px;border-color:#315e50;color:#244d3a;background:#f7faf7}
+.receipt-button:hover:not(:disabled){border-color:#244d3a;background:#edf4ee}
+@media(max-width:760px){.receipt-actions{justify-content:stretch}.receipt-actions .receipt-button{width:100%}}
+@media print{.receipt-actions{display:none!important}}
