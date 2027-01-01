@@ -46,7 +46,7 @@ module.exports = function createCsrfProtection(allowedOrigins) {
     if (requestOrigin === undefined) {
       const cookieHeader = String(req.headers.cookie || "");
       const hasSessionCookie = /(?:^|;\s*)(?:arruda_admin_session|arruda_customer_session)=/.test(cookieHeader);
-      const bearer = /^Bearer\s+\\S+/i.test(String(req.headers.authorization || ""));
+      const bearer = /^Bearer\s+\S+/i.test(String(req.headers.authorization || ""));
       if (hasSessionCookie && !bearer && !["same-origin", "same-site"].includes(fetchSite)) {
         return res.status(403).json({ erro: "Não foi possível validar a origem desta operação. Atualize a página e tente novamente.", code: "CSRF_ORIGIN_REQUIRED" });
       }
