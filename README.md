@@ -54,6 +54,7 @@ A aplicação inicia em `http://localhost:3000`. O health check está disponíve
 | `NODE_ENV` | `production` no Hostless. |
 | `JWT_SECRET` | Segredo aleatório forte com pelo menos 32 caracteres. |
 | `JWT_EXPIRES_IN` | Validade do JWT administrativo; padrão `8h`. |
+| `ADMIN_EMAILS` | E-mails do fluxo legado de OTP administrativo e destinatários de alertas operacionais; não substitui o RBAC. |
 | `CORS_ORIGIN` | Lista de origens permitidas separadas por vírgula. |
 | `BASE_URL`, `PUBLIC_BASE_URL` | URL pública canônica. |
 | `RESEND_API_KEY`, `RESEND_FROM`, `RESEND_REPLY_TO` | Envio de OTP e e-mails transacionais. |
