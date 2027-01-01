@@ -595,6 +595,13 @@ app.post("/api/admin/login/verify", adminCodeLimiter, async (req, res, next) => 
     res.json({ token, administrador: { id: admin.id, nome: admin.nome, email: admin.email, perfil: admin.perfil || "proprietario" } });
   } catch (error) { error.operation = "admin_login_code_verify"; next(error); }
 });
+app.get("/api/admin/administradores", autenticar, async (req,res,next) => {
+  setNoStore(res);
+  try {
+    const [rows]=await pool.execute("SELECT id,nome,email,perfil,ativo FROM administradores ORDER BY nome,email");
+    res.json(rows);
+  } catch(error) { next(error); }
+});
 app.post("/api/admin/administradores", autenticar, async (req, res, next) => {
   setNoStore(res);
   try {
