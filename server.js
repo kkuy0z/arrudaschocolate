@@ -547,6 +547,8 @@ app.post("/api/admin/login", loginLimiter, async (req, res, next) => {
     const admin = rows[0];
     if (!admin || !admin.ativo || !(await bcrypt.compare(senha, admin.senha_hash))) return res.status(401).json({ erro: "E-mail ou senha inválidos." });
     const code = String(randomBytes(4).readUInt32BE(0) % 1000000).padStart(6, "0");
+    await pool.execute("DELETE FROM admin_login_challenges WHERE (expires_at < UTC_TIMESTAMP() - INTERVAL 30 DAY) OR (consumed_at IS NOT NULL AND consumed_at < UTC_TIMESTAMP() - INTERVAL 30 DAY)");
+    await pool.execute("DELETE FROM admin_sessions WHERE (revoked_at IS NOT NULL AND revoked_at < UTC_TIMESTAMP() - INTERVAL 90 DAY) OR expires_at < UTC_TIMESTAMP() - INTERVAL 90 DAY");
     const challengeId = randomUUID();
     const salt = randomBytes(16).toString("hex");
     const codeHash = createHash("sha256").update(salt + ":" + code).digest("hex");
