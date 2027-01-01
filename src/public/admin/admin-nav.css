@@ -1899,3 +1899,50 @@ html[data-season="dia_dos_namorados"] #app>.sidebar .nav>button.active{
   overflow-wrap:normal!important;
   word-break:keep-all!important;
 }
+
+
+/* Desktop: manter todos os módulos na barra lateral, inclusive Gestão comercial.
+   Se a altura disponível for pequena, a própria lista rola sem cortar o último item. */
+@media(min-width:768px){
+  :is(.admin-app,#app)>.sidebar.admin-nav-ready{
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  :is(.admin-app,#app)>.sidebar.admin-nav-ready>.nav{
+    flex:1 1 auto!important;
+    min-height:0!important;
+    height:auto!important;
+    max-height:none!important;
+    justify-content:flex-start!important;
+    align-items:center!important;
+    gap:5px!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    scrollbar-width:thin!important;
+    padding:2px 0 8px!important;
+  }
+  :is(.admin-app,#app)>.sidebar.admin-nav-ready>.nav>:is(a,button){
+    flex:0 0 54px!important;
+    width:60px!important;
+    min-width:60px!important;
+    height:54px!important;
+    min-height:54px!important;
+    max-height:54px!important;
+  }
+  :is(.admin-app,#app)>.sidebar.admin-nav-ready>.nav>:is(a,button)>span{
+    display:block!important;
+    width:100%!important;
+    white-space:normal!important;
+    overflow-wrap:normal!important;
+    word-break:normal!important;
+    line-height:1.15!important;
+  }
+  :is(.admin-app,#app)>.sidebar.admin-nav-ready>.logout{
+    flex:0 0 50px!important;
+    min-height:50px!important;
+    margin-top:6px!important;
+  }
+}
