@@ -62,3 +62,28 @@ html:not([data-season]) .admin-app>.admin-main nav.tabs .tab:focus-visible{
  .badge{border:1px solid #aaa!important;background:#fff!important;color:#111!important}
  .date,.item-meta,.section-title,.panel-kicker,.address p{color:#333!important}
 }
+
+
+/* UX pedidos: filtros compactos, ações com alvos confortáveis e estado claro. */
+.top-actions{display:flex;flex-wrap:wrap;gap:10px}
+.top-actions :is(a,button){min-height:44px;min-width:44px}
+.tabs{gap:9px}
+.tab{min-height:44px;padding-inline:16px}
+.order{scroll-margin-block:16px}
+.order .actions{display:flex;flex-wrap:wrap;gap:9px}
+.order .actions .status-button{min-height:44px;padding:10px 14px}
+.order .actions .status-button:disabled{cursor:not-allowed;opacity:.58}
+.order .feedback:empty{display:none}
+.order .feedback:not(:empty){margin-top:10px;padding:10px 12px;border-radius:8px;background:#f2f6f2;color:#244d37}
+.order .order-pricing-summary{align-items:center;line-height:1.5!important;font-size:12px!important}
+.order .order-pricing-summary strong{font-variant-numeric:tabular-nums}
+:where(button,a,input):focus-visible{outline:3px solid #76513b;outline-offset:3px}
+@media(max-width:700px){
+ .shell{width:min(100% - 28px,1480px)}
+ .top{align-items:flex-start;flex-direction:column}
+ .top-actions{width:100%}
+ .top-actions :is(a,button){flex:1 1 145px}
+}
+@media(prefers-reduced-motion:reduce){
+ .top-actions :is(a,button){transition:none!important}
+}
