@@ -239,6 +239,9 @@ app.use((req, res, next) => {
 // Página inicial original da loja.
 app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "src", "public", "inicio", "index.html")));
 
+// URL antiga do cardápio: consolida o endereço legado no caminho público canônico.
+app.get("/inicio/cardapio.html", (_req, res) => res.redirect(301, "/cardapio.html"));
+
 // Cardápio com conteúdo inicial renderizado no servidor para rastreadores e clientes sem JS.
 app.get("/cardapio.html", async (_req, res) => {
   try {
