@@ -829,10 +829,11 @@ app.post("/api/admin/produtos", autenticar, async (req, res, next) => {
 });
 
 app.put("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
-  const connection = await pool.getConnection();
+  const invalid = validarProduto(req.body);
+  if (invalid) return res.status(400).json({ erro: invalid });
+  let connection;
   try {
-    const invalid = validarProduto(req.body);
-    if (invalid) return res.status(400).json({ erro: invalid });
+    connection = await pool.getConnection();
     const productId = Number(req.params.id);
     const nextPrice = Number(req.body.preco);
     await connection.beginTransaction();
@@ -876,7 +877,7 @@ app.put("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
     try { await connection.rollback(); } catch {}
     next(error);
   } finally {
-    connection.release();
+    connection?.release();
   }
 });
 
