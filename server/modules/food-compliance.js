@@ -8,7 +8,7 @@ module.exports = function registerFoodCompliance(app, pool, authenticate) {
   const validDate = value => { const d = new Date(value); return value && Number.isFinite(d.getTime()) ? d : null; };
   const validStatus = new Set(["disponivel","reservado","vendido","vencido","descartado"]);
   const units = new Set(["g","kg","ml","L","un"]);
-  const dateStatus = (expiresAt, status) => status !== "descartado" && status !== "vendido" && status !== "reservado" && expiresAt && new Date(expiresAt).getTime() < Date.now() ? "vencido" : status;
+  const dateStatus = (expiresAt, status) => { if (status === "descartado" || status === "vendido" || status === "reservado" || !expiresAt) return status; const expiry = new Date(expiresAt); const today = new Date(); expiry.setUTCHours(0,0,0,0); today.setUTCHours(0,0,0,0); return expiry < today ? "vencido" : status; };
 
   app.get("/api/admin/produtos/:id/alimentacao", authenticate, route(async (req,res) => {
     const id = Number(req.params.id);
@@ -50,11 +50,11 @@ module.exports = function registerFoodCompliance(app, pool, authenticate) {
   app.get("/api/admin/lotes/alertas", authenticate, route(async (req,res) => {
     const days = Math.min(90,Math.max(1,Number.parseInt(req.query.dias,10)||7));
     const [rows] = await pool.execute(
-      "SELECT b.id,b.product_id,p.nome AS product_name,b.batch_code,b.produced_at AS data_producao,b.expires_at AS data_validade,b.quantity_available AS quantidade_disponivel,b.quantity_unit,b.storage_instructions AS conservacao,b.responsible AS responsavel,b.status FROM product_batches b INNER JOIN produtos p ON p.id=b.product_id WHERE b.status IN ('disponivel','reservado') AND b.quantity_available>0 AND b.expires_at IS NOT NULL AND b.expires_at < DATE_ADD(UTC_DATE(),INTERVAL ? DAY) ORDER BY b.expires_at ASC,b.id ASC LIMIT 200",
+      "SELECT b.id,b.product_id,p.nome AS product_name,b.batch_code,b.produced_at AS data_producao,b.expires_at AS data_validade,b.quantity_available AS quantidade_disponivel,b.quantity_unit,b.storage_instructions AS conservacao,b.responsible AS responsavel,b.status FROM product_batches b INNER JOIN produtos p ON p.id=b.product_id WHERE b.status IN ('disponivel','reservado','vencido') AND b.quantity_available>0 AND b.expires_at IS NOT NULL AND b.expires_at < DATE_ADD(UTC_DATE(),INTERVAL ? DAY) ORDER BY b.expires_at ASC,b.id ASC LIMIT 200",
       [days]
     );
     const today = new Date(); today.setUTCHours(0,0,0,0);
-    const result = rows.map(row => ({...row,status_alerta:new Date(row.data_validade).getTime()<today.getTime()?"vencido":"proximo"}));
+    const result = rows.map(row => ({...row,status_alerta:row.status==="vencido"||new Date(row.data_validade).getTime()<today.getTime()?"vencido":"proximo"}));
     res.set("Cache-Control","no-store");
     res.json({janela_dias:days,vencidos:result.filter(x=>x.status_alerta==="vencido"),proximos:result.filter(x=>x.status_alerta==="proximo"),total:result.length});
   }));
