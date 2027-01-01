@@ -276,6 +276,16 @@ app.get("/cardapio.html", async (_req, res) => {
         Number(product.quantidade_minima_promocional) > 0
         ? "<small>" + formatPrice(product.preco_promocional) + " cada a partir de " + Number(product.quantidade_minima_promocional) + " unidades</small>"
         : "";
+      const foodDisclosure = product.food_information_reviewed_at ? [
+        product.ingredients ? "<small><strong>Ingredientes:</strong> " + escapeHtml(product.ingredients) + "</small>" : "",
+        product.allergens ? "<small><strong>Alergênicos:</strong> contém " + escapeHtml(product.allergens) + "</small>" : "",
+        product.cross_contact ? "<small><strong>Pode conter por contato cruzado:</strong> " + escapeHtml(product.cross_contact) + "</small>" : "",
+        product.contains_gluten === 1 ? "<small><strong>Glúten:</strong> contém</small>" : product.contains_gluten === 0 ? "<small><strong>Glúten:</strong> não identificado na composição declarada</small>" : "",
+        product.contains_lactose === 1 ? "<small><strong>Lactose:</strong> contém</small>" : product.contains_lactose === 0 ? "<small><strong>Lactose:</strong> não identificada na composição declarada</small>" : "",
+        product.net_weight ? "<small><strong>Quantidade:</strong> " + escapeHtml(product.net_weight) + " g</small>" : product.quantity_description ? "<small><strong>Quantidade:</strong> " + escapeHtml(product.quantity_description) + "</small>" : "",
+        product.storage_instructions ? "<small><strong>Conservação:</strong> " + escapeHtml(product.storage_instructions) + "</small>" : "",
+        product.shelf_life_description ? "<small><strong>Validade:</strong> " + escapeHtml(product.shelf_life_description) + "</small>" : "",
+      ].filter(Boolean).join("") : "";
       let hasOptions = false;
       try {
         const options = typeof product.opcoes === "string" ? JSON.parse(product.opcoes) : product.opcoes;
@@ -288,6 +298,7 @@ app.get("/cardapio.html", async (_req, res) => {
         '</div><h3>' + name + '</h3><p class="description">' + description +
         '</p><div class="product-bottom"><div class="price">' + price + promotion +
         (hasOptions ? "<small>Escolha uma opção ao adicionar</small>" : "") +
+        foodDisclosure +
         "</div></div></div></article>";
     }).join("");
     const emptyMarkup = '<div class="empty"><strong>Nosso cardápio está sendo atualizado.</strong>Volte em breve para conhecer nossos produtos.</div>';
