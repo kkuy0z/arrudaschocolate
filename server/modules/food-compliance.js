@@ -39,8 +39,8 @@ module.exports = function registerFoodCompliance(app, pool, authenticate) {
     let where = "";
     if (status && status !== "todos" && validStatus.has(status)) { where = " WHERE b.status=?"; params.push(status); }
     const [rows] = await pool.execute(
-      "SELECT b.id,b.product_id,p.nome AS product_name,b.batch_code,b.produced_at AS data_producao,b.expires_at AS data_validade,b.quantity_produced,b.quantity_available AS quantidade_disponivel,b.quantity_unit,b.storage_instructions AS conservacao,b.responsible AS responsavel,b.status,b.created_by,b.created_at FROM product_batches b INNER JOIN produtos p ON p.id=b.product_id"+where+" ORDER BY b.expires_at IS NULL,b.expires_at ASC,b.id DESC LIMIT ?",
-      [...params,limit]
+      "SELECT b.id,b.product_id,p.nome AS product_name,b.batch_code,b.produced_at AS data_producao,b.expires_at AS data_validade,b.quantity_produced,b.quantity_available AS quantidade_disponivel,b.quantity_unit,b.storage_instructions AS conservacao,b.responsible AS responsavel,b.status,b.created_by,b.created_at FROM product_batches b INNER JOIN produtos p ON p.id=b.product_id"+where+" ORDER BY b.expires_at IS NULL,b.expires_at ASC,b.id DESC LIMIT "+limit,
+      params
     );
     const result = rows.map(row => ({...row,status_exibicao:dateStatus(row.data_validade,row.status)}));
     res.set("Cache-Control","no-store");
@@ -132,7 +132,7 @@ module.exports = function registerFoodCompliance(app, pool, authenticate) {
     const id=Number(req.params.id);
     if(!validId(id)) return res.status(400).json({erro:"Lote inválido."});
     const limit=Math.min(200,Math.max(1,Number.parseInt(req.query.limit,10)||100));
-    const [rows]=await pool.execute("SELECT id,batch_id,product_id,movement_type,quantity,quantity_before,quantity_after,reason,responsible,created_by,created_at FROM product_batch_movements WHERE batch_id=? ORDER BY created_at DESC,id DESC LIMIT ?",[id,limit]);
+    const [rows]=await pool.execute("SELECT id,batch_id,product_id,movement_type,quantity,quantity_before,quantity_after,reason,responsible,created_by,created_at FROM product_batch_movements WHERE batch_id=? ORDER BY created_at DESC,id DESC LIMIT "+limit,[id]);
     res.json(rows);
   }));
 };
