@@ -140,6 +140,6 @@ O CI executa verificações automatizadas a cada push/PR. Antes de publicar, val
 ## Limitações importantes
 
 - A criação de tabelas e alterações de schema nunca deve ocorrer no startup.
-- Não há gateway de cartão ou Mercado Pago: o meio de pagamento é Pix Nubank PJ com confirmação manual.
+- Não há gateway de cartão: o meio de pagamento é Pix Nubank PJ com confirmação manual.
 - O ambiente de produção deve permanecer dentro do limite de memória de 256 MB; evite processamento simultâneo de imagens, buffers grandes e consultas que carreguem BLOBs em relatórios.
 - A aplicação não substitui validação jurídica, contábil ou técnica de rotulagem e segurança alimentar.
