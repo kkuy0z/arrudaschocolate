@@ -59,8 +59,8 @@ function printOrderReceipt(order){
  '<h2>Situação do pagamento</h2>'+payment+
  '<div class="notice">Este comprovante resume os dados do pedido disponíveis no painel no momento da impressão. A situação “Pagamento pendente” não representa quitação. Documento operacional, sem valor de nota fiscal.</div>'+
  '<div class="actions"><button onclick="window.print()">Imprimir</button><button onclick="window.close()">Fechar</button></div></body></html>';
- popup.document.open();popup.document.write(html);popup.document.close();
  popup.addEventListener('load',()=>{popup.focus();popup.print()},{once:true});
+ popup.document.open();popup.document.write(html);popup.document.close();
 }
 function orderHtml(order){
  const status=currentStatus(order),items=parseItems(order.itens||order.itens_snapshot),digits=phone(order.cliente_telefone),whatsapp=digits?'https://wa.me/'+digits:'';
