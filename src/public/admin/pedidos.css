@@ -45,3 +45,20 @@ html:not([data-season]) .admin-app>.admin-main nav.tabs .tab:focus-visible{
   outline:3px solid #6B4938!important;
   outline-offset:3px!important;
 }
+
+
+@media print{
+ @page{size:A4;margin:12mm}
+ html,body{background:#fff!important;color:#111!important}
+ .admin-main.shell{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+ .top{display:block!important;margin:0 0 14px!important}
+ .top h1{font-size:24px!important}
+ .top-actions,.toolbar,.tabs,.count,.orders-pagination,.actions,.feedback{display:none!important}
+ .orders{display:block!important}
+ .order{break-inside:avoid;page-break-inside:avoid;box-shadow:none!important;border:1px solid #bbb!important;margin:0 0 12px!important;padding:12px!important;border-radius:5px!important}
+ .status-panel,.address,.note{background:#fff!important}
+ .order:hover{box-shadow:none!important}
+ .order .phone{color:#111!important}
+ .badge{border:1px solid #aaa!important;background:#fff!important;color:#111!important}
+ .date,.item-meta,.section-title,.panel-kicker,.address p{color:#333!important}
+}
