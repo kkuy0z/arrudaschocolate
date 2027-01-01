@@ -458,6 +458,8 @@ async function autenticar(req, res, next) {
   }
 }
 
+registerAdminAudit(app, pool);
+
 function slugify(value) {
   return String(value || "")
     .normalize("NFD")
@@ -517,7 +519,7 @@ app.get(["/health", "/api/health"], async (_req, res) => {
   }
 });
 
-registerAdminAudit(app, pool);
+
 const adminCodeLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 8, standardHeaders: "draft-7", legacyHeaders: false, message: { erro: "Muitas tentativas de código. Aguarde alguns minutos." } });
 function maskAdminEmail(value) { const [name, domain] = String(value || "").split("@"); return (name ? name.slice(0, 1) + "***" : "***") + "@" + (domain || ""); }
 async function sendAdminLoginCode(to, code) {
@@ -597,11 +599,13 @@ app.post("/api/admin/administradores", autenticar, async (req, res, next) => {
     const nome = String(req.body?.nome || "").trim();
     const email = String(req.body?.email || "").trim().toLowerCase();
     const senha = String(req.body?.senha || "");
+    const perfil = String(req.body?.perfil || "atendimento").trim().toLowerCase();
+    if (!["proprietario","gerente","atendimento","producao"].includes(perfil)) return res.status(400).json({ erro: "Selecione um perfil administrativo válido." });
     if (!nome || nome.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 190 || senha.length < 12 || senha.length > 128) return res.status(400).json({ erro: "Informe nome, e-mail válido e senha com pelo menos 12 caracteres." });
     const hash = await bcrypt.hash(senha, 12);
     try {
-      const [result] = await pool.execute("INSERT INTO administradores (nome, email, senha_hash, ativo) VALUES (?, ?, ?, TRUE)", [nome, email, hash]);
-      return res.status(201).json({ administrador: { id: Number(result.insertId), nome, email } });
+      const [result] = await pool.execute("INSERT INTO administradores (nome, email, senha_hash, ativo, perfil) VALUES (?, ?, ?, TRUE, ?)", [nome, email, hash, perfil]);
+      return res.status(201).json({ administrador: { id: Number(result.insertId), nome, email, perfil } });
     } catch (error) {
       if (error.code === "ER_DUP_ENTRY") return res.status(409).json({ erro: "Já existe um administrador com esse e-mail." });
       throw error;
