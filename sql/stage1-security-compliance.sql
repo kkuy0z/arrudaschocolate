@@ -168,3 +168,18 @@ CREATE TABLE IF NOT EXISTS privacy_consent_records (
 -- AND TABLE_NAME IN ('admin_sessions','admin_login_challenges','admin_audit_log',
 -- 'product_food_information','product_batches','order_item_food_snapshots','privacy_consent_records');
 -- Não ativar código que dependa destes objetos antes de confirmar a aplicação integral do SQL.
+
+-- 11) Perfil padrão seguro para futuras contas.
+-- Se este arquivo já foi executado antes desta linha ser adicionada, execute
+-- SOMENTE o ALTER abaixo; não reexecute o arquivo inteiro.
+ALTER TABLE administradores
+  MODIFY COLUMN perfil VARCHAR(24) NOT NULL DEFAULT 'atendimento';
+
+-- 12) Importante: a criação inicial da coluna atribuiu 'proprietario' aos
+-- administradores que já existiam. Revise a lista e atribua os perfis corretos
+-- manualmente, usando o e-mail exato. Exemplo (substitua os endereços):
+-- SELECT id,nome,email,perfil,ativo FROM administradores ORDER BY nome;
+-- UPDATE administradores SET perfil='proprietario' WHERE email='EMAIL_DO_PROPRIETARIO';
+-- UPDATE administradores SET perfil='gerente' WHERE email IN ('EMAIL_GERENTE');
+-- UPDATE administradores SET perfil='atendimento' WHERE email IN ('EMAIL_ATENDIMENTO');
+-- UPDATE administradores SET perfil='producao' WHERE email IN ('EMAIL_PRODUCAO');
