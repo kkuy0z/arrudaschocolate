@@ -622,6 +622,17 @@ app.post("/api/admin/logout", autenticar, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+app.post("/api/privacy/consent", rateLimit({ windowMs: 60 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false }), async (req,res,next) => {
+  try {
+    const clientRef=String(req.body?.client_ref||"");
+    const choice=String(req.body?.choice||"");
+    if(!/^[0-9a-f-]{36}$/i.test(clientRef)||!["granted","denied","withdrawn"].includes(choice)) return res.status(400).json({erro:"Preferência de privacidade inválida."});
+    const subjectRef=createHash("sha256").update(clientRef+":"+jwtSecret).digest("hex");
+    await pool.execute("INSERT INTO privacy_consent_records(subject_ref,purpose,choice,policy_version,source) VALUES(?,?,?,?,?)", [subjectRef,"analytics",choice,"2027-01-v1","cookie-banner"]);
+    return res.status(201).json({recorded:true});
+  } catch(error) { next(error); }
+});
+
 app.get("/api/categorias", async (_req, res, next) => {
   try {
     const [rows] = await pool.execute(
@@ -821,6 +832,7 @@ app.delete("/api/admin/produtos/:id", autenticar, async (req, res, next) => {
   }
 });
 
+require("./server/modules/food-compliance")(app, pool, autenticar);
 require("./server/modules/product-images")(app, pool, autenticar);
 
 require("./server/modules/management")(app, pool, autenticar);
