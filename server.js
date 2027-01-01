@@ -10,7 +10,7 @@ const mysql = require("mysql2/promise");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const path = require("path");
-const { randomUUID, randomBytes, createHash } = require("crypto");
+const { randomUUID, randomBytes, createHash, createHmac } = require("crypto");
 const adminSecurity = require("./server/modules/admin-security");
 const registerAdminAudit = require("./server/modules/audit-log");
 const registerPushNotifications = require("./server/modules/push-notifications");
@@ -562,7 +562,7 @@ app.post("/api/admin/login", loginLimiter, async (req, res, next) => {
     await pool.execute("DELETE FROM admin_sessions WHERE (revoked_at IS NOT NULL AND revoked_at < UTC_TIMESTAMP() - INTERVAL 90 DAY) OR expires_at < UTC_TIMESTAMP() - INTERVAL 90 DAY");
     const challengeId = randomUUID();
     const salt = randomBytes(16).toString("hex");
-    const codeHash = createHash("sha256").update(salt + ":" + code).digest("hex");
+    const codeHash = createHmac("sha256", jwtSecret).update(salt + ":" + code).digest("hex");
     await pool.execute("DELETE FROM admin_login_challenges WHERE admin_id=? AND consumed_at IS NULL", [Number(admin.id)]);
     await pool.execute("INSERT INTO admin_login_challenges (challenge_id,admin_id,admin_email,salt,code_hash,attempts,expires_at) VALUES (?,?,?,?,?,0,DATE_ADD(UTC_TIMESTAMP(), INTERVAL 5 MINUTE))", [challengeId, Number(admin.id), admin.email, salt, codeHash]);
     try { await sendAdminLoginCode(admin.email, code); } catch (error) { await pool.execute("DELETE FROM admin_login_challenges WHERE challenge_id=?", [challengeId]); throw error; }
@@ -582,7 +582,7 @@ app.post("/api/admin/login/verify", adminCodeLimiter, async (req, res, next) => 
       const [[row]] = await connection.execute("SELECT challenge_id,admin_id,admin_email,salt,code_hash,attempts FROM admin_login_challenges WHERE challenge_id=? AND consumed_at IS NULL AND expires_at>UTC_TIMESTAMP() LIMIT 1 FOR UPDATE", [challengeId]);
       challenge = row;
       if (!challenge || Number(challenge.attempts) >= 5) { await connection.rollback(); return res.status(401).json({ erro: "Código expirado. Entre novamente para receber outro." }); }
-      const suppliedHash = createHash("sha256").update(challenge.salt + ":" + code).digest("hex");
+      const suppliedHash = createHmac("sha256", jwtSecret).update(challenge.salt + ":" + code).digest("hex");
       const submitted = Buffer.from(suppliedHash, "hex"), expected = Buffer.from(challenge.code_hash, "hex");
       if (submitted.length !== expected.length || !require("crypto").timingSafeEqual(submitted, expected)) {
         await connection.execute("UPDATE admin_login_challenges SET attempts=attempts+1 WHERE challenge_id=?", [challengeId]);
