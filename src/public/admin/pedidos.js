@@ -56,6 +56,36 @@ async function api(url,options={}){
  if(!response.ok)throw new Error(data.erro||'Não foi possível concluir a operação.');
  return data;
 }
+function csvCell(value){
+ let text=String(value??"");
+ if(/^[=+@\\-\\t\\r]/.test(text))text="'"+text;
+ return '"'+text.replace(/"/g,'""')+'"';
+}
+function exportOrdersCsv(){
+ if(!orders.length){window.alert("Não há pedidos nesta página para exportar.");return}
+ const headers=["Pedido","Data","Cliente","Andamento","Pagamento","Tipo","Itens","Subtotal","Desconto","Total"];
+ const rows=orders.map(order=>{
+  const items=parseItems(order.itens||order.itens_snapshot).map(item=>{
+   const name=String(item.produto_nome||item.name||"Produto");
+   const qty=Number(item.quantidade??item.quantity??0);
+   const variation=String(item.variacao||item.selection||"");
+   return name+" ("+qty+")"+(variation?" - "+variation:"");
+  }).join(" | ");
+  const paid=order.pagamento_status==="confirmed"&&Boolean(String(order.confirmed_by||"").trim())&&Boolean(order.confirmed_at)&&Number(order.confirmed_amount)>0&&Boolean(order.payment_recorded_at);
+  const method=order.metodo_pagamento||"Pix Nubank PJ";
+  return [order.codigo,date(order.criado_em),order.cliente_nome||"Cliente não informado",statusLabel(currentStatus(order)),paid?"Confirmado":(String(method).toLowerCase().includes("pix")?"Pix pendente":"Pagamento pendente"),order.tipo_entrega==="retirada"?"Retirada":"Entrega",items,Number(order.subtotal||0).toFixed(2),Number(order.discount_amount||0).toFixed(2),Number(order.total||0).toFixed(2)];
+ });
+ const csv="\\uFEFF"+[headers,...rows].map(row=>row.map(csvCell).join(";")).join("\\r\\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ const day=new Date().toISOString().slice(0,10);
+ link.href=url;link.download="arrudas-pedidos-pagina-"+(Math.floor(pageOffset/pageSize)+1)+"-"+day+".csv";
+ document.body.append(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function printOrdersPage(){
+ if(!orders.length){window.alert("Não há pedidos nesta página para imprimir.");return}
+ window.print();
+}
 function draw(){
  const cards=orders.map(orderHtml).join('')||'<div class="empty">Nenhum pedido encontrado com esses filtros.</div>';
  const pagination=activeStatus==='delivery_issue'?'':'<div class="orders-pagination" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 2px"><button type="button" data-page-prev '+(pageOffset<=0?'disabled':'')+' style="min-height:40px;padding:0 14px">Anterior</button><span style="font-size:12px;color:#806f62">Página '+(Math.floor(pageOffset/pageSize)+1)+'</span><button type="button" data-page-next '+(orders.length<pageSize?'disabled':'')+' style="min-height:40px;padding:0 14px">Próxima</button></div>';
@@ -123,6 +153,8 @@ async function resolveDeliveryIssue(button){
 }
 $('orders').addEventListener('click',event=>{if(event.target.closest('[data-page-prev]')){pageOffset=Math.max(0,pageOffset-pageSize);load();return;}if(event.target.closest('[data-page-next]')){pageOffset+=pageSize;load();return;}const issue=event.target.closest('[data-delivery-action]');if(issue){resolveDeliveryIssue(issue);return;}const button=event.target.closest('[data-next-status]');if(button)changeStatus(button)});
 $('refresh').addEventListener('click',load);
+$('exportOrders')?.addEventListener('click',exportOrdersCsv);
+$('printOrders')?.addEventListener('click',printOrdersPage);
 $('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{pageOffset=0;load()},300)});
 document.querySelectorAll('[data-status]').forEach(button=>button.addEventListener('click',()=>{activeStatus=button.dataset.status||'';pageOffset=0;document.querySelectorAll('[data-status]').forEach(tab=>tab.setAttribute('aria-pressed',String(tab===button)));load()}));
 if(!localStorage.getItem(tokenKey)){location.replace('/admin/');return}
