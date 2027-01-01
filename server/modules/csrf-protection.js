@@ -39,9 +39,18 @@ module.exports = function createCsrfProtection(allowedOrigins) {
       return res.status(403).json({ erro: "Origem não autorizada para esta operação.", code: "CSRF_ORIGIN_DENIED" });
     }
 
-    // Clientes de integração sem Origin/Referer permanecem compatíveis. Navegadores
-    // modernos enviam Origin em operações POST/PUT/PATCH/DELETE; Fetch Metadata
-    // bloqueia explicitamente contextos cross-site mesmo sem Origin.
+    // Exceção legítima: clientes servidor-a-servidor autenticados por Bearer
+    // não dependem de cookies e podem omitir Origin/Referer. Já uma sessão de
+    // navegador por cookie exige Origin/Referer permitido ou Fetch Metadata
+    // same-origin/same-site. Não aceitar POST por cookie sem qualquer sinal de origem.
+    if (requestOrigin === undefined) {
+      const cookieHeader = String(req.headers.cookie || "");
+      const hasSessionCookie = /(?:^|;\\s*)(?:arruda_admin_session|arruda_customer_session)=/.test(cookieHeader);
+      const bearer = /^Bearer\\s+\\S+/i.test(String(req.headers.authorization || ""));
+      if (hasSessionCookie && !bearer && !["same-origin", "same-site"].includes(fetchSite)) {
+        return res.status(403).json({ erro: "Não foi possível validar a origem desta operação. Atualize a página e tente novamente.", code: "CSRF_ORIGIN_REQUIRED" });
+      }
+    }
     return next();
   };
 };
