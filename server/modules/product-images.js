@@ -41,8 +41,19 @@ function imageDimensions(buffer, mime) {
       offset += 2 + length;
     }
   }
-  if (mime === "image/webp" && buffer.length >= 30 && buffer.toString("ascii", 12, 16) === "VP8X") {
-    return { width: 1 + buffer.readUIntLE(24, 3), height: 1 + buffer.readUIntLE(27, 3), structurallyComplete: buffer.readUInt32LE(4) + 8 <= buffer.length };
+  if (mime === "image/webp" && buffer.length >= 25) {
+    const chunk = buffer.toString("ascii", 12, 16);
+    const declaredLength = buffer.readUInt32LE(4) + 8;
+    if (chunk === "VP8X" && buffer.length >= 30) {
+      return { width: 1 + buffer.readUIntLE(24, 3), height: 1 + buffer.readUIntLE(27, 3), structurallyComplete: declaredLength <= buffer.length };
+    }
+    if (chunk === "VP8 " && buffer.length >= 30 && buffer[23] === 0x9d && buffer[24] === 0x01 && buffer[25] === 0x2a) {
+      return { width: buffer.readUInt16LE(26) & 0x3fff, height: buffer.readUInt16LE(28) & 0x3fff, structurallyComplete: declaredLength <= buffer.length };
+    }
+    if (chunk === "VP8L" && buffer.length >= 25 && buffer[20] === 0x2f) {
+      const b1=buffer[21],b2=buffer[22],b3=buffer[23],b4=buffer[24];
+      return { width: 1 + b1 + ((b2 & 0x3f) << 8), height: 1 + (b2 >> 6) + (b3 << 2) + ((b4 & 0x0f) << 10), structurallyComplete: declaredLength <= buffer.length };
+    }
   }
   return null;
 }
