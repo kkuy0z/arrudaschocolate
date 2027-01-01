@@ -321,6 +321,32 @@ module.exports = function registerManagement(app, pool, autenticar) {
  }));
 
 
+ app.get('/api/admin/financeiro/conciliacao',autenticar,asyncRoute(async(req,res)=>{
+  res.set('Cache-Control','no-store, no-cache, must-revalidate, proxy-revalidate');
+  const from=String(req.query.de||'').trim(),to=String(req.query.ate||'').trim();
+  const validDate=value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+'T00:00:00Z'));
+  if((from&&!validDate(from))||(to&&!validDate(to))||(from&&to&&from>to))return res.status(400).json({erro:'Informe um período válido no formato AAAA-MM-DD.'});
+  const filters=["p.origem='site'"],args=[];
+  if(from){filters.push('p.criado_em>=?');args.push(from+' 00:00:00');}
+  if(to){filters.push('p.criado_em<DATE_ADD(?,INTERVAL 1 DAY)');args.push(to+' 00:00:00');}
+  const latest="(SELECT a.id,a.status,a.confirmed_by,a.confirmed_at,a.confirmed_amount,a.payment_recorded_at FROM storefront_payment_attempts a WHERE a.pedido_id=p.id ORDER BY a.id DESC LIMIT 1)";
+  const sql="SELECT p.id,p.codigo,p.criado_em,p.total,p.status AS pedido_status,p.cliente_nome,"+
+   "a.status AS tentativa_status,a.confirmed_by,a.confirmed_at,a.confirmed_amount,a.payment_recorded_at,"+
+   "CASE WHEN a.status='confirmed' AND a.confirmed_by IS NOT NULL AND TRIM(a.confirmed_by)<>'' AND a.confirmed_at IS NOT NULL AND a.confirmed_amount>0 AND a.payment_recorded_at IS NOT NULL THEN 'confirmado' ELSE 'pendente' END AS conciliacao_status "+
+   "FROM pedidos p LEFT JOIN "+latest+" a ON 1=1 WHERE "+filters.join(' AND ')+" ORDER BY p.criado_em DESC LIMIT 1000";
+  const [rows]=await pool.execute(sql,args);
+  const summary={pedidos:rows.length,confirmados:0,pendentes:0,totalConfirmado:0,totalPendente:0,divergencias:0};
+  for(const row of rows){
+   const total=Number(row.total)||0;
+   if(row.conciliacao_status==='confirmado'){
+    summary.confirmados++;summary.totalConfirmado+=Number(row.confirmed_amount)||0;
+    if(Math.abs((Number(row.confirmed_amount)||0)-total)>0.009)summary.divergencias++;
+   }else{summary.pendentes++;summary.totalPendente+=total;}
+  }
+  summary.totalConfirmado=round(summary.totalConfirmado);
+  summary.totalPendente=round(summary.totalPendente);
+  res.json({periodo:{de:from||null,ate:to||null},limite:1000,limitado:rows.length===1000,resumo:summary,pedidos:rows});
+ }));
  app.post('/api/admin/importar/precofacil',autenticar,asyncRoute(async(req,res)=>{
   const payload=req.body||{},stock=Array.isArray(payload.insumos)?payload.insumos:[],settings=Array.isArray(payload.quadro)?payload.quadro:[],recipeGroups=Array.isArray(payload.receitas)?payload.receitas:[],productGroups=Array.isArray(payload.produtos)?payload.produtos:[];
   if(stock.length>1000||settings.length>100||recipeGroups.length>300||productGroups.length>300) return res.status(400).json({erro:'A planilha excede os limites de importação.'});
