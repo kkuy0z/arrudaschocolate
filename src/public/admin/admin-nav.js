@@ -31,6 +31,7 @@
   const definitions = [
     { key: "home", label: "Início", href: "/admin/", selector: '[data-view="overview"],a[href="/admin/"]', active: isHome && view === "overview" && !module },
     { key: "products", label: "Produtos", href: "/admin/?view=products", selector: '[data-view="products"],a[href="/admin/?view=products"]', active: isHome && view === "products" },
+    { key: "orders", label: "Pedidos", href: "/admin/pedidos.html", selector: '[data-module="orders"],a[href="/admin/pedidos.html"]', active: path === "/admin/pedidos.html" },
     { key: "categories", label: "Categorias", href: "/admin/?view=categories", selector: '[data-view="categories"],a[href="/admin/?view=categories"]', active: isHome && view === "categories" },
     { key: "production", label: "Produção", href: "/admin/?module=production", selector: '[data-module="production"],a[href="/admin/?module=production"]', active: isHome && module === "production" },
     { key: "company", label: "Dados da empresa", href: "/admin/?module=company", selector: '[data-module="company"],a[href="/admin/?module=company"]', active: isHome && module === "company" },
@@ -56,7 +57,7 @@
     const node = document.createElement(isHome ? "button" : "a");
     if (isHome) {
       if (item.key === "home" || item.key === "products" || item.key === "categories") node.dataset.view = item.key === "home" ? "overview" : item.key;
-      else if (item.key === "production" || item.key === "company") node.dataset.module = item.key;
+      else if (item.key === "orders" || item.key === "production" || item.key === "company") node.dataset.module = item.key;
     } else {
       node.href = item.href;
     }
