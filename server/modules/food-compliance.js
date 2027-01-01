@@ -37,7 +37,7 @@ module.exports = function registerFoodCompliance(app, pool, authenticate) {
     const code=clean(b.batch_code,80), unit=clean(b.quantity_unit,20)||"un";
     if(!Number.isSafeInteger(productId)||productId<1||!code||!Number.isFinite(quantity)||quantity<=0||quantity>10000000) return res.status(400).json({erro:"Informe produto, código do lote e quantidade válidos."});
     const produced=b.produced_at?new Date(b.produced_at):null, expires=b.expires_at?new Date(b.expires_at):null;
-    if((produced&&!Number.isFinite(produced.getTime()))||(expires&&!Number.isFinite(expires.getTime()))||(produced&&expires&&expires<=produced))return res.status(400).json({erro:"Confira as datas de produção e validade."});
+    if(!produced||!expires||!Number.isFinite(produced.getTime())||!Number.isFinite(expires.getTime())||expires<=produced)return res.status(400).json({erro:"Informe datas válidas de produção e validade; a validade deve ser posterior à produção."});
     const [[product]]=await pool.execute("SELECT id FROM produtos WHERE id=? LIMIT 1",[productId]);
     if(!product)return res.status(404).json({erro:"Produto não encontrado."});
     if(!["g","kg","ml","L","un"].includes(unit))return res.status(400).json({erro:"Unidade de lote inválida."});
