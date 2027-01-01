@@ -22,7 +22,7 @@
   <meta name="twitter:image" content="https://www.arrudaschocolates.com.br/assets/destaques/destaque-3.jpg?v=20261226-social-image-1">
 
   <title>Cardápio de Chocolates e Doces Artesanais | Arruda’s Chocolates</title>
-  <link rel="stylesheet" href="/performance.css?v=20261225-orders-live-1">
+  <link rel="stylesheet" href="/performance.css?v=20270101-ux-core-1">
   <link rel="stylesheet" href="/seasonal.css?v=20261228-brand-color-stable-2">
   <link rel="stylesheet" href="/spotlight.css?v=20261227-notification-panel-cleanup-2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -521,6 +521,70 @@ body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b88e70,#dfc4b0)
     -webkit-text-fill-color: #FFFFFF !important;
   }
 </style>
+
+<style id="arruda-ux-cardapio-v1">
+/* Cardápio: preço, regra comercial e ação permanecem no mesmo agrupamento. */
+.card{min-width:0;display:flex;flex-direction:column}
+.card-body{display:flex;flex:1 1 auto;flex-direction:column;min-width:0}
+.card-body h3,.card-body .description{overflow-wrap:anywhere}
+.product-bottom{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:end!important;
+  gap:12px!important;
+  margin-top:auto!important;
+  padding-top:14px!important;
+}
+.product-bottom .price{
+  min-width:0!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.4!important;
+  font-variant-numeric:tabular-nums;
+}
+.product-actions{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:8px!important;
+  flex-wrap:wrap!important;
+  min-width:0!important;
+}
+.product-actions :is(button,a){
+  min-width:44px!important;
+  min-height:44px!important;
+  flex:0 0 auto!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+.product-actions .favorite-button{width:44px!important;height:44px!important}
+.product-actions .add-button{padding-inline:14px!important}
+.card :is(.price,.product-category){font-variant-numeric:tabular-nums}
+.cart-summary,.cart-total,.product-option-price{font-variant-numeric:tabular-nums}
+.product-option-dialog{
+  width:min(560px,calc(100vw - 24px))!important;
+  max-height:calc(100dvh - 24px)!important;
+  overflow:auto!important;
+  overscroll-behavior:contain;
+}
+.product-option-head,.product-option-footer{gap:12px}
+.product-option-close,.product-option-confirm{min-width:44px;min-height:44px}
+.mobile-bag-bar button{min-height:48px;min-width:112px}
+:where(.card,.product-option-dialog,.cart-drawer) :where(button,a,input,select):focus-visible{
+  outline:3px solid #315e50!important;outline-offset:3px!important;
+}
+@media(max-width:480px){
+  .product-bottom{grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important}
+  .product-actions{justify-content:space-between!important}
+  .product-actions .add-button{flex:1 1 auto!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .card,.product-option-dialog,.cart-drawer,.mobile-bag-bar{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+</style>
+
 </head></head>
 <body>
 <header class="site-header">
