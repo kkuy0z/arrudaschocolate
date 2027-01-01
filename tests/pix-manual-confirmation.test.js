@@ -65,6 +65,7 @@ const input = (db, overrides = {}) => ({
   reference: "AC-TEST-001",
   confirmedAmount: "25.00",
   adminEmail: "admin@example.test",
+  adminProfile: "proprietario",
   statementReviewed: true,
   ...overrides,
 });
@@ -74,6 +75,12 @@ test("toCents compara valores monetários em centavos sem tolerância", () => {
   assert.equal(toCents("25.0"), 2500);
   assert.equal(toCents("25.01"), 2501);
   assert.equal(toCents("25.001"), null);
+});
+
+test("recusa perfis sem permissão para confirmar Pix", async () => {
+  const db = createFakeDatabase();
+  await assert.rejects(confirmPixPayment(input(db, { adminProfile: "atendimento" })), error => error.status === 403);
+  assert.equal(db.state.payments.length, 0);
 });
 
 test("não permite confirmar sem atestar a conferência do extrato", async () => {
