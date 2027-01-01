@@ -19,7 +19,7 @@ test("rotas administrativas principais exigem autenticação", () => {
     const source = read(file);
     const routePattern = /app\.(?:get|post|put|patch|delete)\(\s*(['"`])([^'"`]+)\1([\s\S]*?)(?=\n\s*app\.|\n\s*\}\);|$)/g;
     for (const match of source.matchAll(routePattern)) {
-      if (match[2].startsWith("/api/admin/") && match[2] !== "/api/admin/login") {
+      if (match[2].startsWith("/api/admin/") && match[2] !== "/api/admin/login" && match[2] !== "/api/admin/login/verify") {
         assert.match(match[3], /autenticar/, file + " " + match[2] + " deve exigir autenticar");
       }
     }
@@ -50,6 +50,9 @@ test("entrada dos painéis é protegida por sessão, sem flash e sem cache priva
   assert.match(server, /payload\.role !== "admin"/);
   assert.match(server, /setNoStore\(res\)/);
   assert.match(server, /app\.post\("\/api\/admin\/logout", autenticar/);
+  assert.match(server, /admin_login_challenges/);
+  assert.match(server, /admin_sessions/);
+  assert.doesNotMatch(server, /adminLoginChallenges = new Map/);
 
   assert.match(customerPage, /data-auth-state="checking"/);
   assert.match(customerPage, /initialParams\.get\("auth"\)==="customer"/);
@@ -185,10 +188,12 @@ test("e-mails HTML escapam valores externos antes de interpolar templates", () =
 test("upload multipart usa Multer corrigido e limites explícitos de parsing", () => {
   const pkg = JSON.parse(read("package.json"));
   const lock = JSON.parse(read("package-lock.json"));
-  const server = read("server.js");
+  const upload = read("server/modules/product-images.js");
   assert.equal(pkg.dependencies.multer, "^2.5.0");
   assert.equal(lock.packages["node_modules/multer"].version, "2.5.0");
-  assert.match(server, /fieldSize: 16 \* 1024/);
-  assert.match(server, /fieldNestingDepth: 2/);
-  assert.match(server, /fileSize: 5 \* 1024 \* 1024, files: 1/);
+  assert.match(upload, /fieldSize: 16 \* 1024/);
+  assert.match(upload, /fieldNestingDepth: 2/);
+  assert.match(upload, /fileSize: MAX_IMAGE_SIZE/);
+  assert.match(upload, /MAX_CONCURRENT_UPLOADS = 1/);
+  assert.match(upload, /imageDimensions/);
 });
