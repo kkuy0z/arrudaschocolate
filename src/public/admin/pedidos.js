@@ -58,7 +58,7 @@ async function api(url,options={}){
 }
 function csvCell(value){
  let text=String(value??"");
- if(/^[=+@\\-\\t\\r]/.test(text))text="'"+text;
+ if(/^[=+\-@\t\r]/.test(text))text="'"+text;
  return '"'+text.replace(/"/g,'""')+'"';
 }
 function exportOrdersCsv(){
@@ -75,7 +75,7 @@ function exportOrdersCsv(){
   const method=order.metodo_pagamento||"Pix Nubank PJ";
   return [order.codigo,date(order.criado_em),order.cliente_nome||"Cliente não informado",statusLabel(currentStatus(order)),paid?"Confirmado":(String(method).toLowerCase().includes("pix")?"Pix pendente":"Pagamento pendente"),order.tipo_entrega==="retirada"?"Retirada":"Entrega",items,Number(order.subtotal||0).toFixed(2),Number(order.discount_amount||0).toFixed(2),Number(order.total||0).toFixed(2)];
  });
- const csv="\\uFEFF"+[headers,...rows].map(row=>row.map(csvCell).join(";")).join("\\r\\n");
+ const csv="\uFEFF"+[headers,...rows].map(row=>row.map(csvCell).join(";")).join("\r\n");
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob),link=document.createElement("a");
  const day=new Date().toISOString().slice(0,10);
